@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.16.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.15.0...v0.16.0) (2026-11-29)
+
+
+### Features
+
+* **applications:** expire applications left open after the job closes ([#318](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/318)) ([068e987](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/068e9875cfeff66138478c311f1b44ce1e212235))
+* **jobs:** close jobs after 30 days and ask why a job is closed ([#316](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/316)) ([4600d4f](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/4600d4fcbd83dec99dfb3a545ded4f419a1c2308))
+* **notifications:** delete unread notifications after a year ([#322](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/322)) ([8ad4eb7](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/8ad4eb7db8a4e2c4def9dd6e63433be71640279a))
+* **tools:** add a demo seed script with ready sign-ins ([#326](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/326)) ([78f1649](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/78f1649526a0dae25f0e3e9b2ea87c5d85ab1d18))
+
+
+### Bug Fixes
+
+* **applications:** find the candidate row by account, not by email ([#314](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/314)) ([74b981f](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/74b981f7ed7d39a303cc224f2a01d74737a1906a))
+* **compose:** drop failed RabbitMQ messages after 14 days ([#317](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/317)) ([3d049ef](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/3d049ef5791a7b2df5306ea17b6578e7e5746ff1))
+* **cv:** leave out text hidden under a box or in its background colour ([#324](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/324)) ([1be8eff](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/1be8eff1b73d0beefbe0665ae289306147d6e3b9))
+* **jobs:** build job slugs from plain a-z letters ([#328](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/328)) ([09ffe7b](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/09ffe7b701b3673d44d5f37beb34926d826b410d))
+* **tenants:** roll back company sign-up when the admin role fails ([#315](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/315)) ([f9597fe](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/f9597fe23982b674e5e112fcaa4afa3a27910415))
+
+
+### Performance Improvements
+
+* **jobs:** index the public feed's location filter ([#327](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/327)) ([56b65f8](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/56b65f8282940049a3d361b505f0613f97a6341f))
+
 ## [0.15.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.14.1...v0.15.0) (2026-11-25)
 
 
