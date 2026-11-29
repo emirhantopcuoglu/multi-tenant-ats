@@ -114,6 +114,110 @@ public class DocxHiddenTextTests
         Assert.Contains(Hidden, text);
     }
 
+    [Fact]
+    public void text_hidden_by_its_character_style_should_be_left_out()
+    {
+        var text = ExtractWithStyles(
+            VisibleParagraph + """<w:p><w:r><w:rPr><w:rStyle w:val="Note"/></w:rPr><w:t>Kubernetes</w:t></w:r></w:p>""",
+            CharacterStyle("Note", "<w:vanish/>"));
+
+        AssertOnlyVisibleText(text);
+    }
+
+    [Fact]
+    public void text_made_white_by_its_paragraph_style_should_be_left_out()
+    {
+        var text = ExtractWithStyles(
+            VisibleParagraph + StyledParagraph("Quiet"),
+            ParagraphStyle("Quiet", runProperties: """<w:color w:val="FFFFFF"/>"""));
+
+        AssertOnlyVisibleText(text);
+    }
+
+    [Fact]
+    public void text_in_a_style_based_on_a_hidden_one_should_be_left_out()
+    {
+        var text = ExtractWithStyles(
+            VisibleParagraph + StyledParagraph("Child"),
+            ParagraphStyle("Parent", runProperties: "<w:vanish/>") + ParagraphStyle("Child", basedOn: "Parent"));
+
+        AssertOnlyVisibleText(text);
+    }
+
+    // A paragraph with no style of its own takes the default one.
+    [Fact]
+    public void text_made_white_by_the_default_paragraph_style_should_be_left_out()
+    {
+        var text = ExtractWithStyles(
+            $"<w:p><w:pPr><w:pStyle w:val=\"Plain\"/></w:pPr><w:r><w:t>{Visible}</w:t></w:r></w:p>" +
+            $"<w:p><w:r><w:t>{Hidden}</w:t></w:r></w:p>",
+            ParagraphStyle("Plain") +
+            """<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:rPr><w:color w:val="FFFFFF"/></w:rPr></w:style>""");
+
+        AssertOnlyVisibleText(text);
+    }
+
+    [Fact]
+    public void text_made_white_by_the_document_defaults_should_be_left_out()
+    {
+        var text = ExtractWithStyles(
+            $"<w:p><w:r><w:rPr><w:color w:val=\"000000\"/></w:rPr><w:t>{Visible}</w:t></w:r></w:p>" +
+            $"<w:p><w:r><w:t>{Hidden}</w:t></w:r></w:p>",
+            """<w:docDefaults><w:rPrDefault><w:rPr><w:color w:val="FFFFFF"/></w:rPr></w:rPrDefault></w:docDefaults>""");
+
+        AssertOnlyVisibleText(text);
+    }
+
+    // Formatting on the run beats its style, as it does in Word.
+    [Fact]
+    public void text_shown_on_the_run_should_be_kept_even_if_its_style_hides_it()
+    {
+        var text = ExtractWithStyles(
+            """<w:p><w:r><w:rPr><w:rStyle w:val="Note"/><w:vanish w:val="0"/></w:rPr><w:t>Kubernetes</w:t></w:r></w:p>""",
+            CharacterStyle("Note", "<w:vanish/>"));
+
+        Assert.Contains(Hidden, text);
+    }
+
+    // The dark sidebar again, this time set up as a paragraph style.
+    [Fact]
+    public void white_text_in_a_style_with_dark_shading_should_be_kept()
+    {
+        var text = ExtractWithStyles(
+            StyledParagraph("Sidebar"),
+            ParagraphStyle(
+                "Sidebar",
+                runProperties: """<w:color w:val="FFFFFF"/>""",
+                paragraphProperties: """<w:shd w:val="clear" w:color="auto" w:fill="1E293B"/>"""));
+
+        Assert.Contains(Hidden, text);
+    }
+
+    [Fact]
+    public void styles_based_on_each_other_in_a_loop_should_not_hang_the_extraction()
+    {
+        var text = ExtractWithStyles(
+            StyledParagraph("A"),
+            ParagraphStyle("A", basedOn: "B") + ParagraphStyle("B", basedOn: "A"));
+
+        Assert.Contains(Hidden, text);
+    }
+
+    private static string StyledParagraph(string styleId) =>
+        $"""<w:p><w:pPr><w:pStyle w:val="{styleId}"/></w:pPr><w:r><w:t>{Hidden}</w:t></w:r></w:p>""";
+
+    private static string CharacterStyle(string styleId, string runProperties) =>
+        $"""<w:style w:type="character" w:styleId="{styleId}"><w:rPr>{runProperties}</w:rPr></w:style>""";
+
+    private static string ParagraphStyle(
+        string styleId, string runProperties = "", string paragraphProperties = "", string? basedOn = null) =>
+        $"""<w:style w:type="paragraph" w:styleId="{styleId}">""" +
+        (basedOn is null ? "" : $"""<w:basedOn w:val="{basedOn}"/>""") +
+        $"<w:pPr>{paragraphProperties}</w:pPr><w:rPr>{runProperties}</w:rPr></w:style>";
+
+    private static string ExtractWithStyles(string body, string styles) =>
+        new DocxTextExtractor().Extract(TestDocx.WithBodyAndStyles(body, styles));
+
     private static string Paragraph(string runProperties) =>
         $"<w:p><w:r><w:rPr>{runProperties}</w:rPr><w:t>{Hidden}</w:t></w:r></w:p>";
 
