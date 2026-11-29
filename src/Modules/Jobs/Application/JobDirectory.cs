@@ -54,6 +54,17 @@ public sealed class JobDirectory : IJobDirectory
             .ToDictionaryAsync(j => j.Id, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Guid>> GetJobIdsClosedBeforeAsync(
+        DateTime cutoffUtc, CancellationToken cancellationToken = default)
+    {
+        return await _db.Jobs
+            .AsNoTracking()
+            .IgnoreQueryFilters()
+            .Where(j => j.ClosedAtUtc < cutoffUtc)
+            .Select(j => j.Id)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<JobRequirements?> GetJobRequirementsAsync(
         Guid tenantId, Guid jobId, CancellationToken cancellationToken = default)
     {

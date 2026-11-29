@@ -32,6 +32,7 @@ export const applicationStatusTone: Record<ApplicationStatus, BadgeTone> = {
   Hired: 'success',
   Rejected: 'danger',
   Withdrawn: 'gray',
+  Expired: 'gray',
 };
 
 export const interviewStatusTone: Record<InterviewStatus, BadgeTone> = {

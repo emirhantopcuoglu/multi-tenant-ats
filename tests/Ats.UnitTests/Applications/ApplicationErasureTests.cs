@@ -34,6 +34,26 @@ public class ApplicationErasureTests
     }
 
     [Fact]
+    public void Expiring_should_close_an_active_application_so_it_can_be_erased()
+    {
+        var application = Application.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), CvFileKey);
+
+        application.Expire();
+        application.ErasePersonalData();
+
+        Assert.Equal(ApplicationStatus.Expired, application.Status);
+        Assert.NotNull(application.ClosedAtUtc);
+    }
+
+    [Fact]
+    public void Expiring_should_refuse_an_application_that_is_already_closed()
+    {
+        var application = CreateWithdrawn();
+
+        Assert.Throws<InvalidOperationException>(() => application.Expire());
+    }
+
+    [Fact]
     public void Erasing_an_application_should_return_the_cv_key_and_clear_the_candidates_text()
     {
         var application = CreateWithdrawn();

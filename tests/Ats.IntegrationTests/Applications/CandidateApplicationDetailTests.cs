@@ -568,6 +568,10 @@ internal sealed class FakeJobDirectory : IJobDirectory
         Guid tenantId, Guid jobId, CancellationToken cancellationToken = default) =>
         Task.FromResult<JobRequirements?>(
             _summary is null ? null : new JobRequirements(_summary.Title, ""));
+
+    public Task<IReadOnlyList<Guid>> GetJobIdsClosedBeforeAsync(
+        DateTime cutoffUtc, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<Guid>>([]);
 }
 
 internal sealed class FakeTenantDirectory : ITenantDirectory
