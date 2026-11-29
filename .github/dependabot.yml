@@ -20,6 +20,9 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
         update-types: ["version-update:semver-major"]
+      # Its major follows the .NET version and brings that version's Microsoft.Extensions packages.
+      - dependency-name: "Serilog.AspNetCore"
+        update-types: ["version-update:semver-major"]
       # MassTransit 9 and MediatR 13 moved to commercial licences.
       - dependency-name: "MassTransit*"
         update-types: ["version-update:semver-major"]
