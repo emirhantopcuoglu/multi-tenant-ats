@@ -280,6 +280,7 @@ public sealed class CandidateAccountConflictRetryTests : IAsyncLifetime
             new JsonEmailTextProvider(),
             storage ?? new RecordingFileStorage(),
             Options.Create(new CandidateEmailChangeOptions()),
+            [],
             NullLogger<CandidateProfileService>.Instance);
 
     private static CandidateAccountLifecycleService LifecycleService(CandidateAccountsDbContext db) =>

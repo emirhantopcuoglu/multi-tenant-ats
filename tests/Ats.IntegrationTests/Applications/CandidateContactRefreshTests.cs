@@ -19,6 +19,7 @@ public sealed class CandidateContactRefreshTests
 {
     private const string OldPhone = "+90 555 000 0000";
     private const string OldLinkedIn = "https://linkedin.com/in/old";
+    private const string Email = "ada@acme.test";
 
     private readonly PostgresContainerFixture _fixture;
 
@@ -31,11 +32,11 @@ public sealed class CandidateContactRefreshTests
     public async Task A_returning_candidate_should_update_the_contact_details_on_file()
     {
         var tenant = new FixedTenant(Guid.NewGuid());
-        var email = $"{Guid.NewGuid():N}@acme.test";
-        var candidateId = await SeedCandidateAsync(tenant, email);
+        var accountId = Guid.NewGuid();
+        var candidateId = await SeedCandidateAsync(tenant, accountId);
 
         var result = await SubmitAsync(
-            tenant, email, phone: "+90 555 111 2222", linkedIn: "https://linkedin.com/in/new");
+            tenant, accountId, phone: "+90 555 111 2222", linkedIn: "https://linkedin.com/in/new");
 
         Assert.True(result.IsSuccess);
 
@@ -48,10 +49,10 @@ public sealed class CandidateContactRefreshTests
     public async Task Applying_without_filling_the_optional_fields_should_keep_what_is_on_file()
     {
         var tenant = new FixedTenant(Guid.NewGuid());
-        var email = $"{Guid.NewGuid():N}@acme.test";
-        var candidateId = await SeedCandidateAsync(tenant, email);
+        var accountId = Guid.NewGuid();
+        var candidateId = await SeedCandidateAsync(tenant, accountId);
 
-        var result = await SubmitAsync(tenant, email, phone: null, linkedIn: null);
+        var result = await SubmitAsync(tenant, accountId, phone: null, linkedIn: null);
 
         Assert.True(result.IsSuccess);
 
@@ -66,15 +67,15 @@ public sealed class CandidateContactRefreshTests
         // The refresh sits after the duplicate check on purpose: an application that was turned away
         // is not an application, and must not leave a trace on the candidate's record.
         var tenant = new FixedTenant(Guid.NewGuid());
-        var email = $"{Guid.NewGuid():N}@acme.test";
-        var candidateId = await SeedCandidateAsync(tenant, email);
+        var accountId = Guid.NewGuid();
+        var candidateId = await SeedCandidateAsync(tenant, accountId);
         var jobId = Guid.NewGuid();
 
-        var first = await SubmitAsync(tenant, email, phone: null, linkedIn: null, jobId: jobId);
+        var first = await SubmitAsync(tenant, accountId, phone: null, linkedIn: null, jobId: jobId);
         Assert.True(first.IsSuccess);
 
         var second = await SubmitAsync(
-            tenant, email, phone: "+90 555 999 8888", linkedIn: null, jobId: jobId);
+            tenant, accountId, phone: "+90 555 999 8888", linkedIn: null, jobId: jobId);
 
         Assert.True(second.IsFailure);
         Assert.Equal(ApplicationErrors.DuplicateApplication.Code, second.Error.Code);
@@ -84,9 +85,8 @@ public sealed class CandidateContactRefreshTests
     }
 
     private async Task<Result<Guid>> SubmitAsync(
-        FixedTenant tenant, string email, string? phone, string? linkedIn, Guid? jobId = null)
+        FixedTenant tenant, Guid accountId, string? phone, string? linkedIn, Guid? jobId = null)
     {
-        var accountId = Guid.NewGuid();
         var job = new PublishedJob(jobId ?? Guid.NewGuid(), "Staff Engineer", "staff-engineer");
 
         await using var db = NewDb(tenant);
@@ -94,7 +94,7 @@ public sealed class CandidateContactRefreshTests
             db,
             new StubPublishedJobDirectory(job),
             new StubCandidateAccountReader(new CandidateAccountSummary(
-                accountId, email, "Ada", "Applicant", IsEmailVerified: true, IsActive: true,
+                accountId, Email, "Ada", "Applicant", IsEmailVerified: true, IsActive: true,
                 CvFileKey: null, CvFileName: null)),
             new RecordingFileStorage(),
             tenant,
@@ -110,10 +110,10 @@ public sealed class CandidateContactRefreshTests
             CancellationToken.None);
     }
 
-    private async Task<Guid> SeedCandidateAsync(FixedTenant tenant, string email)
+    private async Task<Guid> SeedCandidateAsync(FixedTenant tenant, Guid accountId)
     {
         await using var db = NewDb(tenant);
-        var candidate = Candidate.Create(email, "Ada", "Applicant", OldPhone, OldLinkedIn);
+        var candidate = Candidate.Create(Email, "Ada", "Applicant", OldPhone, OldLinkedIn, accountId);
         db.Candidates.Add(candidate);
         await db.SaveChangesAsync();
         return candidate.Id;

@@ -93,6 +93,7 @@ public sealed class ActiveApplicationUniquenessTests
         var tenant = new FixedTenant(tenantId);
         var email = $"{Guid.NewGuid():N}@acme.test";
         var job = new PublishedJob(Guid.NewGuid(), "Staff Engineer", "staff-engineer");
+        var accountId = Guid.NewGuid();
 
         Guid candidateId;
         Guid stageId;
@@ -100,7 +101,7 @@ public sealed class ActiveApplicationUniquenessTests
         {
             var pipeline = Pipeline.CreateDefault(job.Id);
             db.Pipelines.Add(pipeline);
-            var candidate = Candidate.Create(email, "Race", "Loser");
+            var candidate = Candidate.Create(email, "Race", "Loser", candidateAccountId: accountId);
             db.Candidates.Add(candidate);
             await db.SaveChangesAsync();
             candidateId = candidate.Id;
@@ -122,7 +123,6 @@ public sealed class ActiveApplicationUniquenessTests
                 .Options,
             tenant);
 
-        var accountId = Guid.NewGuid();
         var storage = new RecordingFileStorage();
         var handler = new SubmitApplicationHandler(
             handlerDb,

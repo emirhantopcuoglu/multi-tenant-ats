@@ -154,6 +154,7 @@ public sealed class CandidateLanguageTests
             new JsonEmailTextProvider(),
             new RecordingFileStorage(),
             Options.Create(new CandidateEmailChangeOptions()),
+            [],
             NullLogger<CandidateProfileService>.Instance);
 
     private static IOptions<CandidateJwtOptions> JwtOptions =>

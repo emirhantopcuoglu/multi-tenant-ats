@@ -21,6 +21,7 @@ public sealed class CandidateProfileService : ICandidateProfileService
     private readonly IEmailTextProvider _emailText;
     private readonly IFileStorage _fileStorage;
     private readonly CandidateEmailChangeOptions _emailChangeOptions;
+    private readonly IReadOnlyList<ICandidateEmailUpdater> _emailUpdaters;
     private readonly ILogger<CandidateProfileService> _logger;
 
     public CandidateProfileService(
@@ -31,6 +32,7 @@ public sealed class CandidateProfileService : ICandidateProfileService
         IEmailTextProvider emailText,
         IFileStorage fileStorage,
         IOptions<CandidateEmailChangeOptions> emailChangeOptions,
+        IEnumerable<ICandidateEmailUpdater> emailUpdaters,
         ILogger<CandidateProfileService> logger)
     {
         _db = db;
@@ -40,6 +42,7 @@ public sealed class CandidateProfileService : ICandidateProfileService
         _emailText = emailText;
         _fileStorage = fileStorage;
         _emailChangeOptions = emailChangeOptions.Value;
+        _emailUpdaters = emailUpdaters.ToList();
         _logger = logger;
     }
 
@@ -231,6 +234,8 @@ public sealed class CandidateProfileService : ICandidateProfileService
         _logger.LogInformation(
             "Email changed for candidate account {CandidateAccountId}", changed.Value.Account.Id);
 
+        await UpdateEmailCopiesAsync(changed.Value.Account.Id, changed.Value.Account.Email);
+
         // Tell the old address, in case the owner didn't make this change.
         await NotifyEmailChangedAsync(changed.Value.OldEmail, changed.Value.Account.PreferredLanguage);
 
@@ -359,6 +364,25 @@ public sealed class CandidateProfileService : ICandidateProfileService
 
         await _emailSender.SendAsync(
             newEmail, _emailText.Get(EmailTextKeys.Candidate.EmailChangeConfirmSubject, language), body);
+    }
+
+    // The change is already saved and the link used up, so a failure here can't undo it or be retried
+    // by the candidate. The copy catches up on their next application.
+    private async Task UpdateEmailCopiesAsync(Guid candidateAccountId, string newEmail)
+    {
+        foreach (var updater in _emailUpdaters)
+        {
+            try
+            {
+                await updater.UpdateEmailAsync(candidateAccountId, newEmail);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(
+                    exception, "{Updater} failed to update the email of candidate account {CandidateAccountId}",
+                    updater.GetType().Name, candidateAccountId);
+            }
+        }
     }
 
     // Best-effort: the change is already saved.
