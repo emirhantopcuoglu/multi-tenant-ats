@@ -3,13 +3,14 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, EmptyState, Pagination, useToast } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
-import { JOB_STATUSES, type JobStatus } from '@/types/enums';
+import { JOB_STATUSES, type JobStatus, type ManualJobCloseReason } from '@/types/enums';
 import type { Job } from '@/types/job';
 import { canManageJobs } from './jobPermissions';
 import { useJobActions, useJobs } from './useJobs';
 import { JobsToolbar } from './components/JobsToolbar';
 import { JobsTable, JobsTableSkeleton } from './components/JobsTable';
 import type { JobAction } from './components/JobRowActions';
+import { CloseJobDialog } from './components/CloseJobDialog';
 
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 350;
@@ -59,24 +60,39 @@ export function JobsPage() {
     search: search || undefined,
   });
 
-  const { publish, close, archive } = useJobActions();
+  const { publish, close, republish, archive } = useJobActions();
+  const [closingJob, setClosingJob] = useState<Job | null>(null);
+
+  const notify = (done: 'published' | 'closed' | 'republished' | 'archived', onSuccess?: () => void) => ({
+    onSuccess: () => {
+      onSuccess?.();
+      toast({ title: t(`jobs.toast.${done}`), tone: 'success' });
+    },
+    onError: () => toast({ title: t('jobs.toast.error'), tone: 'danger' }),
+  });
 
   const handleAction = (job: Job, action: JobAction) => {
-    if (action === 'edit') {
-      navigate(`/jobs/${job.id}/edit`);
-      return;
+    switch (action) {
+      case 'edit':
+        navigate(`/jobs/${job.id}/edit`);
+        return;
+      case 'close':
+        setClosingJob(job);
+        return;
+      case 'publish':
+        publish.mutate(job.id, notify('published'));
+        return;
+      case 'republish':
+        republish.mutate(job.id, notify('republished'));
+        return;
+      case 'archive':
+        archive.mutate(job.id, notify('archived'));
     }
-    const mutation = action === 'publish' ? publish : action === 'close' ? close : archive;
-    const successKey =
-      action === 'publish'
-        ? 'jobs.toast.published'
-        : action === 'close'
-          ? 'jobs.toast.closed'
-          : 'jobs.toast.archived';
-    mutation.mutate(job.id, {
-      onSuccess: () => toast({ title: t(successKey), tone: 'success' }),
-      onError: () => toast({ title: t('jobs.toast.error'), tone: 'danger' }),
-    });
+  };
+
+  const handleClose = (reason: ManualJobCloseReason) => {
+    if (!closingJob) return;
+    close.mutate({ id: closingJob.id, reason }, notify('closed', () => setClosingJob(null)));
   };
 
   const jobs = data?.items ?? [];
@@ -84,6 +100,14 @@ export function JobsPage() {
 
   return (
     <div className="space-y-5">
+      <CloseJobDialog
+        open={closingJob !== null}
+        onOpenChange={(open) => {
+          if (!open) setClosingJob(null);
+        }}
+        onConfirm={handleClose}
+        submitting={close.isPending}
+      />
       <JobsToolbar
         searchValue={searchInput}
         onSearchChange={setSearchInput}

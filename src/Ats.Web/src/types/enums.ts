@@ -4,6 +4,12 @@
 export const JOB_STATUSES = ['Draft', 'Published', 'Closed', 'Archived'] as const;
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
+/* Expired is set by the system; a company closes a job with one of the others. */
+export const JOB_CLOSE_REASONS = ['Filled', 'Cancelled', 'Expired'] as const;
+export type JobCloseReason = (typeof JOB_CLOSE_REASONS)[number];
+export const MANUAL_JOB_CLOSE_REASONS = ['Filled', 'Cancelled'] as const;
+export type ManualJobCloseReason = (typeof MANUAL_JOB_CLOSE_REASONS)[number];
+
 export const EMPLOYMENT_TYPES = ['FullTime', 'PartTime', 'Contract', 'Internship'] as const;
 export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
 

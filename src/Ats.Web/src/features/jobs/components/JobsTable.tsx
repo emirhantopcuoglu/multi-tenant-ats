@@ -51,6 +51,16 @@ export function JobsTable({ jobs, canManage, onAction }: JobsTableProps) {
               <Badge tone={jobStatusTone[job.status]} dot>
                 {t(`status.${job.status}`)}
               </Badge>
+              {job.status === 'Published' && job.expiresAtUtc && (
+                <p className="mt-1 whitespace-nowrap text-xs text-text-muted">
+                  {t('jobs.expiresOn', { date: dateFormatter.format(new Date(job.expiresAtUtc)) })}
+                </p>
+              )}
+              {job.status === 'Closed' && job.closeReason && (
+                <p className="mt-1 whitespace-nowrap text-xs text-text-muted">
+                  {t(`jobs.closeReason.${job.closeReason}`)}
+                </p>
+              )}
             </TD>
             <TD className="whitespace-nowrap text-text-muted">
               {dateFormatter.format(new Date(job.createdAtUtc))}

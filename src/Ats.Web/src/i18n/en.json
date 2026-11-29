@@ -47,7 +47,8 @@
       "edit": "Edit",
       "publish": "Publish",
       "close": "Close",
-      "archive": "Archive"
+      "archive": "Archive",
+      "republish": "Publish again"
     },
     "empty": {
       "title": "No jobs yet",
@@ -58,7 +59,22 @@
       "published": "Job published.",
       "closed": "Job closed.",
       "archived": "Job archived.",
-      "error": "Action failed. Please try again."
+      "error": "Action failed. Please try again.",
+      "republished": "Job published again."
+    },
+    "expiresOn": "Open until {{date}}",
+    "closeReason": {
+      "Filled": "Position filled",
+      "Cancelled": "Hiring cancelled",
+      "Expired": "Expired"
+    },
+    "closeDialog": {
+      "title": "Close this job?",
+      "description": "The posting comes off your careers page and takes no new applications. The applications you already have stay on the board.",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "Choose a reason",
+      "reasonRequired": "Choose a reason.",
+      "confirm": "Close job"
     }
   },
   "applications": {

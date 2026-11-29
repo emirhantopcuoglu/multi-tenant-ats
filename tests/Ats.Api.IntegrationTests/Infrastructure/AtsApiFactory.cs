@@ -176,7 +176,10 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         ["CandidateEmailChange:ConfirmBaseUrl"] = $"{SpaOrigin}/candidate/confirm-email",
         ["CandidatePasswordReset:ResetBaseUrl"] = $"{SpaOrigin}/candidate/reset-password",
         ["CandidateEmailVerification:ConfirmBaseUrl"] = $"{SpaOrigin}/candidate/verify-email",
-        ["InterviewRoom:BaseUrl"] = $"{SpaOrigin}/interview-room"
+        ["InterviewRoom:BaseUrl"] = $"{SpaOrigin}/interview-room",
+        // The authorization sweeps send one request per endpoint as the same user; no test here is
+        // about the per-user budget.
+        ["RateLimiting:PerUserPermitLimit"] = "1000"
     };
 
     // Startup seeds roles, so migrate first.
