@@ -29,7 +29,7 @@
     <PackageReference Include="Minio" Version="7.0.0" />
     <PackageReference Include="Polly.Core" Version="8.9.1" />
     <PackageReference Include="prometheus-net" Version="8.2.1" />
-    <PackageReference Include="StackExchange.Redis" Version="2.13.23" />
+    <PackageReference Include="StackExchange.Redis" Version="3.4.35" />
   </ItemGroup>
 
   <PropertyGroup>
