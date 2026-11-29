@@ -1,4 +1,5 @@
 using Ats.IntegrationTests.Shared;
+using Ats.Modules.Jobs.Application;
 using Ats.Modules.Jobs.Application.Jobs;
 using Ats.Modules.Jobs.Domain;
 using Ats.Modules.Jobs.Infrastructure;
@@ -52,6 +53,26 @@ public sealed class JobExpiryJobTests
         Assert.True(job.ExpiresAtUtc > DateTime.UtcNow.AddDays(Job.PublicationDays - 1));
     }
 
+    [Fact]
+    public async Task the_directory_should_list_jobs_closed_before_the_cutoff_in_every_tenant()
+    {
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var cutoffUtc = DateTime.UtcNow.AddMonths(-12);
+        var closedLongAgo = await SeedPublishedAsync(tenant, expiresInDays: 3);
+        var closedRecently = await SeedPublishedAsync(tenant, expiresInDays: 3);
+        var open = await SeedPublishedAsync(tenant, expiresInDays: 3);
+        await CloseAsync(tenant, closedLongAgo, closedAtUtc: cutoffUtc.AddDays(-1));
+        await CloseAsync(tenant, closedRecently, closedAtUtc: cutoffUtc.AddDays(1));
+
+        IReadOnlyList<Guid> ids;
+        await using (var db = NewDb(new FixedTenant(null)))
+            ids = await new JobDirectory(db).GetJobIdsClosedBeforeAsync(cutoffUtc);
+
+        Assert.Contains(closedLongAgo, ids);
+        Assert.DoesNotContain(closedRecently, ids);
+        Assert.DoesNotContain(open, ids);
+    }
+
     private async Task RunJobAsync()
     {
         await using var db = NewDb(new FixedTenant(null));
@@ -77,6 +98,20 @@ public sealed class JobExpiryJobTests
             .Where(j => j.Id == job.Id)
             .ExecuteUpdateAsync(set => set.SetProperty(j => j.ExpiresAtUtc, expiresAtUtc));
         return job.Id;
+    }
+
+    private async Task CloseAsync(FixedTenant tenant, Guid jobId, DateTime closedAtUtc)
+    {
+        await using (var db = NewDb(tenant))
+        {
+            (await db.Jobs.SingleAsync(j => j.Id == jobId)).Close(JobCloseReason.Filled);
+            await db.SaveChangesAsync();
+        }
+
+        await using var plainDb = NewDb(new FixedTenant(null));
+        await plainDb.Jobs.IgnoreQueryFilters()
+            .Where(j => j.Id == jobId)
+            .ExecuteUpdateAsync(set => set.SetProperty(j => j.ClosedAtUtc, closedAtUtc));
     }
 
     private async Task<Job> LoadAsync(Guid jobId)

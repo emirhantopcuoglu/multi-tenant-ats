@@ -16,7 +16,7 @@ export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
 export const EXPERIENCE_LEVELS = ['Junior', 'Mid', 'Senior', 'Lead'] as const;
 export type ExperienceLevel = (typeof EXPERIENCE_LEVELS)[number];
 
-export const APPLICATION_STATUSES = ['Active', 'Withdrawn', 'Rejected', 'Hired'] as const;
+export const APPLICATION_STATUSES = ['Active', 'Withdrawn', 'Rejected', 'Hired', 'Expired'] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
 /* Mirrors SupportedCurrencies (strings on the backend too). */

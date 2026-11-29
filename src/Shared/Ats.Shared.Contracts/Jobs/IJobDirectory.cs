@@ -14,6 +14,11 @@ public interface IJobDirectory
     Task<IReadOnlyDictionary<Guid, JobSummary>> GetSummariesAsync(
         IReadOnlyCollection<Guid> jobIds, CancellationToken cancellationToken = default);
 
+    // Spans tenants, for the retention job: the applications of these jobs that were never closed
+    // count from the job's closing.
+    Task<IReadOnlyList<Guid>> GetJobIdsClosedBeforeAsync(
+        DateTime cutoffUtc, CancellationToken cancellationToken = default);
+
     // For the CV parser, which has no ambient tenant; the tenant is passed explicitly.
     Task<JobRequirements?> GetJobRequirementsAsync(
         Guid tenantId, Guid jobId, CancellationToken cancellationToken = default);

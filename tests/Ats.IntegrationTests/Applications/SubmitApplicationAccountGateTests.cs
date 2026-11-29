@@ -155,6 +155,10 @@ internal sealed class StubPublishedJobDirectory : IJobDirectory
     public Task<JobRequirements?> GetJobRequirementsAsync(
         Guid tenantId, Guid jobId, CancellationToken cancellationToken = default) =>
         Task.FromResult<JobRequirements?>(null);
+
+    public Task<IReadOnlyList<Guid>> GetJobIdsClosedBeforeAsync(
+        DateTime cutoffUtc, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<Guid>>([]);
 }
 
 internal sealed class StubCandidateAccountReader : ICandidateAccountReader

@@ -112,6 +112,14 @@ public sealed class Application : ITenantScoped, IAuditable, ISoftDeletable
         ClosedAtUtc = DateTime.UtcNow;
     }
 
+    // Only the retention job closes an application this way, right before erasing it.
+    public void Expire()
+    {
+        EnsureActive("expired");
+        Status = ApplicationStatus.Expired;
+        ClosedAtUtc = DateTime.UtcNow;
+    }
+
     // True only on the first call. Allowed in any status: a closed application can still be opened.
     public bool MarkViewed()
     {
