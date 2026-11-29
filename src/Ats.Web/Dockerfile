@@ -1,7 +1,7 @@
 # Multi-stage: build the SPA with Node, then serve the static output with nginx. The final image
 # carries only the compiled assets + nginx — no Node, no source, no node_modules.
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 
 # Copy the lockfile first so `npm ci` is cached until dependencies actually change.
@@ -17,7 +17,7 @@ ARG VITE_API_BASE_URL
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 RUN npm run build
 
-FROM nginx:1.29-alpine AS runtime
+FROM nginx:1.31-alpine AS runtime
 # The image fills ${API_ORIGIN} in templates at start-up and writes the result to conf.d, replacing
 # the default site. The API URL is an origin, so it doubles as the CSP's connect-src.
 ARG VITE_API_BASE_URL

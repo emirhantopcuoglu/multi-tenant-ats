@@ -1,6 +1,7 @@
 using Ats.IntegrationTests.Shared;
 using Ats.Modules.Applications.Domain;
 using Ats.Modules.Applications.Infrastructure;
+using Ats.Shared.Contracts.Jobs;
 using Ats.Shared.Infrastructure;
 using Ats.Shared.Kernel;
 using Microsoft.AspNetCore.Http;
@@ -30,6 +31,7 @@ public sealed class ClosedApplicationRetentionJobTests
     private readonly InMemoryActivityLog _activityLog = new([]);
     private readonly RecordingCvParseResults _cvParseResults = new();
     private readonly RecordingFileStorage _storage = new();
+    private readonly ClosedJobs _closedJobs = new();
 
     public ClosedApplicationRetentionJobTests(PostgresContainerFixture fixture) => _fixture = fixture;
 
@@ -127,6 +129,33 @@ public sealed class ClosedApplicationRetentionJobTests
         Assert.DoesNotContain(seeded.ApplicationId, _interviews.Erased);
     }
 
+    // The company never rejected or hired them, so the job's closing is the only end they get.
+    [Fact]
+    public async Task should_erase_an_application_never_closed_once_its_job_has_been_closed_longer_than_the_period()
+    {
+        var seeded = await ApplyAsync(Guid.NewGuid());
+        _closedJobs.Close(seeded.JobId, DateTime.UtcNow.AddMonths(-(RetentionMonths + 1)));
+
+        await RunJobAsync();
+
+        var application = await LoadApplicationAsync(seeded.ApplicationId);
+        Assert.Null(application.CvFileKey);
+        Assert.Null(application.CoverLetter);
+        Assert.Equal(ApplicationStatus.Expired, application.Status);
+        Assert.Contains(seeded.ApplicationId, _interviews.Erased);
+    }
+
+    [Fact]
+    public async Task should_keep_an_application_never_closed_while_its_job_closed_recently()
+    {
+        var seeded = await ApplyAsync(Guid.NewGuid());
+        _closedJobs.Close(seeded.JobId, DateTime.UtcNow.AddMonths(-(RetentionMonths - 1)));
+
+        await RunJobAsync();
+
+        Assert.Equal(CoverLetter, (await LoadApplicationAsync(seeded.ApplicationId)).CoverLetter);
+    }
+
     // Zero would erase every closed application on the next run.
     [Fact]
     public async Task should_refuse_a_retention_period_shorter_than_a_month()
@@ -148,7 +177,7 @@ public sealed class ClosedApplicationRetentionJobTests
         var personalData = new ApplicationPersonalDataEraser(
             db, _activityLog, _cvParseResults, _storage, NullLogger<ApplicationPersonalDataEraser>.Instance);
         var job = new ClosedApplicationRetentionJob(
-            db, [_interviews], personalData,
+            db, _closedJobs, [_interviews], personalData,
             Options.Create(new RetentionOptions { ClosedApplicationMonths = retentionMonths }),
             NullLogger<ClosedApplicationRetentionJob>.Instance);
 
@@ -162,7 +191,7 @@ public sealed class ClosedApplicationRetentionJobTests
         var candidate = Candidate.Create(Email, FirstName, LastName, Phone);
         db.Candidates.Add(candidate);
         var application = await AddApplicationAsync(db, tenantId, candidate.Id);
-        return new Seeded(tenantId, candidate.Id, application.Id, application.CvFileKey!);
+        return new Seeded(tenantId, candidate.Id, application.Id, application.JobId, application.CvFileKey!);
     }
 
     private async Task ApplyAgainAsync(Seeded seeded)
@@ -227,7 +256,37 @@ public sealed class ClosedApplicationRetentionJobTests
         return new ApplicationsDbContext(options, tenant);
     }
 
-    private sealed record Seeded(Guid TenantId, Guid CandidateId, Guid ApplicationId, string CvFileKey);
+    private sealed record Seeded(Guid TenantId, Guid CandidateId, Guid ApplicationId, Guid JobId, string CvFileKey);
+
+    // Answers only the question the job asks; the cutoff comparison is the real directory's.
+    private sealed class ClosedJobs : IJobDirectory
+    {
+        private readonly Dictionary<Guid, DateTime> _closedAtUtc = [];
+
+        public void Close(Guid jobId, DateTime closedAtUtc) => _closedAtUtc[jobId] = closedAtUtc;
+
+        public Task<IReadOnlyList<Guid>> GetJobIdsClosedBeforeAsync(
+            DateTime cutoffUtc, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<Guid>>(
+                _closedAtUtc.Where(job => job.Value < cutoffUtc).Select(job => job.Key).ToList());
+
+        public Task<PublishedJob?> GetPublishedJobBySlugAsync(string slug, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<string?> GetJobTitleByIdAsync(Guid jobId, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<int> CountOpenJobsAsync(CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyDictionary<Guid, JobSummary>> GetSummariesAsync(
+            IReadOnlyCollection<Guid> jobIds, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<JobRequirements?> GetJobRequirementsAsync(
+            Guid tenantId, Guid jobId, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+    }
 
     private sealed class RecordingApplicationDataEraser : IApplicationDataEraser
     {

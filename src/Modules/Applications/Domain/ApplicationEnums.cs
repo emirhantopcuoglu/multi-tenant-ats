@@ -1,7 +1,8 @@
 namespace Ats.Modules.Applications.Domain;
 
-// Active is the only non-terminal state.
-public enum ApplicationStatus { Active, Withdrawn, Rejected, Hired }
+// Active is the only non-terminal state. Expired means the company never decided and the job has been
+// closed for the whole retention period.
+public enum ApplicationStatus { Active, Withdrawn, Rejected, Hired, Expired }
 
 // Lets code reason about stages without matching on their names.
 //   Interview - where an application goes when an interview is scheduled

@@ -129,6 +129,9 @@ namespace Ats.Modules.Applications.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("CandidateAccountId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -187,8 +190,9 @@ namespace Ats.Modules.Applications.Infrastructure.Migrations
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("SearchVector"), "GIN");
 
-                    b.HasIndex("TenantId", "Email")
-                        .IsUnique();
+                    b.HasIndex("CandidateAccountId", "TenantId")
+                        .IsUnique()
+                        .HasFilter("\"CandidateAccountId\" IS NOT NULL");
 
                     b.ToTable("Candidates", "applications");
                 });

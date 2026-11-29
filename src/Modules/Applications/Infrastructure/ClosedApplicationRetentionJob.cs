@@ -1,4 +1,5 @@
 using Ats.Modules.Applications.Domain;
+using Ats.Shared.Contracts.Jobs;
 using Ats.Shared.Infrastructure;
 using Ats.Shared.Kernel;
 using Microsoft.EntityFrameworkCore;
@@ -10,14 +11,15 @@ using ApplicationEntity = Ats.Modules.Applications.Domain.Application;
 
 namespace Ats.Modules.Applications.Infrastructure;
 
-// Erases the personal data on applications closed longer ago than the retention period. Scheduled by
-// Hangfire. Every application is created with a CV key and erasing clears it, so a row with a key still
-// holds data.
+// Erases the personal data on applications closed longer ago than the retention period, and on those the
+// company never closed once their job has been closed that long. Scheduled by Hangfire. Every application
+// is created with a CV key and erasing clears it, so a row with a key still holds data.
 public sealed class ClosedApplicationRetentionJob
 {
     private const int MinimumRetentionMonths = 1;
 
     private readonly ApplicationsDbContext _db;
+    private readonly IJobDirectory _jobs;
     private readonly IReadOnlyList<IApplicationDataEraser> _moduleErasers;
     private readonly ApplicationPersonalDataEraser _personalData;
     private readonly RetentionOptions _retention;
@@ -25,12 +27,14 @@ public sealed class ClosedApplicationRetentionJob
 
     public ClosedApplicationRetentionJob(
         ApplicationsDbContext db,
+        IJobDirectory jobs,
         IEnumerable<IApplicationDataEraser> moduleErasers,
         ApplicationPersonalDataEraser personalData,
         IOptions<RetentionOptions> retention,
         ILogger<ClosedApplicationRetentionJob> logger)
     {
         _db = db;
+        _jobs = jobs;
         _moduleErasers = moduleErasers.ToList();
         _personalData = personalData;
         _retention = retention.Value;
@@ -46,12 +50,14 @@ public sealed class ClosedApplicationRetentionJob
                 $"{RetentionOptions.SectionName}:{nameof(RetentionOptions.ClosedApplicationMonths)} must be at least {MinimumRetentionMonths}.");
 
         var cutoffUtc = DateTime.UtcNow.AddMonths(-_retention.ClosedApplicationMonths);
+        var closedJobIds = await _jobs.GetJobIdsClosedBeforeAsync(cutoffUtc, ct);
 
         // Read once, so an application that keeps failing can't hold up the rest.
         var dueIds = await _db.Applications
             .IgnoreQueryFilters()
-            .Where(a => a.ClosedAtUtc < cutoffUtc && a.CvFileKey != null)
-            .OrderBy(a => a.ClosedAtUtc)
+            .Where(a => a.CvFileKey != null
+                        && (a.ClosedAtUtc < cutoffUtc || (a.ClosedAtUtc == null && closedJobIds.Contains(a.JobId))))
+            .OrderBy(a => a.AppliedAtUtc)
             .Select(a => a.Id)
             .ToListAsync(ct);
 
@@ -90,6 +96,9 @@ public sealed class ClosedApplicationRetentionJob
             await eraser.EraseAsync([applicationId], ct);
 
         var application = await _db.Applications.IgnoreQueryFilters().SingleAsync(a => a.Id == applicationId, ct);
+        if (application.Status == ApplicationStatus.Active)
+            application.Expire();
+
         await _personalData.EraseAsync([application], await CandidatesToEraseAsync(application, ct), ct);
     }
 

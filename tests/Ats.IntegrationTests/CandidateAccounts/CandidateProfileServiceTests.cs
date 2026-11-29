@@ -312,6 +312,57 @@ public sealed class CandidateProfileServiceTests : IAsyncLifetime
         Assert.Contains(emailSender.Sent, mail => mail.ToEmail == "jane@example.com");
     }
 
+    // The companies' copies of the email are where status emails go.
+    [Fact]
+    public async Task ConfirmEmailChange_should_pass_the_new_email_to_every_module_that_keeps_a_copy()
+    {
+        var accountId = await SeedAccountAsync("Old!passw0rd");
+        var emailSender = new RecordingEmailSender();
+        var updater = new RecordingEmailUpdater();
+        var service = CreateService(emailSender, emailUpdaters: [updater]);
+        await service.RequestEmailChangeAsync(
+            accountId, new RequestCandidateEmailChangeCommand("new@example.com", "Old!passw0rd"));
+
+        await service.ConfirmEmailChangeAsync(ExtractToken(emailSender.Sent.Single().Body));
+
+        Assert.Equal((accountId, "new@example.com"), Assert.Single(updater.Updates));
+    }
+
+    // The change is saved and the link spent by then; an error would tell the candidate it failed.
+    [Fact]
+    public async Task ConfirmEmailChange_should_still_succeed_when_a_copy_cannot_be_updated()
+    {
+        var accountId = await SeedAccountAsync("Old!passw0rd");
+        var emailSender = new RecordingEmailSender();
+        var updater = new RecordingEmailUpdater();
+        var service = CreateService(emailSender, emailUpdaters: [new FailingEmailUpdater(), updater]);
+        await service.RequestEmailChangeAsync(
+            accountId, new RequestCandidateEmailChangeCommand("new@example.com", "Old!passw0rd"));
+
+        var result = await service.ConfirmEmailChangeAsync(ExtractToken(emailSender.Sent.Single().Body));
+
+        Assert.True(result.IsSuccess);
+        Assert.Single(updater.Updates);
+        Assert.Contains(emailSender.Sent, mail => mail.ToEmail == "jane@example.com");
+    }
+
+    private sealed class RecordingEmailUpdater : ICandidateEmailUpdater
+    {
+        public List<(Guid AccountId, string NewEmail)> Updates { get; } = [];
+
+        public Task UpdateEmailAsync(Guid candidateAccountId, string newEmail, CancellationToken cancellationToken = default)
+        {
+            Updates.Add((candidateAccountId, newEmail));
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FailingEmailUpdater : ICandidateEmailUpdater
+    {
+        public Task UpdateEmailAsync(Guid candidateAccountId, string newEmail, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("Applications database is down.");
+    }
+
     // A conflict must be retried, not reported as "address already registered".
     [Fact]
     public async Task ConfirmEmailChange_should_retry_a_concurrent_edit_instead_of_reporting_a_taken_address()
@@ -484,7 +535,7 @@ public sealed class CandidateProfileServiceTests : IAsyncLifetime
 
     private CandidateProfileService CreateService(
         RecordingEmailSender? emailSender = null, RecordingFileStorage? fileStorage = null,
-        CandidateAccountsDbContext? db = null)
+        CandidateAccountsDbContext? db = null, IEnumerable<ICandidateEmailUpdater>? emailUpdaters = null)
     {
         // One DbContext shared with the session issuer, matching how DI scopes them in the app: the
         // password change rotates the stamp and re-issues a session, and both writes belong together.
@@ -498,6 +549,7 @@ public sealed class CandidateProfileServiceTests : IAsyncLifetime
             new JsonEmailTextProvider(),
             fileStorage ?? new RecordingFileStorage(),
             Options.Create(new CandidateEmailChangeOptions()),
+            emailUpdaters ?? [],
             NullLogger<CandidateProfileService>.Instance);
     }
 

@@ -2,11 +2,15 @@ using Ats.Shared.Kernel;
 
 namespace Ats.Modules.Applications.Domain;
 
-// Someone who applied to a job in this tenant. One per (TenantId, Email).
+// Someone who applied to a job in this tenant. One per (TenantId, CandidateAccountId). The email and
+// name are a copy of the account's, kept for the company's views and the status emails.
 public sealed class Candidate : ITenantScoped, IAuditable, ISoftDeletable
 {
     public Guid Id { get; private set; }
     public Guid TenantId { get; private set; }
+
+    // Null on rows from before accounts were linked, and after erasure.
+    public Guid? CandidateAccountId { get; private set; }
     public string Email { get; private set; } = null!;
     public string FirstName { get; private set; } = null!;
     public string LastName { get; private set; } = null!;
@@ -23,9 +27,12 @@ public sealed class Candidate : ITenantScoped, IAuditable, ISoftDeletable
 
     private Candidate() { }
 
-    private Candidate(Guid id, string email, string firstName, string lastName, string? phone, string? linkedInUrl)
+    private Candidate(
+        Guid id, Guid? candidateAccountId, string email, string firstName, string lastName,
+        string? phone, string? linkedInUrl)
     {
         Id = id;
+        CandidateAccountId = candidateAccountId;
         Email = email;
         FirstName = firstName;
         LastName = lastName;
@@ -34,7 +41,8 @@ public sealed class Candidate : ITenantScoped, IAuditable, ISoftDeletable
     }
 
     public static Candidate Create(
-        string email, string firstName, string lastName, string? phone = null, string? linkedInUrl = null)
+        string email, string firstName, string lastName, string? phone = null, string? linkedInUrl = null,
+        Guid? candidateAccountId = null)
     {
         if (string.IsNullOrWhiteSpace(email))
             throw new ArgumentException("Email is required.", nameof(email));
@@ -44,9 +52,25 @@ public sealed class Candidate : ITenantScoped, IAuditable, ISoftDeletable
             throw new ArgumentException("Last name is required.", nameof(lastName));
 
         return new Candidate(
-            Guid.NewGuid(), NormalizeEmail(email), firstName.Trim(), lastName.Trim(),
+            Guid.NewGuid(), candidateAccountId, NormalizeEmail(email), firstName.Trim(), lastName.Trim(),
             string.IsNullOrWhiteSpace(phone) ? null : phone.Trim(),
             string.IsNullOrWhiteSpace(linkedInUrl) ? null : linkedInUrl.Trim());
+    }
+
+    // The account's email and name win: they may have changed since the last application.
+    public void RefreshFromAccount(string email, string firstName, string lastName)
+    {
+        ChangeEmail(email);
+        FirstName = firstName.Trim();
+        LastName = lastName.Trim();
+    }
+
+    public void ChangeEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            throw new ArgumentException("Email is required.", nameof(email));
+
+        Email = NormalizeEmail(email);
     }
 
     // A blank field means "nothing new", not "clear it": the form fields are optional, and wiping a
@@ -63,10 +87,11 @@ public sealed class Candidate : ITenantScoped, IAuditable, ISoftDeletable
     public const string AnonymizedFirstName = "Deleted";
     public const string AnonymizedLastName = "candidate";
 
-    // The row stays because applications point to it. The placeholder email keeps it out of the way
-    // if the same person applies again with a new account.
+    // The row stays because applications point to it. Unlinking the account means a later application
+    // from the same person starts a new row instead of putting a name back on the erased one.
     public void Erase()
     {
+        CandidateAccountId = null;
         Email = AnonymizedEmail.For(Id);
         FirstName = AnonymizedFirstName;
         LastName = AnonymizedLastName;

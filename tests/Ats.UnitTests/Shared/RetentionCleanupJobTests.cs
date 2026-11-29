@@ -23,6 +23,7 @@ public class RetentionCleanupJobTests
         Assert.Equal(cutoffs, Assert.Single(second.Received));
         Assert.InRange(cutoffs.AuditLogBeforeUtc, before.AddMonths(-Defaults.AuditLogMonths), after.AddMonths(-Defaults.AuditLogMonths));
         Assert.InRange(cutoffs.ReadNotificationBeforeUtc, before.AddDays(-Defaults.ReadNotificationDays), after.AddDays(-Defaults.ReadNotificationDays));
+        Assert.InRange(cutoffs.UnreadNotificationBeforeUtc, before.AddDays(-Defaults.UnreadNotificationDays), after.AddDays(-Defaults.UnreadNotificationDays));
         Assert.InRange(cutoffs.ExpiredTokenBeforeUtc, before.AddDays(-Defaults.ExpiredTokenDays), after.AddDays(-Defaults.ExpiredTokenDays));
     }
 
@@ -39,17 +40,19 @@ public class RetentionCleanupJobTests
 
     // Zero would delete the whole audit history; a negative token period would end live sessions.
     [Theory]
-    [InlineData(0, 90, 30)]
-    [InlineData(24, 0, 30)]
-    [InlineData(24, 90, 0)]
+    [InlineData(0, 90, 365, 30)]
+    [InlineData(24, 0, 365, 30)]
+    [InlineData(24, 90, 0, 30)]
+    [InlineData(24, 90, 365, 0)]
     public async Task Should_refuse_a_period_under_one_before_deleting_anything(
-        int auditLogMonths, int readNotificationDays, int expiredTokenDays)
+        int auditLogMonths, int readNotificationDays, int unreadNotificationDays, int expiredTokenDays)
     {
         var cleaner = new RecordingCleaner();
         var retention = new RetentionOptions
         {
             AuditLogMonths = auditLogMonths,
             ReadNotificationDays = readNotificationDays,
+            UnreadNotificationDays = unreadNotificationDays,
             ExpiredTokenDays = expiredTokenDays
         };
 

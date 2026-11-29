@@ -33,6 +33,7 @@ public static class BackgroundJobsExtensions
 
         builder.Services.AddScoped<ExpiredInvitationCleanupJob>();
         builder.Services.AddScoped<InterviewReminderJob>();
+        builder.Services.AddScoped<JobExpiryJob>();
 
         // Every module that stores files registers its owner here, or the cleanup deletes its files.
         builder.Services.AddScoped<IStoredFileOwner, ApplicationCvFileOwner>();
@@ -95,6 +96,12 @@ public static class BackgroundJobsExtensions
             "interview-reminders",
             job => job.SendDueRemindersAsync(CancellationToken.None),
             hangfireOptions.InterviewReminderCron,
+            new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+
+        RecurringJob.AddOrUpdate<JobExpiryJob>(
+            "job-expiry",
+            job => job.ExpireDueJobsAsync(CancellationToken.None),
+            hangfireOptions.JobExpiryCron,
             new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
 
         RecurringJob.AddOrUpdate<OrphanFileCleanupJob>(

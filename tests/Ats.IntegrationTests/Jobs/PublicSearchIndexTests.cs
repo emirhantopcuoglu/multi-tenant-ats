@@ -22,6 +22,8 @@ public sealed class PublicSearchIndexTests
     [Theory]
     [InlineData("""lower(j."Title") LIKE""", "jobs", """USING gin (lower(("Title")::text) gin_trgm_ops)""")]
     [InlineData("""lower(t."Name") LIKE""", "tenants", """USING gin (lower(("Name")::text) gin_trgm_ops)""")]
+    [InlineData("""lower(j."City") LIKE""", "jobs", """USING gin (lower(("City")::text) gin_trgm_ops)""")]
+    [InlineData("""lower(j."Country") LIKE""", "jobs", """USING gin (lower(("Country")::text) gin_trgm_ops)""")]
     public async Task the_feed_search_should_filter_on_an_indexed_expression(
         string filter, string schema, string indexDefinition)
     {
@@ -44,7 +46,7 @@ public sealed class PublicSearchIndexTests
         await using var tenantsDb = new TenantsDbContext(tenantsOptions, tenant);
 
         await new ListPublicJobFeedHandler(jobsDb, new TenantDirectory(tenantsDb))
-            .Handle(new ListPublicJobFeedQuery(Search: "engineer"), CancellationToken.None);
+            .Handle(new ListPublicJobFeedQuery(Search: "engineer", Location: "izmir"), CancellationToken.None);
     }
 
     private async Task<List<string>> IndexDefinitionsAsync(string schema)

@@ -20,15 +20,37 @@ public class ApplicationErasureTests
     public void Erasing_a_candidate_should_leave_no_contact_details()
     {
         var candidate = Candidate.Create(
-            "mira@example.test", "Mira", "Tolun", "+905321234567", "https://www.linkedin.com/in/mira-tolun");
+            "mira@example.test", "Mira", "Tolun", "+905321234567", "https://www.linkedin.com/in/mira-tolun",
+            candidateAccountId: Guid.NewGuid());
 
         candidate.Erase();
 
+        Assert.Null(candidate.CandidateAccountId);
         Assert.Equal(AnonymizedEmail.For(candidate.Id), candidate.Email);
         Assert.Equal(Candidate.AnonymizedFirstName, candidate.FirstName);
         Assert.Equal(Candidate.AnonymizedLastName, candidate.LastName);
         Assert.Null(candidate.Phone);
         Assert.Null(candidate.LinkedInUrl);
+    }
+
+    [Fact]
+    public void Expiring_should_close_an_active_application_so_it_can_be_erased()
+    {
+        var application = Application.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), CvFileKey);
+
+        application.Expire();
+        application.ErasePersonalData();
+
+        Assert.Equal(ApplicationStatus.Expired, application.Status);
+        Assert.NotNull(application.ClosedAtUtc);
+    }
+
+    [Fact]
+    public void Expiring_should_refuse_an_application_that_is_already_closed()
+    {
+        var application = CreateWithdrawn();
+
+        Assert.Throws<InvalidOperationException>(() => application.Expire());
     }
 
     [Fact]

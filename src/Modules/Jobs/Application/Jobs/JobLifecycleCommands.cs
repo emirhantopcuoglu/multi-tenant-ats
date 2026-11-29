@@ -42,11 +42,20 @@ public sealed class PublishJobHandler : ICommandHandler<PublishJobCommand, bool>
     }
 }
 
-public sealed record CloseJobCommand(Guid JobId) : ICommand<bool>;
+// Nullable so a request without a reason fails validation instead of binding to the first value.
+public sealed record CloseJobCommand(Guid JobId, JobCloseReason? Reason) : ICommand<bool>;
 
 public sealed class CloseJobValidator : AbstractValidator<CloseJobCommand>
 {
-    public CloseJobValidator() => RuleFor(x => x.JobId).NotEmpty();
+    public CloseJobValidator()
+    {
+        RuleFor(x => x.JobId).NotEmpty();
+        RuleFor(x => x.Reason)
+            .NotNull()
+            .IsInEnum()
+            .NotEqual(JobCloseReason.Expired)
+            .WithMessage("Reason must be Filled or Cancelled.");
+    }
 }
 
 public sealed class CloseJobHandler : ICommandHandler<CloseJobCommand, bool>
@@ -60,7 +69,36 @@ public sealed class CloseJobHandler : ICommandHandler<CloseJobCommand, bool>
         if (job is null)
             return Result.Failure<bool>(JobErrors.NotFound);
 
-        try { job.Close(); }
+        try { job.Close(command.Reason!.Value); }
+        catch (InvalidOperationException ex)
+        {
+            return Result.Failure<bool>(JobErrors.InvalidOperation(ex.Message));
+        }
+
+        await _db.SaveChangesAsync(ct);
+        return Result.Success(true);
+    }
+}
+
+public sealed record RepublishJobCommand(Guid JobId) : ICommand<bool>;
+
+public sealed class RepublishJobValidator : AbstractValidator<RepublishJobCommand>
+{
+    public RepublishJobValidator() => RuleFor(x => x.JobId).NotEmpty();
+}
+
+public sealed class RepublishJobHandler : ICommandHandler<RepublishJobCommand, bool>
+{
+    private readonly IJobsDbContext _db;
+    public RepublishJobHandler(IJobsDbContext db) => _db = db;
+
+    public async Task<Result<bool>> Handle(RepublishJobCommand command, CancellationToken ct)
+    {
+        var job = await _db.Jobs.FirstOrDefaultAsync(j => j.Id == command.JobId, ct);
+        if (job is null)
+            return Result.Failure<bool>(JobErrors.NotFound);
+
+        try { job.Republish(); }
         catch (InvalidOperationException ex)
         {
             return Result.Failure<bool>(JobErrors.InvalidOperation(ex.Message));

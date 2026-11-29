@@ -47,7 +47,8 @@
       "edit": "Düzenle",
       "publish": "Yayınla",
       "close": "Kapat",
-      "archive": "Arşivle"
+      "archive": "Arşivle",
+      "republish": "Yeniden yayınla"
     },
     "empty": {
       "title": "Henüz ilan yok",
@@ -58,7 +59,22 @@
       "published": "İlan yayınlandı.",
       "closed": "İlan kapatıldı.",
       "archived": "İlan arşivlendi.",
-      "error": "İşlem başarısız. Lütfen tekrar dene."
+      "error": "İşlem başarısız. Lütfen tekrar dene.",
+      "republished": "İlan yeniden yayınlandı."
+    },
+    "expiresOn": "{{date}} tarihine kadar açık",
+    "closeReason": {
+      "Filled": "Pozisyon dolduruldu",
+      "Cancelled": "Alım iptal edildi",
+      "Expired": "Süresi doldu"
+    },
+    "closeDialog": {
+      "title": "İlan kapatılsın mı?",
+      "description": "İlan kariyer sayfandan kalkar ve yeni başvuru almaz. Elindeki başvurular panoda kalır.",
+      "reasonLabel": "Sebep",
+      "reasonPlaceholder": "Bir sebep seç",
+      "reasonRequired": "Bir sebep seç.",
+      "confirm": "İlanı kapat"
     }
   },
   "applications": {
@@ -986,6 +1002,7 @@
     "Hired": "İşe alındı",
     "Rejected": "Reddedildi",
     "Withdrawn": "Geri çekildi",
+    "Expired": "Süresi doldu",
     "Scheduled": "Planlandı",
     "Completed": "Tamamlandı",
     "Cancelled": "İptal edildi",

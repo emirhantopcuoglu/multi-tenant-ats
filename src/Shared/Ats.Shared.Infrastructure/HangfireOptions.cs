@@ -11,6 +11,9 @@ public sealed class HangfireOptions
     // (due ten minutes before) from arriving after the interview starts.
     public string InterviewReminderCron { get; init; } = "*/5 * * * *";
 
+    // An expired job stays open until this runs, so hourly keeps that to under an hour.
+    public string JobExpiryCron { get; init; } = "5 * * * *";
+
     public string OrphanFileCleanupCron { get; init; } = "0 3 * * *";
 
     public string CandidateAccountDeletionCron { get; init; } = "0 2 * * *";

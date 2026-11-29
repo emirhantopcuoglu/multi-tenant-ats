@@ -1,7 +1,7 @@
 import { apiClient, API_V1 } from '@/lib/apiClient';
 import type { PagedResult } from '@/types/pagination';
 import type { Job, JobDetail, JobWriteRequest } from '@/types/job';
-import type { JobStatus } from '@/types/enums';
+import type { JobStatus, ManualJobCloseReason } from '@/types/enums';
 
 
 const JOBS_BASE = `${API_V1}/jobs`;
@@ -46,8 +46,12 @@ export async function publishJob(id: string): Promise<void> {
   await apiClient.post(`${JOBS_BASE}/${id}/publish`);
 }
 
-export async function closeJob(id: string): Promise<void> {
-  await apiClient.post(`${JOBS_BASE}/${id}/close`);
+export async function closeJob(id: string, reason: ManualJobCloseReason): Promise<void> {
+  await apiClient.post(`${JOBS_BASE}/${id}/close`, { reason });
+}
+
+export async function republishJob(id: string): Promise<void> {
+  await apiClient.post(`${JOBS_BASE}/${id}/republish`);
 }
 
 export async function archiveJob(id: string): Promise<void> {

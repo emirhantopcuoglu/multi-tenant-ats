@@ -51,6 +51,28 @@ public sealed class EmailConfirmationTests
         Assert.NotNull(TokenFrom(sent.Body));
     }
 
+    // A founder without the role can't do anything, and their email can't register again.
+    [Fact]
+    public async Task a_failed_role_assignment_should_leave_no_workspace_or_user_behind()
+    {
+        await using var provider = BuildProvider();
+        await EnsureAdminRoleAsync(provider);
+        var email = NewEmail();
+        var slug = NewSlug();
+
+        Result result;
+        using (var scope = provider.CreateScope())
+        {
+            result = await CreateAuthService(scope, userManager: new RoleRefusingUserManager(scope.ServiceProvider))
+                .RegisterAsync("Acme", slug, email, Password, "Ada", "Founder", SupportedLanguages.Default);
+        }
+
+        Assert.True(result.IsFailure);
+        await using var db = NewDb();
+        Assert.False(await db.Tenants.AnyAsync(t => t.Slug == slug));
+        Assert.False(await db.Users.AnyAsync(u => u.Email == email));
+    }
+
     [Fact]
     public async Task login_should_be_refused_until_the_address_is_confirmed()
     {
@@ -386,9 +408,10 @@ public sealed class EmailConfirmationTests
         return tenant.Id;
     }
 
-    private static AuthService CreateAuthService(IServiceScope scope, IEmailSender? mail = null) =>
+    private static AuthService CreateAuthService(
+        IServiceScope scope, IEmailSender? mail = null, UserManager<ApplicationUser>? userManager = null) =>
         new(
-            scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
+            userManager ?? scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
             scope.ServiceProvider.GetRequiredService<TenantsDbContext>(),
             new StubTokenService(),
             Options.Create(new JwtOptions { RefreshTokenDays = 7 }),
@@ -424,6 +447,27 @@ public sealed class EmailConfirmationTests
     private TenantsDbContext NewDb() =>
         new(PostgresContainerFixture.BuildTenantsOptions(_fixture.ConnectionString, new FixedTenant(null)),
             new FixedTenant(null));
+
+    // Saves through the scope's store, so it shares the DbContext and the transaction with AuthService.
+    private sealed class RoleRefusingUserManager : UserManager<ApplicationUser>
+    {
+        public RoleRefusingUserManager(IServiceProvider services)
+            : base(
+                services.GetRequiredService<IUserStore<ApplicationUser>>(),
+                services.GetRequiredService<IOptions<IdentityOptions>>(),
+                services.GetRequiredService<IPasswordHasher<ApplicationUser>>(),
+                services.GetServices<IUserValidator<ApplicationUser>>(),
+                services.GetServices<IPasswordValidator<ApplicationUser>>(),
+                services.GetRequiredService<ILookupNormalizer>(),
+                services.GetRequiredService<IdentityErrorDescriber>(),
+                services,
+                NullLogger<UserManager<ApplicationUser>>.Instance)
+        {
+        }
+
+        public override Task<IdentityResult> AddToRoleAsync(ApplicationUser user, string role) =>
+            Task.FromResult(IdentityResult.Failed(new IdentityError { Code = "RoleStoreDown", Description = "Role store is down." }));
+    }
 
     private sealed class StubTokenService : ITokenService
     {

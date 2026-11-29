@@ -19,6 +19,29 @@ public sealed class DocxTextExtractor : IDocxTextExtractor
     private const int MinReadableHalfPoints = 4;
     // #F2F2F2 and lighter, as for PDFs.
     private const int NearWhiteChannel = 0xF2;
+    // Colours this close look the same to a reader, as for PDFs (5%).
+    private const int IndistinguishableChannelDifference = 0x0D;
+
+    // Word's highlight colours, which it stores by name.
+    private static readonly Dictionary<string, int> HighlightColors = new()
+    {
+        ["black"] = 0x000000,
+        ["blue"] = 0x0000FF,
+        ["cyan"] = 0x00FFFF,
+        ["green"] = 0x00FF00,
+        ["magenta"] = 0xFF00FF,
+        ["red"] = 0xFF0000,
+        ["yellow"] = 0xFFFF00,
+        ["white"] = 0xFFFFFF,
+        ["darkBlue"] = 0x000080,
+        ["darkCyan"] = 0x008080,
+        ["darkGreen"] = 0x008000,
+        ["darkMagenta"] = 0x800080,
+        ["darkRed"] = 0x800000,
+        ["darkYellow"] = 0x808000,
+        ["darkGray"] = 0x808080,
+        ["lightGray"] = 0xC0C0C0
+    };
 
     private static readonly XNamespace W =
         "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -97,7 +120,40 @@ public sealed class DocxTextExtractor : IDocxTextExtractor
 
         return IsSwitchedOn(properties.Element(W + "vanish"))
             || HalfPoints(properties.Element(W + "sz")) < MinReadableHalfPoints
-            || (IsNearWhite(ValueOf(properties.Element(W + "color"))) && !hasFloatingContent && !IsShaded(run));
+            || (IsNearWhite(ValueOf(properties.Element(W + "color"))) && !hasFloatingContent && !IsShaded(run))
+            || MatchesItsBackground(run, properties);
+    }
+
+    // Text in the colour of the shading or highlight right behind it, such as blue text in a blue cell.
+    private static bool MatchesItsBackground(XElement run, XElement properties) =>
+        Rgb(ValueOf(properties.Element(W + "color"))) is { } color
+        && NearestBackground(run) is { } background
+        && Math.Abs((color >> 16) - (background >> 16)) <= IndistinguishableChannelDifference
+        && Math.Abs(((color >> 8) & 0xFF) - ((background >> 8) & 0xFF)) <= IndistinguishableChannelDifference
+        && Math.Abs((color & 0xFF) - (background & 0xFF)) <= IndistinguishableChannelDifference;
+
+    // The first highlight or shading going out from the run. A patterned shading mixes two colours, so the
+    // search stops there without an answer.
+    private static int? NearestBackground(XElement run)
+    {
+        foreach (var properties in PropertiesOutwardFrom(run))
+        {
+            var highlight = ValueOf(properties.Element(W + "highlight"));
+            if (highlight is not null && HighlightColors.TryGetValue(highlight, out var highlightColor))
+                return highlightColor;
+
+            if (properties.Element(W + "shd") is not { } shading)
+                continue;
+
+            var pattern = ValueOf(shading);
+            if (pattern is not (null or "clear"))
+                return pattern == "solid" ? Rgb((string?)shading.Attribute(W + "color")) : null;
+
+            if (Rgb((string?)shading.Attribute(W + "fill")) is { } fill)
+                return fill;
+        }
+
+        return null;
     }
 
     // Word places floating shapes, text boxes and the page colour itself, so any text could sit on one.
@@ -108,10 +164,13 @@ public sealed class DocxTextExtractor : IDocxTextExtractor
 
     // Shading or a highlight on the run, or shading on the paragraph, cell or table around it.
     private static bool IsShaded(XElement run) =>
-        run.AncestorsAndSelf()
-            .SelectMany(element => PropertyElements.Select(element.Element).OfType<XElement>())
+        PropertiesOutwardFrom(run)
             .Any(properties => IsBackground(properties.Element(W + "shd"))
                 || ValueOf(properties.Element(W + "highlight")) is not (null or "none" or "white"));
+
+    // The run's properties, then the paragraph's, the cell's and the table's.
+    private static IEnumerable<XElement> PropertiesOutwardFrom(XElement run) =>
+        run.AncestorsAndSelf().SelectMany(element => PropertyElements.Select(element.Element).OfType<XElement>());
 
     // Word's shading button writes a fill colour; a pattern counts as well.
     private static bool IsBackground(XElement? shading) =>
@@ -128,11 +187,16 @@ public sealed class DocxTextExtractor : IDocxTextExtractor
             : int.MaxValue;
 
     private static bool IsNearWhite(string? hex) =>
-        hex is { Length: 6 }
-        && int.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb)
+        Rgb(hex) is { } rgb
         && (rgb >> 16) >= NearWhiteChannel
         && ((rgb >> 8) & 0xFF) >= NearWhiteChannel
         && (rgb & 0xFF) >= NearWhiteChannel;
+
+    // Null for "auto", which Word turns black or white against the background.
+    private static int? Rgb(string? hex) =>
+        hex is { Length: 6 } && int.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb)
+            ? rgb
+            : null;
 
     private static string? ValueOf(XElement? element) => (string?)element?.Attribute(W + "val");
 }

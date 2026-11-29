@@ -219,6 +219,7 @@ public sealed class CandidateProfileCvTests : IAsyncLifetime
             new JsonEmailTextProvider(),
             fileStorage ?? new RecordingFileStorage(),
             Options.Create(new CandidateEmailChangeOptions()),
+            [],
             NullLogger<CandidateProfileService>.Instance);
     }
 

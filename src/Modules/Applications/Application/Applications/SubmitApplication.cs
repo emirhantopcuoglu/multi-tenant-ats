@@ -122,14 +122,14 @@ public sealed class SubmitApplicationHandler : ICommandHandler<SubmitApplication
         if (job is null)
             return Result.Failure<Guid>(ApplicationErrors.JobNotAvailable);
 
+        // By account, not email: an address can move to another account after an email change.
         // Phone and LinkedIn come from the form; they aren't stored on the global account.
-        var email = Candidate.NormalizeEmail(account.Email);
-        var candidate = await _db.Candidates.FirstOrDefaultAsync(c => c.Email == email, ct);
+        var candidate = await _db.Candidates.FirstOrDefaultAsync(c => c.CandidateAccountId == account.Id, ct);
         if (candidate is null)
         {
             candidate = Candidate.Create(
                 account.Email, account.FirstName, account.LastName,
-                command.Phone, command.LinkedInUrl);
+                command.Phone, command.LinkedInUrl, account.Id);
             _db.Candidates.Add(candidate);
         }
         else
@@ -140,6 +140,7 @@ public sealed class SubmitApplicationHandler : ICommandHandler<SubmitApplication
                 return Result.Failure<Guid>(ApplicationErrors.DuplicateApplication);
 
             // After the duplicate check, so a refused application changes nothing.
+            candidate.RefreshFromAccount(account.Email, account.FirstName, account.LastName);
             candidate.UpdateContactDetails(command.Phone, command.LinkedInUrl);
         }
 
@@ -187,7 +188,7 @@ public sealed class SubmitApplicationHandler : ICommandHandler<SubmitApplication
             await TryDeleteAsync(cvKey);
 
             // Ask the database the same question as the pre-check instead of decoding a driver error. Any
-            // other failure (e.g. the candidate's own email index) is real and propagates.
+            // other failure (e.g. the candidate's own account index) is real and propagates.
             if (exception is DbUpdateException
                 && await HasActiveApplicationAsync(job.Id, candidate.Id, ct))
             {

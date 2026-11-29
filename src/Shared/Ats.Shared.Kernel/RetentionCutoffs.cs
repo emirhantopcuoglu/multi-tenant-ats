@@ -4,4 +4,5 @@ namespace Ats.Shared.Kernel;
 public sealed record RetentionCutoffs(
     DateTime AuditLogBeforeUtc,
     DateTime ReadNotificationBeforeUtc,
+    DateTime UnreadNotificationBeforeUtc,
     DateTime ExpiredTokenBeforeUtc);

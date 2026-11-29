@@ -285,6 +285,7 @@ public sealed class CandidateAccountDeletionJobTests : IAsyncLifetime
             new JsonEmailTextProvider(),
             new RecordingFileStorage(),
             Options.Create(new CandidateEmailChangeOptions()),
+            [],
             NullLogger<CandidateProfileService>.Instance);
     }
 

@@ -72,11 +72,12 @@ public sealed class ListPublicJobFeedHandler
 
         if (!string.IsNullOrWhiteSpace(query.Location))
         {
-            // Substring match on free-text city/country.
+            // Substring match on free-text city/country. Written as the indexed expressions; a null country
+            // simply doesn't match.
             var location = query.Location.Trim().ToLower();
             jobs = jobs.Where(j =>
                 j.City.ToLower().Contains(location) ||
-                (j.Country != null && j.Country.ToLower().Contains(location)));
+                j.Country!.ToLower().Contains(location));
         }
 
         var totalCount = await jobs.CountAsync(ct);
