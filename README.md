@@ -76,6 +76,27 @@ docker compose --profile app up -d --build
 This runs the migrations, then the API on http://localhost:5236 and the web app on
 http://localhost:8080.
 
+### Demo data
+
+With the Docker stack up and an empty database, this fills it through the API with a fictional company,
+four jobs and four candidates at different stages (it needs only Python 3, and takes a few minutes because
+the sign-up endpoints are rate limited):
+
+```bash
+python tools/demo-seed/seed.py
+```
+
+| Who | Sign in at | Email | Password |
+|---|---|---|---|
+| Company admin (Kuzey Yazılım) | /login | selin.kaya@kuzey.example.test | Kuzey!Demo2026 |
+| Candidate with a profile, a CV, an interview | /candidate/login | deniz.aksoy@example.test | Deniz!Demo2026 |
+| Rejected candidate | /candidate/login | ece.tan@example.test | Ece!Demo2026 |
+| Hired candidate | /candidate/login | mert.yildiz@example.test | Mert!Demo2026 |
+| Candidate who withdrew one application | /candidate/login | zeynep.arslan@example.test | Zeynep!Demo2026 |
+
+The CVs are analysed only when `LLM_API_KEY` is set for the API. `DEMO_API_URL`, `DEMO_WEB_URL` and
+`DEMO_MAILHOG_URL` point the script at another setup.
+
 ## Tests
 
 ```bash
