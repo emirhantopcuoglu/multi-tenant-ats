@@ -166,7 +166,7 @@ public sealed class CandidateEmailVerificationServiceTests
             CandidateServiceFactory.Lockout(),
             NullLogger<CandidateAuthService>.Instance);
 
-        var result = await authService.RegisterAsync(email, "correct horse battery", "Test", "Candidate", SupportedLanguages.Default);
+        var result = await authService.RegisterAsync(email, "correct horse battery", "Test", "Candidate", SupportedLanguages.Default, acceptedConsent: true);
         Assert.True(result.IsSuccess);
 
         return await db.CandidateAccounts

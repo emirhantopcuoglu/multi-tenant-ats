@@ -33,8 +33,12 @@ public sealed class CandidateAuthService : ICandidateAuthService
     }
 
     public async Task<Result<CandidateAuthResult>> RegisterAsync(
-        string email, string password, string firstName, string lastName, string preferredLanguage)
+        string email, string password, string firstName, string lastName, string preferredLanguage,
+        bool acceptedConsent)
     {
+        if (!acceptedConsent)
+            return Result.Failure<CandidateAuthResult>(CandidateAuthErrors.ConsentRequired);
+
         if (!CandidatePasswordPolicy.IsAcceptable(password))
             return Result.Failure<CandidateAuthResult>(CandidateAuthErrors.PasswordTooShort);
 
@@ -48,6 +52,7 @@ public sealed class CandidateAuthService : ICandidateAuthService
         // An unknown language falls back to English instead of failing the registration.
         var account = CandidateAccount.Register(
             email, passwordHash, firstName, lastName, SupportedLanguages.Normalize(preferredLanguage));
+        account.AcceptConsent(CandidateConsent.CurrentVersion, DateTime.UtcNow);
         _db.CandidateAccounts.Add(account);
 
         try

@@ -27,6 +27,7 @@ public sealed class CandidateAccountsDbContext : DbContext
             entity.HasKey(c => c.Id);
             entity.Property(c => c.Email).IsRequired().HasMaxLength(256);
             entity.Property(c => c.PasswordHash).IsRequired();
+            entity.Property(c => c.ConsentVersion).HasMaxLength(CandidateConsent.MaxVersionLength);
             // xmin as a concurrency token, so a save from a stale copy fails instead of overwriting.
             entity.Property<uint>("xmin").IsRowVersion();
             // The default only backfilled rows that existed before the column.

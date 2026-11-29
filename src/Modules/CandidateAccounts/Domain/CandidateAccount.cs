@@ -37,6 +37,10 @@ public sealed class CandidateAccount
 
     public DateTime? EmailVerifiedAtUtc { get; private set; }
 
+    // Null on accounts created before consent was asked for.
+    public string? ConsentVersion { get; private set; }
+    public DateTime? ConsentAcceptedAtUtc { get; private set; }
+
     public bool IsEmailVerified => EmailVerifiedAtUtc is not null;
 
     public CandidateAccountStatus Status { get; private set; }
@@ -86,6 +90,15 @@ public sealed class CandidateAccount
         return new CandidateAccount(
             Guid.NewGuid(), NormalizeEmail(email), passwordHash, firstName.Trim(), lastName.Trim(),
             preferredLanguage, DateTime.UtcNow);
+    }
+
+    public void AcceptConsent(string version, DateTime acceptedAtUtc)
+    {
+        if (string.IsNullOrWhiteSpace(version))
+            throw new ArgumentException("Consent version is required.", nameof(version));
+
+        ConsentVersion = version;
+        ConsentAcceptedAtUtc = acceptedAtUtc;
     }
 
     public void SetPreferredLanguage(string language)

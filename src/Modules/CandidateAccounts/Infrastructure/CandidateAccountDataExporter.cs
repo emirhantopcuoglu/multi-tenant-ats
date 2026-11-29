@@ -30,7 +30,9 @@ public sealed class CandidateAccountDataExporter : ICandidateDataExporter
                 a.CvUploadedAtUtc,
                 Status = a.Status.ToString(),
                 a.CreatedAtUtc,
-                a.EmailVerifiedAtUtc
+                a.EmailVerifiedAtUtc,
+                a.ConsentVersion,
+                a.ConsentAcceptedAtUtc
             })
             .SingleAsync(cancellationToken);
 }

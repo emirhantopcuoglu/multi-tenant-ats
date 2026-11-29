@@ -29,9 +29,10 @@ public sealed class CandidateAuthController : ControllerBase
         _currentUser = currentUser;
     }
 
-    // A missing or unknown PreferredLanguage falls back to English.
+    // A missing or unknown PreferredLanguage falls back to English. A missing AcceptedConsent is a no.
     public sealed record RegisterRequest(
-        string Email, string Password, string FirstName, string LastName, string? PreferredLanguage);
+        string Email, string Password, string FirstName, string LastName, string? PreferredLanguage,
+        bool AcceptedConsent);
     public sealed record LoginRequest(string Email, string Password);
     // The refresh token is never in a body; it goes out and comes back in CandidateSessionCookie.
     public sealed record SessionResponse(string AccessToken);
@@ -44,8 +45,8 @@ public sealed class CandidateAuthController : ControllerBase
     public async Task<IActionResult> Register(RegisterRequest request)
     {
         var result = await _authService.RegisterAsync(
-            request.Email, request.Password, request.FirstName, request.LastName, request.PreferredLanguage
-            ?? SupportedLanguages.Default);
+            request.Email, request.Password, request.FirstName, request.LastName,
+            request.PreferredLanguage ?? SupportedLanguages.Default, request.AcceptedConsent);
 
         return result.IsSuccess
             ? StartSession(result.Value)
