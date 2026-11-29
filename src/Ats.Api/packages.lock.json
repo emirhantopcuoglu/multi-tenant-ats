@@ -805,8 +805,8 @@
       },
       "Minio": {
         "type": "Transitive",
-        "resolved": "6.0.5",
-        "contentHash": "AK3JIDZnFZg2Hpkqo6vlzyiEC4OifG+jQbuqpAtXePnIo49G4pNn27THh3DI8s4o84b/MMBQF+n1DEwBNenxsg==",
+        "resolved": "7.0.0",
+        "contentHash": "GiCD0koYBM8/VCXRkrfSzOtySEmrA2ngceJuxRO5H+/uGodiTX+XPaUHQq9/1DpaeBxWnkmrgqu52dwuZqIYgw==",
         "dependencies": {
           "CommunityToolkit.HighPerformance": "8.4.0",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.4",
@@ -1323,7 +1323,7 @@
           "Microsoft.EntityFrameworkCore": "[9.0.22, )",
           "Microsoft.EntityFrameworkCore.Relational": "[9.0.22, )",
           "Microsoft.Extensions.Caching.StackExchangeRedis": "[9.0.22, )",
-          "Minio": "[6.0.5, )",
+          "Minio": "[7.0.0, )",
           "Polly.Core": "[8.9.0, )",
           "StackExchange.Redis": "[2.13.17, )",
           "prometheus-net": "[8.2.1, )"
