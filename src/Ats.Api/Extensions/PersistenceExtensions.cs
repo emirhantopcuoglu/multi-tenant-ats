@@ -103,6 +103,10 @@ public static class PersistenceExtensions
         builder.Services.AddScoped<ICandidateDataExporter, InterviewCandidateDataExporter>();
         builder.Services.AddScoped<ICandidateDataExporter, NotificationCandidateDataExporter>();
 
+        // Every module that keeps a copy of the candidate's email registers here, or status emails go to
+        // the old address after a change.
+        builder.Services.AddScoped<ICandidateEmailUpdater, ApplicationCandidateEmailUpdater>();
+
         // MongoClient is thread-safe and pooled, so it is a singleton. The repository is scoped because it
         // uses ICurrentTenant.
         builder.Services.Configure<MongoOptions>(

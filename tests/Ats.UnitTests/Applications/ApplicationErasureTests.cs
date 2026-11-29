@@ -20,10 +20,12 @@ public class ApplicationErasureTests
     public void Erasing_a_candidate_should_leave_no_contact_details()
     {
         var candidate = Candidate.Create(
-            "mira@example.test", "Mira", "Tolun", "+905321234567", "https://www.linkedin.com/in/mira-tolun");
+            "mira@example.test", "Mira", "Tolun", "+905321234567", "https://www.linkedin.com/in/mira-tolun",
+            candidateAccountId: Guid.NewGuid());
 
         candidate.Erase();
 
+        Assert.Null(candidate.CandidateAccountId);
         Assert.Equal(AnonymizedEmail.For(candidate.Id), candidate.Email);
         Assert.Equal(Candidate.AnonymizedFirstName, candidate.FirstName);
         Assert.Equal(Candidate.AnonymizedLastName, candidate.LastName);
