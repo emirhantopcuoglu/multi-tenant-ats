@@ -1,4 +1,5 @@
 using Ats.Shared.Kernel;
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Logging;
@@ -48,7 +49,7 @@ public sealed class MailKitEmailSender : IEmailSender
             if (!string.IsNullOrEmpty(_options.Username))
                 await client.AuthenticateAsync(_options.Username, _options.Password ?? string.Empty, cancellationToken);
 
-            await client.SendAsync(message, cancellationToken);
+            await client.SendAsync(new SendRequest(message), cancellationToken);
             await client.DisconnectAsync(true, cancellationToken);
         }
         catch
