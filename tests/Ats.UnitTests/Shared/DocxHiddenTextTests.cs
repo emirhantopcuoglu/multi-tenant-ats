@@ -67,6 +67,41 @@ public class DocxHiddenTextTests
         Assert.Contains(Hidden, text);
     }
 
+    [Fact]
+    public void text_in_the_colour_of_its_cell_should_be_left_out()
+    {
+        var text = Extract(VisibleParagraph + Cell("1E5AC8", Paragraph("""<w:color w:val="1E5AC8"/>""")));
+
+        AssertOnlyVisibleText(text);
+    }
+
+    [Fact]
+    public void text_in_the_colour_of_its_highlight_should_be_left_out()
+    {
+        var text = Extract(VisibleParagraph + Paragraph("""<w:color w:val="00FF00"/><w:highlight w:val="green"/>"""));
+
+        AssertOnlyVisibleText(text);
+    }
+
+    // The run's own shading is drawn over the cell's, so that is what the text sits on.
+    [Fact]
+    public void text_on_its_own_shading_should_be_kept_even_in_a_cell_of_its_colour()
+    {
+        var text = Extract(Cell("1E5AC8", Paragraph(
+            """<w:color w:val="1E5AC8"/><w:shd w:val="clear" w:color="auto" w:fill="FFFFFF"/>""")));
+
+        Assert.Contains(Hidden, text);
+    }
+
+    // Word picks black or white against the background for this colour.
+    [Fact]
+    public void automatic_text_colour_should_be_kept_in_any_cell()
+    {
+        var text = Extract(Cell("000000", Paragraph("""<w:color w:val="auto"/>""")));
+
+        Assert.Contains(Hidden, text);
+    }
+
     // Word places a floating shape itself, so there is no telling which text it sits behind.
     [Fact]
     public void white_text_in_a_document_with_a_floating_shape_should_be_kept()

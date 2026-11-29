@@ -113,6 +113,91 @@ public class PdfHiddenTextTests
         Assert.Contains(Hidden, text);
     }
 
+    // A box drawn over the text hides it, whatever colour the text is.
+    [Fact]
+    public void text_under_a_box_drawn_after_it_should_be_left_out()
+    {
+        var text = ExtractPage((page, font) =>
+        {
+            page.AddText(Hidden, 12, new PdfPoint(72, 700), font);
+            page.SetTextAndFillColor(255, 255, 255);
+            page.DrawRectangle(new PdfPoint(60, 680), 200, 50, 1, fill: true);
+        });
+
+        AssertOnlyVisibleText(text);
+    }
+
+    // A highlighted line: the box comes first, so the text sits on top of it.
+    [Fact]
+    public void text_on_a_box_drawn_before_it_should_be_kept()
+    {
+        var text = ExtractPage((page, font) =>
+        {
+            page.SetTextAndFillColor(255, 240, 120);
+            page.DrawRectangle(new PdfPoint(60, 680), 200, 50, 1, fill: true);
+            page.SetTextAndFillColor(0, 0, 0);
+            page.AddText(Hidden, 12, new PdfPoint(72, 700), font);
+        });
+
+        Assert.Contains(Hidden, text);
+    }
+
+    [Fact]
+    public void text_in_the_colour_of_the_box_behind_it_should_be_left_out()
+    {
+        var text = ExtractPage((page, font) =>
+        {
+            page.SetTextAndFillColor(30, 90, 200);
+            page.DrawRectangle(new PdfPoint(60, 680), 200, 50, 1, fill: true);
+            page.AddText(Hidden, 12, new PdfPoint(72, 700), font);
+        });
+
+        AssertOnlyVisibleText(text);
+    }
+
+    [Fact]
+    public void white_text_on_a_gradient_just_as_pale_should_be_left_out()
+    {
+        var text = PdfText.Extract(SinglePagePdf(
+            GradientResources(from: "1 1 1", to: "0.97 0.97 0.97"),
+            $"/Pattern cs /P1 scn 60 680 200 50 re f BT /F1 12 Tf 0 0 0 rg 72 760 Td ({Visible}) Tj ET " +
+            $"BT /F1 12 Tf 1 1 1 rg 72 700 Td ({Hidden}) Tj ET"));
+
+        AssertOnlyVisibleText(text);
+    }
+
+    [Fact]
+    public void dark_text_on_a_pale_gradient_should_be_kept()
+    {
+        var text = PdfText.Extract(SinglePagePdf(
+            GradientResources(from: "1 1 1", to: "0.97 0.97 0.97"),
+            $"/Pattern cs /P1 scn 60 680 200 50 re f BT /F1 12 Tf 0 0 0 rg 72 700 Td ({Hidden}) Tj ET"));
+
+        Assert.Contains(Hidden, text);
+    }
+
+    // A form's box is in PdfPig's paths but not in the page's operations. Matching them up anyway would
+    // date the box by the later page shape and hide the text written on it.
+    [Fact]
+    public void text_on_a_box_from_a_form_should_be_kept()
+    {
+        const string form = "0.85 0.9 1 rg 60 680 200 50 re f";
+        var formObject =
+            $"<< /Type /XObject /Subtype /Form /BBox [0 0 595 842] /Length {form.Length} >> stream\n" + form + "\nendstream";
+
+        var text = PdfText.Extract(SinglePagePdf(
+            "<< /XObject << /Fm1 5 0 R >> /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >>",
+            $"/Fm1 Do BT /F1 12 Tf 0 0 0 rg 72 700 Td ({Hidden}) Tj ET 0.5 g 400 100 50 50 re f",
+            formObject));
+
+        Assert.Contains(Hidden, text);
+    }
+
+    private static string GradientResources(string from, string to) =>
+        "<< /Pattern << /P1 << /PatternType 2 /Shading << /ShadingType 2 /ColorSpace /DeviceRGB " +
+        $"/Coords [60 0 260 0] /Function << /FunctionType 2 /Domain [0 1] /C0 [{from}] /C1 [{to}] /N 1 >> " +
+        ">> >> >> /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >>";
+
     private static string ExtractPage(Action<PdfPageBuilder, PdfDocumentBuilder.AddedFont> draw)
     {
         var builder = new PdfDocumentBuilder();
@@ -129,7 +214,8 @@ public class PdfHiddenTextTests
         Assert.DoesNotContain(Hidden, text);
     }
 
-    private static byte[] SinglePagePdf(string resources, string content)
+    // Extra objects are numbered from 5, after the page's content stream.
+    private static byte[] SinglePagePdf(string resources, string content, params string[] extraObjects)
     {
         using var pdf = new MemoryStream();
         var offsets = new List<long>();
@@ -145,6 +231,8 @@ public class PdfHiddenTextTests
         WriteObject("2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n");
         WriteObject($"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources {resources} >> endobj\n");
         WriteObject($"4 0 obj << /Length {content.Length} >> stream\n{content}\nendstream endobj\n");
+        for (var i = 0; i < extraObjects.Length; i++)
+            WriteObject($"{i + 5} 0 obj {extraObjects[i]} endobj\n");
 
         var xref = pdf.Position;
         Write($"xref\n0 {offsets.Count + 1}\n0000000000 65535 f \n");
