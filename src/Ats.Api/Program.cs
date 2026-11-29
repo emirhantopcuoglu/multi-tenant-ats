@@ -182,7 +182,7 @@ app.UseSerilogRequestLogging(options =>
         var user = httpContext.RequestServices.GetService<ICurrentUser>();
         diagnosticContext.Set("TenantId", tenant?.TenantId?.ToString() ?? string.Empty);
         diagnosticContext.Set("UserId", user?.UserId?.ToString() ?? string.Empty);
-        diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value);
+        diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value ?? string.Empty);
     };
 });
 
