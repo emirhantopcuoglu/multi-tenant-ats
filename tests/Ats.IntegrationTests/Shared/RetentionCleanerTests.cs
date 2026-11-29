@@ -18,8 +18,9 @@ public sealed class RetentionCleanerTests
 {
     private static readonly DateTime AuditCutoff = DateTime.UtcNow.AddDays(-90);
     private static readonly DateTime NotificationCutoff = DateTime.UtcNow.AddDays(-60);
+    private static readonly DateTime UnreadNotificationCutoff = DateTime.UtcNow.AddDays(-120);
     private static readonly DateTime TokenCutoff = DateTime.UtcNow.AddDays(-30);
-    private static readonly RetentionCutoffs Cutoffs = new(AuditCutoff, NotificationCutoff, TokenCutoff);
+    private static readonly RetentionCutoffs Cutoffs = new(AuditCutoff, NotificationCutoff, UnreadNotificationCutoff, TokenCutoff);
 
     private readonly PostgresContainerFixture _fixture;
 
@@ -149,6 +150,33 @@ public sealed class RetentionCleanerTests
         await using var readDb = NewNotificationsDb();
         Assert.Equal(
             new[] { readRecently.Id, unread.Id }.Order(),
+            (await readDb.Notifications.Where(n => n.RecipientId == recipientId).Select(n => n.Id).ToListAsync()).Order());
+    }
+
+    // Past the read cutoff but short of the unread one, so a cleaner comparing unread rows with the read
+    // cutoff fails too.
+    [Fact]
+    public async Task notifications_never_read_should_go_once_older_than_the_unread_cutoff()
+    {
+        var recipientId = Guid.NewGuid();
+        var sentLongAgo = Notification.ForCandidate(recipientId, NotificationType.ApplicationViewed, """{"jobTitle":"Data Engineer"}""");
+        var sentRecently = Notification.ForCandidate(recipientId, NotificationType.ApplicationViewed, """{"jobTitle":"Data Engineer"}""");
+        await using (var db = NewNotificationsDb())
+        {
+            db.Notifications.AddRange(sentLongAgo, sentRecently);
+            await db.SaveChangesAsync();
+            await db.Notifications.Where(n => n.Id == sentLongAgo.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(n => n.CreatedAtUtc, UnreadNotificationCutoff.AddDays(-1)));
+            await db.Notifications.Where(n => n.Id == sentRecently.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(n => n.CreatedAtUtc, UnreadNotificationCutoff.AddDays(1)));
+        }
+
+        await using (var db = NewNotificationsDb())
+            await new NotificationRetentionCleaner(db).CleanAsync(Cutoffs);
+
+        await using var readDb = NewNotificationsDb();
+        Assert.Equal(
+            [sentRecently.Id],
             (await readDb.Notifications.Where(n => n.RecipientId == recipientId).Select(n => n.Id).ToListAsync()).Order());
     }
 

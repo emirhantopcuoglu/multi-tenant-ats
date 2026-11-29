@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 
 namespace Ats.Shared.Infrastructure;
 
-// Deletes records kept past their use: old audit rows, read notifications, expired sessions and requests.
+// Deletes records kept past their use: old audit rows, old notifications, expired sessions and requests.
 // Each module says what it keeps. Scheduled by Hangfire.
 public sealed class RetentionCleanupJob
 {
@@ -52,6 +52,7 @@ public sealed class RetentionCleanupJob
     {
         if (_retention.AuditLogMonths < MinimumPeriod
             || _retention.ReadNotificationDays < MinimumPeriod
+            || _retention.UnreadNotificationDays < MinimumPeriod
             || _retention.ExpiredTokenDays < MinimumPeriod)
         {
             throw new InvalidOperationException(
@@ -61,6 +62,7 @@ public sealed class RetentionCleanupJob
         return new RetentionCutoffs(
             AuditLogBeforeUtc: nowUtc.AddMonths(-_retention.AuditLogMonths),
             ReadNotificationBeforeUtc: nowUtc.AddDays(-_retention.ReadNotificationDays),
+            UnreadNotificationBeforeUtc: nowUtc.AddDays(-_retention.UnreadNotificationDays),
             ExpiredTokenBeforeUtc: nowUtc.AddDays(-_retention.ExpiredTokenDays));
     }
 }

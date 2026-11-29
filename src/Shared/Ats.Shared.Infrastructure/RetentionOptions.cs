@@ -11,6 +11,9 @@ public sealed class RetentionOptions
 
     public int ReadNotificationDays { get; init; } = 90;
 
+    // Counted from creation. Longer than the read period, since nobody has seen these yet.
+    public int UnreadNotificationDays { get; init; } = 365;
+
     // Counted from the expiry. Revoked sessions are kept until then, because presenting one ends its family.
     public int ExpiredTokenDays { get; init; } = 30;
 }

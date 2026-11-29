@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ats.Modules.Notifications.Infrastructure;
 
-// Only read ones: unread notifications have no retention period yet.
+// A read notification goes a period after it was read, an unread one a longer period after it was sent.
 public sealed class NotificationRetentionCleaner : IRetentionCleaner
 {
     private readonly NotificationsDbContext _db;
@@ -13,6 +13,9 @@ public sealed class NotificationRetentionCleaner : IRetentionCleaner
     public Task<int> CleanAsync(RetentionCutoffs cutoffs, CancellationToken cancellationToken = default)
     {
         var readBefore = cutoffs.ReadNotificationBeforeUtc;
-        return _db.Notifications.Where(n => n.ReadAtUtc < readBefore).ExecuteDeleteAsync(cancellationToken);
+        var unreadBefore = cutoffs.UnreadNotificationBeforeUtc;
+        return _db.Notifications
+            .Where(n => n.ReadAtUtc < readBefore || (n.ReadAtUtc == null && n.CreatedAtUtc < unreadBefore))
+            .ExecuteDeleteAsync(cancellationToken);
     }
 }
