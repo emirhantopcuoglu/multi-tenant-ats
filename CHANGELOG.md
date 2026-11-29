@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.16.0...v0.17.0) (2026-11-29)
+
+
+### Features
+
+* **candidate-accounts:** ask for consent at sign-up ([#339](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/339)) ([a6e9b8b](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/a6e9b8b600bda46233a93b6ebb81a12edf383c0a))
+
 ## [0.16.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.15.0...v0.16.0) (2026-11-29)
 
 
