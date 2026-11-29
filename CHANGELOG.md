@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.1](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.17.0...v0.17.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **cv:** read Word styles when looking for hidden DOCX text ([#347](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/347)) ([b82b334](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/b82b33418b0f42cac557761bc0e49dff0e4eda15))
+
 ## [0.17.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.16.0...v0.17.0) (2026-11-29)
 
 
