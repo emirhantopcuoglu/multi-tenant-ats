@@ -76,6 +76,16 @@ public class DocxTextExtractorTests
         Assert.Throws<TextExtractionException>(() => new DocxTextExtractor().Extract(docx));
     }
 
+    // The styles part is read too, so it needs the same cap.
+    [Fact]
+    public void Extract_should_refuse_a_styles_part_that_opens_past_the_size_limit()
+    {
+        var padding = new string(' ', (int)DocxTextExtractor.MaxDocumentPartBytes + 1);
+        var docx = TestDocx.WithBodyAndStyles("<w:p><w:r><w:t>CV</w:t></w:r></w:p>", padding);
+
+        Assert.Throws<TextExtractionException>(() => new DocxTextExtractor().Extract(docx));
+    }
+
     [Fact]
     public void Extract_should_not_read_past_a_size_the_archive_understates()
     {

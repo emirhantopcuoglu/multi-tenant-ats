@@ -19,8 +19,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
 using Minio;
-using Testcontainers.Minio;
 using Testcontainers.MongoDb;
 using Testcontainers.PostgreSql;
 using Testcontainers.Redis;
@@ -32,6 +33,8 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     // Same image as docker-compose.
     private const string MinioImage = "cgr.dev/chainguard/minio:latest";
+    private const int MinioPort = 9000;
+    private const string MinioUser = "ats-tests";
     private const string JwtSecret = "integration-tests-only-jwt-secret-0123456789";
     private const string CertificatePassword = "integration-tests";
 
@@ -40,7 +43,19 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
     private readonly MongoDbContainer _mongo = new MongoDbBuilder("mongo:7").Build();
     private readonly RedisContainer _redis = new RedisBuilder("redis:7").Build();
-    private readonly MinioContainer _minio = new MinioBuilder(MinioImage).Build();
+    // Made up per run, so no credential sits in the source.
+    private static readonly string MinioPassword = Guid.NewGuid().ToString("N");
+
+    // A plain container: Testcontainers.Minio stopped at 4.15 and no longer runs on the Testcontainers core
+    // the other modules use.
+    private readonly IContainer _minio = new ContainerBuilder(MinioImage)
+        .WithPortBinding(MinioPort, assignRandomHostPort: true)
+        .WithEnvironment("MINIO_ROOT_USER", MinioUser)
+        .WithEnvironment("MINIO_ROOT_PASSWORD", MinioPassword)
+        .WithCommand("server", "/data")
+        .WithWaitStrategy(Wait.ForUnixContainer()
+            .UntilHttpRequestIsSucceeded(request => request.ForPort(MinioPort).ForPath("/minio/health/ready")))
+        .Build();
     private readonly string _certificatePath =
         Path.Combine(Path.GetTempPath(), $"ats-dataprotection-{Guid.NewGuid():N}.pfx");
 
@@ -56,8 +71,8 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private async Task CreateBucketAsync()
     {
         var client = new MinioClient()
-            .WithEndpoint(_minio.Hostname, _minio.GetMappedPublicPort(MinioBuilder.MinioPort))
-            .WithCredentials(_minio.GetAccessKey(), _minio.GetSecretKey())
+            .WithEndpoint(_minio.Hostname, _minio.GetMappedPublicPort(MinioPort))
+            .WithCredentials(MinioUser, MinioPassword)
             .Build();
         await FileStorageInitializer.EnsureBucketAsync(client, Options.Create(new FileStorageOptions()));
     }
@@ -163,9 +178,9 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         ["Email:Host"] = "localhost",
         ["Email:Port"] = "1025",
         ["Email:FromAddress"] = "noreply@acme.test",
-        ["FileStorage:Endpoint"] = $"{_minio.Hostname}:{_minio.GetMappedPublicPort(MinioBuilder.MinioPort)}",
-        ["FileStorage:AccessKey"] = _minio.GetAccessKey(),
-        ["FileStorage:SecretKey"] = _minio.GetSecretKey(),
+        ["FileStorage:Endpoint"] = $"{_minio.Hostname}:{_minio.GetMappedPublicPort(MinioPort)}",
+        ["FileStorage:AccessKey"] = MinioUser,
+        ["FileStorage:SecretKey"] = MinioPassword,
         ["Jwt:Secret"] = JwtSecret,
         ["DataProtection:CertificatePath"] = _certificatePath,
         ["DataProtection:CertificatePassword"] = CertificatePassword,
