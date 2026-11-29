@@ -32,6 +32,7 @@ public sealed class CandidateAccountDeletionTests
             password = Password,
             firstName = "Mira",
             lastName = "Tolun",
+            acceptedConsent = true,
         });
         var firstToken = await AccessTokenFromAsync(register);
 

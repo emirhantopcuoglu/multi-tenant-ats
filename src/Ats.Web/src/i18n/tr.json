@@ -664,7 +664,9 @@
       "requestNew": "Yeni bağlantı isteyin",
       "doneTitle": "Şifre güncellendi",
       "doneBody": "Yeni şifrenizle giriş yapın. Diğer tüm oturumlar kapatıldı."
-    }
+    },
+    "consent": "Kişisel verilerimin başvurularım için işlenmesini ve CV'min, ilana ne kadar uyduğunun değerlendirilmesi için yurt dışındaki bir yapay zekâ servisine gönderilmesini kabul ediyorum.",
+    "consentRequired": "Hesap açmak için bu onay gerekli."
   },
   "candidatePortal": {
     "applicationsTitle": "Başvurularım",
@@ -975,7 +977,8 @@
     "emailInUse": "Bu e-posta ile bir kullanıcı zaten var.",
     "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
     "emailNotConfirmed": "Giriş yapmadan önce e-posta adresinizi onaylayın.",
-    "confirmationInvalid": "Bu onay bağlantısı geçersiz, süresi dolmuş veya kullanılmış."
+    "confirmationInvalid": "Bu onay bağlantısı geçersiz, süresi dolmuş veya kullanılmış.",
+    "consentRequired": "Hesap açmak için onay kutusunu işaretle."
   },
   "form": {
     "department": "Departman",
