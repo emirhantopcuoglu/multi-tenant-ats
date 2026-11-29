@@ -4,17 +4,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ats.Modules.Jobs.Application.Jobs;
 
+// The projections spell out Job.CanBeRepublished, because EF can't translate the property.
 public sealed record JobDto(
     Guid Id, string Title, string Department, string City, string? Country,
     string EmploymentType, string ExperienceLevel, string WorkArrangement, string Status,
-    string Slug, DateTime CreatedAtUtc);
+    string Slug, DateTime CreatedAtUtc, DateTime? ExpiresAtUtc, string? CloseReason, bool CanBeRepublished);
 
 // Adds the fields the edit form needs. PublishedAtUtc is the public posting date; null for drafts.
 public sealed record JobDetailDto(
     Guid Id, string Title, string Description, string Department, string City, string? Country,
     string EmploymentType, string ExperienceLevel, string WorkArrangement, string Status, string Slug,
     decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency, DateTime CreatedAtUtc,
-    DateTime? PublishedAtUtc, uint Version);
+    DateTime? PublishedAtUtc, DateTime? ExpiresAtUtc, string? CloseReason, bool CanBeRepublished, uint Version);
 
 public sealed record GetJobByIdQuery(Guid JobId) : IQuery<JobDetailDto>;
 
@@ -36,7 +37,10 @@ public sealed class GetJobByIdHandler : IQueryHandler<GetJobByIdQuery, JobDetail
                 j.SalaryRange == null ? null : (decimal?)j.SalaryRange.Min,
                 j.SalaryRange == null ? null : (decimal?)j.SalaryRange.Max,
                 j.SalaryRange == null ? null : j.SalaryRange.Currency,
-                j.CreatedAtUtc, j.PublishedAtUtc, j.Version))
+                j.CreatedAtUtc, j.PublishedAtUtc, j.ExpiresAtUtc,
+                j.CloseReason == null ? null : j.CloseReason.ToString(),
+                j.Status == JobStatus.Closed && j.CloseReason == JobCloseReason.Expired && j.RepublishedAtUtc == null,
+                j.Version))
             .FirstOrDefaultAsync(ct);
 
         return job is null
@@ -81,7 +85,9 @@ public sealed class ListJobsHandler : IQueryHandler<ListJobsQuery, PagedResult<J
             .Select(j => new JobDto(
                 j.Id, j.Title, j.Department, j.City, j.Country,
                 j.EmploymentType.ToString(), j.ExperienceLevel.ToString(), j.WorkArrangement.ToString(),
-                j.Status.ToString(), j.Slug, j.CreatedAtUtc))
+                j.Status.ToString(), j.Slug, j.CreatedAtUtc, j.ExpiresAtUtc,
+                j.CloseReason == null ? null : j.CloseReason.ToString(),
+                j.Status == JobStatus.Closed && j.CloseReason == JobCloseReason.Expired && j.RepublishedAtUtc == null))
             .ToListAsync(ct);
 
         return Result.Success(new PagedResult<JobDto>(items, page, pageSize, totalCount));
@@ -115,7 +121,9 @@ public sealed class ListPublicJobsHandler : IQueryHandler<ListPublicJobsQuery, P
             .Select(j => new JobDto(
                 j.Id, j.Title, j.Department, j.City, j.Country,
                 j.EmploymentType.ToString(), j.ExperienceLevel.ToString(), j.WorkArrangement.ToString(),
-                j.Status.ToString(), j.Slug, j.CreatedAtUtc))
+                j.Status.ToString(), j.Slug, j.CreatedAtUtc, j.ExpiresAtUtc,
+                j.CloseReason == null ? null : j.CloseReason.ToString(),
+                j.Status == JobStatus.Closed && j.CloseReason == JobCloseReason.Expired && j.RepublishedAtUtc == null))
             .ToListAsync(ct);
 
         return Result.Success(new PagedResult<JobDto>(items, page, pageSize, totalCount));
@@ -142,7 +150,10 @@ public sealed class GetPublicJobBySlugHandler : IQueryHandler<GetPublicJobBySlug
                 j.SalaryRange == null ? null : (decimal?)j.SalaryRange.Min,
                 j.SalaryRange == null ? null : (decimal?)j.SalaryRange.Max,
                 j.SalaryRange == null ? null : j.SalaryRange.Currency,
-                j.CreatedAtUtc, j.PublishedAtUtc, j.Version))
+                j.CreatedAtUtc, j.PublishedAtUtc, j.ExpiresAtUtc,
+                j.CloseReason == null ? null : j.CloseReason.ToString(),
+                j.Status == JobStatus.Closed && j.CloseReason == JobCloseReason.Expired && j.RepublishedAtUtc == null,
+                j.Version))
             .FirstOrDefaultAsync(ct);
 
         return job is null

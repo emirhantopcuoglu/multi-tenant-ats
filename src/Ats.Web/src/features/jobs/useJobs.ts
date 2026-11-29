@@ -6,10 +6,12 @@ import {
   getJob,
   listJobs,
   publishJob,
+  republishJob,
   updateJob,
   type ListJobsParams,
 } from './jobsApi';
 import type { JobWriteRequest } from '@/types/job';
+import type { ManualJobCloseReason } from '@/types/enums';
 
 /* One invalidate refreshes every page and filter. */
 const JOBS_KEY = ['jobs'] as const;
@@ -53,8 +55,12 @@ export function useJobActions() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: JOBS_KEY });
 
   const publish = useMutation({ mutationFn: publishJob, onSuccess: invalidate });
-  const close = useMutation({ mutationFn: closeJob, onSuccess: invalidate });
+  const close = useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: ManualJobCloseReason }) => closeJob(id, reason),
+    onSuccess: invalidate,
+  });
+  const republish = useMutation({ mutationFn: republishJob, onSuccess: invalidate });
   const archive = useMutation({ mutationFn: archiveJob, onSuccess: invalidate });
 
-  return { publish, close, archive };
+  return { publish, close, republish, archive };
 }

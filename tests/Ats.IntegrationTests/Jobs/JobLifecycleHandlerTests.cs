@@ -76,7 +76,8 @@ public sealed class JobLifecycleHandlerTests
         // Act
         await using var closeDb = new JobsDbContext(
             PostgresContainerFixture.BuildJobsOptions(_fixture.ConnectionString, tenant), tenant);
-        var result = await new CloseJobHandler(closeDb).Handle(new CloseJobCommand(jobId), CancellationToken.None);
+        var result = await new CloseJobHandler(closeDb).Handle(
+            new CloseJobCommand(jobId, JobCloseReason.Filled), CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -102,7 +103,7 @@ public sealed class JobLifecycleHandlerTests
 
         await using var closeDb = new JobsDbContext(
             PostgresContainerFixture.BuildJobsOptions(_fixture.ConnectionString, tenant), tenant);
-        await new CloseJobHandler(closeDb).Handle(new CloseJobCommand(jobId), CancellationToken.None);
+        await new CloseJobHandler(closeDb).Handle(new CloseJobCommand(jobId, JobCloseReason.Filled), CancellationToken.None);
 
         // Act
         await using var archiveDb = new JobsDbContext(

@@ -1,4 +1,4 @@
-import type { EmploymentType, ExperienceLevel, JobStatus, WorkArrangement } from './enums';
+import type { EmploymentType, ExperienceLevel, JobCloseReason, JobStatus, WorkArrangement } from './enums';
 
 /* The list DTO has no description or salary; those come with the detail. */
 export interface Job {
@@ -13,6 +13,10 @@ export interface Job {
   status: JobStatus;
   slug: string;
   createdAtUtc: string;
+  /* Set while published. An expired job can be published once more. */
+  expiresAtUtc: string | null;
+  closeReason: JobCloseReason | null;
+  canBeRepublished: boolean;
 }
 
 /* PublishedAtUtc is null for drafts. */

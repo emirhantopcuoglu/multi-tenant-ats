@@ -37,6 +37,7 @@ public sealed class JobsDbContext : DbContext, IJobsDbContext
             entity.Property(j => j.ExperienceLevel).HasConversion<string>();
             entity.Property(j => j.WorkArrangement).HasConversion<string>();
             entity.Property(j => j.Status).HasConversion<string>();
+            entity.Property(j => j.CloseReason).HasConversion<string>().HasMaxLength(20);
             entity.Property(j => j.Version).IsRowVersion();
             entity.HasIndex(j => new { j.TenantId, j.Slug }).IsUnique();
             // Per-tenant public listing: filter and ORDER BY both come from this index.
@@ -46,6 +47,10 @@ public sealed class JobsDbContext : DbContext, IJobsDbContext
             // Cross-tenant feed, which can't use the TenantId-first index above.
             entity.HasIndex(j => new { j.Status, j.PublishedAtUtc })
                 .IsDescending(false, true);
+
+            // The hourly expiry job looks only at open jobs.
+            entity.HasIndex(j => j.ExpiresAtUtc)
+                .HasFilter("\"Status\" = 'Published'");
 
             entity.OwnsOne(j => j.SalaryRange, sr =>
             {

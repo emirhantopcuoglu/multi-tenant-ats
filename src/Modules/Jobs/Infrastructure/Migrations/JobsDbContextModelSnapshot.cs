@@ -34,6 +34,10 @@ namespace Ats.Modules.Jobs.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("CloseReason")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<DateTime?>("ClosedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -70,6 +74,9 @@ namespace Ats.Modules.Jobs.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
@@ -80,6 +87,9 @@ namespace Ats.Modules.Jobs.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RepublishedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Slug")
@@ -110,6 +120,9 @@ namespace Ats.Modules.Jobs.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAtUtc")
+                        .HasFilter("\"Status\" = 'Published'");
 
                     b.HasIndex("Status", "PublishedAtUtc")
                         .IsDescending(false, true);

@@ -115,6 +115,7 @@ public sealed class EndpointAuthorizationTests
         "POST /api/v{version:apiVersion}/jobs/{id:guid}/archive -> CanManageJobs",
         "POST /api/v{version:apiVersion}/jobs/{id:guid}/close -> CanManageJobs",
         "POST /api/v{version:apiVersion}/jobs/{id:guid}/publish -> CanManageJobs",
+        "POST /api/v{version:apiVersion}/jobs/{id:guid}/republish -> CanManageJobs",
         "POST /api/v{version:apiVersion}/notifications/read-all -> signed-in",
         "POST /api/v{version:apiVersion}/notifications/{id:guid}/read -> signed-in",
         "POST /api/v{version:apiVersion}/users/{id:guid}/deactivate -> CanManageUsers",

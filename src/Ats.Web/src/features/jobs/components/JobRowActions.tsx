@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Dropdown, IconButton, type DropdownAction } from '@/components/ui';
 import type { Job } from '@/types/job';
 
-export type JobAction = 'edit' | 'publish' | 'close' | 'archive';
+export type JobAction = 'edit' | 'publish' | 'close' | 'republish' | 'archive';
 
 interface JobRowActionsProps {
   job: Job;
@@ -32,6 +32,9 @@ export function JobRowActions({ job, onAction }: JobRowActionsProps) {
   }
   if (job.status === 'Published') {
     items.push({ key: 'close', label: t('jobs.action.close'), onSelect: () => onAction(job, 'close') });
+  }
+  if (job.canBeRepublished) {
+    items.push({ key: 'republish', label: t('jobs.action.republish'), onSelect: () => onAction(job, 'republish') });
   }
   if (job.status !== 'Archived') {
     items.push({

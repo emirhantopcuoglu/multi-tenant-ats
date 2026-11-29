@@ -72,9 +72,19 @@ public sealed class JobsController : ControllerBase
 
     [HttpPost("{id:guid}/close")]
     [Authorize(Policy = Policies.CanManageJobs)]
-    public async Task<IActionResult> Close(Guid id)
+    public async Task<IActionResult> Close(Guid id, CloseJobBody body)
     {
-        var result = await _sender.Send(new CloseJobCommand(id));
+        var result = await _sender.Send(new CloseJobCommand(id, body.Reason));
+        return result.IsSuccess
+            ? NoContent()
+            : BadRequest(new { result.Error.Code, result.Error.Message });
+    }
+
+    [HttpPost("{id:guid}/republish")]
+    [Authorize(Policy = Policies.CanManageJobs)]
+    public async Task<IActionResult> Republish(Guid id)
+    {
+        var result = await _sender.Send(new RepublishJobCommand(id));
         return result.IsSuccess
             ? NoContent()
             : BadRequest(new { result.Error.Code, result.Error.Message });
@@ -112,6 +122,8 @@ public sealed class JobsController : ControllerBase
         Ats.Modules.Jobs.Domain.ExperienceLevel ExperienceLevel,
         Ats.Modules.Jobs.Domain.WorkArrangement WorkArrangement,
         decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency);
+
+    public sealed record CloseJobBody(Ats.Modules.Jobs.Domain.JobCloseReason? Reason);
 
     public sealed record UpdateJobBody(
         string Title, string Description, string Department, string City, string? Country,
