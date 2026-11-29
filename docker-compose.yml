@@ -68,6 +68,8 @@ services:
         condition: service_completed_successfully
       rabbitmq:
         condition: service_healthy
+      rabbitmq-policies:
+        condition: service_completed_successfully
       mongo:
         condition: service_healthy
       minio:
@@ -182,6 +184,34 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+
+  # Messages that failed every retry sit in the *_error queues with the candidate's email in them, so
+  # they are dropped after 14 days. A policy, unlike a queue argument, also applies to queues that
+  # already exist, and setting it again on every start is harmless.
+  rabbitmq-policies:
+    image: curlimages/curl:8.11.1
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: "no"
+    command:
+      - --fail
+      - --silent
+      - --show-error
+      - --retry
+      - "10"
+      - --retry-connrefused
+      - --retry-delay
+      - "3"
+      - --user
+      - ${RABBITMQ_USER:-ats}:${RABBITMQ_PASSWORD:-ats_dev_password}
+      - --request
+      - PUT
+      - --header
+      - "content-type: application/json"
+      - --data
+      - '{"pattern":"_(error|skipped)$$","apply-to":"queues","definition":{"message-ttl":1209600000}}'
+      - http://rabbitmq:15672/api/policies/%2F/failed-message-ttl
 
   jaeger:
     image: jaegertracing/all-in-one:latest
