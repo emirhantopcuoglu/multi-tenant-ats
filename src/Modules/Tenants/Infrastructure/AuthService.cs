@@ -95,13 +95,24 @@ public sealed class AuthService : IAuthService
             PreferredLanguage = SupportedLanguages.Normalize(preferredLanguage)
         };
 
-        // A rejected password means nothing is saved; the staged tenant is dropped with the request.
+        // One transaction, so a failed role assignment doesn't leave a workspace whose only user has no
+        // role, and whose email can't register again.
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+
         var identityResult = await _userManager.CreateAsync(user, password);
         if (!identityResult.Succeeded)
-            return Result.Failure(
-                AuthErrors.RegistrationFailed(string.Join("; ", identityResult.Errors.Select(e => e.Description))));
+            return Result.Failure(AuthErrors.RegistrationFailed(Describe(identityResult)));
 
-        await _userManager.AddToRoleAsync(user, Roles.Admin);
+        var roleResult = await _userManager.AddToRoleAsync(user, Roles.Admin);
+        if (!roleResult.Succeeded)
+        {
+            _logger.LogError(
+                "Assigning the {Role} role failed during registration of tenant {Slug}: {Errors}",
+                Roles.Admin, normalizedSlug, Describe(roleResult));
+            return Result.Failure(AuthErrors.RegistrationFailed(Describe(roleResult)));
+        }
+
+        await transaction.CommitAsync();
 
         await SendEmailConfirmationLinkAsync(user);
 
@@ -427,6 +438,9 @@ public sealed class AuthService : IAuthService
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
         return Convert.ToBase64String(bytes);
     }
+
+    private static string Describe(IdentityResult result) =>
+        string.Join("; ", result.Errors.Select(e => e.Description));
 
     private async Task<Result> ValidatePasswordAsync(string password)
     {
