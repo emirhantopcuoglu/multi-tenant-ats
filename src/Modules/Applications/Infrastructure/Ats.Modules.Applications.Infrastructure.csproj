@@ -10,12 +10,12 @@
          publish commits in the same transaction as the business change it describes. -->
     <PackageReference Include="MassTransit" Version="8.5.12" />
     <PackageReference Include="MassTransit.EntityFrameworkCore" Version="8.5.12" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.22" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.22">
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.23" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="MongoDB.Driver" Version="3.13.0" />
+    <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
     <PackageReference Include="prometheus-net" Version="8.2.1" />
   </ItemGroup>

@@ -23,6 +23,9 @@ updates:
       # Its major follows the .NET version and brings that version's Microsoft.Extensions packages.
       - dependency-name: "Serilog.AspNetCore"
         update-types: ["version-update:semver-major"]
+      # 1.21 brings the .NET 11 Microsoft.Extensions packages, which fail at runtime on .NET 9.
+      - dependency-name: "OpenTelemetry*"
+        versions: [">= 1.21.0"]
       # MassTransit 9 and MediatR 13 moved to commercial licences.
       - dependency-name: "MassTransit*"
         update-types: ["version-update:semver-major"]
