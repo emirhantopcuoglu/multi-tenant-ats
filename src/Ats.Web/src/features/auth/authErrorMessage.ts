@@ -6,6 +6,7 @@ import type { ApiError } from '@/types/api';
 const codeToKey = {
   'auth.invalid_credentials': 'authError.invalidCredentials',
   'candidate_auth.invalid_credentials': 'authError.invalidCredentials',
+  'candidate_auth.consent_required': 'authError.consentRequired',
   'invite.invalid_token': 'authError.invitationInvalid',
   'invite.email_in_use': 'authError.emailInUse',
   'auth.email_not_confirmed': 'authError.emailNotConfirmed',

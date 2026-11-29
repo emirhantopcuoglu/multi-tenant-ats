@@ -12,9 +12,10 @@ public sealed record CurrentCandidateDto(
 
 public interface ICandidateAuthService
 {
-    // The verification email is sent during this call, in this language.
+    // The verification email is sent during this call, in this language. No account without the consent.
     Task<Result<CandidateAuthResult>> RegisterAsync(
-        string email, string password, string firstName, string lastName, string preferredLanguage);
+        string email, string password, string firstName, string lastName, string preferredLanguage,
+        bool acceptedConsent);
     Task<Result<CandidateAuthResult>> LoginAsync(string email, string password);
 
     /// <summary>

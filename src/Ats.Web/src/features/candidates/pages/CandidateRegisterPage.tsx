@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input } from '@/components/ui';
+import { Button, Checkbox, Field, Input } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { toApiError } from '@/lib/problemDetails';
 import { AuthLayout } from '@/features/auth/components/AuthLayout';
@@ -29,6 +29,7 @@ export function CandidateRegisterPage() {
         lastName: z.string().min(1, t('validation.required')),
         email: z.string().email(t('validation.email')),
         password: z.string().min(PASSWORD_MIN, t('validation.passwordMin', { count: PASSWORD_MIN })),
+        acceptedConsent: z.boolean().refine((accepted) => accepted, t('candidateAuth.consentRequired')),
       }),
     [t],
   );
@@ -36,6 +37,7 @@ export function CandidateRegisterPage() {
 
   const { register, handleSubmit, formState } = useForm<RegisterForm>({
     resolver: zodResolver(schema),
+    defaultValues: { acceptedConsent: false },
   });
 
   const onSubmit = handleSubmit(async (values) => {
@@ -88,6 +90,17 @@ export function CandidateRegisterPage() {
           )}
         </Field>
         <p className="-mt-2 text-xs text-text-muted">{t('auth.pwHint')}</p>
+
+        <div className="space-y-1">
+          <Checkbox
+            aria-invalid={formState.errors.acceptedConsent ? true : undefined}
+            label={t('candidateAuth.consent')}
+            {...register('acceptedConsent')}
+          />
+          {formState.errors.acceptedConsent && (
+            <p className="text-xs text-danger">{formState.errors.acceptedConsent.message}</p>
+          )}
+        </div>
 
         <Button type="submit" className="w-full" disabled={formState.isSubmitting}>
           {t('candidateAuth.createBtn')}

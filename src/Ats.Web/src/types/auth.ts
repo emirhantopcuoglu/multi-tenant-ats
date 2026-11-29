@@ -71,6 +71,9 @@ export interface CandidateRegisterRequest {
 
   /* Sent with registration because the confirmation email goes out in it. */
   preferredLanguage: string;
+
+  /* The sign-up consent box. The API refuses an account without it. */
+  acceptedConsent: boolean;
 }
 
 /* Returns no tokens; the user goes to /login afterwards. */

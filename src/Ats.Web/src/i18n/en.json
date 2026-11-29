@@ -664,7 +664,9 @@
       "requestNew": "Request a new link",
       "doneTitle": "Password updated",
       "doneBody": "Sign in with your new password. All other sessions have been signed out."
-    }
+    },
+    "consent": "I agree that my personal data is processed for my applications, and that my CV is sent to an AI service outside Turkey to see how well it fits a job.",
+    "consentRequired": "This consent is needed to create an account."
   },
   "candidatePortal": {
     "applicationsTitle": "My applications",
@@ -975,7 +977,8 @@
     "emailInUse": "A user with this email already exists.",
     "generic": "Something went wrong. Please try again.",
     "emailNotConfirmed": "Confirm your email address before signing in.",
-    "confirmationInvalid": "This confirmation link is invalid, expired or already used."
+    "confirmationInvalid": "This confirmation link is invalid, expired or already used.",
+    "consentRequired": "Tick the consent box to create an account."
   },
   "form": {
     "department": "Department",
