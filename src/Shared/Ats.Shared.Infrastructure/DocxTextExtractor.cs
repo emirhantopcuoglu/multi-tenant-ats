@@ -7,12 +7,14 @@ using Ats.Shared.Kernel;
 
 namespace Ats.Shared.Infrastructure;
 
-// A DOCX is a ZIP with the text in word/document.xml, so the BCL is enough; only plain text is needed.
-public sealed class DocxTextExtractor : IDocxTextExtractor
+// A DOCX is a ZIP with the text in word/document.xml and the styles in word/styles.xml, so the BCL is
+// enough; only plain text is needed.
+public sealed partial class DocxTextExtractor : IDocxTextExtractor
 {
     private const string DocumentPartPath = "word/document.xml";
+    private const string StylesPartPath = "word/styles.xml";
 
-    // A CV's document.xml is tens of kilobytes; this is already a long book.
+    // A CV's document.xml is tens of kilobytes; this is already a long book. The styles part gets the same cap.
     public const long MaxDocumentPartBytes = 5 * 1024 * 1024;
 
     // 2 pt; w:sz is in half-points, and Word's smallest size is 1 pt.
@@ -47,7 +49,7 @@ public sealed class DocxTextExtractor : IDocxTextExtractor
         "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
     private static readonly XNamespace Wp =
         "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
-    private static readonly XName[] PropertyElements = [W + "rPr", W + "pPr", W + "tcPr", W + "tblPr"];
+    private static readonly XName[] TablePropertyElements = [W + "tcPr", W + "tblPr"];
 
     public string Extract(byte[] docxBytes)
     {
@@ -61,17 +63,12 @@ public sealed class DocxTextExtractor : IDocxTextExtractor
             if (documentPart is null)
                 return string.Empty;
 
-            // Length comes from the archive header. The BCL never inflates past it, so this bounds
-            // memory even when the header lies, and a bomb is refused before anything is inflated.
-            if (documentPart.Length > MaxDocumentPartBytes)
-                throw new TextExtractionException(
-                    $"The DOCX document part opens to {documentPart.Length} bytes, over the {MaxDocumentPartBytes} limit.");
+            var document = LoadPart(documentPart);
+            var styles = archive.GetEntry(StylesPartPath) is { } stylesPart
+                ? DocxStyles.From(LoadPart(stylesPart))
+                : DocxStyles.None;
 
-            using var partStream = documentPart.Open();
-            using var reader = XmlReader.Create(partStream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
-            var document = XDocument.Load(reader);
-
-            return ExtractParagraphText(document);
+            return ExtractParagraphText(document, styles);
         }
         // A broken archive can't be fixed by a retry, so report it as TextExtractionException.
         catch (InvalidDataException exception)
@@ -80,11 +77,24 @@ public sealed class DocxTextExtractor : IDocxTextExtractor
         }
         catch (XmlException exception)
         {
-            throw new TextExtractionException("The DOCX document part is not valid XML.", exception);
+            throw new TextExtractionException("A DOCX part is not valid XML.", exception);
         }
     }
 
-    private static string ExtractParagraphText(XDocument document)
+    // Length comes from the archive header. The BCL never inflates past it, so this bounds memory even
+    // when the header lies, and a bomb is refused before anything is inflated.
+    private static XDocument LoadPart(ZipArchiveEntry part)
+    {
+        if (part.Length > MaxDocumentPartBytes)
+            throw new TextExtractionException(
+                $"The DOCX part {part.FullName} opens to {part.Length} bytes, over the {MaxDocumentPartBytes} limit.");
+
+        using var partStream = part.Open();
+        using var reader = XmlReader.Create(partStream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
+        return XDocument.Load(reader);
+    }
+
+    private static string ExtractParagraphText(XDocument document, DocxStyles styles)
     {
         var builder = new StringBuilder();
         var hasFloatingContent = HasFloatingContent(document);
@@ -94,7 +104,7 @@ public sealed class DocxTextExtractor : IDocxTextExtractor
         {
             foreach (var node in paragraph.Descendants())
             {
-                if (node.Parent!.Name == W + "r" && IsHidden(node.Parent, hasFloatingContent))
+                if (node.Parent!.Name == W + "r" && IsHidden(node.Parent, hasFloatingContent, styles))
                     continue;
 
                 if (node.Name == W + "t")
@@ -111,32 +121,34 @@ public sealed class DocxTextExtractor : IDocxTextExtractor
         return builder.ToString();
     }
 
-    // Text a reader can't see is left out, as for PDFs. Only direct formatting is read, not styles.
-    private static bool IsHidden(XElement run, bool hasFloatingContent)
+    // Text a reader can't see is left out, as for PDFs. Each property is the one Word applies: set on the
+    // run, or else inherited from a style.
+    private static bool IsHidden(XElement run, bool hasFloatingContent, DocxStyles styles)
     {
-        var properties = run.Element(W + "rPr");
-        if (properties is null)
-            return false;
+        var runProperties = styles.RunPropertiesOf(run).ToList();
+        XElement? Applied(string name) =>
+            runProperties.Select(properties => properties.Element(W + name)).FirstOrDefault(found => found is not null);
 
-        return IsSwitchedOn(properties.Element(W + "vanish"))
-            || HalfPoints(properties.Element(W + "sz")) < MinReadableHalfPoints
-            || (IsNearWhite(ValueOf(properties.Element(W + "color"))) && !hasFloatingContent && !IsShaded(run))
-            || MatchesItsBackground(run, properties);
+        var color = ValueOf(Applied("color"));
+        return IsSwitchedOn(Applied("vanish"))
+            || HalfPoints(Applied("sz")) < MinReadableHalfPoints
+            || (IsNearWhite(color) && !hasFloatingContent && !IsShaded(run, styles))
+            || MatchesItsBackground(run, color, styles);
     }
 
     // Text in the colour of the shading or highlight right behind it, such as blue text in a blue cell.
-    private static bool MatchesItsBackground(XElement run, XElement properties) =>
-        Rgb(ValueOf(properties.Element(W + "color"))) is { } color
-        && NearestBackground(run) is { } background
+    private static bool MatchesItsBackground(XElement run, string? runColor, DocxStyles styles) =>
+        Rgb(runColor) is { } color
+        && NearestBackground(run, styles) is { } background
         && Math.Abs((color >> 16) - (background >> 16)) <= IndistinguishableChannelDifference
         && Math.Abs(((color >> 8) & 0xFF) - ((background >> 8) & 0xFF)) <= IndistinguishableChannelDifference
         && Math.Abs((color & 0xFF) - (background & 0xFF)) <= IndistinguishableChannelDifference;
 
     // The first highlight or shading going out from the run. A patterned shading mixes two colours, so the
     // search stops there without an answer.
-    private static int? NearestBackground(XElement run)
+    private static int? NearestBackground(XElement run, DocxStyles styles)
     {
-        foreach (var properties in PropertiesOutwardFrom(run))
+        foreach (var properties in PropertiesOutwardFrom(run, styles))
         {
             var highlight = ValueOf(properties.Element(W + "highlight"));
             if (highlight is not null && HighlightColors.TryGetValue(highlight, out var highlightColor))
@@ -163,14 +175,29 @@ public sealed class DocxTextExtractor : IDocxTextExtractor
         || document.Descendants(W + "background").Any();
 
     // Shading or a highlight on the run, or shading on the paragraph, cell or table around it.
-    private static bool IsShaded(XElement run) =>
-        PropertiesOutwardFrom(run)
+    private static bool IsShaded(XElement run, DocxStyles styles) =>
+        PropertiesOutwardFrom(run, styles)
             .Any(properties => IsBackground(properties.Element(W + "shd"))
                 || ValueOf(properties.Element(W + "highlight")) is not (null or "none" or "white"));
 
-    // The run's properties, then the paragraph's, the cell's and the table's.
-    private static IEnumerable<XElement> PropertiesOutwardFrom(XElement run) =>
-        run.AncestorsAndSelf().SelectMany(element => PropertyElements.Select(element.Element).OfType<XElement>());
+    // The run's properties and styles, then the paragraph's, then the cell's and the table's.
+    private static IEnumerable<XElement> PropertiesOutwardFrom(XElement run, DocxStyles styles)
+    {
+        foreach (var properties in styles.RunPropertiesOf(run))
+            yield return properties;
+
+        if (run.Ancestors(W + "p").FirstOrDefault() is not { } paragraph)
+            yield break;
+
+        foreach (var properties in styles.ParagraphPropertiesOf(paragraph))
+            yield return properties;
+
+        foreach (var ancestor in paragraph.Ancestors())
+        {
+            foreach (var properties in TablePropertyElements.Select(ancestor.Element).OfType<XElement>())
+                yield return properties;
+        }
+    }
 
     // Word's shading button writes a fill colour; a pattern counts as well.
     private static bool IsBackground(XElement? shading) =>
