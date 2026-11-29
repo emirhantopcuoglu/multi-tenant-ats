@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using Ats.Shared.Kernel;
 
 namespace Ats.Modules.Jobs.Domain;
@@ -6,6 +8,9 @@ public sealed class Job : ITenantScoped, IAuditable, ISoftDeletable
 {
     // How long a posting stays open. An expired one can be published once more for the same period.
     public const int PublicationDays = 30;
+
+    // For a title with no a-z or 0-9 in it, such as one written in Cyrillic.
+    private const string FallbackSlugWord = "job";
 
     public Guid Id { get; private set; }
     public Guid TenantId { get; private set; }
@@ -167,10 +172,30 @@ public sealed class Job : ITenantScoped, IAuditable, ISoftDeletable
         SalaryRange = salaryRange;
     }
 
+    // Plain a-z, so the link reads the same in the address bar instead of as %C4%B1 escapes. The suffix
+    // keeps it unique when two jobs share a title.
     private static string GenerateSlug(string title)
     {
-        var slug = title.Trim().ToLowerInvariant().Replace(' ', '-');
-        var clean = new string(slug.Where(c => char.IsLetterOrDigit(c) || c == '-').ToArray());
-        return $"{clean}-{Guid.NewGuid().ToString()[..8]}";
+        var readable = ReadableSlugPart(title);
+        return $"{(readable.Length > 0 ? readable : FallbackSlugWord)}-{Guid.NewGuid().ToString()[..8]}";
+    }
+
+    // Accents come off (é to e, İ to i) and Turkish ı, which has none, is mapped by hand. Lowercased after
+    // that, because the invariant culture leaves İ as it is. Anything else that isn't a-z or 0-9 becomes
+    // a single hyphen between words.
+    private static string ReadableSlugPart(string title)
+    {
+        var decomposed = title.Replace('ı', 'i').Normalize(NormalizationForm.FormD).ToLowerInvariant();
+        var builder = new StringBuilder(decomposed.Length);
+        foreach (var c in decomposed)
+        {
+            if (char.IsAsciiLetterOrDigit(c))
+                builder.Append(c);
+            else if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark
+                     && builder.Length > 0 && builder[^1] != '-')
+                builder.Append('-');
+        }
+
+        return builder.ToString().TrimEnd('-');
     }
 }
