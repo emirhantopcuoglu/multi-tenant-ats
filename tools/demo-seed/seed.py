@@ -228,7 +228,8 @@ def company_session():
 def candidate_session(person):
     token = ok(call("POST", "/api/v1/candidate/auth/register", {
         "email": person["email"], "password": person["password"], "firstName": person["firstName"],
-        "lastName": person["lastName"], "preferredLanguage": "tr"}), f"{person['firstName']} sign-up")["accessToken"]
+        "lastName": person["lastName"], "preferredLanguage": "tr", "acceptedConsent": True}),
+        f"{person['firstName']} sign-up")["accessToken"]
     link = latest_link(person["email"], f"{WEB}/candidate/verify-email")
     ok(call("POST", "/api/v1/candidate/auth/verify-email", {"token": query_param(link, "token")}, token),
        f"{person['firstName']} email verification")

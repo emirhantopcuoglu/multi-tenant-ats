@@ -91,7 +91,7 @@ public sealed class CandidateAccountDeletionJobTests : IAsyncLifetime
         await SeedAccountAsync(Email, account => account.RequestDeletion(GraceEndedAt));
         await CreateJob().EraseDueAccountsAsync();
 
-        var register = await CreateAuthService().RegisterAsync(Email, Password, "John", "Roe", SupportedLanguages.Default);
+        var register = await CreateAuthService().RegisterAsync(Email, Password, "John", "Roe", SupportedLanguages.Default, acceptedConsent: true);
 
         Assert.True(register.IsSuccess);
     }

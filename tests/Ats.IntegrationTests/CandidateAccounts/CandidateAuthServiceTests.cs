@@ -44,7 +44,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
         var service = CreateService();
 
         // Act: register, then log in with the same credentials
-        var register = await service.RegisterAsync("Jane@Example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        var register = await service.RegisterAsync("Jane@Example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
         var login = await service.LoginAsync("jane@example.com", "S3cret!pass");
 
         // Assert: both hand back a token
@@ -67,10 +67,10 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
     {
         // Arrange
         var service = CreateService();
-        await service.RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        await service.RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
 
         // Act: same email in different casing
-        var second = await service.RegisterAsync("JANE@example.com", "Another1!", "Jane", "Roe", SupportedLanguages.Default);
+        var second = await service.RegisterAsync("JANE@example.com", "Another1!", "Jane", "Roe", SupportedLanguages.Default, acceptedConsent: true);
 
         // Assert
         Assert.True(second.IsFailure);
@@ -82,7 +82,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
     {
         // Arrange
         var service = CreateService();
-        await service.RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        await service.RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
 
         // Act
         var wrongPassword = await service.LoginAsync("jane@example.com", "not-the-password");
@@ -93,6 +93,35 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
         Assert.Equal(CandidateAuthErrors.InvalidCredentials.Code, unknownEmail.Error.Code);
     }
 
+    // A request without the box ticked gets no account at all, not one without a consent record.
+    [Fact]
+    public async Task Register_should_refuse_without_the_consent_and_create_nothing()
+    {
+        var service = CreateService();
+
+        var result = await service.RegisterAsync(
+            "jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: false);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(CandidateAuthErrors.ConsentRequired.Code, result.Error.Code);
+        await using var db = NewDb();
+        Assert.False(await db.CandidateAccounts.AnyAsync(c => c.Email == "jane@example.com"));
+    }
+
+    [Fact]
+    public async Task Register_should_record_which_consent_was_accepted_and_when()
+    {
+        var before = DateTime.UtcNow;
+
+        await CreateService().RegisterAsync(
+            "jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
+
+        await using var db = NewDb();
+        var account = await db.CandidateAccounts.SingleAsync(c => c.Email == "jane@example.com");
+        Assert.Equal(CandidateConsent.CurrentVersion, account.ConsentVersion);
+        Assert.InRange(account.ConsentAcceptedAtUtc!.Value, before, DateTime.UtcNow);
+    }
+
     [Fact]
     public async Task Register_should_reject_a_password_below_the_minimum_length()
     {
@@ -100,7 +129,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
         // boundary that must hold against a raw HTTP client.
         var service = CreateService();
 
-        var result = await service.RegisterAsync("jane@example.com", "short", "Jane", "Doe", SupportedLanguages.Default);
+        var result = await service.RegisterAsync("jane@example.com", "short", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
 
         Assert.True(result.IsFailure);
         Assert.Equal(CandidateAuthErrors.PasswordTooShort.Code, result.Error.Code);
@@ -113,7 +142,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
         var service = CreateService();
 
         // Act
-        var register = await service.RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        var register = await service.RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
         var token = new JwtSecurityTokenHandler().ReadJwtToken(register.Value.AccessToken);
 
         // Assert: the discriminator that keeps the two identities apart is present...
@@ -127,7 +156,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
     public async Task Login_should_hand_back_a_refresh_token_alongside_the_access_token()
     {
         var service = CreateService();
-        await service.RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        await service.RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
 
         var login = await service.LoginAsync("jane@example.com", "S3cret!pass");
 
@@ -139,7 +168,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
     public async Task Refresh_should_exchange_a_valid_token_for_a_new_pair()
     {
         // Arrange: a live session
-        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
 
         // Act: redeem the refresh token on a fresh scope, the way the SPA's retry does
         var refresh = await CreateService().RefreshAsync(register.Value.RefreshToken);
@@ -153,7 +182,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
     [Fact]
     public async Task A_refresh_token_should_be_single_use()
     {
-        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
         var first = await CreateService().RefreshAsync(register.Value.RefreshToken);
 
         // Replaying the same token must fail: redemption revoked it and issued a successor.
@@ -169,7 +198,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
     {
         // Guards against a rotation that revokes the old token but stores its replacement wrong , 
         // which would strand the candidate one refresh later instead of at fifteen minutes.
-        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
         var first = await CreateService().RefreshAsync(register.Value.RefreshToken);
 
         var second = await CreateService().RefreshAsync(first.Value.RefreshToken);
@@ -181,7 +210,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
     [Fact]
     public async Task Parallel_refreshes_of_one_token_should_open_one_session()
     {
-        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
 
         var results = await Task.WhenAll(Enumerable.Range(0, 5)
             .Select(_ => CreateService().RefreshAsync(register.Value.RefreshToken)));
@@ -192,7 +221,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
     [Fact]
     public async Task Replaying_a_rotated_token_should_end_the_session_it_was_rotated_into()
     {
-        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
         var rotated = await CreateService().RefreshAsync(register.Value.RefreshToken);
 
         await CreateService().RefreshAsync(register.Value.RefreshToken);
@@ -204,7 +233,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
     [Fact]
     public async Task A_replay_should_leave_the_candidates_other_sessions_alone()
     {
-        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
         var otherDevice = await CreateService().LoginAsync("jane@example.com", "S3cret!pass");
         await CreateService().RefreshAsync(register.Value.RefreshToken);
 
@@ -219,7 +248,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
     {
         // Why refresh tokens carry the stamp: otherwise a stolen refresh token would outlive a password
         // change.
-        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
         var accountId = SubjectOf(register.Value.AccessToken);
 
         await using (var db = new CandidateAccountsDbContext(
@@ -239,7 +268,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
     [Fact]
     public async Task Logout_should_revoke_the_refresh_token()
     {
-        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default);
+        var register = await CreateService().RegisterAsync("jane@example.com", "S3cret!pass", "Jane", "Doe", SupportedLanguages.Default, acceptedConsent: true);
 
         await CreateService().LogoutAsync(register.Value.RefreshToken);
         var refresh = await CreateService().RefreshAsync(register.Value.RefreshToken);
@@ -308,4 +337,7 @@ public sealed class CandidateAuthServiceTests : IAsyncLifetime
         var token = new JwtSecurityTokenHandler().ReadJwtToken(accessToken);
         return Guid.Parse(token.Claims.Single(c => c.Type == JwtRegisteredClaimNames.Sub).Value);
     }
+
+    private CandidateAccountsDbContext NewDb() =>
+        new(PostgresContainerFixture.BuildCandidateAccountsOptions(_fixture.ConnectionString));
 }

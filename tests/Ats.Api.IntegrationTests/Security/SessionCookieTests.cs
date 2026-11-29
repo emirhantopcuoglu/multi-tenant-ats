@@ -56,6 +56,7 @@ public sealed class SessionCookieTests
             password = Password,
             firstName = "Ada",
             lastName = "Yilmaz",
+            acceptedConsent = true,
         });
         var (refreshToken, _) = await AssertSessionAsync(register, CandidateCookie, CandidatePath);
 

@@ -127,7 +127,7 @@ public sealed class CandidateLanguageTests
             CandidateServiceFactory.Lockout(),
             NullLogger<CandidateAuthService>.Instance);
 
-        var result = await authService.RegisterAsync(email, Password, "Test", "Candidate", language);
+        var result = await authService.RegisterAsync(email, Password, "Test", "Candidate", language, acceptedConsent: true);
         Assert.True(result.IsSuccess);
 
         return await db.CandidateAccounts
