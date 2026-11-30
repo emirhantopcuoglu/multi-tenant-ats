@@ -105,6 +105,31 @@ public sealed class ListInterviewsFilterTests
         Assert.Single((await ListAsync(tenant, InterviewListFilter.Cancelled)).Items);
     }
 
+    [Fact]
+    public async Task should_leave_a_cancelled_interview_out_of_upcoming_even_before_its_slot()
+    {
+        // Arrange: the candidate withdrew, so one interview is cancelled while its slot is still ahead.
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var slot = DateTime.UtcNow.AddDays(2);
+
+        await using (var db = NewDb(tenant))
+        {
+            db.Interviews.Add(NewInterview(slot));
+
+            var cancelled = NewInterview(slot);
+            cancelled.Cancel(InterviewCancellationReason.CandidateWithdrew, null, DateTime.UtcNow);
+            db.Interviews.Add(cancelled);
+
+            await db.SaveChangesAsync();
+        }
+
+        // Act
+        var ahead = await ListAsync(tenant, InterviewListFilter.Upcoming);
+
+        // Assert
+        Assert.Equal(nameof(InterviewStatus.Scheduled), Assert.Single(ahead.Items).Status);
+    }
+
     private async Task<PagedResult<InterviewListItemDto>> ListAsync(
         FixedTenant tenant, InterviewListFilter? filter)
     {
