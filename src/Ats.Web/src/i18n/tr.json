@@ -35,11 +35,11 @@
     "formPlaceholder": "İlan formu 3.2 adımında gelecek.",
     "col": {
       "title": "Başlık",
-      "department": "Departman",
       "location": "Konum",
       "type": "Tür",
       "level": "Seviye",
       "workArrangement": "Çalışma şekli",
+      "applications": "Başvuru",
       "status": "Durum",
       "created": "Oluşturulma"
     },

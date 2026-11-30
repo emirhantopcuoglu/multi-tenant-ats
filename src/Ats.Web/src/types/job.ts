@@ -19,6 +19,11 @@ export interface Job {
   canBeRepublished: boolean;
 }
 
+/* The company's own list; the public list has no count. */
+export interface JobListItem extends Job {
+  applicationCount: number;
+}
+
 /* PublishedAtUtc is null for drafts. */
 export interface JobDetail extends Job {
   description: string;

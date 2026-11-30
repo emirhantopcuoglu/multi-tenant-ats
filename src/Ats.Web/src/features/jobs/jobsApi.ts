@@ -1,6 +1,6 @@
 import { apiClient, API_V1 } from '@/lib/apiClient';
 import type { PagedResult } from '@/types/pagination';
-import type { Job, JobDetail, JobWriteRequest } from '@/types/job';
+import type { JobDetail, JobListItem, JobWriteRequest } from '@/types/job';
 import type { JobStatus, ManualJobCloseReason } from '@/types/enums';
 
 
@@ -15,9 +15,9 @@ export interface ListJobsParams {
   search?: string;
 }
 
-export async function listJobs(params: ListJobsParams): Promise<PagedResult<Job>> {
+export async function listJobs(params: ListJobsParams): Promise<PagedResult<JobListItem>> {
   // Axios drops undefined params.
-  const { data } = await apiClient.get<PagedResult<Job>>(JOBS_BASE, {
+  const { data } = await apiClient.get<PagedResult<JobListItem>>(JOBS_BASE, {
     params: {
       page: params.page,
       pageSize: params.pageSize,
