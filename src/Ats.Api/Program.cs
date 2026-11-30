@@ -8,7 +8,6 @@ using Serilog;
 using Serilog.Enrichers.OpenTelemetry;
 using Ats.Modules.Tenants.Application;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Ats.Modules.Tenants.Infrastructure;
 using Ats.Shared.Infrastructure;
@@ -109,10 +108,7 @@ builder.Services.AddStackExchangeRedisCache(options =>
 
 builder.AddRateLimiting();
 builder.AddCorsForSpa();
-
-// Only loopback is trusted to set X-Forwarded-For; add the proxy's network here once there is one.
-builder.Services.Configure<ForwardedHeadersOptions>(options =>
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+builder.AddForwardedHeaders();
 
 builder.AddMessaging();
 builder.AddBackgroundJobs();

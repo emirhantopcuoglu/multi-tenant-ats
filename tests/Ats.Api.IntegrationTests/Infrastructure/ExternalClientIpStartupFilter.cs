@@ -10,7 +10,7 @@ public sealed class ExternalClientIpStartupFilter : IStartupFilter
     // Lets a test that sends many requests give each its own IP, so they don't share the per-IP bucket.
     public const string ClientIpHeader = "X-Test-Client-Ip";
 
-    private static readonly IPAddress ExternalClientIp = IPAddress.Parse("198.51.100.10");
+    public static readonly IPAddress ExternalClientIp = IPAddress.Parse("198.51.100.10");
 
     private static int _lastClientIp;
 
