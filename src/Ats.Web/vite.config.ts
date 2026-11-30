@@ -31,8 +31,7 @@ export default defineConfig({
     // No globals: tests import describe/it/expect from 'vitest' explicitly, so nothing is added to
     // the global type space and a reader can see where the helpers come from.
     globals: false,
-    // e2e holds the Playwright specs (*.e2e.ts) and the plain helpers they use, tested here.
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'e2e/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     // Component tests opt into jsdom per file with a `// @vitest-environment jsdom` docblock, so
     // only the files that need a DOM pay for one.
     setupFiles: ['./src/test/setup.ts'],

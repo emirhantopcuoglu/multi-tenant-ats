@@ -1,6 +1,6 @@
 """Fills a fresh local stack with a fictional company, its jobs and candidates, through the real API.
 
-Every person, company and CV here is made up. Confirmation links are read from MailHog, so this works
+Every person, company and CV here is made up. Confirmation links are read from Mailpit, so this works
 against the docker compose stack only. Run it once on an empty database; a second run stops early.
 
     python tools/demo-seed/seed.py
@@ -8,7 +8,6 @@ against the docker compose stack only. Run it once on an empty database; a secon
 import base64
 import json
 import os
-import quopri
 import re
 import sys
 import time
@@ -20,9 +19,9 @@ from datetime import datetime, timedelta, timezone
 
 API = os.environ.get("DEMO_API_URL", "http://localhost:5236")
 WEB = os.environ.get("DEMO_WEB_URL", "http://localhost:8080")
-MAILHOG = os.environ.get("DEMO_MAILHOG_URL", "http://localhost:8025")
+MAILPIT = os.environ.get("DEMO_MAILPIT_URL", "http://localhost:8025")
 
-# Whole seconds, to compare with MailHog's timestamps.
+# Whole seconds, to compare with Mailpit's timestamps.
 STARTED_AT = datetime.now(timezone.utc).replace(microsecond=0)
 
 # The sign-in and sign-up endpoints allow a few requests per minute from one address.
@@ -153,26 +152,25 @@ def ok(result, what):
     return payload
 
 
-# Mails with Turkish text come quoted-printable; the others are plain. Mails from an earlier run to the
-# same address are skipped, since their links point at data that is gone.
+# Mails from an earlier run to the same address are skipped, since their links point at data that is gone.
+# Mailpit returns the body decoded, so quoted-printable Turkish mails need nothing extra.
 def latest_link(email, prefix):
     for _ in range(40):
-        query = urllib.parse.urlencode({"kind": "to", "query": email})
-        _, found = call("GET", f"{MAILHOG}/api/v2/search?{query}")
-        for item in found.get("items", []):
+        query = urllib.parse.urlencode({"query": f'to:"{email}"'})
+        _, found = call("GET", f"{MAILPIT}/api/v1/search?{query}")
+        for item in found.get("messages", []):
             if sent_at(item["Created"]) < STARTED_AT:
                 continue
-            body = item["Content"]["Body"]
-            if "quoted-printable" in item["Content"]["Headers"].get("Content-Transfer-Encoding", []):
-                body = quopri.decodestring(body.encode()).decode("utf-8")
+            _, message = call("GET", f"{MAILPIT}/api/v1/message/{item['ID']}")
+            body = message["HTML"]
             match = re.search(re.escape(prefix) + r'[^"\s<]+', body)
             if match:
                 return match.group(0).replace("&amp;", "&")
         time.sleep(0.5)
-    raise SystemExit(f"no mail with {prefix} for {email} in MailHog")
+    raise SystemExit(f"no mail with {prefix} for {email} in Mailpit")
 
 
-# MailHog writes nanoseconds, which datetime can't read, so only the seconds and the offset are kept.
+# Mailpit can write nanoseconds, which datetime can't read, so only the seconds and the offset are kept.
 def sent_at(created):
     match = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.\d+)?(Z|[+-]\d\d:\d\d)?", created)
     offset = (match.group(2) or "Z").replace("Z", "+00:00")

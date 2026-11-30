@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { linkFromLatestMail } from './mailhog';
+import { linkFromLatestMail } from './mailpit';
 
 test('a company can register, confirm its email from the mail and sign in', async ({ page, request }) => {
   const stamp = Date.now();

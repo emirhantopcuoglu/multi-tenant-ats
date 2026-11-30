@@ -11,7 +11,7 @@ x-api-environment: &api-environment
   RabbitMq__Host: rabbitmq
   RabbitMq__Username: ${RABBITMQ_USER:-ats}
   RabbitMq__Password: ${RABBITMQ_PASSWORD:-ats_dev_password}
-  Email__Host: mailhog
+  Email__Host: mailpit
   Email__Port: "1025"
   Email__FromAddress: noreply@ats.local
   FileStorage__Endpoint: minio:9000
@@ -78,7 +78,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
-      mailhog:
+      mailpit:
         condition: service_started
 
   # The API URL is baked in at build time (Vite inlines VITE_ vars), so it's a build arg.
@@ -111,12 +111,13 @@ services:
       timeout: 3s
       retries: 20
 
-  mailhog:
-    image: mailhog/mailhog
-    container_name: ats-mailhog
+  # Catches every mail the app sends; the inbox is at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    container_name: ats-mailpit
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # web UI and API
 
   minio:
     # minio/minio is no longer published on Docker Hub; Chainguard builds the same server.
