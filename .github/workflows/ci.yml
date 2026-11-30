@@ -111,6 +111,17 @@ jobs:
           echo "DATA_PROTECTION_CERT_PASSWORD=$DATA_PROTECTION_CERT_PASSWORD" >> "$GITHUB_ENV"
           bash scripts/new-dataprotection-cert.sh
 
+      # Nothing here starts the server setup, so this only checks that its files parse.
+      - name: Check the production compose file and Caddyfile
+        run: |
+          for name in POSTGRES_PASSWORD MINIO_ROOT_PASSWORD RABBITMQ_PASSWORD GRAFANA_ADMIN_PASSWORD; do
+            export "$name=$(openssl rand -hex 16)"
+          done
+          SITE_DOMAIN=ats.example.test MINIO_ROOT_USER=ats \
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+          docker run --rm -e SITE_DOMAIN=ats.example.test -v "$PWD/infra/caddy:/etc/caddy:ro" caddy:2.11.9 \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
       # The end-to-end tests below sign in and out from one IP more often than the login limit allows.
       - name: Start the API, the web app and their dependencies
         env:

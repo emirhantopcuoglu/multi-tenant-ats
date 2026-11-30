@@ -1,0 +1,143 @@
+# The demo server, on top of docker-compose.yml. .env.prod.example sets COMPOSE_FILE and
+# COMPOSE_PROFILES, so `docker compose up -d --build` picks up both files and the app.
+#
+# Caddy is the only service with a public port: it serves the web app on SITE_DOMAIN, the API on
+# api.SITE_DOMAIN and the signed CV links on files.SITE_DOMAIN, over HTTPS. The databases have no port
+# at all; the dashboards listen on the server's loopback, for an SSH tunnel.
+# Docker's published ports skip the host firewall, so a port left on 0.0.0.0 here would be open.
+#
+# Compose stops before starting anything if a ${VAR:?} below is unset. `!reset` and `!override` need
+# Docker Compose 2.24.4 or later.
+
+networks:
+  default:
+    ipam:
+      config:
+        # Fixed, so the API can trust Caddy's address below. The other containers get theirs from the
+        # upper half, or one of them could take Caddy's before it starts.
+        - subnet: 172.30.0.0/24
+          ip_range: 172.30.0.128/25
+
+services:
+  caddy:
+    profiles: [app]
+    image: caddy:2.11.9
+    container_name: ats-caddy
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"  # HTTP/3
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # The certificates. Let's Encrypt limits how often one domain can get a new one, so they're kept.
+      - ats-caddy-data:/data
+      - ats-caddy-config:/config
+    networks:
+      default:
+        ipv4_address: 172.30.0.10
+    depends_on:
+      - api
+      - web
+
+  api:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      AllowedHosts: api.${SITE_DOMAIN};api
+      ForwardedHeaders__KnownProxies__0: 172.30.0.10
+      Jwt__Secret: ${JWT_SECRET:?set JWT_SECRET in .env}
+      DataProtection__CertificatePassword: ${DATA_PROTECTION_CERT_PASSWORD:?set DATA_PROTECTION_CERT_PASSWORD in .env}
+      # Signed CV links point here; Caddy passes them to MinIO.
+      FileStorage__PublicEndpoint: files.${SITE_DOMAIN}
+      FileStorage__PublicUseSsl: "true"
+      Cors__AllowedOrigins__0: https://${SITE_DOMAIN}
+      Invitation__AcceptBaseUrl: https://${SITE_DOMAIN}/accept-invitation
+      PasswordReset__ResetBaseUrl: https://${SITE_DOMAIN}/reset-password
+      CandidateEmailChange__ConfirmBaseUrl: https://${SITE_DOMAIN}/candidate/confirm-email
+      CandidatePasswordReset__ResetBaseUrl: https://${SITE_DOMAIN}/candidate/reset-password
+      CandidateEmailVerification__ConfirmBaseUrl: https://${SITE_DOMAIN}/candidate/verify-email
+      EmailConfirmation__ConfirmBaseUrl: https://${SITE_DOMAIN}/confirm-email
+      InterviewRoom__BaseUrl: https://${SITE_DOMAIN}/interview-room
+      # Mailpit until SMTP_HOST is set, so the demo seed can read the confirmation links.
+      Email__Host: ${SMTP_HOST:-mailpit}
+      Email__Port: ${SMTP_PORT:-1025}
+      Email__UseSsl: ${SMTP_USE_SSL:-false}
+      Email__Username: ${SMTP_USERNAME:-}
+      Email__Password: ${SMTP_PASSWORD:-}
+      Email__FromAddress: ${SMTP_FROM_ADDRESS:-noreply@ats.local}
+      # The app's own limits, whatever the shell has for the e2e and load tests.
+      RateLimiting__PerIpPermitLimit: 5
+      RateLimiting__PublicReadPermitLimit: 60
+
+  web:
+    restart: unless-stopped
+    ports: !reset []
+    build:
+      args:
+        VITE_API_BASE_URL: https://api.${SITE_DOMAIN}
+
+  postgres:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+
+  mongo:
+    restart: unless-stopped
+    ports: !reset []
+
+  redis:
+    restart: unless-stopped
+    ports: !reset []
+
+  minio:
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+    ports: !override
+      - "127.0.0.1:9001:9001"  # console
+
+  rabbitmq:
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
+    ports: !override
+      - "127.0.0.1:15672:15672"  # management UI
+
+  # The seed script reads the inbox on 8025.
+  mailpit:
+    restart: unless-stopped
+    ports: !override
+      - "127.0.0.1:8025:8025"
+
+  jaeger:
+    restart: unless-stopped
+    ports: !override
+      - "127.0.0.1:16686:16686"
+
+  seq:
+    restart: unless-stopped
+    ports: !override
+      - "127.0.0.1:8081:80"
+
+  prometheus:
+    restart: unless-stopped
+    ports: !override
+      - "127.0.0.1:9090:9090"
+
+  grafana:
+    restart: unless-stopped
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      # Only read when the volume is first created.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+    ports: !override
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  ats-caddy-data:
+  ats-caddy-config:
