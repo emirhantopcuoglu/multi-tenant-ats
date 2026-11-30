@@ -8,7 +8,6 @@ using Serilog;
 using Serilog.Enrichers.OpenTelemetry;
 using Ats.Modules.Tenants.Application;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Ats.Modules.Tenants.Infrastructure;
 using Ats.Shared.Infrastructure;
@@ -109,10 +108,7 @@ builder.Services.AddStackExchangeRedisCache(options =>
 
 builder.AddRateLimiting();
 builder.AddCorsForSpa();
-
-// Only loopback is trusted to set X-Forwarded-For; add the proxy's network here once there is one.
-builder.Services.Configure<ForwardedHeadersOptions>(options =>
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+builder.AddForwardedHeaders();
 
 builder.AddMessaging();
 builder.AddBackgroundJobs();
@@ -166,7 +162,16 @@ app.UseMiddleware<ApiSecurityHeadersMiddleware>();
 app.UseExceptionHandler();
 
 // No token, so only on a port that is never published.
-app.UseMetricServer(app.Configuration.GetRequiredSection("Metrics:Port").Get<int>());
+var metricsPort = app.Configuration.GetRequiredSection("Metrics:Port").Get<int>();
+app.UseMetricServer(metricsPort);
+
+// The check names and their errors tell an outsider which services sit behind the API, so they are
+// served on the metrics port only. The public endpoints below give the status alone.
+app.UseHealthChecks("/health/ready", metricsPort, new HealthCheckOptions
+{
+    Predicate = IsReadinessCheck,
+    ResponseWriter = WriteHealthCheckJson
+});
 
 app.UseHttpMetrics();
 
@@ -207,23 +212,16 @@ app.UseAuthorization();
 app.MapControllers();
 
 // No checks: only confirms the process is up.
-app.MapHealthChecks("/health/live", new HealthCheckOptions
-{
-    Predicate = _ => false,
-    ResponseWriter = WriteHealthCheckJson
-});
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 
-// Only checks tagged "ready".
-app.MapHealthChecks("/health/ready", new HealthCheckOptions
-{
-    Predicate = check => check.Tags.Contains("ready"),
-    ResponseWriter = WriteHealthCheckJson
-});
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = IsReadinessCheck });
 
 app.UseHangfireDashboardEndpoint();
 app.MapRecurringJobs();
 
 app.Run();
+
+static bool IsReadinessCheck(HealthCheckRegistration check) => check.Tags.Contains("ready");
 
 static Task WriteHealthCheckJson(HttpContext context, HealthReport report)
 {

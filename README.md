@@ -62,7 +62,7 @@ dotnet run --project src/Ats.Api
 cd src/Ats.Web && npm install && npm run dev
 ```
 
-Emails go to MailHog at http://localhost:8025.
+Emails go to Mailpit at http://localhost:8025.
 
 ### Everything in Docker
 
@@ -95,7 +95,7 @@ python tools/demo-seed/seed.py
 | Candidate who withdrew one application | /candidate/login | zeynep.arslan@example.test | Zeynep!Demo2026 |
 
 The CVs are analysed only when `LLM_API_KEY` is set for the API. `DEMO_API_URL`, `DEMO_WEB_URL` and
-`DEMO_MAILHOG_URL` point the script at another setup.
+`DEMO_MAILPIT_URL` point the script at another setup.
 
 ## Tests
 
@@ -106,7 +106,7 @@ dotnet test tests/Ats.IntegrationTests   # needs Docker (Testcontainers)
 cd src/Ats.Web && npm test
 ```
 
-End-to-end tests drive a browser against the app running in Docker, with MailHog for the mail:
+End-to-end tests drive a browser against the app running in Docker, with Mailpit for the mail:
 
 ```bash
 PER_IP_PERMIT_LIMIT=1000 docker compose --profile app up -d --build api web
@@ -123,3 +123,78 @@ docker run --rm -i -e BASE_URL=http://host.docker.internal:5236 grafana/k6:2.3.0
 
 It fails if more than 1% of requests fail or the 95th percentile goes over 500 ms. On a laptop with the dev
 data (39 jobs, 70 companies), 50 users gave about 116 requests a second at a 28 ms 95th percentile.
+
+## Deploying
+
+The whole stack runs on one Linux server with Docker, using `docker-compose.prod.yml` on top of the
+base file. Caddy is the only service open to the internet: it serves the web app on the domain, the API
+on `api.<domain>` and the signed CV links on `files.<domain>`, with Let's Encrypt certificates and HTTP
+redirected to HTTPS. The databases have no published port, and the dashboards listen on the server's
+loopback only.
+
+This is set up for a demo with made-up data: there are no backups and no rollback beyond checking out
+an older commit.
+
+### Server
+
+- A Linux VM with at least 4 GB of RAM, for example Oracle Cloud's Always Free Ampere VM. Every image
+  in the stack has an ARM build.
+- Docker with Compose 2.24.4 or later.
+- TCP 80 and 443 and UDP 443 open to the internet. On Oracle Cloud that is an ingress rule in the
+  VCN's security list.
+- A domain, or a free subdomain such as DuckDNS, pointing at the server together with its `api.` and
+  `files.` subdomains.
+
+### First start
+
+On the server:
+
+```bash
+git clone <this repository> ats && cd ats
+cp .env.prod.example .env    # set SITE_DOMAIN and every password
+DATA_PROTECTION_CERT_PASSWORD=<the same value as in .env> bash scripts/new-dataprotection-cert.sh
+docker compose up -d --build
+```
+
+`.env` points Compose at both files and the app profile, so plain `docker compose` commands work. The
+migrations run before the API starts, and Caddy gets the certificates as it starts.
+
+### Demo data and mail
+
+While `SMTP_HOST` is empty, mail goes to Mailpit, where the seed script reads the confirmation links.
+Fill the database first, from your own machine with a tunnel to Mailpit open
+(`ssh -L 8025:localhost:8025 <user>@<server>`):
+
+```bash
+DEMO_API_URL=https://api.<domain> DEMO_WEB_URL=https://<domain> python tools/demo-seed/seed.py
+```
+
+Then set the `SMTP_*` values in `.env` to a mail provider with a free tier (Brevo, Mailjet and others
+take port 587 with STARTTLS) and run `docker compose up -d`, which restarts the API with them.
+
+### Dashboards
+
+They are reached through an SSH tunnel, for example:
+
+```bash
+ssh -L 3000:localhost:3000 -L 8081:localhost:8081 <user>@<server>
+```
+
+| Port | Dashboard |
+|---|---|
+| 3000 | Grafana (`admin` / `GRAFANA_ADMIN_PASSWORD`) |
+| 8081 | Seq logs |
+| 16686 | Jaeger traces |
+| 9090 | Prometheus |
+| 15672 | RabbitMQ (`RABBITMQ_USER` / `RABBITMQ_PASSWORD`) |
+| 9001 | MinIO console (`MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD`) |
+| 8025 | Mailpit |
+
+### Updating
+
+```bash
+git pull && docker compose up -d --build
+```
+
+Caddy reads its file only when it starts, so run `docker compose restart caddy` too when
+`infra/caddy/Caddyfile` has changed.

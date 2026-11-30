@@ -1,15 +1,18 @@
 # `docker compose up -d` starts the infrastructure only. `docker compose --profile app up -d --build`
 # also runs migrations, the API (http://localhost:5236) and the web app (http://localhost:8080).
+# docker-compose.prod.yml adds what a server needs on top of this file; see the README.
 
 x-api-environment: &api-environment
   ASPNETCORE_ENVIRONMENT: Production
-  ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=ats;Username=ats;Password=ats_dev_password
+  # The browser, the e2e and load tests (localhost, host.docker.internal) and Prometheus (api).
+  AllowedHosts: localhost;host.docker.internal;api
+  ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=ats;Username=ats;Password=${POSTGRES_PASSWORD:-ats_dev_password}
   Mongo__ConnectionString: mongodb://mongo:27017
   Redis__ConnectionString: redis:6379
   RabbitMq__Host: rabbitmq
   RabbitMq__Username: ${RABBITMQ_USER:-ats}
   RabbitMq__Password: ${RABBITMQ_PASSWORD:-ats_dev_password}
-  Email__Host: mailhog
+  Email__Host: mailpit
   Email__Port: "1025"
   Email__FromAddress: noreply@ats.local
   FileStorage__Endpoint: minio:9000
@@ -76,7 +79,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
-      mailhog:
+      mailpit:
         condition: service_started
 
   # The API URL is baked in at build time (Vite inlines VITE_ vars), so it's a build arg.
@@ -98,7 +101,8 @@ services:
     environment:
       POSTGRES_DB: ats
       POSTGRES_USER: ats
-      POSTGRES_PASSWORD: ats_dev_password
+      # Only read when the volume is first created.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ats_dev_password}
     ports:
       - "5434:5432"
     volumes:
@@ -109,16 +113,18 @@ services:
       timeout: 3s
       retries: 20
 
-  mailhog:
-    image: mailhog/mailhog
-    container_name: ats-mailhog
+  # Catches every mail the app sends; the inbox is at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    container_name: ats-mailpit
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # web UI and API
 
   minio:
-    # minio/minio is no longer published on Docker Hub; Chainguard builds the same server.
-    image: cgr.dev/chainguard/minio:latest
+    # minio/minio is no longer published on Docker Hub; Chainguard builds the same server. Its free
+    # tier only has a latest tag, so the digest pins the version.
+    image: cgr.dev/chainguard/minio:latest@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
     container_name: ats-minio
     command: server /data --console-address ":9001"
     environment:
@@ -213,20 +219,18 @@ services:
       - '{"pattern":"_(error|skipped)$$","apply-to":"queues","definition":{"message-ttl":1209600000}}'
       - http://rabbitmq:15672/api/policies/%2F/failed-message-ttl
 
+  # Jaeger v2 receives OTLP by default. The UI at http://localhost:16686 shows traces; 4317/4318 are
+  # the ingestion ports.
   jaeger:
-    image: jaegertracing/all-in-one:latest
+    image: jaegertracing/jaeger:2.23.0
     container_name: ats-jaeger
-    environment:
-      # Enable the OTLP receiver so the app can send spans directly via gRPC/HTTP.
-      # The UI at http://localhost:16686 shows traces; 4317/4318 are the ingestion ports.
-      COLLECTOR_OTLP_ENABLED: "true"
     ports:
       - "16686:16686"  # web UI
       - "4317:4317"    # OTLP gRPC (Serilog / OTel SDK sends here)
       - "4318:4318"    # OTLP HTTP
 
   seq:
-    image: datalust/seq:latest
+    image: datalust/seq:2026.1.17526
     container_name: ats-seq
     environment:
       # No authentication — dev-only convenience. Set SEQ_FIRSTRUN_ADMINPASSWORDHASH and remove
@@ -240,7 +244,7 @@ services:
       - ats-seq-data:/data
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.16.0
     container_name: ats-prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
@@ -258,7 +262,7 @@ services:
       - "host.docker.internal:host-gateway"
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.2.7
     container_name: ats-grafana
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin

@@ -32,7 +32,8 @@ namespace Ats.Api.IntegrationTests.Infrastructure;
 public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     // Same image as docker-compose.
-    private const string MinioImage = "cgr.dev/chainguard/minio:latest";
+    private const string MinioImage =
+        "cgr.dev/chainguard/minio:latest@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4";
     private const int MinioPort = 9000;
     private const string MinioUser = "ats-tests";
     private const string JwtSecret = "integration-tests-only-jwt-secret-0123456789";
@@ -168,6 +169,7 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     protected virtual Dictionary<string, string> BuildSettings() => new()
     {
+        ["AllowedHosts"] = "localhost",
         ["ConnectionStrings:Postgres"] = _postgres.GetConnectionString(),
         ["Mongo:ConnectionString"] = _mongo.GetConnectionString(),
         ["Redis:ConnectionString"] = _redis.GetConnectionString(),

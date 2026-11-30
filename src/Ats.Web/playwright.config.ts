@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /* Runs against an app that is already up: `docker compose --profile app up` locally, the docker-build
-   job in CI. MailHog catches the mail, so the flows that need a link from an email can follow it. */
+   job in CI. Mailpit catches the mail, so the flows that need a link from an email can follow it. */
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.e2e.ts',

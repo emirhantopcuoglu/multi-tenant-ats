@@ -11,6 +11,8 @@ public static class RequiredSettings
 {
     private static readonly string[] Values =
     [
+        // Left out, ASP.NET Core would take requests for any host name.
+        "AllowedHosts",
         "ConnectionStrings:Postgres",
         Key(MongoOptions.SectionName, nameof(MongoOptions.ConnectionString)),
         Key(RedisOptions.SectionName, nameof(RedisOptions.ConnectionString)),
