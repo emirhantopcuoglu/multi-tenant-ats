@@ -44,6 +44,7 @@
       "created": "Oluşturulma"
     },
     "action": {
+      "view": "İlanı görüntüle",
       "edit": "Düzenle",
       "publish": "Yayınla",
       "close": "Kapat",

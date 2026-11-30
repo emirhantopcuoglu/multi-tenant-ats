@@ -34,7 +34,7 @@ async function openMenu() {
 
 describe('JobRowActions', () => {
   it('offers to publish an expired job again', async () => {
-    render(<JobRowActions job={closedJob({})} onAction={() => {}} />);
+    render(<JobRowActions job={closedJob({})} canManage onAction={() => {}} />);
 
     await openMenu();
 
@@ -42,10 +42,25 @@ describe('JobRowActions', () => {
   });
 
   it('does not offer it once the job may not be published again', async () => {
-    render(<JobRowActions job={closedJob({ closeReason: 'Filled', canBeRepublished: false })} onAction={() => {}} />);
+    render(
+      <JobRowActions
+        job={closedJob({ closeReason: 'Filled', canBeRepublished: false })}
+        canManage
+        onAction={() => {}}
+      />,
+    );
 
     await openMenu();
 
     expect(screen.queryByRole('menuitem', { name: 'jobs.action.republish' })).toBeNull();
+  });
+
+  it('offers only the public page to a role that cannot manage jobs', async () => {
+    const publishedJob = closedJob({ status: 'Published', closeReason: null, canBeRepublished: false });
+    render(<JobRowActions job={publishedJob} canManage={false} onAction={() => {}} />);
+
+    await openMenu();
+
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['jobs.action.view']);
   });
 });
