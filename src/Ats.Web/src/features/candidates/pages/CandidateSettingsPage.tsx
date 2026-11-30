@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { SidebarNavItem } from '@/components/ui';
-import { useAuth } from '@/app/auth/auth-context';
+import { PublicLayout } from '@/features/public/components/PublicLayout';
 
 function Glyph({ children }: { children: ReactNode }) {
   return (
@@ -57,61 +55,37 @@ const SETTINGS_NAV_ITEMS = [
   },
 ];
 
-/* Its own minimal shell instead of PublicLayout. Each tab is a real route, so it can be bookmarked. */
+/* Wide, so the settings rail and the forms fit side by side. Each tab is a real route, so it can be
+   bookmarked. */
 export function CandidateSettingsPage() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { logout } = useAuth();
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-text">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-sm font-bold text-accent-fg">
-              A
-            </span>
-            <span className="font-semibold">{t('common.appName')}</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher />
-            <ThemeToggle />
-            <button
-              type="button"
-              onClick={() => void logout()}
-              className="text-sm text-text-muted hover:text-text"
-            >
-              {t('common.signOut')}
-            </button>
-          </div>
-        </div>
-      </header>
+    <PublicLayout wide>
+      <div className="mb-6 space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">{t('candidateSettings.title')}</h1>
+        <p className="text-sm text-text-muted">{t('candidateSettings.subtitle')}</p>
+      </div>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-        <div className="mb-6 space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{t('candidateSettings.title')}</h1>
-          <p className="text-sm text-text-muted">{t('candidateSettings.subtitle')}</p>
-        </div>
+      <div className="flex flex-col gap-8 lg:flex-row">
+        <nav className="flex gap-1 overflow-x-auto lg:w-56 lg:shrink-0 lg:flex-col lg:overflow-visible">
+          {SETTINGS_NAV_ITEMS.map((item) => (
+            <SidebarNavItem
+              key={item.path}
+              icon={item.icon}
+              label={t(item.labelKey)}
+              active={pathname.startsWith(item.path)}
+              onClick={() => navigate(item.path)}
+            />
+          ))}
+        </nav>
 
-        <div className="flex flex-col gap-8 lg:flex-row">
-          <nav className="flex gap-1 overflow-x-auto lg:w-56 lg:shrink-0 lg:flex-col lg:overflow-visible">
-            {SETTINGS_NAV_ITEMS.map((item) => (
-              <SidebarNavItem
-                key={item.path}
-                icon={item.icon}
-                label={t(item.labelKey)}
-                active={pathname.startsWith(item.path)}
-                onClick={() => navigate(item.path)}
-              />
-            ))}
-          </nav>
-
-          <div className="min-w-0 flex-1">
-            <Outlet />
-          </div>
+        <div className="min-w-0 flex-1">
+          <Outlet />
         </div>
-      </main>
-    </div>
+      </div>
+    </PublicLayout>
   );
 }
