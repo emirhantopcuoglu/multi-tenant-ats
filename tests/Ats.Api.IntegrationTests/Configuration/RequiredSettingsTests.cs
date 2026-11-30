@@ -34,6 +34,7 @@ public sealed class RequiredSettingsTests
     }
 
     [Theory]
+    [InlineData("AllowedHosts", "")]
     [InlineData("Email:Host", "")]
     [InlineData("RabbitMq:Password", "")]
     [InlineData("InterviewRoom:BaseUrl", "/interview-room")]

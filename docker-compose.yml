@@ -3,6 +3,8 @@
 
 x-api-environment: &api-environment
   ASPNETCORE_ENVIRONMENT: Production
+  # The browser, the e2e and load tests (localhost, host.docker.internal) and Prometheus (api).
+  AllowedHosts: localhost;host.docker.internal;api
   ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=ats;Username=ats;Password=ats_dev_password
   Mongo__ConnectionString: mongodb://mongo:27017
   Redis__ConnectionString: redis:6379
