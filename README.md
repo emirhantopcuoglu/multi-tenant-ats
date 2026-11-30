@@ -62,7 +62,7 @@ dotnet run --project src/Ats.Api
 cd src/Ats.Web && npm install && npm run dev
 ```
 
-Emails go to MailHog at http://localhost:8025.
+Emails go to Mailpit at http://localhost:8025.
 
 ### Everything in Docker
 
@@ -95,7 +95,7 @@ python tools/demo-seed/seed.py
 | Candidate who withdrew one application | /candidate/login | zeynep.arslan@example.test | Zeynep!Demo2026 |
 
 The CVs are analysed only when `LLM_API_KEY` is set for the API. `DEMO_API_URL`, `DEMO_WEB_URL` and
-`DEMO_MAILHOG_URL` point the script at another setup.
+`DEMO_MAILPIT_URL` point the script at another setup.
 
 ## Tests
 
@@ -106,7 +106,7 @@ dotnet test tests/Ats.IntegrationTests   # needs Docker (Testcontainers)
 cd src/Ats.Web && npm test
 ```
 
-End-to-end tests drive a browser against the app running in Docker, with MailHog for the mail:
+End-to-end tests drive a browser against the app running in Docker, with Mailpit for the mail:
 
 ```bash
 PER_IP_PERMIT_LIMIT=1000 docker compose --profile app up -d --build api web

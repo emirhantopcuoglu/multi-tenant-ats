@@ -139,7 +139,7 @@ jobs:
           cache: npm
           cache-dependency-path: src/Ats.Web/package-lock.json
 
-      # A real browser against the stack started above. MailHog runs with it, so the tests can open links
+      # A real browser against the stack started above. Mailpit runs with it, so the tests can open links
       # from the mails the app sends.
       - name: End-to-end tests
         working-directory: src/Ats.Web

@@ -7,22 +7,22 @@ using Microsoft.Extensions.Options;
 
 namespace Ats.IntegrationTests.Shared;
 
-// Against a real SMTP server, MailHog as in docker-compose, so a MailKit upgrade that changes sending fails here.
+// Against a real SMTP server, Mailpit as in docker-compose, so a MailKit upgrade that changes sending fails here.
 public sealed class MailKitEmailSenderTests : IAsyncLifetime
 {
     private const int SmtpPort = 1025;
     private const int ApiPort = 8025;
 
-    private readonly IContainer _mailHog = new ContainerBuilder("mailhog/mailhog:v1.0.1")
+    private readonly IContainer _mailpit = new ContainerBuilder("axllent/mailpit:v1.34.0")
         .WithPortBinding(SmtpPort, assignRandomHostPort: true)
         .WithPortBinding(ApiPort, assignRandomHostPort: true)
         .WithWaitStrategy(Wait.ForUnixContainer()
-            .UntilHttpRequestIsSucceeded(request => request.ForPort(ApiPort).ForPath("/api/v2/messages")))
+            .UntilHttpRequestIsSucceeded(request => request.ForPort(ApiPort).ForPath("/readyz")))
         .Build();
 
-    public Task InitializeAsync() => _mailHog.StartAsync();
+    public Task InitializeAsync() => _mailpit.StartAsync();
 
-    public Task DisposeAsync() => _mailHog.DisposeAsync().AsTask();
+    public Task DisposeAsync() => _mailpit.DisposeAsync().AsTask();
 
     [Fact]
     public async Task a_mail_should_reach_the_smtp_server_with_its_recipient_and_body()
@@ -30,22 +30,24 @@ public sealed class MailKitEmailSenderTests : IAsyncLifetime
         var sender = new MailKitEmailSender(
             Options.Create(new EmailOptions
             {
-                Host = _mailHog.Hostname,
-                Port = _mailHog.GetMappedPublicPort(SmtpPort),
+                Host = _mailpit.Hostname,
+                Port = _mailpit.GetMappedPublicPort(SmtpPort),
                 FromAddress = "noreply@ats.test"
             }),
             NullLogger<MailKitEmailSender>.Instance);
 
         await sender.SendAsync("deniz.aksoy@example.test", "Your application arrived", "<p>Hello Deniz</p>");
 
-        using var http = new HttpClient();
-        var json = await http.GetStringAsync(
-            $"http://{_mailHog.Hostname}:{_mailHog.GetMappedPublicPort(ApiPort)}/api/v2/messages");
-        using var messages = JsonDocument.Parse(json);
-        var message = Assert.Single(messages.RootElement.GetProperty("items").EnumerateArray());
-        var to = Assert.Single(message.GetProperty("To").EnumerateArray());
-        Assert.Equal("deniz.aksoy", to.GetProperty("Mailbox").GetString());
-        Assert.Equal("example.test", to.GetProperty("Domain").GetString());
-        Assert.Contains("Hello Deniz", message.GetProperty("Content").GetProperty("Body").GetString());
+        using var http = new HttpClient
+        {
+            BaseAddress = new Uri($"http://{_mailpit.Hostname}:{_mailpit.GetMappedPublicPort(ApiPort)}")
+        };
+        using var list = JsonDocument.Parse(await http.GetStringAsync("/api/v1/messages"));
+        var summary = Assert.Single(list.RootElement.GetProperty("messages").EnumerateArray());
+        var to = Assert.Single(summary.GetProperty("To").EnumerateArray());
+        Assert.Equal("deniz.aksoy@example.test", to.GetProperty("Address").GetString());
+        using var message = JsonDocument.Parse(
+            await http.GetStringAsync($"/api/v1/message/{summary.GetProperty("ID").GetString()}"));
+        Assert.Contains("Hello Deniz", message.RootElement.GetProperty("HTML").GetString());
     }
 }
