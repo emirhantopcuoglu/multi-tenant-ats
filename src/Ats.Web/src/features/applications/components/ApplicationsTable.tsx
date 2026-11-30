@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Badge, Skeleton, Table, THead, TBody, TR, TH, TD } from '@/components/ui';
+import { stageLabel } from '@/lib/stageLabel';
 import { applicationStatusTone } from '@/lib/statusColors';
 import type { ApplicationListItem } from '@/types/application';
 
@@ -46,7 +47,7 @@ export function ApplicationsTable({ applications, jobTitleOf, onSelect }: Applic
             </TD>
             <TD className="text-text-muted">{jobTitleOf(application.jobId)}</TD>
             <TD>
-              <Badge tone="neutral">{application.stageName}</Badge>
+              <Badge tone="neutral">{stageLabel(application.stageName, t)}</Badge>
             </TD>
             <TD>
               <Badge tone={applicationStatusTone[application.status]} dot>
