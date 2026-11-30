@@ -18,7 +18,12 @@ export function OverviewPage() {
   const recentApplications = useApplications({ page: 1, pageSize: PREVIEW_PAGE_SIZE });
   // Fixed once per mount so the query key is stable.
   const nowIso = useMemo(() => new Date().toISOString(), []);
-  const upcomingInterviews = useInterviews({ page: 1, pageSize: PREVIEW_PAGE_SIZE, fromDate: nowIso });
+  const upcomingInterviews = useInterviews({
+    page: 1,
+    pageSize: PREVIEW_PAGE_SIZE,
+    fromDate: nowIso,
+    filter: 'Upcoming',
+  });
 
   const stats = statsQuery.data;
 
