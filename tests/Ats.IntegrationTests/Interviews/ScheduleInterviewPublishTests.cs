@@ -148,4 +148,8 @@ internal sealed class FakeApplicationDirectory : IApplicationDirectory
 
     public Task<int> CountActiveCandidatesAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(0);
+
+    public Task<IReadOnlyDictionary<Guid, int>> CountApplicationsByJobAsync(
+        IReadOnlyCollection<Guid> jobIds, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyDictionary<Guid, int>>(new Dictionary<Guid, int>());
 }

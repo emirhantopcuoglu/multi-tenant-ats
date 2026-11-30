@@ -2,11 +2,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Badge, Skeleton, Table, THead, TBody, TR, TH, TD } from '@/components/ui';
 import { jobStatusTone } from '@/lib/statusColors';
-import type { Job } from '@/types/job';
+import type { Job, JobListItem } from '@/types/job';
 import { JobRowActions, type JobAction } from './JobRowActions';
 
 interface JobsTableProps {
-  jobs: Job[];
+  jobs: JobListItem[];
   canManage: boolean;
   onAction: (job: Job, action: JobAction) => void;
 }
@@ -21,11 +21,11 @@ function ColumnHeaders() {
   return (
     <TR>
       <TH>{t('jobs.col.title')}</TH>
-      <TH>{t('jobs.col.department')}</TH>
       <TH>{t('jobs.col.location')}</TH>
       <TH>{t('jobs.col.type')}</TH>
       <TH>{t('jobs.col.level')}</TH>
       <TH>{t('jobs.col.workArrangement')}</TH>
+      <TH className="text-right">{t('jobs.col.applications')}</TH>
       <TH>{t('jobs.col.status')}</TH>
       <TH>{t('jobs.col.created')}</TH>
       <TH className="sr-only">{t('jobs.rowActions')}</TH>
@@ -59,12 +59,13 @@ export function JobsTable({ jobs, canManage, onAction }: JobsTableProps) {
               >
                 {job.title}
               </Link>
+              {job.department && <p className="text-xs font-normal text-text-muted">{job.department}</p>}
             </TD>
-            <TD className="text-text-muted">{job.department || '—'}</TD>
             <TD className="text-text-muted">{job.city || '—'}</TD>
             <TD className="text-text-muted">{t(`employmentType.${job.employmentType}`)}</TD>
             <TD className="text-text-muted">{t(`experienceLevel.${job.experienceLevel}`)}</TD>
             <TD className="text-text-muted">{t(`workArrangement.${job.workArrangement}`)}</TD>
+            <TD className="text-right tabular-nums">{job.applicationCount}</TD>
             <TD>
               <Badge tone={jobStatusTone[job.status]} dot>
                 {t(`status.${job.status}`)}
