@@ -195,7 +195,7 @@ services:
   # they are dropped after 14 days. A policy, unlike a queue argument, also applies to queues that
   # already exist, and setting it again on every start is harmless.
   rabbitmq-policies:
-    image: curlimages/curl:8.11.1
+    image: curlimages/curl:8.23.0
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -262,7 +262,7 @@ services:
       - "host.docker.internal:host-gateway"
 
   grafana:
-    image: grafana/grafana:13.2.7
+    image: grafana/grafana:13.3.2
     container_name: ats-grafana
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin
