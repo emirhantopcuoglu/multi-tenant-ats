@@ -168,6 +168,7 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     protected virtual Dictionary<string, string> BuildSettings() => new()
     {
+        ["AllowedHosts"] = "localhost",
         ["ConnectionStrings:Postgres"] = _postgres.GetConnectionString(),
         ["Mongo:ConnectionString"] = _mongo.GetConnectionString(),
         ["Redis:ConnectionString"] = _redis.GetConnectionString(),
