@@ -53,6 +53,23 @@ updates:
       prefix: chore
       include: scope
 
+  # The pinned images in docker-compose.yml. A new major of a database or a dashboard is a migration
+  # of its own, so only minor and patch bumps come.
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      compose-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: docker
     directories: [/, /src/Ats.Web]
     target-branch: develop
