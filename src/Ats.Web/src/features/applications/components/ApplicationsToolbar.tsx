@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Input, Select } from '@/components/ui';
+import { stageLabel } from '@/lib/stageLabel';
 import { APPLICATION_STATUSES, type ApplicationStatus } from '@/types/enums';
 import type { Job } from '@/types/job';
 import type { PipelineStage } from '@/types/application';
@@ -83,7 +84,7 @@ export function ApplicationsToolbar({
         <option value="">{t('applications.allStages')}</option>
         {stages.map((stage) => (
           <option key={stage.id} value={stage.id}>
-            {stage.name}
+            {stageLabel(stage.name, t)}
           </option>
         ))}
       </Select>
