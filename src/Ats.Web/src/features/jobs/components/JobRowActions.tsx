@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { Dropdown, IconButton, type DropdownAction } from '@/components/ui';
 import type { Job } from '@/types/job';
 
-export type JobAction = 'edit' | 'publish' | 'close' | 'republish' | 'archive';
+export type JobAction = 'view' | 'edit' | 'publish' | 'close' | 'republish' | 'archive';
 
 interface JobRowActionsProps {
   job: Job;
+  canManage: boolean;
   onAction: (job: Job, action: JobAction) => void;
 }
 
@@ -19,24 +20,28 @@ function KebabIcon() {
   );
 }
 
-/* Only valid transitions are offered, matching Job.cs. Archived jobs get no menu. */
-export function JobRowActions({ job, onAction }: JobRowActionsProps) {
+/* Only a published job has a public page. The other items need canManage and offer only the
+   transitions Job.cs allows. */
+export function JobRowActions({ job, canManage, onAction }: JobRowActionsProps) {
   const { t } = useTranslation();
 
   const items: DropdownAction[] = [];
-  if (job.status !== 'Archived') {
+  if (job.status === 'Published') {
+    items.push({ key: 'view', label: t('jobs.action.view'), onSelect: () => onAction(job, 'view') });
+  }
+  if (canManage && job.status !== 'Archived') {
     items.push({ key: 'edit', label: t('jobs.action.edit'), onSelect: () => onAction(job, 'edit') });
   }
-  if (job.status === 'Draft') {
+  if (canManage && job.status === 'Draft') {
     items.push({ key: 'publish', label: t('jobs.action.publish'), onSelect: () => onAction(job, 'publish') });
   }
-  if (job.status === 'Published') {
+  if (canManage && job.status === 'Published') {
     items.push({ key: 'close', label: t('jobs.action.close'), onSelect: () => onAction(job, 'close') });
   }
-  if (job.canBeRepublished) {
+  if (canManage && job.canBeRepublished) {
     items.push({ key: 'republish', label: t('jobs.action.republish'), onSelect: () => onAction(job, 'republish') });
   }
-  if (job.status !== 'Archived') {
+  if (canManage && job.status !== 'Archived') {
     items.push({
       key: 'archive',
       label: t('jobs.action.archive'),
