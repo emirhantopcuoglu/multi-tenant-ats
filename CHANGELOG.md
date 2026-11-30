@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.18.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.17.1...v0.18.0) (2026-11-30)
+
+
+### Features
+
+* **api:** trust the reverse proxy set in ForwardedHeaders:KnownProxies ([#359](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/359)) ([6d789d6](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/6d789d6712aa01d3649dade8e6c36bf7dc5d66b9))
+* **deploy:** add a production compose file behind Caddy ([#363](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/363)) ([4b2cf8e](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/4b2cf8e5f4e25cb31e0e1f11d6ae180d2c8a645d))
+
+
+### Bug Fixes
+
+* **api:** require AllowedHosts instead of accepting any host ([#358](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/358)) ([570412a](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/570412a64af080cd9c8f9467fd937841afd912b1))
+* **api:** serve health check details on the metrics port only ([#357](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/357)) ([2125811](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/21258116c20c2d4ac2317133c684b360fd90bac8))
+
 ## [0.17.1](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.17.0...v0.17.1) (2026-11-29)
 
 
