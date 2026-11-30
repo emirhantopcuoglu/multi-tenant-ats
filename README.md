@@ -86,16 +86,9 @@ the sign-up endpoints are rate limited):
 python tools/demo-seed/seed.py
 ```
 
-| Who | Sign in at | Email | Password |
-|---|---|---|---|
-| Company admin (Kuzey Yazılım) | /login | selin.kaya@kuzey.example.test | Kuzey!Demo2026 |
-| Candidate with a profile, a CV, an interview | /candidate/login | deniz.aksoy@example.test | Deniz!Demo2026 |
-| Rejected candidate | /candidate/login | ece.tan@example.test | Ece!Demo2026 |
-| Hired candidate | /candidate/login | mert.yildiz@example.test | Mert!Demo2026 |
-| Candidate who withdrew one application | /candidate/login | zeynep.arslan@example.test | Zeynep!Demo2026 |
-
-The CVs are analysed only when `LLM_API_KEY` is set for the API. `DEMO_API_URL`, `DEMO_WEB_URL` and
-`DEMO_MAILPIT_URL` point the script at another setup.
+It makes random passwords on each run and saves the sign-ins to `secrets/demo-accounts-<api host>.txt`,
+which git ignores. The CVs are analysed only when `LLM_API_KEY` is set for the API. `DEMO_API_URL`,
+`DEMO_WEB_URL` and `DEMO_MAILPIT_URL` point the script at another setup.
 
 ## Tests
 

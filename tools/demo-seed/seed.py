@@ -1,7 +1,8 @@
-"""Fills a fresh local stack with a fictional company, its jobs and candidates, through the real API.
+"""Fills a fresh stack with a fictional company, its jobs and candidates, through the real API.
 
-Every person, company and CV here is made up. Confirmation links are read from Mailpit, so this works
-against the docker compose stack only. Run it once on an empty database; a second run stops early.
+Every person, company and CV here is made up. The passwords are not: each run makes random ones and saves
+them to secrets/demo-accounts-<api host>.txt, which git ignores. Confirmation links are read from Mailpit,
+so mail must still be going there. Run it once on an empty database; a second run stops early.
 
     python tools/demo-seed/seed.py
 """
@@ -9,6 +10,8 @@ import base64
 import json
 import os
 import re
+import secrets
+import string
 import sys
 import time
 import urllib.error
@@ -16,6 +19,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 API = os.environ.get("DEMO_API_URL", "http://localhost:5236")
 WEB = os.environ.get("DEMO_WEB_URL", "http://localhost:8080")
@@ -28,78 +32,94 @@ STARTED_AT = datetime.now(timezone.utc).replace(microsecond=0)
 RATE_LIMIT_RETRIES = 10
 RATE_LIMIT_WAIT_SECONDS = 15
 
+SECRETS_DIR = Path(__file__).resolve().parents[2] / "secrets"
+PASSWORD_LENGTH = 20
+SYMBOLS = "!#%+-=?@"
+
 COMPANY = {
-    "companyName": "Kuzey Yazılım", "slug": "kuzey-yazilim",
-    "email": "selin.kaya@kuzey.example.test", "password": "Kuzey!Demo2026",
-    "firstName": "Selin", "lastName": "Kaya", "preferredLanguage": "tr",
+    "label": "Company admin", "companyName": "Pergel Yazılım", "slug": "pergel-yazilim",
+    "email": "derya.koc@pergel.example.test", "firstName": "Derya", "lastName": "Koç", "preferredLanguage": "tr",
 }
 
 JOBS = [
-    {"key": "backend", "publish": True, "title": "Kıdemli Backend Geliştirici (.NET)", "department": "Mühendislik",
+    {"key": "backend", "publish": True, "title": "Backend Geliştirici (.NET)", "department": "Mühendislik",
      "city": "Istanbul", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Senior",
-     "workArrangement": "Hybrid", "salaryMin": 120000, "salaryMax": 160000, "salaryCurrency": "TRY",
-     "description": "Sipariş ve ödeme servislerimizi geliştirecek bir backend geliştirici arıyoruz.\n\n"
+     "workArrangement": "Hybrid", "salaryMin": 110000, "salaryMax": 145000, "salaryCurrency": "TRY",
+     "description": "Proje ve şantiye takip uygulamamızın API'lerini geliştirecek bir backend geliştirici arıyoruz.\n\n"
                     "Gereksinimler:\n- C# ve ASP.NET Core ile en az 5 yıl deneyim\n- PostgreSQL ve EF Core\n"
-                    "- Mesaj kuyrukları (RabbitMQ) bilgisi\n\nHaftada iki gün İstanbul ofisindeyiz."},
+                    "- Arka plan işleri ve mesaj kuyrukları\n\nHaftada üç gün İstanbul ofisindeyiz."},
     {"key": "frontend", "publish": True, "title": "Frontend Geliştirici (React)", "department": "Mühendislik",
      "city": "Izmir", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Mid",
-     "workArrangement": "Remote", "salaryMin": 80000, "salaryMax": 110000, "salaryCurrency": "TRY",
-     "description": "Müşteri panelimizi React ve TypeScript ile geliştirecek bir ekip arkadaşı arıyoruz.\n\n"
-                    "Gereksinimler:\n- React ve TypeScript ile en az 3 yıl deneyim\n- Erişilebilir arayüz tecrübesi\n\n"
+     "workArrangement": "Remote", "salaryMin": 75000, "salaryMax": 100000, "salaryCurrency": "TRY",
+     "description": "Proje planlama ekranlarımızı React ve TypeScript ile geliştirecek bir ekip arkadaşı arıyoruz.\n\n"
+                    "Gereksinimler:\n- React ve TypeScript ile en az 3 yıl deneyim\n- Tablo ve grafik ağırlıklı arayüz tecrübesi\n\n"
                     "Tamamen uzaktan çalışıyoruz."},
-    {"key": "data", "publish": True, "title": "Veri Mühendisi", "department": "Veri",
+    {"key": "data", "publish": True, "title": "Veri Analisti", "department": "Veri",
      "city": "Ankara", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Mid",
      "workArrangement": "OnSite", "salaryMin": None, "salaryMax": None, "salaryCurrency": None,
-     "description": "Raporlama altyapımızı kuracak bir veri mühendisi arıyoruz.\n\n"
-                    "Gereksinimler:\n- Python ve SQL\n- Airflow veya benzeri bir orkestrasyon aracı\n- PostgreSQL"},
+     "description": "Müşterilerimizin proje maliyet raporlarını hazırlayacak bir veri analisti arıyoruz.\n\n"
+                    "Gereksinimler:\n- SQL ve Python\n- Raporlama ve görselleştirme araçları\n- PostgreSQL"},
     {"key": "intern", "publish": False, "title": "Yazılım Stajyeri", "department": "Mühendislik",
      "city": "Istanbul", "country": "Turkey", "employmentType": "Internship", "experienceLevel": "Junior",
      "workArrangement": "Hybrid", "salaryMin": None, "salaryMax": None, "salaryCurrency": None,
      "description": "Yaz dönemi için yazılım stajyeri arıyoruz. Taslak, henüz yayında değil."},
 ]
 
-# Deniz is the candidate to sign in as: a profile, a CV on the account and two applications.
-DENIZ = {
-    "email": "deniz.aksoy@example.test", "password": "Deniz!Demo2026", "firstName": "Deniz", "lastName": "Aksoy",
-    "profile": {"phoneNumber": "+905550102233", "country": "Turkey", "city": "Izmir", "birthDate": "1996-04-12"},
-    "cv": ["Deniz Aksoy", "Backend Developer - Izmir, Turkey", "deniz.aksoy@example.test", "",
-           "SUMMARY", "Backend developer with 6 years of experience building .NET services and APIs.", "",
-           "EXPERIENCE", "Senior Software Engineer, Ege Lojistik (2022 - present)",
-           "- Built order tracking services in C#, ASP.NET Core and PostgreSQL.",
-           "- Moved message processing to RabbitMQ and cut delivery delays by 40%.",
-           "Software Engineer, Liman Teknoloji (2019 - 2022)",
+# The candidate to sign in as: a profile, a CV on the account, two applications and an interview. The CV
+# text is Latin-1 only, as the generated PDF's font can't show the other Turkish letters.
+CANDIDATE = {
+    "label": "Candidate with a profile, a CV and an interview",
+    "email": "baran.ergin@example.test", "firstName": "Baran", "lastName": "Ergin",
+    "profile": {"phoneNumber": "+905550004411", "country": "Turkey", "city": "Eskisehir", "birthDate": "1995-09-03"},
+    "cv": ["Baran Ergin", "Backend Developer - Eskisehir, Turkey", "baran.ergin@example.test", "",
+           "SUMMARY", "Backend developer with 7 years of experience building .NET services and APIs.", "",
+           "EXPERIENCE", "Senior Software Engineer, Kumsal Lojistik (2021 - present)",
+           "- Built shipment tracking APIs with ASP.NET Core and PostgreSQL.",
+           "- Moved nightly batch jobs to a message queue and cut report delays by half.",
+           "Software Engineer, Dortyol Bilisim (2018 - 2021)",
            "- Wrote REST APIs with .NET Core and Entity Framework Core.", "",
-           "EDUCATION", "BSc Computer Engineering, Ege University, 2019", "",
-           "SKILLS", "C#, .NET, ASP.NET Core, PostgreSQL, Redis, RabbitMQ, Docker, React, TypeScript"],
+           "EDUCATION", "BSc Computer Engineering, Yesilvadi Technical University, 2018", "",
+           "SKILLS", "C#, .NET, ASP.NET Core, PostgreSQL, Redis, RabbitMQ, Docker, TypeScript"],
     "applications": [
-        ("backend", "Merhaba, .NET ve PostgreSQL ile 6 yıldır sipariş servisleri geliştiriyorum. "
-                    "Kuzey'in ödeme ekibinde çalışmak isterim."),
-        ("frontend", "Backend ağırlıklı çalışsam da React ile de ürün geliştirdim."),
+        ("backend", "Merhaba, 7 yıldır .NET ve PostgreSQL ile takip sistemleri geliştiriyorum. "
+                    "Pergel'in proje takip ürününde çalışmak isterim."),
+        ("frontend", "Ağırlıklı olarak backend çalışsam da TypeScript ile arayüz de geliştirdim."),
     ],
 }
 
-OTHERS = [
-    {"email": "ece.tan@example.test", "password": "Ece!Demo2026", "firstName": "Ece", "lastName": "Tan",
-     "cv": ["Ece Tan", "Frontend Developer - Ankara", "", "EXPERIENCE",
-            "Frontend Developer, Bulut Medya (2021 - present)", "- React, TypeScript, Tailwind CSS", "",
-            "EDUCATION", "BSc Software Engineering, Ankara University, 2021", "",
-            "SKILLS", "React, TypeScript, JavaScript, CSS, Vite, Jest"],
-     "applications": [("backend", "Merhaba, backend tarafına geçmek istiyorum.")]},
-    {"email": "mert.yildiz@example.test", "password": "Mert!Demo2026", "firstName": "Mert", "lastName": "Yildiz",
-     "cv": ["Mert Yildiz", "Data Engineer - Istanbul", "", "EXPERIENCE",
-            "Data Engineer, Marmara Analitik (2020 - present)", "- Airflow, Spark and PostgreSQL pipelines",
-            "- Built a reporting warehouse used by 300 people", "",
-            "EDUCATION", "BSc Statistics, Marmara University, 2020", "",
-            "SKILLS", "Python, SQL, Spark, Airflow, PostgreSQL, dbt"],
-     "applications": [("data", "Airflow ve Spark ile raporlama altyapısı kurdum, bu ilan tam bana göre.")]},
-    {"email": "zeynep.arslan@example.test", "password": "Zeynep!Demo2026", "firstName": "Zeynep", "lastName": "Arslan",
-     "cv": ["Zeynep Arslan", "Graphic Designer - Izmir", "", "EXPERIENCE",
-            "Graphic Designer, Renk Ajans (2018 - present)", "- Brand identities and print design", "",
-            "EDUCATION", "BA Graphic Design, Dokuz Eylul University, 2018", "",
-            "SKILLS", "Figma, Illustrator, Photoshop, InDesign"],
-     "applications": [("frontend", "Arayüz tasarımı tarafında katkı verebilirim."),
-                      ("data", "Veri görselleştirme ile ilgileniyorum.")]},
-]
+REJECTED = {
+    "label": "Rejected candidate",
+    "email": "ipek.sezer@example.test", "firstName": "İpek", "lastName": "Sezer",
+    "cv": ["Ipek Sezer", "Frontend Developer - Ankara", "", "EXPERIENCE",
+           "Frontend Developer, Papatya Dijital (2020 - present)", "- React, TypeScript, Tailwind CSS", "",
+           "EDUCATION", "BSc Software Engineering, Karadere University, 2020", "",
+           "SKILLS", "React, TypeScript, JavaScript, CSS, Vite, Vitest"],
+    "applications": [("backend", "Merhaba, backend tarafına geçmek istiyorum.")],
+}
+
+HIRED = {
+    "label": "Hired candidate",
+    "email": "kaan.duman@example.test", "firstName": "Kaan", "lastName": "Duman",
+    "cv": ["Kaan Duman", "Data Analyst - Ankara", "", "EXPERIENCE",
+           "Data Analyst, Bereket Analitik (2019 - present)", "- SQL and Python reports for 40 regional offices",
+           "- Built a cost dashboard used by the finance team", "",
+           "EDUCATION", "BSc Statistics, Sahil University, 2019", "",
+           "SKILLS", "SQL, Python, pandas, PostgreSQL, reporting"],
+    "applications": [("data", "Proje maliyet raporları hazırladım, bu ilan tam bana göre.")],
+}
+
+WITHDRAWN = {
+    "label": "Candidate who withdrew an application",
+    "email": "nehir.aydin@example.test", "firstName": "Nehir", "lastName": "Aydın",
+    "cv": ["Nehir Aydin", "UX Designer - Izmir", "", "EXPERIENCE",
+           "UX Designer, Lale Tasarim (2017 - present)", "- Dashboards and design systems for B2B products", "",
+           "EDUCATION", "BA Visual Communication Design, Ilgaz University, 2017", "",
+           "SKILLS", "Figma, user research, prototyping, design systems"],
+    "applications": [("frontend", "Arayüz tasarımı tarafında katkı verebilirim."),
+                     ("data", "Raporların görselleştirilmesiyle ilgileniyorum.")],
+}
+
+OTHERS = [REJECTED, HIRED, WITHDRAWN]
 
 
 def call(method, path, body=None, token=None, form=None):
@@ -211,11 +231,35 @@ def make_pdf(lines):
 
 
 def cv_file(person):
-    return (f"{person['firstName'].lower()}-{person['lastName'].lower()}-cv.pdf", make_pdf(person["cv"]), "application/pdf")
+    return (f"{person['email'].split('@')[0].replace('.', '-')}-cv.pdf", make_pdf(person["cv"]), "application/pdf")
+
+
+# Company sign-up wants an upper and a lower case letter, a digit and a symbol.
+def new_password():
+    alphabet = string.ascii_letters + string.digits + SYMBOLS
+    while True:
+        password = "".join(secrets.choice(alphabet) for _ in range(PASSWORD_LENGTH))
+        if (any(c.islower() for c in password) and any(c.isupper() for c in password)
+                and any(c.isdigit() for c in password) and any(c in SYMBOLS for c in password)):
+            return password
+
+
+# One file per API, so seeding a server doesn't overwrite the local stack's sign-ins. Readable by the
+# owner only where the file system supports it.
+def save_sign_ins():
+    SECRETS_DIR.mkdir(exist_ok=True)
+    path = SECRETS_DIR / f"demo-accounts-{urllib.parse.urlparse(API).netloc.replace(':', '-')}.txt"
+    lines = [f"Demo sign-ins for {API}, made {STARTED_AT:%Y-%m-%d}.", ""]
+    for person, page in [(COMPANY, "/login")] + [(p, "/candidate/login") for p in [CANDIDATE, *OTHERS]]:
+        lines += [person["label"], f"  {WEB}{page}", f"  {person['email']}", f"  {person['password']}", ""]
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as file:
+        file.write("\n".join(lines))
+    return path
 
 
 def company_session():
-    ok(call("POST", "/api/v1/auth/register", COMPANY), "company sign-up")
+    ok(call("POST", "/api/v1/auth/register", {k: v for k, v in COMPANY.items() if k != "label"}), "company sign-up")
     link = latest_link(COMPANY["email"], f"{WEB}/confirm-email")
     ok(call("POST", "/api/v1/auth/confirm-email",
             {"userId": query_param(link, "userId"), "token": query_param(link, "token")}), "company email confirmation")
@@ -235,7 +279,7 @@ def candidate_session(person):
 
 
 def already_seeded():
-    status, payload = call("POST", "/api/v1/auth/login", {"email": COMPANY["email"], "password": COMPANY["password"]})
+    status, _ = call("GET", f"/public/companies/{COMPANY['slug']}")
     return status == 200
 
 
@@ -269,29 +313,29 @@ def move_through_pipeline(company, jobs, interviewer_id):
         stages = ok(call("GET", f"/api/v1/jobs/{jobs[job_key]['id']}/stages", token=company), "stages")
         return next(s["id"] for s in stages if s["name"] == name)
 
-    # Deniz, backend: opened, screened and invited to a technical interview in three days.
-    deniz_backend = application_of("backend", DENIZ["email"])
-    call("GET", f"/api/v1/applications/{deniz_backend}", token=company)
-    ok(call("POST", f"/api/v1/applications/{deniz_backend}/move-stage",
-            {"targetStageId": stage("backend", "Screening")}, company), "move Deniz to screening")
+    # Backend: opened, screened and invited to a technical interview in three days.
+    interviewed = application_of("backend", CANDIDATE["email"])
+    call("GET", f"/api/v1/applications/{interviewed}", token=company)
+    ok(call("POST", f"/api/v1/applications/{interviewed}/move-stage",
+            {"targetStageId": stage("backend", "Screening")}, company), "move to screening")
     when = (datetime.now(timezone.utc) + timedelta(days=3)).replace(hour=8, minute=0, second=0, microsecond=0)
     ok(call("POST", "/api/v1/interviews", {
-        "applicationId": deniz_backend, "type": "Technical", "scheduledAtUtc": when.isoformat().replace("+00:00", "Z"),
-        "durationMinutes": 60, "interviewerUserIds": [interviewer_id], "notes": "Mimari ve veritabanı soruları."},
-        company), "schedule Deniz's interview")
-    # Deniz, frontend: only opened.
-    call("GET", f"/api/v1/applications/{application_of('frontend', DENIZ['email'])}", token=company)
+        "applicationId": interviewed, "type": "Technical", "scheduledAtUtc": when.isoformat().replace("+00:00", "Z"),
+        "durationMinutes": 60, "interviewerUserIds": [interviewer_id], "notes": "API tasarımı ve veritabanı soruları."},
+        company), "schedule the interview")
+    # Frontend: only opened.
+    call("GET", f"/api/v1/applications/{application_of('frontend', CANDIDATE['email'])}", token=company)
 
-    ece = application_of("backend", "ece.tan@example.test")
-    ok(call("POST", f"/api/v1/applications/{ece}/reject",
-            {"reason": "Bu pozisyon için daha kıdemli bir backend deneyimi arıyoruz."}, company), "reject Ece")
+    rejected = application_of("backend", REJECTED["email"])
+    ok(call("POST", f"/api/v1/applications/{rejected}/reject",
+            {"reason": "Bu pozisyon için daha uzun bir backend deneyimi arıyoruz."}, company), "reject")
 
-    mert = application_of("data", "mert.yildiz@example.test")
-    call("GET", f"/api/v1/applications/{mert}", token=company)
+    hired = application_of("data", HIRED["email"])
+    call("GET", f"/api/v1/applications/{hired}", token=company)
     for name in ["Screening", "Interview", "Offer"]:
-        ok(call("POST", f"/api/v1/applications/{mert}/move-stage", {"targetStageId": stage("data", name)}, company),
-           f"move Mert to {name}")
-    ok(call("POST", f"/api/v1/applications/{mert}/hire", token=company), "hire Mert")
+        ok(call("POST", f"/api/v1/applications/{hired}/move-stage", {"targetStageId": stage("data", name)}, company),
+           f"move to {name}")
+    ok(call("POST", f"/api/v1/applications/{hired}/hire", token=company), "hire")
 
 
 def withdraw(token, job_title):
@@ -305,33 +349,38 @@ def main():
         print("The demo company already exists; nothing to do. Start from an empty database to seed again.")
         return 0
 
+    # Saved before anything is created, so a run that stops halfway still leaves the sign-ins behind.
+    for person in [COMPANY, CANDIDATE, *OTHERS]:
+        person["password"] = new_password()
+    print(f"sign-ins saved to {save_sign_ins()}")
+
     company = company_session()
     print("company signed up")
     profile = ok(call("GET", "/api/v1/tenant/profile", token=company), "tenant profile")
     ok(call("PUT", "/api/v1/tenant/profile", {
-        "description": "Kuzey Yazılım, lojistik ve e-ticaret şirketlerine sipariş, ödeme ve raporlama yazılımları "
-                       "geliştirir. İstanbul, İzmir ve Ankara'da 60 kişilik bir ekibiz.",
-        "website": "https://kuzey.example.test", "location": "Istanbul, Turkey", "version": profile["version"]},
+        "description": "Pergel Yazılım, inşaat ve mimarlık ofisleri için proje ve şantiye takip yazılımı geliştirir. "
+                       "İstanbul, İzmir ve Ankara'da 45 kişilik bir ekibiz.",
+        "website": "https://pergel.example.test", "location": "Istanbul, Turkey", "version": profile["version"]},
         company), "update tenant profile")
     jobs = create_jobs(company)
     print(f"{len(jobs)} jobs created")
 
-    deniz = candidate_session(DENIZ)
-    ok(call("PUT", "/api/v1/candidate/profile", {"firstName": DENIZ["firstName"], "lastName": DENIZ["lastName"],
-                                                  **DENIZ["profile"]}, deniz), "Deniz's profile")
-    ok(call("POST", "/api/v1/candidate/profile/cv", token=deniz, form={"file": cv_file(DENIZ)}), "Deniz's CV")
-    for job_key, cover_letter in DENIZ["applications"]:
-        apply(deniz, jobs, job_key, cover_letter, phone=DENIZ["profile"]["phoneNumber"])
+    candidate = candidate_session(CANDIDATE)
+    ok(call("PUT", "/api/v1/candidate/profile", {"firstName": CANDIDATE["firstName"], "lastName": CANDIDATE["lastName"],
+                                                  **CANDIDATE["profile"]}, candidate), "candidate profile")
+    ok(call("POST", "/api/v1/candidate/profile/cv", token=candidate, form={"file": cv_file(CANDIDATE)}), "profile CV")
+    for job_key, cover_letter in CANDIDATE["applications"]:
+        apply(candidate, jobs, job_key, cover_letter, phone=CANDIDATE["profile"]["phoneNumber"])
 
     tokens = {}
     for person in OTHERS:
-        tokens[person["firstName"]] = candidate_session(person)
+        tokens[person["email"]] = candidate_session(person)
         for job_key, cover_letter in person["applications"]:
-            apply(tokens[person["firstName"]], jobs, job_key, cover_letter, cv=cv_file(person))
+            apply(tokens[person["email"]], jobs, job_key, cover_letter, cv=cv_file(person))
     print("candidates applied")
 
     move_through_pipeline(company, jobs, user_id(company))
-    withdraw(tokens["Zeynep"], next(j["title"] for j in JOBS if j["key"] == "data"))
+    withdraw(tokens[WITHDRAWN["email"]], next(j["title"] for j in JOBS if j["key"] == "data"))
     print("done")
     return 0
 
