@@ -13,7 +13,7 @@ namespace Ats.IntegrationTests.Shared;
 
 public sealed class PostgresContainerFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:17-alpine")
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16")
         .Build();
 
     public string ConnectionString => _container.GetConnectionString();
