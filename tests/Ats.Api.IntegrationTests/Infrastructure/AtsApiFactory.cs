@@ -41,7 +41,7 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public const string SpaOrigin = "https://spa.test";
 
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16").Build();
     private readonly MongoDbContainer _mongo = new MongoDbBuilder("mongo:7").Build();
     private readonly RedisContainer _redis = new RedisBuilder("redis:7").Build();
     // Made up per run, so no credential sits in the source.
