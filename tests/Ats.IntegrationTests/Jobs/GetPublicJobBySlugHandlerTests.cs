@@ -1,3 +1,4 @@
+using Ats.IntegrationTests.Interviews;
 using Ats.IntegrationTests.Shared;
 using Ats.Modules.Jobs.Application;
 using Ats.Modules.Jobs.Application.Jobs;
@@ -37,7 +38,7 @@ public sealed class GetPublicJobBySlugHandlerTests
         // Act: read it back through the public handler by slug
         await using var readDb = new JobsDbContext(
             PostgresContainerFixture.BuildJobsOptions(_fixture.ConnectionString, tenant), tenant);
-        var result = await new GetPublicJobBySlugHandler(readDb)
+        var result = await new GetPublicJobBySlugHandler(readDb, new FakeApplicationDirectory(null))
             .Handle(new GetPublicJobBySlugQuery(job.Slug), CancellationToken.None);
 
         // Assert: the public detail exposes the full content the careers page renders
@@ -66,12 +67,36 @@ public sealed class GetPublicJobBySlugHandlerTests
         // Act
         await using var readDb = new JobsDbContext(
             PostgresContainerFixture.BuildJobsOptions(_fixture.ConnectionString, tenant), tenant);
-        var result = await new GetPublicJobBySlugHandler(readDb)
+        var result = await new GetPublicJobBySlugHandler(readDb, new FakeApplicationDirectory(null))
             .Handle(new GetPublicJobBySlugQuery(job.Slug), CancellationToken.None);
 
         // Assert: a draft reads as not found, never as an empty-but-200 leak
         Assert.False(result.IsSuccess);
         Assert.Equal(JobErrors.NotFound.Code, result.Error.Code);
+    }
+
+    [Fact]
+    public async Task should_show_how_many_applications_the_job_received()
+    {
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var job = await SaveAsync(tenant, job => job.Publish());
+        var applications = new FakeApplicationDirectory(null);
+        applications.ApplicationCountsByJob[job.Id] = 12;
+
+        var result = await GetPublicAsync(tenant, job.Slug, applications);
+
+        Assert.Equal(12, result.Value.ApplicationCount);
+    }
+
+    [Fact]
+    public async Task should_show_zero_for_a_job_with_no_applications()
+    {
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var job = await SaveAsync(tenant, job => job.Publish());
+
+        var result = await GetPublicAsync(tenant, job.Slug);
+
+        Assert.Equal(0, result.Value.ApplicationCount);
     }
 
     [Fact]
@@ -151,10 +176,11 @@ public sealed class GetPublicJobBySlugHandlerTests
         return job;
     }
 
-    private async Task<Result<JobDetailDto>> GetPublicAsync(FixedTenant tenant, string slug)
+    private async Task<Result<PublicJobDetailDto>> GetPublicAsync(
+        FixedTenant tenant, string slug, FakeApplicationDirectory? applications = null)
     {
         await using var readDb = NewDb(tenant);
-        return await new GetPublicJobBySlugHandler(readDb)
+        return await new GetPublicJobBySlugHandler(readDb, applications ?? new FakeApplicationDirectory(null))
             .Handle(new GetPublicJobBySlugQuery(slug), CancellationToken.None);
     }
 

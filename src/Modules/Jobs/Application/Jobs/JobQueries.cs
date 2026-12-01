@@ -157,18 +157,39 @@ public sealed class ListPublicJobsHandler : IQueryHandler<ListPublicJobsQuery, P
     }
 }
 
+// ApplicationCount is every application the job received, withdrawn and rejected ones included.
+public sealed record PublicJobDetailDto(
+    Guid Id, string Title, string Description, string Department, string City, string? Country,
+    string EmploymentType, string ExperienceLevel, string WorkArrangement, string Status, string Slug,
+    decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency, DateTime CreatedAtUtc,
+    DateTime? PublishedAtUtc, DateTime? ExpiresAtUtc, string? CloseReason, bool CanBeRepublished, uint Version,
+    int ApplicationCount)
+{
+    public static PublicJobDetailDto From(JobDetailDto job, int applicationCount) => new(
+        job.Id, job.Title, job.Description, job.Department, job.City, job.Country, job.EmploymentType,
+        job.ExperienceLevel, job.WorkArrangement, job.Status, job.Slug, job.SalaryMin, job.SalaryMax,
+        job.SalaryCurrency, job.CreatedAtUtc, job.PublishedAtUtc, job.ExpiresAtUtc, job.CloseReason,
+        job.CanBeRepublished, job.Version, applicationCount);
+}
+
 // A closed job stays readable for a week so candidates who applied can still open it, but why it closed
 // stays private. Drafts, archived jobs and jobs closed before that read as not found.
-public sealed record GetPublicJobBySlugQuery(string Slug) : IQuery<JobDetailDto>;
+public sealed record GetPublicJobBySlugQuery(string Slug) : IQuery<PublicJobDetailDto>;
 
-public sealed class GetPublicJobBySlugHandler : IQueryHandler<GetPublicJobBySlugQuery, JobDetailDto>
+public sealed class GetPublicJobBySlugHandler : IQueryHandler<GetPublicJobBySlugQuery, PublicJobDetailDto>
 {
     private const int ClosedJobVisibleDays = 7;
 
     private readonly IJobsDbContext _db;
-    public GetPublicJobBySlugHandler(IJobsDbContext db) => _db = db;
+    private readonly IApplicationDirectory _applications;
 
-    public async Task<Result<JobDetailDto>> Handle(GetPublicJobBySlugQuery query, CancellationToken ct)
+    public GetPublicJobBySlugHandler(IJobsDbContext db, IApplicationDirectory applications)
+    {
+        _db = db;
+        _applications = applications;
+    }
+
+    public async Task<Result<PublicJobDetailDto>> Handle(GetPublicJobBySlugQuery query, CancellationToken ct)
     {
         var closedSinceUtc = DateTime.UtcNow.AddDays(-ClosedJobVisibleDays);
 
@@ -188,8 +209,10 @@ public sealed class GetPublicJobBySlugHandler : IQueryHandler<GetPublicJobBySlug
                 null, false, j.Version))
             .FirstOrDefaultAsync(ct);
 
-        return job is null
-            ? Result.Failure<JobDetailDto>(JobErrors.NotFound)
-            : Result.Success(job);
+        if (job is null)
+            return Result.Failure<PublicJobDetailDto>(JobErrors.NotFound);
+
+        var counts = await _applications.CountApplicationsByJobAsync([job.Id], ct);
+        return Result.Success(PublicJobDetailDto.From(job, counts.GetValueOrDefault(job.Id)));
     }
 }

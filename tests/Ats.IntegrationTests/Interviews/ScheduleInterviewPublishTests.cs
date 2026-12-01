@@ -96,8 +96,8 @@ public sealed class ScheduleInterviewPublishTests
         new(PostgresContainerFixture.BuildInterviewsOptions(_fixture.ConnectionString, tenant), tenant);
 }
 
-// The Interviews module only ever sees applications through this port, so a canned answer is the
-// honest fake: the enrichment itself is covered by GetForSchedulingTests on the real directory.
+// Other modules only ever see applications through this port, so a canned answer is the honest fake:
+// the enrichment itself is covered by GetForSchedulingTests on the real directory.
 internal sealed class FakeApplicationDirectory : IApplicationDirectory
 {
     private readonly ApplicationForScheduling? _application;
@@ -107,6 +107,8 @@ internal sealed class FakeApplicationDirectory : IApplicationDirectory
     public Dictionary<Guid, IReadOnlyList<Guid>> ApplicationIdsByCandidate { get; } = new();
 
     public Dictionary<Guid, IReadOnlyList<Guid>> ApplicationIdsByCandidateAccount { get; } = new();
+
+    public Dictionary<Guid, int> ApplicationCountsByJob { get; } = new();
 
     public FakeApplicationDirectory(ApplicationForScheduling? application) => _application = application;
 
@@ -151,5 +153,6 @@ internal sealed class FakeApplicationDirectory : IApplicationDirectory
 
     public Task<IReadOnlyDictionary<Guid, int>> CountApplicationsByJobAsync(
         IReadOnlyCollection<Guid> jobIds, CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyDictionary<Guid, int>>(new Dictionary<Guid, int>());
+        Task.FromResult<IReadOnlyDictionary<Guid, int>>(
+            ApplicationCountsByJob.Where(pair => jobIds.Contains(pair.Key)).ToDictionary());
 }
