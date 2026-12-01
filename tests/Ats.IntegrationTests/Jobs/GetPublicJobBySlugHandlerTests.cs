@@ -1,7 +1,10 @@
 using Ats.IntegrationTests.Shared;
+using Ats.Modules.Jobs.Application;
 using Ats.Modules.Jobs.Application.Jobs;
 using Ats.Modules.Jobs.Domain;
 using Ats.Modules.Jobs.Infrastructure;
+using Ats.Shared.Kernel;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ats.IntegrationTests.Jobs;
 
@@ -70,4 +73,91 @@ public sealed class GetPublicJobBySlugHandlerTests
         Assert.False(result.IsSuccess);
         Assert.Equal(JobErrors.NotFound.Code, result.Error.Code);
     }
+
+    [Fact]
+    public async Task should_return_a_closed_job_without_saying_why_it_closed()
+    {
+        // Arrange
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var job = await SaveAsync(tenant, job => { job.Publish(); job.Close(JobCloseReason.Cancelled); });
+
+        // Act
+        var result = await GetPublicAsync(tenant, job.Slug);
+
+        // Assert: candidates who applied can still open it
+        Assert.True(result.IsSuccess);
+        Assert.Equal(nameof(JobStatus.Closed), result.Value.Status);
+        Assert.Null(result.Value.CloseReason);
+        Assert.False(result.Value.CanBeRepublished);
+    }
+
+    [Theory]
+    [InlineData(6, true)]
+    [InlineData(8, false)]
+    public async Task should_show_a_closed_job_for_a_week_only(int closedDaysAgo, bool expectedVisible)
+    {
+        // Arrange
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var job = await SaveAsync(tenant, job => { job.Publish(); job.Close(JobCloseReason.Filled); });
+        await using (var db = NewDb(tenant))
+        {
+            await db.Jobs
+                .Where(j => j.Id == job.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(j => j.ClosedAtUtc, DateTime.UtcNow.AddDays(-closedDaysAgo)));
+        }
+
+        // Act
+        var result = await GetPublicAsync(tenant, job.Slug);
+
+        // Assert
+        Assert.Equal(expectedVisible, result.IsSuccess);
+    }
+
+    [Fact]
+    public async Task should_return_not_found_for_an_archived_job()
+    {
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var job = await SaveAsync(tenant, job => { job.Publish(); job.Archive(); });
+
+        var result = await GetPublicAsync(tenant, job.Slug);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(JobErrors.NotFound.Code, result.Error.Code);
+    }
+
+    [Fact]
+    public async Task should_keep_a_closed_job_out_of_the_lookup_that_applying_uses()
+    {
+        // The page shows a closed job; applying must still find nothing.
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var job = await SaveAsync(tenant, job => { job.Publish(); job.Close(JobCloseReason.Filled); });
+
+        await using var readDb = NewDb(tenant);
+        var published = await new JobDirectory(readDb).GetPublishedJobBySlugAsync(job.Slug);
+
+        Assert.Null(published);
+    }
+
+    private async Task<Job> SaveAsync(FixedTenant tenant, Action<Job> lifecycle)
+    {
+        var job = Job.Create(
+            "Data Analyst", "Work with data", "Data", "Ankara", "Turkey",
+            EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.OnSite, salaryRange: null, createdBy: Guid.NewGuid());
+        lifecycle(job);
+
+        await using var db = NewDb(tenant);
+        db.Jobs.Add(job);
+        await db.SaveChangesAsync();
+        return job;
+    }
+
+    private async Task<Result<JobDetailDto>> GetPublicAsync(FixedTenant tenant, string slug)
+    {
+        await using var readDb = NewDb(tenant);
+        return await new GetPublicJobBySlugHandler(readDb)
+            .Handle(new GetPublicJobBySlugQuery(slug), CancellationToken.None);
+    }
+
+    private JobsDbContext NewDb(FixedTenant tenant) =>
+        new(PostgresContainerFixture.BuildJobsOptions(_fixture.ConnectionString, tenant), tenant);
 }

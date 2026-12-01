@@ -157,19 +157,26 @@ public sealed class ListPublicJobsHandler : IQueryHandler<ListPublicJobsQuery, P
     }
 }
 
-// Drafts and closed jobs read as not found.
+// A closed job stays readable for a week so candidates who applied can still open it, but why it closed
+// stays private. Drafts, archived jobs and jobs closed before that read as not found.
 public sealed record GetPublicJobBySlugQuery(string Slug) : IQuery<JobDetailDto>;
 
 public sealed class GetPublicJobBySlugHandler : IQueryHandler<GetPublicJobBySlugQuery, JobDetailDto>
 {
+    private const int ClosedJobVisibleDays = 7;
+
     private readonly IJobsDbContext _db;
     public GetPublicJobBySlugHandler(IJobsDbContext db) => _db = db;
 
     public async Task<Result<JobDetailDto>> Handle(GetPublicJobBySlugQuery query, CancellationToken ct)
     {
+        var closedSinceUtc = DateTime.UtcNow.AddDays(-ClosedJobVisibleDays);
+
         var job = await _db.Jobs
             .AsNoTracking()
-            .Where(j => j.Slug == query.Slug && j.Status == JobStatus.Published)
+            .Where(j => j.Slug == query.Slug
+                        && (j.Status == JobStatus.Published
+                            || (j.Status == JobStatus.Closed && j.ClosedAtUtc >= closedSinceUtc)))
             .Select(j => new JobDetailDto(
                 j.Id, j.Title, j.Description, j.Department, j.City, j.Country,
                 j.EmploymentType.ToString(), j.ExperienceLevel.ToString(), j.WorkArrangement.ToString(),
@@ -178,9 +185,7 @@ public sealed class GetPublicJobBySlugHandler : IQueryHandler<GetPublicJobBySlug
                 j.SalaryRange == null ? null : (decimal?)j.SalaryRange.Max,
                 j.SalaryRange == null ? null : j.SalaryRange.Currency,
                 j.CreatedAtUtc, j.PublishedAtUtc, j.ExpiresAtUtc,
-                j.CloseReason == null ? null : j.CloseReason.ToString(),
-                j.Status == JobStatus.Closed && j.CloseReason == JobCloseReason.Expired && j.RepublishedAtUtc == null,
-                j.Version))
+                null, false, j.Version))
             .FirstOrDefaultAsync(ct);
 
         return job is null
