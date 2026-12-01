@@ -5,12 +5,13 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useAuth } from '@/app/auth/auth-context';
 import { CandidateNotificationBell } from '@/features/notifications/components/CandidateNotificationBell';
+import { CandidateAccountMenu } from '@/features/candidates/components/CandidateAccountMenu';
 import { cn } from '@/lib/cn';
 
 /* `wide` is for landing pages like the marketplace; reading pages keep the narrow column. */
 export function PublicLayout({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const containerWidth = wide ? 'max-w-6xl' : 'max-w-4xl';
 
   return (
@@ -23,45 +24,34 @@ export function PublicLayout({ children, wide = false }: { children: ReactNode; 
             </span>
             <span className="font-semibold">{t('common.appName')}</span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSwitcher />
             <ThemeToggle />
 
+            {/* On phones the page links move into the account menu; the footer links companies. */}
             {user?.kind === 'candidate' ? (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <CandidateNotificationBell />
                 <Link
                   to="/candidate/applications"
-                  className="text-sm text-text-muted hover:text-text"
+                  className="hidden text-sm text-text-muted hover:text-text sm:inline"
                 >
                   {t('candidateAuth.myApplications')}
                 </Link>
                 <Link
                   to="/candidate/interviews"
-                  className="text-sm text-text-muted hover:text-text"
+                  className="hidden text-sm text-text-muted hover:text-text sm:inline"
                 >
                   {t('candidateAuth.myInterviews')}
                 </Link>
-                <Link
-                  to="/candidate/settings"
-                  className="text-sm font-medium text-text hover:text-accent"
-                >
-                  {user.firstName}
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => void logout()}
-                  className="text-sm text-text-muted hover:text-text"
-                >
-                  {t('common.signOut')}
-                </button>
+                <CandidateAccountMenu user={user} />
               </div>
             ) : !user ? (
-              <div className="flex items-center gap-3">
-                <Link to="/login" className="text-sm text-text-muted hover:text-text">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <Link to="/login" className="hidden text-sm text-text-muted hover:text-text sm:inline">
                   {t('public.forCompanies')}
                 </Link>
-                <span aria-hidden="true" className="h-4 w-px bg-border" />
+                <span aria-hidden="true" className="hidden h-4 w-px bg-border sm:block" />
                 <Link
                   to="/candidate/login"
                   className="text-sm text-text-muted hover:text-text"
