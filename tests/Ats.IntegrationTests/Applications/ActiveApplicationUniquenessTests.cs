@@ -139,7 +139,7 @@ public sealed class ActiveApplicationUniquenessTests
         var content = new MemoryStream(Encoding.UTF8.GetBytes("%PDF-1.4 pretend cv"));
         var result = await handler.Handle(
             new SubmitApplicationCommand(
-                job.Slug, accountId, null, null, null,
+                job.Slug, accountId, null, null,
                 new CvUpload(content, content.Length, "application/pdf", "cv.pdf")),
             CancellationToken.None);
 

@@ -54,16 +54,6 @@ export function ApplicationHeader({
           <p className="text-sm text-text-muted">{application.candidateEmail}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-muted">
             {application.phone && <span>{application.phone}</span>}
-            {application.linkedInUrl && (
-              <a
-                href={application.linkedInUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-accent hover:underline"
-              >
-                {t('applicationDetail.linkedin')}
-              </a>
-            )}
           </div>
           <div className="flex items-center gap-2 pt-1">
             <Badge tone="neutral">{stageLabel(application.stageName, t)}</Badge>

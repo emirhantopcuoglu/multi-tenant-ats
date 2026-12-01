@@ -109,7 +109,6 @@ public sealed class SubmitApplicationCvSourceTests
                 JobSlug: job.Slug,
                 CandidateAccountId: accountId,
                 Phone: null,
-                LinkedInUrl: null,
                 CoverLetter: null,
                 Cv: cv),
             CancellationToken.None);

@@ -119,14 +119,12 @@
     "searchPlaceholder": "Search by name or email…",
     "rows_one": "{{count}} candidate",
     "rows_other": "{{count}} candidates",
-    "linkedIn": "LinkedIn",
     "loadError": "Couldn't search candidates.",
     "retry": "Try again",
     "col": {
       "name": "Name",
       "email": "Email",
-      "phone": "Phone",
-      "links": "Links"
+      "phone": "Phone"
     },
     "prompt": {
       "title": "Search your candidate pool",
@@ -139,7 +137,6 @@
   },
   "applicationDetail": {
     "back": "Back to applications",
-    "linkedin": "LinkedIn",
     "moveStage": "Move stage",
     "correctStage": "Correct stage (fix a mistake)",
     "scheduleAnotherInterview": "Schedule another interview",
@@ -328,9 +325,6 @@
       "lastName": "Last name",
       "email": "Email",
       "phone": "Phone",
-      "phonePlaceholder": "+90 555 111 22 33",
-      "linkedIn": "LinkedIn",
-      "linkedInPlaceholder": "https://linkedin.com/in/…",
       "coverLetter": "Cover letter",
       "coverLetterPlaceholder": "Tell us why you're a great fit (optional).",
       "cv": "CV / Résumé",

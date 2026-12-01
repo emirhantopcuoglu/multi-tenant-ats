@@ -11,7 +11,6 @@ public class SubmitApplicationValidatorTests
             JobSlug: "senior-dev-1a2b3c",
             CandidateAccountId: candidateAccountId ?? Guid.NewGuid(),
             Phone: null,
-            LinkedInUrl: null,
             CoverLetter: null,
             Cv: new CvUpload(Stream.Null, SizeBytes: 1024, ContentType: "application/pdf", FileName: "cv.pdf"));
 
@@ -66,29 +65,6 @@ public class SubmitApplicationValidatorTests
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, e => e.PropertyName == nameof(SubmitApplicationCommand.Phone));
-    }
-
-    [Theory]
-    [InlineData("https://linkedin.com/in/someone")]
-    [InlineData("http://example.com/profile")]
-    public void Accepts_an_absolute_http_linkedin_url(string url)
-    {
-        var result = _validator.Validate(ValidCommand() with { LinkedInUrl = url });
-
-        Assert.True(result.IsValid);
-    }
-
-    [Theory]
-    [InlineData("linkedin.com/in/someone")] // relative
-    [InlineData("ftp://linkedin.com/in/x")] // wrong scheme
-    [InlineData("not a url")]
-    public void Rejects_a_linkedin_value_that_is_not_an_http_url(string url)
-    {
-        var result = _validator.Validate(ValidCommand() with { LinkedInUrl = url });
-
-        Assert.False(result.IsValid);
-        Assert.Contains(result.Errors,
-            e => e.PropertyName == nameof(SubmitApplicationCommand.LinkedInUrl));
     }
 
     [Fact]

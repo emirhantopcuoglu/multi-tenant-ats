@@ -14,14 +14,11 @@ function ColumnHeaders() {
       <TH>{t('candidateSearch.col.name')}</TH>
       <TH>{t('candidateSearch.col.email')}</TH>
       <TH>{t('candidateSearch.col.phone')}</TH>
-      <TH>{t('candidateSearch.col.links')}</TH>
     </TR>
   );
 }
 
 export function CandidateSearchTable({ candidates, onSelect }: CandidateSearchTableProps) {
-  const { t } = useTranslation();
-
   return (
     <Table>
       <THead>
@@ -40,22 +37,6 @@ export function CandidateSearchTable({ candidates, onSelect }: CandidateSearchTa
             </TD>
             <TD className="text-text-muted">{candidate.email}</TD>
             <TD className="whitespace-nowrap text-text-muted">{candidate.phone ?? '—'}</TD>
-            <TD>
-              {candidate.linkedInUrl ? (
-                /* stopPropagation so the row doesn't also navigate. noreferrer because the URL is candidate-supplied. */
-                <a
-                  href={candidate.linkedInUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(event) => event.stopPropagation()}
-                  className="text-sm text-accent hover:underline"
-                >
-                  {t('candidateSearch.linkedIn')}
-                </a>
-              ) : (
-                <span className="text-text-muted">—</span>
-              )}
-            </TD>
           </TR>
         ))}
       </TBody>
@@ -72,7 +53,7 @@ export function CandidateSearchTableSkeleton() {
       <TBody>
         {Array.from({ length: 6 }).map((_, rowIndex) => (
           <TR key={rowIndex} interactive>
-            {Array.from({ length: 4 }).map((__, cellIndex) => (
+            {Array.from({ length: 3 }).map((__, cellIndex) => (
               <TD key={cellIndex}>
                 <Skeleton className="h-4 w-full max-w-32" />
               </TD>

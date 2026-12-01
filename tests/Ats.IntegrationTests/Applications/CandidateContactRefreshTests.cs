@@ -18,7 +18,6 @@ namespace Ats.IntegrationTests.Applications;
 public sealed class CandidateContactRefreshTests
 {
     private const string OldPhone = "+90 555 000 0000";
-    private const string OldLinkedIn = "https://linkedin.com/in/old";
     private const string Email = "ada@acme.test";
 
     private readonly PostgresContainerFixture _fixture;
@@ -29,36 +28,33 @@ public sealed class CandidateContactRefreshTests
     }
 
     [Fact]
-    public async Task A_returning_candidate_should_update_the_contact_details_on_file()
+    public async Task A_returning_candidate_should_update_the_phone_on_file()
     {
         var tenant = new FixedTenant(Guid.NewGuid());
         var accountId = Guid.NewGuid();
         var candidateId = await SeedCandidateAsync(tenant, accountId);
 
-        var result = await SubmitAsync(
-            tenant, accountId, phone: "+90 555 111 2222", linkedIn: "https://linkedin.com/in/new");
+        var result = await SubmitAsync(tenant, accountId, phone: "+90 555 111 2222");
 
         Assert.True(result.IsSuccess);
 
         var stored = await ReadCandidateAsync(tenant, candidateId);
         Assert.Equal("+90 555 111 2222", stored.Phone);
-        Assert.Equal("https://linkedin.com/in/new", stored.LinkedInUrl);
     }
 
     [Fact]
-    public async Task Applying_without_filling_the_optional_fields_should_keep_what_is_on_file()
+    public async Task Applying_without_a_phone_should_keep_the_one_on_file()
     {
         var tenant = new FixedTenant(Guid.NewGuid());
         var accountId = Guid.NewGuid();
         var candidateId = await SeedCandidateAsync(tenant, accountId);
 
-        var result = await SubmitAsync(tenant, accountId, phone: null, linkedIn: null);
+        var result = await SubmitAsync(tenant, accountId, phone: null);
 
         Assert.True(result.IsSuccess);
 
         var stored = await ReadCandidateAsync(tenant, candidateId);
         Assert.Equal(OldPhone, stored.Phone);
-        Assert.Equal(OldLinkedIn, stored.LinkedInUrl);
     }
 
     [Fact]
@@ -71,11 +67,10 @@ public sealed class CandidateContactRefreshTests
         var candidateId = await SeedCandidateAsync(tenant, accountId);
         var jobId = Guid.NewGuid();
 
-        var first = await SubmitAsync(tenant, accountId, phone: null, linkedIn: null, jobId: jobId);
+        var first = await SubmitAsync(tenant, accountId, phone: null, jobId: jobId);
         Assert.True(first.IsSuccess);
 
-        var second = await SubmitAsync(
-            tenant, accountId, phone: "+90 555 999 8888", linkedIn: null, jobId: jobId);
+        var second = await SubmitAsync(tenant, accountId, phone: "+90 555 999 8888", jobId: jobId);
 
         Assert.True(second.IsFailure);
         Assert.Equal(ApplicationErrors.DuplicateApplication.Code, second.Error.Code);
@@ -85,7 +80,7 @@ public sealed class CandidateContactRefreshTests
     }
 
     private async Task<Result<Guid>> SubmitAsync(
-        FixedTenant tenant, Guid accountId, string? phone, string? linkedIn, Guid? jobId = null)
+        FixedTenant tenant, Guid accountId, string? phone, Guid? jobId = null)
     {
         var job = new PublishedJob(jobId ?? Guid.NewGuid(), "Staff Engineer", "staff-engineer");
 
@@ -105,7 +100,7 @@ public sealed class CandidateContactRefreshTests
         var content = new MemoryStream(Encoding.UTF8.GetBytes("%PDF-1.4 pretend cv"));
         return await handler.Handle(
             new SubmitApplicationCommand(
-                job.Slug, accountId, phone, linkedIn, null,
+                job.Slug, accountId, phone, null,
                 new CvUpload(content, content.Length, "application/pdf", "cv.pdf")),
             CancellationToken.None);
     }
@@ -113,7 +108,7 @@ public sealed class CandidateContactRefreshTests
     private async Task<Guid> SeedCandidateAsync(FixedTenant tenant, Guid accountId)
     {
         await using var db = NewDb(tenant);
-        var candidate = Candidate.Create(Email, "Ada", "Applicant", OldPhone, OldLinkedIn, accountId);
+        var candidate = Candidate.Create(Email, "Ada", "Applicant", OldPhone, accountId);
         db.Candidates.Add(candidate);
         await db.SaveChangesAsync();
         return candidate.Id;

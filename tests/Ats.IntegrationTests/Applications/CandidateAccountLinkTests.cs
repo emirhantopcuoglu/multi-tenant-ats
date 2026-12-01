@@ -107,7 +107,7 @@ public sealed class CandidateAccountLinkTests
         var content = new MemoryStream(Encoding.UTF8.GetBytes("%PDF-1.4 pretend cv"));
         var result = await handler.Handle(
             new SubmitApplicationCommand(
-                job.Slug, account.Id, null, null, null,
+                job.Slug, account.Id, null, null,
                 new CvUpload(content, content.Length, "application/pdf", "cv.pdf")),
             CancellationToken.None);
 

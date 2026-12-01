@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, EmptyState, Field, Input, Skeleton, Textarea } from '@/components/ui';
+import { Button, Card, EmptyState, Field, Skeleton, Textarea } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { useAppliedJobIds } from '@/features/candidates/useAppliedJobIds';
 import { useCandidateProfile } from '@/features/candidates/useCandidateProfile';
+import { composePhoneValue, parsePhoneValue } from '@/features/candidates/phoneFormat';
+import { PhoneInput } from '@/features/candidates/components/PhoneInput';
 import { toApiError } from '@/lib/problemDetails';
-import { isAbsoluteHttpUrl } from '@/lib/validation';
 import { PublicLayout } from './components/PublicLayout';
 import { PublicNotFound } from './components/PublicNotFound';
 import { ApplyCvField } from './components/CvField';
@@ -18,7 +19,6 @@ import { useApplyToJob } from './useApplyToJob';
 import { validateCvFile, type CvFileError } from './cvFile';
 import {
   COVER_LETTER_MAX_LENGTH,
-  LINKEDIN_URL_MAX_LENGTH,
   isPlausiblePhone,
 } from './applyValidation';
 
@@ -58,11 +58,6 @@ export function PublicApplyPage() {
           .string()
           .trim()
           .refine((value) => value === '' || isPlausiblePhone(value), t('validation.phone')),
-        linkedInUrl: z
-          .string()
-          .trim()
-          .max(LINKEDIN_URL_MAX_LENGTH, t('validation.maxLength', { count: LINKEDIN_URL_MAX_LENGTH }))
-          .refine((value) => value === '' || isAbsoluteHttpUrl(value), t('validation.url')),
         coverLetter: z
           .string()
           .trim()
@@ -72,9 +67,18 @@ export function PublicApplyPage() {
   );
   type ApplyForm = z.infer<typeof schema>;
 
-  const { register, handleSubmit, formState } = useForm<ApplyForm>({
+  // Starts from the profile's number once it loads; a number the candidate already typed is kept.
+  const profilePhone = profileQuery.data?.phoneNumber ?? null;
+  const formValues = useMemo(() => {
+    const parsed = profilePhone ? parsePhoneValue(profilePhone) : null;
+    return { phone: parsed ? composePhoneValue(parsed.country, parsed.nationalDigits) : '', coverLetter: '' };
+  }, [profilePhone]);
+
+  const { register, control, handleSubmit, formState } = useForm<ApplyForm>({
     resolver: zodResolver(schema),
-    defaultValues: { phone: '', linkedInUrl: '', coverLetter: '' },
+    defaultValues: { phone: '', coverLetter: '' },
+    values: formValues,
+    resetOptions: { keepDirtyValues: true },
   });
 
   // Disabled queries aren't loading, so only candidates wait. Without the profile the form can't know
@@ -142,7 +146,6 @@ export function PublicApplyPage() {
       apply.mutate(
         {
           phone: values.phone || undefined,
-          linkedInUrl: values.linkedInUrl || undefined,
           coverLetter: values.coverLetter || undefined,
           // Omitted: the server copies the account's CV.
           cv: willUseSavedCv ? undefined : (cv ?? undefined),
@@ -318,38 +321,24 @@ export function PublicApplyPage() {
 
         <form onSubmit={onSubmit} noValidate>
           <Card className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label={t('public.apply.phone')} error={formState.errors.phone?.message}>
-                {({ id, describedById, invalid }) => (
-                  <Input
-                    id={id}
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    placeholder={t('public.apply.phonePlaceholder')}
-                    aria-describedby={describedById}
-                    invalid={invalid}
-                    {...register('phone')}
-                  />
-                )}
-              </Field>
-              <Field
-                label={t('public.apply.linkedIn')}
-                error={formState.errors.linkedInUrl?.message}
-              >
-                {({ id, describedById, invalid }) => (
-                  <Input
-                    id={id}
-                    inputMode="url"
-                    autoComplete="url"
-                    placeholder={t('public.apply.linkedInPlaceholder')}
-                    aria-describedby={describedById}
-                    invalid={invalid}
-                    {...register('linkedInUrl')}
-                  />
-                )}
-              </Field>
-            </div>
+            {/* Controller, because a controlled masked input can't use register(). */}
+            <Field label={t('public.apply.phone')} error={formState.errors.phone?.message}>
+              {({ id, describedById, invalid }) => (
+                <Controller
+                  control={control}
+                  name="phone"
+                  render={({ field }) => (
+                    <PhoneInput
+                      id={id}
+                      value={field.value}
+                      onChange={field.onChange}
+                      describedById={describedById}
+                      invalid={invalid}
+                    />
+                  )}
+                />
+              )}
+            </Field>
 
             <Field
               label={t('public.apply.coverLetter')}

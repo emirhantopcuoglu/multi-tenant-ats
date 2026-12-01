@@ -6,7 +6,6 @@ const PHONE_MAX_LENGTH = 40;
 const PHONE_MIN_DIGITS = 7;
 const PHONE_MAX_DIGITS = 15;
 
-export const LINKEDIN_URL_MAX_LENGTH = 300;
 export const COVER_LETTER_MAX_LENGTH = 5000;
 
 export function isPlausiblePhone(value: string): boolean {
