@@ -46,9 +46,10 @@ http://localhost:8025.
 
 ## Demo data
 
-On an empty database, `python tools/demo-seed/seed.py` fills the stack through the API with a fictional
-company, four jobs and four candidates at different stages. It takes a few minutes because sign-ups are
-rate limited. Each run makes random passwords and saves the sign-ins to
+`python tools/demo-seed/seed.py` fills the stack through the API with three fictional companies, eleven jobs
+and eight candidates at different stages. The data comes in sets, and a set whose first company already
+exists is skipped, so a later run adds only what is missing. It takes a few minutes because sign-ups are
+rate limited. Each run makes random passwords and adds the sign-ins to
 `secrets/demo-accounts-<api host>.txt`, which git ignores. The script reads confirmation links from
 Mailpit; `DEMO_API_URL`, `DEMO_WEB_URL` and `DEMO_MAILPIT_URL` point it at another setup.
 

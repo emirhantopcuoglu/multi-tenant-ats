@@ -23,6 +23,9 @@ public sealed class Job : ITenantScoped, IAuditable, ISoftDeletable
     public ExperienceLevel ExperienceLevel { get; private set; }
     public WorkArrangement WorkArrangement { get; private set; }
     public SalaryRange? SalaryRange { get; private set; }
+
+    private List<JobBenefit> _benefits = [];
+    public IReadOnlyList<JobBenefit> Benefits => _benefits;
     public JobStatus Status { get; private set; }
     public string Slug { get; private set; } = null!;
     public DateTime? PublishedAtUtc { get; private set; }
@@ -170,6 +173,19 @@ public sealed class Job : ITenantScoped, IAuditable, ISoftDeletable
         ExperienceLevel = experienceLevel;
         WorkArrangement = workArrangement;
         SalaryRange = salaryRange;
+    }
+
+    // Kept in the enum's order, so the page lists them the same way whatever order they were picked in.
+    public void ReplaceBenefits(IEnumerable<JobBenefit> benefits)
+    {
+        if (Status == JobStatus.Archived)
+            throw new InvalidOperationException("An archived job cannot be edited.");
+
+        var picked = benefits.Distinct().Order().ToList();
+        if (picked.Any(benefit => !Enum.IsDefined(benefit)))
+            throw new ArgumentException("Unknown benefit.", nameof(benefits));
+
+        _benefits = picked;
     }
 
     // Plain a-z, so the link reads the same in the address bar instead of as %C4%B1 escapes. The suffix

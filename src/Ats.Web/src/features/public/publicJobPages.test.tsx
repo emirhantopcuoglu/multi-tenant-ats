@@ -39,7 +39,11 @@ vi.mock('@/features/candidates/useCandidateProfile', () => ({
 }));
 vi.mock('./useApplyToJob', () => ({ useApplyToJob: () => ({ mutate: vi.fn(), isPending: false }) }));
 
-function jobWithStatus(status: PublicJobDetail['status'], applicationCount = 0): PublicJobDetail {
+function jobWithStatus(
+  status: PublicJobDetail['status'],
+  applicationCount = 0,
+  benefits: PublicJobDetail['benefits'] = [],
+): PublicJobDetail {
   return {
     id: 'job-1',
     title: 'Veri Analisti',
@@ -62,6 +66,7 @@ function jobWithStatus(status: PublicJobDetail['status'], applicationCount = 0):
     publishedAtUtc: '2026-11-01T09:00:00Z',
     version: 1,
     applicationCount,
+    benefits,
   };
 }
 
@@ -103,6 +108,22 @@ describe('a closed job', () => {
 });
 
 describe('a published job', () => {
+  it('should list the benefits the company picked', () => {
+    job = jobWithStatus('Published', 0, ['MealCard', 'BirthdayLeave']);
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    const section = screen.getByRole('region', { name: 'public.detail.benefits' });
+    expect(section).toHaveTextContent('jobBenefit.MealCard');
+    expect(section).toHaveTextContent('jobBenefit.BirthdayLeave');
+  });
+
+  it('should leave the benefits section out when none were picked', () => {
+    job = jobWithStatus('Published', 0, []);
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.queryByRole('region', { name: 'public.detail.benefits' })).toBeNull();
+  });
+
   it('should show how many applications it received', () => {
     job = jobWithStatus('Published', 12);
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');

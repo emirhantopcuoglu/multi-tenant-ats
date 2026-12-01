@@ -32,7 +32,7 @@ public sealed class JobsController : ControllerBase
         var command = new CreateJobCommand(
             body.Title, body.Description, body.Department, body.City, body.Country,
             body.EmploymentType, body.ExperienceLevel, body.WorkArrangement,
-            body.SalaryMin, body.SalaryMax, body.SalaryCurrency, createdBy);
+            body.SalaryMin, body.SalaryMax, body.SalaryCurrency, createdBy, body.Benefits);
 
         var result = await _sender.Send(command);
         return result.IsSuccess
@@ -107,7 +107,7 @@ public sealed class JobsController : ControllerBase
         var command = new UpdateJobCommand(
             id, body.Title, body.Description, body.Department, body.City, body.Country,
             body.EmploymentType, body.ExperienceLevel, body.WorkArrangement,
-            body.SalaryMin, body.SalaryMax, body.SalaryCurrency, body.Version);
+            body.SalaryMin, body.SalaryMax, body.SalaryCurrency, body.Version, body.Benefits);
 
         var result = await _sender.Send(command);
         return result.IsSuccess
@@ -121,7 +121,8 @@ public sealed class JobsController : ControllerBase
         Ats.Modules.Jobs.Domain.EmploymentType EmploymentType,
         Ats.Modules.Jobs.Domain.ExperienceLevel ExperienceLevel,
         Ats.Modules.Jobs.Domain.WorkArrangement WorkArrangement,
-        decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency);
+        decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency,
+        IReadOnlyList<Ats.Modules.Jobs.Domain.JobBenefit>? Benefits = null);
 
     public sealed record CloseJobBody(Ats.Modules.Jobs.Domain.JobCloseReason? Reason);
 
@@ -130,5 +131,6 @@ public sealed class JobsController : ControllerBase
         Ats.Modules.Jobs.Domain.EmploymentType EmploymentType,
         Ats.Modules.Jobs.Domain.ExperienceLevel ExperienceLevel,
         Ats.Modules.Jobs.Domain.WorkArrangement WorkArrangement,
-        decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency, uint Version);
+        decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency, uint Version,
+        IReadOnlyList<Ats.Modules.Jobs.Domain.JobBenefit>? Benefits = null);
 }

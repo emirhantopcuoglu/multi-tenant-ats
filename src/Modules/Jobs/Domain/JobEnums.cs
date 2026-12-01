@@ -10,3 +10,26 @@ public enum JobStatus { Draft, Published, Closed, Archived }
 public enum JobCloseReason { Filled, Cancelled, Expired }
 
 public enum WorkArrangement { Remote, Hybrid, OnSite }
+
+// The order is the order the job page lists them in. Removing one needs a migration that strips it from
+// the jobs that have it.
+public enum JobBenefit
+{
+    PrivateHealthInsurance,
+    LifeInsurance,
+    PrivatePension,
+    MentalHealthSupport,
+    MealCard,
+    Cafeteria,
+    TransportationSupport,
+    BirthdayLeave,
+    ExtraParentalLeave,
+    ExtraAnnualLeave,
+    FlexibleHours,
+    HomeOfficeAllowance,
+    LearningBudget,
+    GymMembership,
+    ChildcareSupport,
+    Bonus,
+    StockOptions,
+}

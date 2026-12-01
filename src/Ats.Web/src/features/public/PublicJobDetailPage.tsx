@@ -6,6 +6,7 @@ import { useAuth } from '@/app/auth/auth-context';
 import { useAppliedJobIds } from '@/features/candidates/useAppliedJobIds';
 import type { Job } from '@/types/job';
 import type { PublicCompanyProfile } from './publicCompanyApi';
+import { JobBenefits } from './components/JobBenefits';
 import { PublicLayout } from './components/PublicLayout';
 import { PublicNotFound } from './components/PublicNotFound';
 import { usePublicCompany } from './usePublicCompany';
@@ -103,6 +104,8 @@ export function PublicJobDetailPage() {
         <Card>
           <Markdown>{job.description}</Markdown>
         </Card>
+
+        <JobBenefits benefits={job.benefits} />
 
         <div className="flex justify-center">
           {appliedJobIds.data?.has(job.id) ? (
