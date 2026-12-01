@@ -91,6 +91,25 @@ export function PublicApplyPage() {
     return <PublicNotFound />;
   }
 
+  // Before the sign-in redirect: nobody can apply to a closed job.
+  if (jobQuery.data.status !== 'Published') {
+    return (
+      <PublicLayout>
+        <Card className="py-12">
+          <EmptyState
+            title={t('public.detail.closed')}
+            description={t('public.apply.closedBody')}
+            action={
+              <Link to={`/${slug}`} className="text-sm font-medium text-accent hover:underline">
+                {t('public.apply.backToJobs')}
+              </Link>
+            }
+          />
+        </Card>
+      </PublicLayout>
+    );
+  }
+
   if (!user || user.kind !== 'candidate') {
     return <Navigate to="/candidate/login" replace state={{ from: location }} />;
   }

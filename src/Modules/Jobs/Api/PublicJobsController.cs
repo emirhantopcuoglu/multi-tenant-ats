@@ -36,7 +36,7 @@ public sealed class PublicJobsController : ControllerBase
         return Ok(result.Value);
     }
 
-    // Drafts, closed jobs and unknown slugs are all a 404, so nothing leaks.
+    // Drafts, archived jobs and unknown slugs are all a 404, so nothing leaks.
     [HttpGet("{jobSlug}")]
     public async Task<IActionResult> Detail(string slug, string jobSlug)
     {

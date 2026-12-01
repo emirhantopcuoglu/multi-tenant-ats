@@ -308,6 +308,7 @@
     },
     "detail": {
       "back": "← Back to all positions",
+      "closed": "This job is no longer accepting applications.",
       "apply": "Apply for this role",
       "applied": "Applied",
       "viewApplications": "View my applications",
@@ -355,6 +356,7 @@
       "successTitle": "Application received",
       "successBody": "Thanks for applying to {{title}}. We'll be in touch.",
       "backToJobs": "Back to all positions",
+      "closedBody": "You can look at the company's other open positions.",
       "applyingAs": "Applying as",
       "alreadyAppliedTitle": "You've already applied",
       "alreadyAppliedBody": "You have an active application for {{title}}. You can track its progress from your applications.",

@@ -1,0 +1,99 @@
+// @vitest-environment jsdom
+import type { ReactNode } from 'react';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { JobDetail } from '@/types/job';
+import { PublicApplyPage } from './PublicApplyPage';
+import { PublicJobDetailPage } from './PublicJobDetailPage';
+
+/* i18next is stubbed; `t` returns the key. Data hooks return canned results; the layout is bare. */
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
+}));
+vi.mock('@/app/auth/auth-context', () => ({ useAuth: () => ({ user: null, isLoading: false }) }));
+vi.mock('./components/PublicLayout', () => ({
+  PublicLayout: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+vi.mock('@/components/Markdown', () => ({ Markdown: ({ children }: { children: string }) => <p>{children}</p> }));
+
+let job: JobDetail;
+vi.mock('./usePublicJobs', () => ({
+  usePublicJob: () => ({ isLoading: false, isError: false, data: job }),
+  usePublicJobs: () => ({ data: { items: [] } }),
+}));
+vi.mock('./usePublicCompany', () => ({ usePublicCompany: () => ({ data: undefined }) }));
+vi.mock('@/features/candidates/useAppliedJobIds', () => ({
+  useAppliedJobIds: () => ({ isLoading: false, data: undefined }),
+}));
+vi.mock('@/features/candidates/useCandidateProfile', () => ({
+  useCandidateProfile: () => ({ isLoading: false, data: undefined }),
+}));
+vi.mock('./useApplyToJob', () => ({ useApplyToJob: () => ({ mutate: vi.fn(), isPending: false }) }));
+
+function jobWithStatus(status: JobDetail['status']): JobDetail {
+  return {
+    id: 'job-1',
+    title: 'Veri Analisti',
+    department: 'Veri',
+    city: 'Ankara',
+    country: 'Turkey',
+    employmentType: 'FullTime',
+    experienceLevel: 'Mid',
+    workArrangement: 'OnSite',
+    status,
+    slug: 'veri-analisti-1a2b3c4d',
+    createdAtUtc: '2026-11-01T09:00:00Z',
+    expiresAtUtc: null,
+    closeReason: null,
+    canBeRepublished: false,
+    description: 'Work with data.',
+    salaryMin: null,
+    salaryMax: null,
+    salaryCurrency: null,
+    publishedAtUtc: '2026-11-01T09:00:00Z',
+    version: 1,
+  };
+}
+
+function renderAt(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/:slug/jobs/:jobSlug" element={<PublicJobDetailPage />} />
+        <Route path="/:slug/jobs/:jobSlug/apply" element={<PublicApplyPage />} />
+        <Route path="/candidate/login" element={<p>login page</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe('a closed job', () => {
+  beforeEach(() => {
+    job = jobWithStatus('Closed');
+  });
+
+  it('should keep its page but drop the apply button', () => {
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.getByRole('status')).toHaveTextContent('public.detail.closed');
+    expect(screen.queryByRole('button', { name: 'public.detail.apply' })).toBeNull();
+  });
+
+  it('should show the notice on the apply page instead of sending to sign-in', () => {
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
+
+    expect(screen.getByText('public.detail.closed')).toBeInTheDocument();
+    expect(screen.queryByText('login page')).toBeNull();
+  });
+});
+
+describe('a published job', () => {
+  it('should offer the apply button and no notice', () => {
+    job = jobWithStatus('Published');
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.getByRole('button', { name: 'public.detail.apply' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+});

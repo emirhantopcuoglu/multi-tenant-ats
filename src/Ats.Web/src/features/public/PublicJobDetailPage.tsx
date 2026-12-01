@@ -41,6 +41,7 @@ export function PublicJobDetailPage() {
   }
 
   const job = jobQuery.data;
+  const isOpen = job.status === 'Published';
   const company = companyQuery.data;
   const salary = formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, i18n.language);
   const postedOn = job.publishedAtUtc
@@ -87,6 +88,12 @@ export function PublicJobDetailPage() {
           </div>
         </div>
 
+        {!isOpen && (
+          <p role="status" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium text-text">
+            {t('public.detail.closed')}
+          </p>
+        )}
+
         <Card>
           <Markdown>{job.description}</Markdown>
         </Card>
@@ -104,11 +111,11 @@ export function PublicJobDetailPage() {
                 {t('public.detail.viewApplications')}
               </Link>
             </div>
-          ) : (
+          ) : isOpen ? (
             <Button onClick={() => navigate(`/${slug}/jobs/${jobSlug}/apply`)}>
               {t('public.detail.apply')}
             </Button>
-          )}
+          ) : null}
         </div>
 
         {company && <CompanyCard slug={slug} company={company} />}
