@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.19.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.18.0...v0.19.0) (2026-12-01)
+
+
+### Features
+
+* **jobs:** show each job's application count in the company list ([#374](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/374)) ([5dfe3ba](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/5dfe3bafdf081baefcda6dcb185bf7c14ce89e64))
+
+
+### Bug Fixes
+
+* **tools:** generate the demo passwords instead of keeping them in the repo ([#368](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/368)) ([5f72119](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/5f72119eee1dbd70fd5438b46911cfa74754f2c5))
+* **web:** fit company pages on phones ([#377](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/377)) ([d98e36c](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/d98e36c22f522e68b72850d09aa94c88197c7799))
+* **web:** fit the public header on phones ([#376](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/376)) ([eee68d1](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/eee68d1dbc6b559d5c3d0309cb0cb726228eb817))
+* **web:** leave cancelled interviews out of the dashboard list ([#372](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/372)) ([e53a8d5](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/e53a8d512d22ff74568f4a057512e88035187ecc))
+* **web:** open a job's applications from the jobs list ([#373](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/373)) ([58a9700](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/58a9700c8ec0cd73c23f890f405ccd90f30f0670))
+* **web:** show the candidate menu on the settings page ([#375](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/375)) ([853b3f5](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/853b3f5695a6f1ccc36db1fa20807b07fff83058))
+* **web:** translate the stage names left in English ([#371](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/371)) ([df044b1](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/df044b1797ceb85313906a50387d4a1cd7079b7e))
+
 ## [0.18.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.17.1...v0.18.0) (2026-11-30)
 
 
