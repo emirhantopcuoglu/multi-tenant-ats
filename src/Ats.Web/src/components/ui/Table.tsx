@@ -8,7 +8,9 @@ export type SortDirection = 'asc' | 'desc';
 export function Table({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn('overflow-hidden rounded-2xl border border-border bg-card shadow-card', className)}>
-      <div className="overflow-x-auto">
+      {/* relative: an absolutely positioned cell, such as an sr-only header, scrolls with the table
+          instead of widening the page. */}
+      <div className="relative overflow-x-auto">
         <table className="w-full border-collapse text-sm">{children}</table>
       </div>
     </div>
