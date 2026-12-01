@@ -4,7 +4,7 @@ using FluentValidation;
 namespace Ats.Modules.Applications.Application.Applications;
 
 public sealed record CandidateSearchResultDto(
-    Guid Id, string FirstName, string LastName, string Email, string? Phone, string? LinkedInUrl);
+    Guid Id, string FirstName, string LastName, string Email, string? Phone);
 
 public interface ICandidateSearchRepository
 {

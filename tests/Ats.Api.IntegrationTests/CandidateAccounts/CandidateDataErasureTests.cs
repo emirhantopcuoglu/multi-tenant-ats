@@ -31,7 +31,6 @@ public sealed class CandidateDataErasureTests
     private const string FirstName = "Selinay";
     private const string LastName = "Arvasoglu";
     private const string Phone = "+905550109988";
-    private const string LinkedIn = "https://www.linkedin.com/in/selinay-arvasoglu";
     private const string CoverLetter = "Selinay Arvasoglu wants to join the platform team.";
     private const string RejectionReason = "Selinay needs more Kubernetes experience.";
     private const string Skill = "Quillmark templating";
@@ -47,7 +46,7 @@ public sealed class CandidateDataErasureTests
 
     private string[] PersonalValues =>
     [
-        _email, FirstName, LastName, Phone, LinkedIn, CoverLetter, RejectionReason, Skill, CvFileName,
+        _email, FirstName, LastName, Phone, CoverLetter, RejectionReason, Skill, CvFileName,
         InterviewNotes, CancellationNote, FeedbackComments
     ];
 
@@ -170,7 +169,7 @@ public sealed class CandidateDataErasureTests
     private async Task<(Guid ApplicationId, string CvKey)> ApplyAsync(Guid tenantId, Guid accountId)
     {
         using var scope = TenantScope(tenantId);
-        var candidate = Candidate.Create(_email, FirstName, LastName, Phone, LinkedIn);
+        var candidate = Candidate.Create(_email, FirstName, LastName, Phone);
         var cvKey = await UploadCvAsync(scope, $"{tenantId}/{candidate.Id}/{Guid.NewGuid()}-{CvFileName}");
         var application = Application.Create(Guid.NewGuid(), candidate.Id, accountId, Guid.NewGuid(), cvKey, CoverLetter);
 

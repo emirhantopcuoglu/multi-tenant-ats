@@ -11,7 +11,7 @@ public sealed record ApplicationListItemDto(
 
 public sealed record ApplicationDetailDto(
     Guid Id, Guid JobId, Guid CandidateId, string CandidateName, string CandidateEmail,
-    string? Phone, string? LinkedInUrl, Guid StageId, string StageName, string Status,
+    string? Phone, Guid StageId, string StageName, string Status,
     string? CoverLetter, string? RejectionReason, bool HasCv, DateTime AppliedAtUtc);
 
 public sealed record CvDownloadUrlDto(string Url, int ExpiresInSeconds);
@@ -89,7 +89,7 @@ public sealed class GetApplicationByIdHandler
             where a.Id == query.Id
             select new ApplicationDetailDto(
                 a.Id, a.JobId, c.Id, c.FirstName + " " + c.LastName, c.Email,
-                c.Phone, c.LinkedInUrl, a.CurrentStageId, s.Name, a.Status.ToString(),
+                c.Phone, a.CurrentStageId, s.Name, a.Status.ToString(),
                 a.CoverLetter, a.RejectionReason, a.CvFileKey != null, a.AppliedAtUtc))
             .FirstOrDefaultAsync(ct);
 

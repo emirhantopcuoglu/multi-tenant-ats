@@ -18,7 +18,6 @@ public sealed record SubmitApplicationCommand(
     string JobSlug,
     Guid CandidateAccountId,
     string? Phone,
-    string? LinkedInUrl,
     string? CoverLetter,
     CvUpload? Cv) : ICommand<Guid>;
 
@@ -45,12 +44,6 @@ public sealed class SubmitApplicationValidator : AbstractValidator<SubmitApplica
                 .WithMessage($"Phone must contain {PhoneMinDigits} to {PhoneMaxDigits} digits.")
             .When(x => !string.IsNullOrWhiteSpace(x.Phone));
 
-        RuleFor(x => x.LinkedInUrl)
-            .MaximumLength(300)
-            .Must(BeAnAbsoluteHttpUrl!)
-                .WithMessage("LinkedIn must be a full http(s) URL.")
-            .When(x => !string.IsNullOrWhiteSpace(x.LinkedInUrl));
-
         RuleFor(x => x.CoverLetter).MaximumLength(5000);
     }
 
@@ -59,10 +52,6 @@ public sealed class SubmitApplicationValidator : AbstractValidator<SubmitApplica
         var digits = phone.Count(char.IsDigit);
         return digits is >= PhoneMinDigits and <= PhoneMaxDigits;
     }
-
-    private static bool BeAnAbsoluteHttpUrl(string url) =>
-        Uri.TryCreate(url, UriKind.Absolute, out var uri)
-        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 }
 
 public sealed class SubmitApplicationHandler : ICommandHandler<SubmitApplicationCommand, Guid>
@@ -123,13 +112,13 @@ public sealed class SubmitApplicationHandler : ICommandHandler<SubmitApplication
             return Result.Failure<Guid>(ApplicationErrors.JobNotAvailable);
 
         // By account, not email: an address can move to another account after an email change.
-        // Phone and LinkedIn come from the form; they aren't stored on the global account.
+        // The phone comes from the form, which starts from the account's number.
         var candidate = await _db.Candidates.FirstOrDefaultAsync(c => c.CandidateAccountId == account.Id, ct);
         if (candidate is null)
         {
             candidate = Candidate.Create(
                 account.Email, account.FirstName, account.LastName,
-                command.Phone, command.LinkedInUrl, account.Id);
+                command.Phone, account.Id);
             _db.Candidates.Add(candidate);
         }
         else
@@ -141,7 +130,7 @@ public sealed class SubmitApplicationHandler : ICommandHandler<SubmitApplication
 
             // After the duplicate check, so a refused application changes nothing.
             candidate.RefreshFromAccount(account.Email, account.FirstName, account.LastName);
-            candidate.UpdateContactDetails(command.Phone, command.LinkedInUrl);
+            candidate.UpdatePhone(command.Phone);
         }
 
         // Created on the first application. The (tenant, job) unique index keeps it to one.

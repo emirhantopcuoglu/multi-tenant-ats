@@ -2,20 +2,17 @@ using Ats.Modules.Applications.Domain;
 
 namespace Ats.UnitTests.Applications;
 
-// A returning candidate's phone and LinkedIn are updated; a blank field means "nothing new", not
-// "clear it".
+// A returning candidate's phone is updated; a blank field means "nothing new", not "clear it".
 public class CandidateContactDetailsTests
 {
     [Fact]
-    public void A_new_phone_and_linkedin_should_replace_the_stored_ones()
+    public void A_new_phone_should_replace_the_stored_one()
     {
-        var candidate = Candidate.Create(
-            "ada@acme.test", "Ada", "Applicant", "+90 555 000 0000", "https://linkedin.com/in/old");
+        var candidate = Candidate.Create("ada@acme.test", "Ada", "Applicant", "+90 555 000 0000");
 
-        candidate.UpdateContactDetails("+90 555 111 2222", "https://linkedin.com/in/new");
+        candidate.UpdatePhone("+90 555 111 2222");
 
         Assert.Equal("+90 555 111 2222", candidate.Phone);
-        Assert.Equal("https://linkedin.com/in/new", candidate.LinkedInUrl);
     }
 
     [Theory]
@@ -26,24 +23,21 @@ public class CandidateContactDetailsTests
     {
         // An empty optional field can't be told apart from a deliberate clear, and wiping a working number
         // is the worse mistake.
-        var candidate = Candidate.Create(
-            "ada@acme.test", "Ada", "Applicant", "+90 555 000 0000", "https://linkedin.com/in/ada");
+        var candidate = Candidate.Create("ada@acme.test", "Ada", "Applicant", "+90 555 000 0000");
 
-        candidate.UpdateContactDetails(blank, blank);
+        candidate.UpdatePhone(blank);
 
         Assert.Equal("+90 555 000 0000", candidate.Phone);
-        Assert.Equal("https://linkedin.com/in/ada", candidate.LinkedInUrl);
     }
 
     [Fact]
-    public void A_first_value_should_fill_a_detail_that_was_never_set()
+    public void A_first_value_should_fill_a_phone_that_was_never_set()
     {
         var candidate = Candidate.Create("ada@acme.test", "Ada", "Applicant");
 
-        candidate.UpdateContactDetails("+90 555 111 2222", null);
+        candidate.UpdatePhone("+90 555 111 2222");
 
         Assert.Equal("+90 555 111 2222", candidate.Phone);
-        Assert.Null(candidate.LinkedInUrl);
     }
 
     [Fact]
@@ -51,9 +45,8 @@ public class CandidateContactDetailsTests
     {
         var candidate = Candidate.Create("ada@acme.test", "Ada", "Applicant");
 
-        candidate.UpdateContactDetails("  +90 555 111 2222  ", "  https://linkedin.com/in/ada  ");
+        candidate.UpdatePhone("  +90 555 111 2222  ");
 
         Assert.Equal("+90 555 111 2222", candidate.Phone);
-        Assert.Equal("https://linkedin.com/in/ada", candidate.LinkedInUrl);
     }
 }

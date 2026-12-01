@@ -119,14 +119,12 @@
     "searchPlaceholder": "Ad veya e-posta ile ara…",
     "rows_one": "{{count}} aday",
     "rows_other": "{{count}} aday",
-    "linkedIn": "LinkedIn",
     "loadError": "Adaylar aranamadı.",
     "retry": "Tekrar dene",
     "col": {
       "name": "Ad",
       "email": "E-posta",
-      "phone": "Telefon",
-      "links": "Bağlantılar"
+      "phone": "Telefon"
     },
     "prompt": {
       "title": "Aday havuzunuzda arama yapın",
@@ -139,7 +137,6 @@
   },
   "applicationDetail": {
     "back": "Başvurulara dön",
-    "linkedin": "LinkedIn",
     "moveStage": "Aşama değiştir",
     "correctStage": "Aşamayı düzelt (yanlışlığı gider)",
     "scheduleAnotherInterview": "Başka mülakat planla",
@@ -328,9 +325,6 @@
       "lastName": "Soyad",
       "email": "E-posta",
       "phone": "Telefon",
-      "phonePlaceholder": "+90 555 111 22 33",
-      "linkedIn": "LinkedIn",
-      "linkedInPlaceholder": "https://linkedin.com/in/…",
       "coverLetter": "Ön yazı",
       "coverLetterPlaceholder": "Neden uygun olduğunuzu anlatın (isteğe bağlı).",
       "cv": "CV / Özgeçmiş",

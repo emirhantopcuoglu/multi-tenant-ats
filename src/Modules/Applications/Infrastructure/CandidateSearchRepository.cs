@@ -31,7 +31,7 @@ public sealed class CandidateSearchRepository : ICandidateSearchRepository
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(c => new CandidateSearchResultDto(
-                c.Id, c.FirstName, c.LastName, c.Email, c.Phone, c.LinkedInUrl))
+                c.Id, c.FirstName, c.LastName, c.Email, c.Phone))
             .ToListAsync(ct);
 
         return new PagedResult<CandidateSearchResultDto>(items, page, pageSize, totalCount);

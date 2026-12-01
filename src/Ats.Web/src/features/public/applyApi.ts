@@ -3,7 +3,6 @@ import { apiClient } from '@/lib/apiClient';
 /* Name and email come from the candidate account. */
 export interface ApplyRequest {
   phone?: string;
-  linkedInUrl?: string;
   coverLetter?: string;
   /* Omit to use the account's CV; the server copies it. */
   cv?: File;
@@ -17,7 +16,6 @@ export async function submitApplication(
 ): Promise<{ id: string }> {
   const form = new FormData();
   if (request.phone) form.append('Phone', request.phone);
-  if (request.linkedInUrl) form.append('LinkedInUrl', request.linkedInUrl);
   if (request.coverLetter) form.append('CoverLetter', request.coverLetter);
   if (request.cv) form.append('Cv', request.cv);
 

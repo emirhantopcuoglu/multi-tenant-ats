@@ -38,8 +38,7 @@ public sealed class ApplicationCandidateDataExporter : ICandidateDataExporter
                 a.CoverLetter,
                 a.RejectionReason,
                 a.ClosedAtUtc,
-                c.Phone,
-                c.LinkedInUrl
+                c.Phone
             })
             .OrderBy(a => a.AppliedAtUtc)
             .ToListAsync(cancellationToken);
@@ -57,8 +56,7 @@ public sealed class ApplicationCandidateDataExporter : ICandidateDataExporter
             r.CoverLetter,
             r.RejectionReason,
             r.ClosedAtUtc,
-            r.Phone,
-            r.LinkedInUrl
+            r.Phone
         }).ToList();
     }
 }

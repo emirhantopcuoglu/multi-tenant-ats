@@ -8,7 +8,6 @@ export interface CandidateSearchResult {
   lastName: string;
   email: string;
   phone: string | null;
-  linkedInUrl: string | null;
 }
 
 /* `q` is required; the hook doesn't call this with a blank term. */

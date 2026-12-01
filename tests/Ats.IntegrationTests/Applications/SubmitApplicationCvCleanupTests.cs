@@ -75,7 +75,7 @@ public sealed class SubmitApplicationCvCleanupTests
         var content = new MemoryStream(Encoding.UTF8.GetBytes("%PDF-1.4 pretend cv"));
         await handler.Handle(
             new SubmitApplicationCommand(
-                _job.Slug, _accountId, null, null, null,
+                _job.Slug, _accountId, null, null,
                 new CvUpload(content, content.Length, "application/pdf", "cv.pdf")),
             ct);
     }

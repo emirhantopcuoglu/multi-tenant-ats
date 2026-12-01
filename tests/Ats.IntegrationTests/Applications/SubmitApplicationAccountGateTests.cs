@@ -114,7 +114,6 @@ public sealed class SubmitApplicationAccountGateTests
                 JobSlug: job.Slug,
                 CandidateAccountId: accountId,
                 Phone: null,
-                LinkedInUrl: null,
                 CoverLetter: null,
                 Cv: new CvUpload(cv, cv.Length, "application/pdf", "cv.pdf")),
             CancellationToken.None);
