@@ -9,7 +9,10 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock('@/app/auth/auth-context', () => ({
-  useAuth: () => ({ user: { kind: 'candidate', firstName: 'Ada' }, logout: vi.fn() }),
+  useAuth: () => ({
+    user: { kind: 'candidate', firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.test' },
+    logout: vi.fn(),
+  }),
 }));
 vi.mock('@/components/LanguageSwitcher', () => ({ LanguageSwitcher: () => null }));
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }));
