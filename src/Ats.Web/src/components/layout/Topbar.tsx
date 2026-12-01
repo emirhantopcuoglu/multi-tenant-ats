@@ -52,11 +52,11 @@ export function Topbar({ onMenuClick }: TopbarProps) {
         aria-label={t('common.openMenu')}
         icon={<MenuIcon />}
         onClick={onMenuClick}
-        className="lg:hidden"
+        className="shrink-0 lg:hidden"
       />
-      <h1 className="text-base font-semibold tracking-tight">{title}</h1>
+      <h1 className="min-w-0 truncate text-base font-semibold tracking-tight">{title}</h1>
 
-      <div className="ml-auto flex items-center gap-2 sm:gap-3">
+      <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
         <LanguageSwitcher />
         <ThemeToggle />
         {user && <CompanyNotificationBell />}
