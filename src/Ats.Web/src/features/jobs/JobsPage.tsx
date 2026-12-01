@@ -22,6 +22,7 @@ export function JobsPage() {
   const { toast } = useToast();
   const { role, user } = useAuth();
   const canManage = canManageJobs(role);
+  const careersSlug = user?.kind === 'company' ? user.tenant.slug : undefined;
 
   const [searchParams, setSearchParams] = useSearchParams();
   const pageParam = Number(searchParams.get('page'));
@@ -73,6 +74,9 @@ export function JobsPage() {
 
   const handleAction = (job: Job, action: JobAction) => {
     switch (action) {
+      case 'view':
+        if (careersSlug) window.open(`/${careersSlug}/jobs/${job.slug}`, '_blank', 'noopener');
+        return;
       case 'edit':
         navigate(`/jobs/${job.id}/edit`);
         return;
@@ -115,11 +119,11 @@ export function JobsPage() {
         onStatusChange={(value) => setParam('status', value)}
         canManage={canManage}
         onNewJob={() => navigate('/jobs/new')}
-        careersSlug={user?.kind === 'company' ? user.tenant.slug : undefined}
+        careersSlug={careersSlug}
       />
 
       {isLoading ? (
-        <JobsTableSkeleton canManage={canManage} />
+        <JobsTableSkeleton />
       ) : isError ? (
         <Card>
           <EmptyState

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Badge, Card, EmptyState, Pagination, Skeleton } from '@/components/ui';
+import { stageLabel } from '@/lib/stageLabel';
 import { applicationStatusTone } from '@/lib/statusColors';
 import { PublicLayout } from '@/features/public/components/PublicLayout';
 import { useCandidateApplications } from '../useCandidateApplications';
@@ -81,7 +82,7 @@ export function CandidateApplicationsPage() {
                     <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
                       <div className="flex items-center gap-2">
                         {item.currentStageName && (
-                          <Badge tone="neutral">{item.currentStageName}</Badge>
+                          <Badge tone="neutral">{stageLabel(item.currentStageName, t)}</Badge>
                         )}
                         <Badge tone={applicationStatusTone[item.status]} dot>
                           {t(`status.${item.status}`)}

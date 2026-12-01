@@ -140,6 +140,20 @@ public sealed class ApplicationDirectory : IApplicationDirectory
             .CountAsync(a => a.AppliedAtUtc >= sinceUtc, cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<Guid, int>> CountApplicationsByJobAsync(
+        IReadOnlyCollection<Guid> jobIds, CancellationToken cancellationToken = default)
+    {
+        if (jobIds.Count == 0)
+            return new Dictionary<Guid, int>();
+
+        return await _db.Applications
+            .AsNoTracking()
+            .Where(a => jobIds.Contains(a.JobId))
+            .GroupBy(a => a.JobId)
+            .Select(group => new { JobId = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(row => row.JobId, row => row.Count, cancellationToken);
+    }
+
     public async Task<int> CountActiveCandidatesAsync(CancellationToken cancellationToken = default)
     {
         // Counts distinct candidates, not applications.

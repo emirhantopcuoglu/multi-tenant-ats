@@ -34,6 +34,10 @@ public interface IApplicationDirectory
 
     // Distinct candidates with at least one active application.
     Task<int> CountActiveCandidatesAsync(CancellationToken cancellationToken = default);
+
+    // Jobs with no applications are left out.
+    Task<IReadOnlyDictionary<Guid, int>> CountApplicationsByJobAsync(
+        IReadOnlyCollection<Guid> jobIds, CancellationToken cancellationToken = default);
 }
 
 // IsActive answers "can interviews still be scheduled?" so ApplicationStatus stays inside its module.

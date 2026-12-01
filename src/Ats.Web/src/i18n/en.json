@@ -5,6 +5,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "openMenu": "Open menu",
+    "accountMenu": "Account menu",
     "closeMenu": "Close menu",
     "signOut": "Sign out",
     "viewCareers": "View careers page",
@@ -35,15 +36,16 @@
     "formPlaceholder": "The job form arrives in step 3.2.",
     "col": {
       "title": "Title",
-      "department": "Department",
       "location": "Location",
       "type": "Type",
       "level": "Level",
       "workArrangement": "Work arrangement",
+      "applications": "Applications",
       "status": "Status",
       "created": "Created"
     },
     "action": {
+      "view": "View job post",
       "edit": "Edit",
       "publish": "Publish",
       "close": "Close",

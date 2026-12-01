@@ -1,4 +1,5 @@
 using Ats.Modules.Jobs.Domain;
+using Ats.Shared.Contracts.Applications;
 using Ats.Shared.Kernel;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,19 @@ public sealed record JobDto(
     Guid Id, string Title, string Department, string City, string? Country,
     string EmploymentType, string ExperienceLevel, string WorkArrangement, string Status,
     string Slug, DateTime CreatedAtUtc, DateTime? ExpiresAtUtc, string? CloseReason, bool CanBeRepublished);
+
+// The company's own list. The public list uses JobDto, so the count stays private.
+public sealed record JobListItemDto(
+    Guid Id, string Title, string Department, string City, string? Country,
+    string EmploymentType, string ExperienceLevel, string WorkArrangement, string Status,
+    string Slug, DateTime CreatedAtUtc, DateTime? ExpiresAtUtc, string? CloseReason, bool CanBeRepublished,
+    int ApplicationCount)
+{
+    public static JobListItemDto From(JobDto job, int applicationCount) => new(
+        job.Id, job.Title, job.Department, job.City, job.Country, job.EmploymentType,
+        job.ExperienceLevel, job.WorkArrangement, job.Status, job.Slug, job.CreatedAtUtc,
+        job.ExpiresAtUtc, job.CloseReason, job.CanBeRepublished, applicationCount);
+}
 
 // Adds the fields the edit form needs. PublishedAtUtc is the public posting date; null for drafts.
 public sealed record JobDetailDto(
@@ -51,14 +65,20 @@ public sealed class GetJobByIdHandler : IQueryHandler<GetJobByIdQuery, JobDetail
 
 public sealed record ListJobsQuery(
     int Page = 1, int PageSize = 20, string? Status = null, string? Search = null)
-    : IQuery<PagedResult<JobDto>>;
+    : IQuery<PagedResult<JobListItemDto>>;
 
-public sealed class ListJobsHandler : IQueryHandler<ListJobsQuery, PagedResult<JobDto>>
+public sealed class ListJobsHandler : IQueryHandler<ListJobsQuery, PagedResult<JobListItemDto>>
 {
     private readonly IJobsDbContext _db;
-    public ListJobsHandler(IJobsDbContext db) => _db = db;
+    private readonly IApplicationDirectory _applications;
 
-    public async Task<Result<PagedResult<JobDto>>> Handle(ListJobsQuery query, CancellationToken ct)
+    public ListJobsHandler(IJobsDbContext db, IApplicationDirectory applications)
+    {
+        _db = db;
+        _applications = applications;
+    }
+
+    public async Task<Result<PagedResult<JobListItemDto>>> Handle(ListJobsQuery query, CancellationToken ct)
     {
         var page = query.Page < 1 ? 1 : query.Page;
         var pageSize = query.PageSize is < 1 or > 100 ? 20 : query.PageSize;
@@ -78,7 +98,7 @@ public sealed class ListJobsHandler : IQueryHandler<ListJobsQuery, PagedResult<J
 
         var totalCount = await jobs.CountAsync(ct);
 
-        var items = await jobs
+        var rows = await jobs
             .OrderByDescending(j => j.CreatedAtUtc)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -90,7 +110,14 @@ public sealed class ListJobsHandler : IQueryHandler<ListJobsQuery, PagedResult<J
                 j.Status == JobStatus.Closed && j.CloseReason == JobCloseReason.Expired && j.RepublishedAtUtc == null))
             .ToListAsync(ct);
 
-        return Result.Success(new PagedResult<JobDto>(items, page, pageSize, totalCount));
+        // One grouped query for the whole page.
+        var applicationCounts = await _applications.CountApplicationsByJobAsync(
+            rows.Select(j => j.Id).ToList(), ct);
+        var items = rows
+            .Select(j => JobListItemDto.From(j, applicationCounts.GetValueOrDefault(j.Id)))
+            .ToList();
+
+        return Result.Success(new PagedResult<JobListItemDto>(items, page, pageSize, totalCount));
     }
 }
 
