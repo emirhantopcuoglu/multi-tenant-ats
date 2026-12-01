@@ -34,6 +34,11 @@ export interface JobDetail extends Job {
   version: number;
 }
 
+/* The public page adds how many applications the job received. */
+export interface PublicJobDetail extends JobDetail {
+  applicationCount: number;
+}
+
 /* Used for both create and update. CreatedBy comes from the token. */
 export interface JobWriteRequest {
   title: string;

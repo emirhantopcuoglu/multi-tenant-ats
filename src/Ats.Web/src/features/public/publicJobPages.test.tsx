@@ -3,13 +3,17 @@ import type { ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { JobDetail } from '@/types/job';
+import type { PublicJobDetail } from '@/types/job';
 import { PublicApplyPage } from './PublicApplyPage';
 import { PublicJobDetailPage } from './PublicJobDetailPage';
 
 /* i18next is stubbed; `t` returns the key. Data hooks return canned results; the layout is bare. */
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
+  useTranslation: () => ({
+    t: (key: string, options?: { count?: number }) =>
+      options?.count === undefined ? key : `${key}:${options.count}`,
+    i18n: { language: 'en' },
+  }),
 }));
 vi.mock('@/app/auth/auth-context', () => ({ useAuth: () => ({ user: null, isLoading: false }) }));
 vi.mock('./components/PublicLayout', () => ({
@@ -17,7 +21,7 @@ vi.mock('./components/PublicLayout', () => ({
 }));
 vi.mock('@/components/Markdown', () => ({ Markdown: ({ children }: { children: string }) => <p>{children}</p> }));
 
-let job: JobDetail;
+let job: PublicJobDetail;
 vi.mock('./usePublicJobs', () => ({
   usePublicJob: () => ({ isLoading: false, isError: false, data: job }),
   usePublicJobs: () => ({ data: { items: [] } }),
@@ -31,7 +35,7 @@ vi.mock('@/features/candidates/useCandidateProfile', () => ({
 }));
 vi.mock('./useApplyToJob', () => ({ useApplyToJob: () => ({ mutate: vi.fn(), isPending: false }) }));
 
-function jobWithStatus(status: JobDetail['status']): JobDetail {
+function jobWithStatus(status: PublicJobDetail['status'], applicationCount = 0): PublicJobDetail {
   return {
     id: 'job-1',
     title: 'Veri Analisti',
@@ -53,6 +57,7 @@ function jobWithStatus(status: JobDetail['status']): JobDetail {
     salaryCurrency: null,
     publishedAtUtc: '2026-11-01T09:00:00Z',
     version: 1,
+    applicationCount,
   };
 }
 
@@ -89,6 +94,20 @@ describe('a closed job', () => {
 });
 
 describe('a published job', () => {
+  it('should show how many applications it received', () => {
+    job = jobWithStatus('Published', 12);
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.getByText('public.detail.applicants:12')).toBeInTheDocument();
+  });
+
+  it('should say so when nobody has applied yet', () => {
+    job = jobWithStatus('Published', 0);
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.getByText('public.detail.noApplicants')).toBeInTheDocument();
+  });
+
   it('should offer the apply button and no notice', () => {
     job = jobWithStatus('Published');
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');

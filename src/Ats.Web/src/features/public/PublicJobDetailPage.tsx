@@ -80,6 +80,12 @@ export function PublicJobDetailPage() {
                 <span>{t('public.detail.postedOn', { date: postedOn })}</span>
               </>
             )}
+            <span aria-hidden="true">·</span>
+            <span>
+              {job.applicationCount === 0
+                ? t('public.detail.noApplicants')
+                : t('public.detail.applicants', { count: job.applicationCount })}
+            </span>
           </div>
           <div className="flex flex-wrap gap-2 pt-1">
             <Badge tone="neutral">{t(`employmentType.${job.employmentType}`)}</Badge>
