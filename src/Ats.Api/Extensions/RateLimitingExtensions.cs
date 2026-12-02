@@ -53,6 +53,15 @@ public static class RateLimitingExtensions
                     rateLimitingOptions.PublicReadPermitLimit,
                     rateLimitWindow));
 
+            // Apart from sign-in too: several people behind one office IP reload pages far more often than
+            // anyone signs in.
+            options.AddPolicy(RateLimitPolicies.SessionRefresh, httpContext =>
+                FailOpenRedisFixedWindow(
+                    httpContext,
+                    $"refresh:{httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"}",
+                    rateLimitingOptions.SessionRefreshPermitLimit,
+                    rateLimitWindow));
+
             // Authenticated requests must fit both the tenant and the user budget. Anonymous ones get NoLimiter
             // here and rely on the per-IP policy.
             options.GlobalLimiter = PartitionedRateLimiter.CreateChained(

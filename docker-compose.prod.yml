@@ -71,6 +71,7 @@ services:
       # The app's own limits, whatever the shell has for the e2e and load tests.
       RateLimiting__PerIpPermitLimit: 5
       RateLimiting__PublicReadPermitLimit: 60
+      RateLimiting__SessionRefreshPermitLimit: 60
 
   web:
     restart: unless-stopped

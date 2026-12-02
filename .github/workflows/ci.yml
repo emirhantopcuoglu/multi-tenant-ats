@@ -126,6 +126,7 @@ jobs:
       - name: Start the API, the web app and their dependencies
         env:
           PER_IP_PERMIT_LIMIT: 1000
+          SESSION_REFRESH_PERMIT_LIMIT: 1000
         run: docker compose --profile app up -d --build api web
 
       - name: Wait for /health/ready
