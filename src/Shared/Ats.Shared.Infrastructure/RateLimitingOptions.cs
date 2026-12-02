@@ -10,6 +10,9 @@ public sealed class RateLimitingOptions
     // Public job and company pages, per client IP.
     public int PublicReadPermitLimit { get; init; } = 60;
 
+    // Session refresh, per client IP. Every page load refreshes, and there is no password to guess.
+    public int SessionRefreshPermitLimit { get; init; } = 60;
+
     public int PerUserPermitLimit { get; init; } = 60;
 
     public int PerTenantPermitLimit { get; init; } = 100;

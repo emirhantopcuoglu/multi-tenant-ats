@@ -6,8 +6,6 @@ import type { ApplicationListItem } from '@/types/application';
 
 interface ApplicationsTableProps {
   applications: ApplicationListItem[];
-  /* The list DTO only has the job id. */
-  jobTitleOf: (jobId: string) => string;
   onSelect: (id: string) => void;
 }
 
@@ -24,7 +22,7 @@ function ColumnHeaders() {
   );
 }
 
-export function ApplicationsTable({ applications, jobTitleOf, onSelect }: ApplicationsTableProps) {
+export function ApplicationsTable({ applications, onSelect }: ApplicationsTableProps) {
   const { t, i18n } = useTranslation();
   const dateFormatter = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
 
@@ -45,7 +43,7 @@ export function ApplicationsTable({ applications, jobTitleOf, onSelect }: Applic
               <div className="font-medium">{application.candidateName}</div>
               <div className="text-xs text-text-muted">{application.candidateEmail}</div>
             </TD>
-            <TD className="text-text-muted">{jobTitleOf(application.jobId)}</TD>
+            <TD className="text-text-muted">{application.jobTitle || '—'}</TD>
             <TD>
               <Badge tone="neutral">{stageLabel(application.stageName, t)}</Badge>
             </TD>

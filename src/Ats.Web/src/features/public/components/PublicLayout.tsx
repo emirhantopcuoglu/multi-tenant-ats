@@ -6,6 +6,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useAuth } from '@/app/auth/auth-context';
 import { CandidateNotificationBell } from '@/features/notifications/components/CandidateNotificationBell';
 import { CandidateAccountMenu } from '@/features/candidates/components/CandidateAccountMenu';
+import { CompanyAccountMenu } from './CompanyAccountMenu';
 import { cn } from '@/lib/cn';
 
 /* `wide` is for landing pages like the marketplace; reading pages keep the narrow column. */
@@ -45,6 +46,13 @@ export function PublicLayout({ children, wide = false }: { children: ReactNode; 
                   {t('candidateAuth.myInterviews')}
                 </Link>
                 <CandidateAccountMenu user={user} />
+              </div>
+            ) : user?.kind === 'company' ? (
+              <div className="flex items-center gap-2 sm:gap-3">
+                <Link to="/dashboard" className="hidden text-sm text-text-muted hover:text-text sm:inline">
+                  {t('public.companyDashboard')}
+                </Link>
+                <CompanyAccountMenu user={user} />
               </div>
             ) : !user ? (
               <div className="flex items-center gap-2 sm:gap-3">

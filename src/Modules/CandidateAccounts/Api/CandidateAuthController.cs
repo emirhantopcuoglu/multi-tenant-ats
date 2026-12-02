@@ -66,7 +66,7 @@ public sealed class CandidateAuthController : ControllerBase
 
     [HttpPost("refresh")]
     [AllowAnonymous]
-    [EnableRateLimiting(RateLimitPolicies.PerIp)]
+    [EnableRateLimiting(RateLimitPolicies.SessionRefresh)]
     public async Task<IActionResult> Refresh()
     {
         var result = CandidateSessionCookie.Read(Request) is { } refreshToken
