@@ -16,7 +16,8 @@ public sealed record CreateJobCommand(
     decimal? SalaryMin,
     decimal? SalaryMax,
     string? SalaryCurrency,
-    Guid CreatedBy) : ICommand<Guid>;
+    Guid CreatedBy,
+    IReadOnlyList<JobBenefit>? Benefits = null) : ICommand<Guid>;
 
 public sealed class CreateJobValidator : AbstractValidator<CreateJobCommand>
 {
@@ -37,6 +38,7 @@ public sealed class CreateJobValidator : AbstractValidator<CreateJobCommand>
             .Must(currency => currency is not null && SupportedCurrencies.All.Contains(currency.ToUpperInvariant()))
             .When(x => x.SalaryMin.HasValue || x.SalaryMax.HasValue)
             .WithMessage($"Currency must be one of: {string.Join(", ", SupportedCurrencies.All)}.");
+        RuleForEach(x => x.Benefits).IsInEnum();
     }
 }
 
@@ -58,6 +60,7 @@ public sealed class CreateJobHandler : ICommandHandler<CreateJobCommand, Guid>
         var job = Job.Create(
             command.Title, command.Description, command.Department, command.City, command.Country,
             command.EmploymentType, command.ExperienceLevel, command.WorkArrangement, salary, command.CreatedBy);
+        job.ReplaceBenefits(command.Benefits ?? []);
 
         _db.Jobs.Add(job);
         await _db.SaveChangesAsync(cancellationToken);

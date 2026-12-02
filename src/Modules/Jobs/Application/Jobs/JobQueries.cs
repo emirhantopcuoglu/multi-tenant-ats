@@ -29,7 +29,8 @@ public sealed record JobDetailDto(
     Guid Id, string Title, string Description, string Department, string City, string? Country,
     string EmploymentType, string ExperienceLevel, string WorkArrangement, string Status, string Slug,
     decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency, DateTime CreatedAtUtc,
-    DateTime? PublishedAtUtc, DateTime? ExpiresAtUtc, string? CloseReason, bool CanBeRepublished, uint Version);
+    DateTime? PublishedAtUtc, DateTime? ExpiresAtUtc, string? CloseReason, bool CanBeRepublished, uint Version,
+    IReadOnlyList<JobBenefit> Benefits);
 
 public sealed record GetJobByIdQuery(Guid JobId) : IQuery<JobDetailDto>;
 
@@ -54,7 +55,7 @@ public sealed class GetJobByIdHandler : IQueryHandler<GetJobByIdQuery, JobDetail
                 j.CreatedAtUtc, j.PublishedAtUtc, j.ExpiresAtUtc,
                 j.CloseReason == null ? null : j.CloseReason.ToString(),
                 j.Status == JobStatus.Closed && j.CloseReason == JobCloseReason.Expired && j.RepublishedAtUtc == null,
-                j.Version))
+                j.Version, j.Benefits))
             .FirstOrDefaultAsync(ct);
 
         return job is null
@@ -163,13 +164,13 @@ public sealed record PublicJobDetailDto(
     string EmploymentType, string ExperienceLevel, string WorkArrangement, string Status, string Slug,
     decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency, DateTime CreatedAtUtc,
     DateTime? PublishedAtUtc, DateTime? ExpiresAtUtc, string? CloseReason, bool CanBeRepublished, uint Version,
-    int ApplicationCount)
+    IReadOnlyList<JobBenefit> Benefits, int ApplicationCount)
 {
     public static PublicJobDetailDto From(JobDetailDto job, int applicationCount) => new(
         job.Id, job.Title, job.Description, job.Department, job.City, job.Country, job.EmploymentType,
         job.ExperienceLevel, job.WorkArrangement, job.Status, job.Slug, job.SalaryMin, job.SalaryMax,
         job.SalaryCurrency, job.CreatedAtUtc, job.PublishedAtUtc, job.ExpiresAtUtc, job.CloseReason,
-        job.CanBeRepublished, job.Version, applicationCount);
+        job.CanBeRepublished, job.Version, job.Benefits, applicationCount);
 }
 
 // A closed job stays readable for a week so candidates who applied can still open it, but why it closed
@@ -206,7 +207,7 @@ public sealed class GetPublicJobBySlugHandler : IQueryHandler<GetPublicJobBySlug
                 j.SalaryRange == null ? null : (decimal?)j.SalaryRange.Max,
                 j.SalaryRange == null ? null : j.SalaryRange.Currency,
                 j.CreatedAtUtc, j.PublishedAtUtc, j.ExpiresAtUtc,
-                null, false, j.Version))
+                null, false, j.Version, j.Benefits))
             .FirstOrDefaultAsync(ct);
 
         if (job is null)

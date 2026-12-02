@@ -38,6 +38,10 @@ public sealed class JobsDbContext : DbContext, IJobsDbContext
             entity.Property(j => j.WorkArrangement).HasConversion<string>();
             entity.Property(j => j.Status).HasConversion<string>();
             entity.Property(j => j.CloseReason).HasConversion<string>().HasMaxLength(20);
+            entity.PrimitiveCollection(j => j.Benefits)
+                .HasField("_benefits")
+                .UsePropertyAccessMode(PropertyAccessMode.Field)
+                .ElementType(element => element.HasConversion<string>());
             entity.Property(j => j.Version).IsRowVersion();
             entity.HasIndex(j => new { j.TenantId, j.Slug }).IsUnique();
             // Per-tenant public listing: filter and ORDER BY both come from this index.

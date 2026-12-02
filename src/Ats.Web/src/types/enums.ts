@@ -26,6 +26,28 @@ export type Currency = (typeof CURRENCIES)[number];
 export const WORK_ARRANGEMENTS = ['Remote', 'Hybrid', 'OnSite'] as const;
 export type WorkArrangement = (typeof WORK_ARRANGEMENTS)[number];
 
+/* Same order as JobBenefit on the server. */
+export const JOB_BENEFITS = [
+  'PrivateHealthInsurance',
+  'LifeInsurance',
+  'PrivatePension',
+  'MentalHealthSupport',
+  'MealCard',
+  'Cafeteria',
+  'TransportationSupport',
+  'BirthdayLeave',
+  'ExtraParentalLeave',
+  'ExtraAnnualLeave',
+  'FlexibleHours',
+  'HomeOfficeAllowance',
+  'LearningBudget',
+  'GymMembership',
+  'ChildcareSupport',
+  'Bonus',
+  'StockOptions',
+] as const;
+export type JobBenefit = (typeof JOB_BENEFITS)[number];
+
 export const PIPELINE_STAGE_TYPES = ['Initial', 'Active', 'Interview', 'FinalHired', 'FinalRejected'] as const;
 export type PipelineStageType = (typeof PIPELINE_STAGE_TYPES)[number];
 
