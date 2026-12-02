@@ -172,7 +172,7 @@ describe('the apply form', () => {
     profilePhone = '+905550104411';
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
 
-    expect(screen.getByLabelText('candidateSettings.profile.phoneCountryCode')).toHaveValue('TR');
+    expect(screen.getByLabelText('candidateProfile.personal.phoneCountryCode')).toHaveValue('TR');
     expect(screen.getByLabelText('public.apply.phone')).toHaveValue('(555) 010 44 11');
   });
 

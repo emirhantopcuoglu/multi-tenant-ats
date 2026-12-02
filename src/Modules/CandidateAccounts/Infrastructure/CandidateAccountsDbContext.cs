@@ -38,6 +38,11 @@ public sealed class CandidateAccountsDbContext : DbContext
             entity.Property(c => c.PhoneNumber).HasMaxLength(16);
             entity.Property(c => c.Country).HasMaxLength(100);
             entity.Property(c => c.City).HasMaxLength(100);
+            entity.Property(c => c.MilitaryStatus).HasConversion<string>().HasMaxLength(20);
+            entity.PrimitiveCollection(c => c.DrivingLicenses)
+                .HasField("_drivingLicenses")
+                .UsePropertyAccessMode(PropertyAccessMode.Field)
+                .ElementType(element => element.HasConversion<string>());
             entity.Property(c => c.CvFileKey).HasMaxLength(512);
             entity.Property(c => c.CvFileName).HasMaxLength(255);
             // Older accounts registered when all mail was English, hence the default.

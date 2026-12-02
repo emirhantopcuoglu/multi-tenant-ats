@@ -741,6 +741,38 @@
       "failedBody": "Doğrulama bağlantıları 24 saat sonra geçersiz olur ve yalnızca bir kez kullanılabilir. Giriş yapıp başvurularım sayfasından yenisini gönderin."
     }
   },
+  "candidateProfile": {
+    "title": "Profilim",
+    "subtitle": "Kişisel bilgilerin ve CV'n.",
+    "loadError": "Profilin yüklenemedi.",
+    "notProvided": "Eklenmedi",
+    "edit": "Düzenle",
+    "personal": {
+      "heading": "Kişisel bilgiler",
+      "dialogTitle": "Kişisel bilgileri düzenle",
+      "fullName": "Ad Soyad",
+      "email": "E-posta",
+      "changeEmail": "Değiştir",
+      "firstName": "Ad",
+      "lastName": "Soyad",
+      "phone": "Telefon numarası",
+      "phoneInvalid": "Geçerli bir telefon numarası gir.",
+      "phoneCountryCode": "Ülke kodu",
+      "birthDate": "Doğum tarihi",
+      "birthDateTooYoung": "En az {{age}} yaşında olmalısın.",
+      "birthDateInvalid": "Geçerli bir doğum tarihi gir.",
+      "country": "Ülke",
+      "countryPlaceholder": "Ülke seç",
+      "city": "Şehir",
+      "cityPlaceholder": "Şehir seç",
+      "saved": "Profil güncellendi.",
+      "saveError": "Profil kaydedilemedi. Tekrar dene.",
+      "location": "Konum",
+      "militaryStatus": "Askerlik durumu",
+      "drivingLicenses": "Ehliyet",
+      "notSelected": "Seçilmedi"
+    }
+  },
   "interviewRoom": {
     "signInTitle": "Bu odayı açmak için giriş yap",
     "signInBody": "Bu link bir mülakat odasına götürüyor. Devam etmek için aday veya şirket kullanıcısı olarak giriş yap.",
@@ -761,34 +793,12 @@
   },
   "candidateSettings": {
     "title": "Ayarlar",
-    "subtitle": "Profilini, güvenliğini ve hesabını yönet.",
+    "subtitle": "Güvenliğini ve hesabını yönet.",
     "currentPassword": "Mevcut şifre",
     "currentPasswordInvalid": "Mevcut şifren hatalı.",
     "nav": {
-      "profile": "Profil",
       "security": "Güvenlik",
       "account": "Hesap"
-    },
-    "profile": {
-      "heading": "Profil bilgileri",
-      "subheading": "Kişisel ve iletişim bilgilerin.",
-      "loadError": "Profilin yüklenemedi.",
-      "email": "E-posta",
-      "emailReadonlyHint": "E-posta adresin giriş kimliğindir; Güvenlik sekmesindeki \"E-posta değiştir\" bölümünden değiştirebilirsin.",
-      "firstName": "Ad",
-      "lastName": "Soyad",
-      "phone": "Telefon numarası",
-      "phoneInvalid": "Geçerli bir telefon numarası gir.",
-      "phoneCountryCode": "Ülke kodu",
-      "birthDate": "Doğum tarihi",
-      "birthDateTooYoung": "En az {{age}} yaşında olmalısın.",
-      "birthDateInvalid": "Geçerli bir doğum tarihi gir.",
-      "country": "Ülke",
-      "countryPlaceholder": "Ülke seç",
-      "city": "Şehir",
-      "cityPlaceholder": "Şehir seç",
-      "saved": "Profil güncellendi.",
-      "saveError": "Profil kaydedilemedi. Tekrar dene."
     },
     "security": {
       "heading": "Güvenlik",
@@ -827,7 +837,7 @@
       "freezeDialogDescription": "Sen yeniden aktifleştirene kadar her şey duraklar. İstediğin zaman giriş yapıp tek tıkla geri alabilirsin.",
       "freezeDialogConfirm": "Evet, dondur",
       "deleteTitle": "Hesabı sil",
-      "deleteWarning": "Hesabın 14 gün sonra kalıcı olarak silinir. Bu sürede giriş yapıp silmeyi iptal edebilirsin. Silindiğinde adın, telefonun, konumun, doğum tarihin ve CV'n geri getirilemez şekilde silinir. Şirketlerdeki başvuruların anonimleşir, devam edenler geri çekilir. E-posta adresin de yeni bir kayıt için kullanılabilir hale gelir.",
+      "deleteWarning": "Hesabın 14 gün sonra kalıcı olarak silinir. Bu sürede giriş yapıp silmeyi iptal edebilirsin. Silindiğinde profilindeki bilgiler ve CV'n geri getirilemez şekilde silinir. Şirketlerdeki başvuruların anonimleşir, devam edenler geri çekilir. E-posta adresin de yeni bir kayıt için kullanılabilir hale gelir.",
       "deleteSubmit": "Hesabımı sil",
       "deleteError": "Hesap silinemedi. Tekrar dene.",
       "deletionScheduled": "Hesabın {{date}} tarihinden sonra silinecek. O zamana kadar giriş yapıp iptal edebilirsin.",
@@ -1059,6 +1069,12 @@
     "leave": "İzinler",
     "flexibilityAndGrowth": "Esneklik ve gelişim",
     "financial": "Finansal"
+  },
+  "militaryStatus": {
+    "Completed": "Yapıldı",
+    "Exempt": "Muaf",
+    "Postponed": "Tecilli",
+    "NotCompleted": "Yapılmadı"
   },
   "role": {
     "Admin": "Yönetici",

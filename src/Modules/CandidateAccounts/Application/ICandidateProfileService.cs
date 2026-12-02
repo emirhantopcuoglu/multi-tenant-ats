@@ -1,3 +1,4 @@
+using Ats.Modules.CandidateAccounts.Domain;
 using Ats.Shared.Kernel;
 
 namespace Ats.Modules.CandidateAccounts.Application;
@@ -11,6 +12,8 @@ public sealed record CandidateProfileDto(
     string? Country,
     string? City,
     DateOnly? BirthDate,
+    MilitaryStatus? MilitaryStatus,
+    IReadOnlyList<DrivingLicenseClass> DrivingLicenses,
     CandidateCvDto? Cv);
 
 // No storage key here; the file is only reachable through the presigned URL endpoint.
@@ -22,13 +25,16 @@ public sealed record UploadCandidateCvCommand(
 
 public sealed record CandidateCvDownloadDto(string Url, int ExpiresInSeconds);
 
+// Replaces the whole profile: a null military status or licence list clears it.
 public sealed record UpdateCandidateProfileCommand(
     string FirstName,
     string LastName,
     string? PhoneNumber,
     string? Country,
     string? City,
-    DateOnly? BirthDate);
+    DateOnly? BirthDate,
+    MilitaryStatus? MilitaryStatus = null,
+    IReadOnlyList<DrivingLicenseClass>? DrivingLicenses = null);
 
 public sealed record ChangeCandidatePasswordCommand(string CurrentPassword, string NewPassword);
 

@@ -48,6 +48,15 @@ export const JOB_BENEFITS = [
 ] as const;
 export type JobBenefit = (typeof JOB_BENEFITS)[number];
 
+export const MILITARY_STATUSES = ['Completed', 'Exempt', 'Postponed', 'NotCompleted'] as const;
+export type MilitaryStatus = (typeof MILITARY_STATUSES)[number];
+
+/* Official order, same as DrivingLicenseClass on the server. */
+export const DRIVING_LICENSE_CLASSES = [
+  'M', 'A1', 'A2', 'A', 'B1', 'B', 'BE', 'C1', 'C1E', 'C', 'CE', 'D1', 'D1E', 'D', 'DE', 'F', 'G',
+] as const;
+export type DrivingLicenseClass = (typeof DRIVING_LICENSE_CLASSES)[number];
+
 export const PIPELINE_STAGE_TYPES = ['Initial', 'Active', 'Interview', 'FinalHired', 'FinalRejected'] as const;
 export type PipelineStageType = (typeof PIPELINE_STAGE_TYPES)[number];
 

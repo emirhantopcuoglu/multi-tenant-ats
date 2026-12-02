@@ -15,6 +15,8 @@ public sealed class CandidateAccountLifecycleTests
         var account = CreateAccount();
         account.UpdateProfile(
             "Jane", "Doe", "+905321234567", "Türkiye", "İstanbul", new DateOnly(1995, 5, 1));
+        account.SetMilitaryStatus(MilitaryStatus.Completed);
+        account.ReplaceDrivingLicenses([DrivingLicenseClass.B]);
         return account;
     }
 
@@ -188,6 +190,8 @@ public sealed class CandidateAccountLifecycleTests
         Assert.Null(account.Country);
         Assert.Null(account.City);
         Assert.Null(account.BirthDate);
+        Assert.Null(account.MilitaryStatus);
+        Assert.Empty(account.DrivingLicenses);
         Assert.Null(account.CvFileKey);
     }
 

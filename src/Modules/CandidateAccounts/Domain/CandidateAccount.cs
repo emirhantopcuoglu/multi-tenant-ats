@@ -22,6 +22,11 @@ public sealed class CandidateAccount
     public string? City { get; private set; }
     public DateOnly? BirthDate { get; private set; }
 
+    public MilitaryStatus? MilitaryStatus { get; private set; }
+
+    private List<DrivingLicenseClass> _drivingLicenses = [];
+    public IReadOnlyList<DrivingLicenseClass> DrivingLicenses => _drivingLicenses;
+
     // The three CV fields only change together, through AttachCv/RemoveCv.
     public string? CvFileKey { get; private set; }
 
@@ -152,6 +157,23 @@ public sealed class CandidateAccount
         Country = normalizedCountry;
         City = normalizedCity;
         BirthDate = birthDate;
+    }
+
+    public void SetMilitaryStatus(MilitaryStatus? militaryStatus)
+    {
+        if (militaryStatus is { } status && !Enum.IsDefined(status))
+            throw new ArgumentException("Unknown military status.", nameof(militaryStatus));
+
+        MilitaryStatus = militaryStatus;
+    }
+
+    public void ReplaceDrivingLicenses(IEnumerable<DrivingLicenseClass> drivingLicenses)
+    {
+        var picked = drivingLicenses.Distinct().Order().ToList();
+        if (picked.Any(licenseClass => !Enum.IsDefined(licenseClass)))
+            throw new ArgumentException("Unknown driving licence class.", nameof(drivingLicenses));
+
+        _drivingLicenses = picked;
     }
 
     // Returns the replaced key so the caller can delete that object once the save succeeds.
@@ -310,6 +332,8 @@ public sealed class CandidateAccount
         Country = null;
         City = null;
         BirthDate = null;
+        MilitaryStatus = null;
+        _drivingLicenses = [];
         SecurityStamp = Guid.NewGuid();
 
         _ = RemoveCv();

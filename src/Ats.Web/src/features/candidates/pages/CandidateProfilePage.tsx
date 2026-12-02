@@ -1,0 +1,37 @@
+import { useTranslation } from 'react-i18next';
+import { Card, Skeleton } from '@/components/ui';
+import { PublicLayout } from '@/features/public/components/PublicLayout';
+import { useCandidateProfile } from '../useCandidateProfile';
+import { CandidateCvCard } from '../components/CandidateCvCard';
+import { PersonalInfoCard } from '../components/profile/PersonalInfoCard';
+
+export function CandidateProfilePage() {
+  const { t } = useTranslation();
+  const profileQuery = useCandidateProfile();
+
+  return (
+    <PublicLayout>
+      <div className="mb-6 space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">{t('candidateProfile.title')}</h1>
+        <p className="text-sm text-text-muted">{t('candidateProfile.subtitle')}</p>
+      </div>
+
+      {profileQuery.isLoading ? (
+        <Card className="space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </Card>
+      ) : profileQuery.isError || !profileQuery.data ? (
+        <Card>
+          <p className="text-sm text-text-muted">{t('candidateProfile.loadError')}</p>
+        </Card>
+      ) : (
+        <div className="space-y-5">
+          <PersonalInfoCard profile={profileQuery.data} />
+          <CandidateCvCard cv={profileQuery.data.cv} />
+        </div>
+      )}
+    </PublicLayout>
+  );
+}

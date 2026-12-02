@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, useToast } from '@/components/ui';
+import { FileText } from 'lucide-react';
+import { Button, useToast } from '@/components/ui';
 import { CvDropZone } from '@/features/public/components/CvField';
 import { validateCvFile, type CvFileError } from '@/features/public/cvFile';
 import { toApiError } from '@/lib/problemDetails';
 import { getCandidateCvDownloadUrl, type CandidateCv } from '../candidateProfileApi';
 import { useRemoveCandidateCv, useUploadCandidateCv } from '../useCandidateProfile';
+import { ProfileSection } from './profile/ProfileSection';
 
 /* Shared with the apply form. 'file.content_mismatch' only comes from the server (magic bytes). */
 const FILE_ERROR_KEYS = {
@@ -72,12 +74,11 @@ export function CandidateCvCard({ cv }: { cv: CandidateCv | null }) {
   };
 
   return (
-    <Card className="max-w-xl space-y-4">
-      <div className="space-y-1">
-        <h3 className="text-sm font-semibold text-text">{t('candidateSettings.cv.heading')}</h3>
-        <p className="text-sm text-text-muted">{t('candidateSettings.cv.description')}</p>
-      </div>
-
+    <ProfileSection
+      icon={FileText}
+      title={t('candidateSettings.cv.heading')}
+      description={t('candidateSettings.cv.description')}
+    >
       {cv ? (
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2.5">
@@ -115,6 +116,6 @@ export function CandidateCvCard({ cv }: { cv: CandidateCv | null }) {
       ) : (
         <CvDropZone onSelect={select} error={error} disabled={upload.isPending} />
       )}
-    </Card>
+    </ProfileSection>
   );
 }

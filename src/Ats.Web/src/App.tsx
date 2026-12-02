@@ -36,7 +36,7 @@ import { CandidateInterviewsPage } from '@/features/candidates/pages/CandidateIn
 import { InterviewRoomPage } from '@/features/interview-room/InterviewRoomPage';
 import { CandidateNotificationsPage } from '@/features/notifications/pages/CandidateNotificationsPage';
 import { CandidateSettingsPage } from '@/features/candidates/pages/CandidateSettingsPage';
-import { CandidateProfileSettingsTab } from '@/features/candidates/pages/CandidateProfileSettingsTab';
+import { CandidateProfilePage } from '@/features/candidates/pages/CandidateProfilePage';
 import { CandidateSecuritySettingsTab } from '@/features/candidates/pages/CandidateSecuritySettingsTab';
 import { CandidateAccountSettingsTab } from '@/features/candidates/pages/CandidateAccountSettingsTab';
 import { CandidateReactivatePage } from '@/features/candidates/pages/CandidateReactivatePage';
@@ -77,9 +77,11 @@ export default function App() {
           <Route path="/candidate/applications/:id" element={<CandidateApplicationDetailPage />} />
           <Route path="/candidate/interviews" element={<CandidateInterviewsPage />} />
           <Route path="/candidate/notifications" element={<CandidateNotificationsPage />} />
+          <Route path="/candidate/profile" element={<CandidateProfilePage />} />
           <Route path="/candidate/settings" element={<CandidateSettingsPage />}>
-            <Route index element={<Navigate to="profile" replace />} />
-            <Route path="profile" element={<CandidateProfileSettingsTab />} />
+            <Route index element={<Navigate to="security" replace />} />
+            {/* The profile had its own tab here before; old links still land on it. */}
+            <Route path="profile" element={<Navigate to="/candidate/profile" replace />} />
             <Route path="security" element={<CandidateSecuritySettingsTab />} />
             <Route path="account" element={<CandidateAccountSettingsTab />} />
           </Route>

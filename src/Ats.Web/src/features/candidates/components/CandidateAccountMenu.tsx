@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AccountMenu } from '@/components/AccountMenu';
 import type { CandidateUser } from '@/types/auth';
 
-/* Repeats the header links, which are hidden on phones. */
+/* The candidate's own pages. On phones the header hides its links, so this is the way to them. */
 export function CandidateAccountMenu({ user }: { user: CandidateUser }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -14,6 +14,11 @@ export function CandidateAccountMenu({ user }: { user: CandidateUser }) {
       lastName={user.lastName}
       email={user.email}
       items={[
+        {
+          key: 'profile',
+          label: t('candidateProfile.title'),
+          onSelect: () => navigate('/candidate/profile'),
+        },
         {
           key: 'applications',
           label: t('candidateAuth.myApplications'),

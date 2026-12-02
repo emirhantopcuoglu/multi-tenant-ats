@@ -79,6 +79,8 @@ public sealed class CandidateProfileService : ICandidateProfileService
             {
                 account.UpdateProfile(
                     command.FirstName, command.LastName, command.PhoneNumber, country, city, command.BirthDate);
+                account.SetMilitaryStatus(command.MilitaryStatus);
+                account.ReplaceDrivingLicenses(command.DrivingLicenses ?? []);
             }
             catch (ArgumentException invariantViolation)
             {
@@ -434,7 +436,7 @@ public sealed class CandidateProfileService : ICandidateProfileService
     private static CandidateProfileDto ToDto(CandidateAccount account) =>
         new(account.Id, account.Email, account.FirstName, account.LastName,
             account.PhoneNumber, account.Country, account.City, account.BirthDate,
-            ToCvDto(account));
+            account.MilitaryStatus, account.DrivingLicenses, ToCvDto(account));
 
     private static CandidateCvDto? ToCvDto(CandidateAccount account) =>
         account is { CvFileName: { } fileName, CvUploadedAtUtc: { } uploadedAt }

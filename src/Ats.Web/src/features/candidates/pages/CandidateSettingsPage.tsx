@@ -24,16 +24,6 @@ function Glyph({ children }: { children: ReactNode }) {
 
 const SETTINGS_NAV_ITEMS = [
   {
-    path: '/candidate/settings/profile',
-    labelKey: 'candidateSettings.nav.profile' as const,
-    icon: (
-      <Glyph>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
-      </Glyph>
-    ),
-  },
-  {
     path: '/candidate/settings/security',
     labelKey: 'candidateSettings.nav.security' as const,
     icon: (
