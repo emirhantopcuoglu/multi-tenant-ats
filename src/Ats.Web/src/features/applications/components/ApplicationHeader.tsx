@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Avatar, Badge, Button, Card, Dropdown, type DropdownAction } from '@/components/ui';
 import { applicationStatusTone } from '@/lib/statusColors';
@@ -53,6 +54,11 @@ export function ApplicationHeader({
           <h2 className="text-lg font-semibold text-text">{application.candidateName}</h2>
           <p className="text-sm text-text-muted">{application.candidateEmail}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-muted">
+            {application.jobTitle && (
+              <Link to={`/applications?job=${application.jobId}`} className="text-accent hover:underline">
+                {application.jobTitle}
+              </Link>
+            )}
             {application.phone && <span>{application.phone}</span>}
           </div>
           <div className="flex items-center gap-2 pt-1">

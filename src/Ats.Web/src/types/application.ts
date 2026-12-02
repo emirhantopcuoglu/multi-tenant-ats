@@ -11,6 +11,7 @@ export interface ApplicationListItem {
   candidateName: string;
   candidateEmail: string;
   jobId: string;
+  jobTitle: string;
   stageId: string;
   stageName: string;
   status: ApplicationStatus;
@@ -28,6 +29,7 @@ export interface PipelineStage {
 export interface ApplicationDetail {
   id: string;
   jobId: string;
+  jobTitle: string;
   candidateId: string;
   candidateName: string;
   candidateEmail: string;

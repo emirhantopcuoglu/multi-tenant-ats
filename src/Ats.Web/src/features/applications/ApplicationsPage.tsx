@@ -130,8 +130,6 @@ export function ApplicationsPage() {
   const board = useApplicationsBoard(view === 'board' ? jobId || undefined : undefined);
 
   const jobs = useMemo(() => jobOptions.data?.items ?? [], [jobOptions.data]);
-  const jobTitleById = useMemo(() => new Map(jobs.map((job) => [job.id, job.title])), [jobs]);
-  const jobTitleOf = (id: string) => jobTitleById.get(id) ?? '—';
 
   const applications = data?.items ?? [];
   const hasFilters = Boolean(jobId || stageId || status || search.trim());
@@ -180,7 +178,7 @@ export function ApplicationsPage() {
             </Card>
           ) : (
             <div className="space-y-4">
-              <ApplicationsTable applications={applications} jobTitleOf={jobTitleOf} onSelect={openApplication} />
+              <ApplicationsTable applications={applications} onSelect={openApplication} />
               <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
                 <p className="text-sm text-text-muted">
                   {t('applications.rows', { count: data?.totalCount ?? 0 })}

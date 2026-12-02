@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Ats.Modules.Applications.Domain;
+using Ats.Shared.Contracts.Jobs;
 using Ats.Shared.Kernel;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,10 +8,10 @@ namespace Ats.Modules.Applications.Application.Applications;
 
 public sealed record ApplicationListItemDto(
     Guid Id, string CandidateName, string CandidateEmail,
-    Guid JobId, Guid StageId, string StageName, string Status, DateTime AppliedAtUtc);
+    Guid JobId, string JobTitle, Guid StageId, string StageName, string Status, DateTime AppliedAtUtc);
 
 public sealed record ApplicationDetailDto(
-    Guid Id, Guid JobId, Guid CandidateId, string CandidateName, string CandidateEmail,
+    Guid Id, Guid JobId, string JobTitle, Guid CandidateId, string CandidateName, string CandidateEmail,
     string? Phone, Guid StageId, string StageName, string Status,
     string? CoverLetter, string? RejectionReason, bool HasCv, DateTime AppliedAtUtc);
 
@@ -24,7 +25,13 @@ public sealed class ListApplicationsHandler
     : IQueryHandler<ListApplicationsQuery, PagedResult<ApplicationListItemDto>>
 {
     private readonly IApplicationsDbContext _db;
-    public ListApplicationsHandler(IApplicationsDbContext db) => _db = db;
+    private readonly IJobDirectory _jobs;
+
+    public ListApplicationsHandler(IApplicationsDbContext db, IJobDirectory jobs)
+    {
+        _db = db;
+        _jobs = jobs;
+    }
 
     public async Task<Result<PagedResult<ApplicationListItemDto>>> Handle(
         ListApplicationsQuery query, CancellationToken ct)
@@ -65,8 +72,15 @@ public sealed class ListApplicationsHandler
             .Take(pageSize)
             .Select(x => new ApplicationListItemDto(
                 x.a.Id, x.c.FirstName + " " + x.c.LastName, x.c.Email,
-                x.a.JobId, x.a.CurrentStageId, x.s.Name, x.a.Status.ToString(), x.a.AppliedAtUtc))
+                x.a.JobId, "", x.a.CurrentStageId, x.s.Name, x.a.Status.ToString(), x.a.AppliedAtUtc))
             .ToListAsync(ct);
+
+        // One lookup for the page. The ids come from this tenant's applications, so the directory's
+        // cross-tenant read can't return another company's job.
+        var jobs = await _jobs.GetSummariesAsync(items.Select(i => i.JobId).Distinct().ToList(), ct);
+        items = items
+            .Select(i => i with { JobTitle = jobs.TryGetValue(i.JobId, out var job) ? job.Title : "" })
+            .ToList();
 
         return Result.Success(new PagedResult<ApplicationListItemDto>(items, page, pageSize, totalCount));
     }
@@ -78,7 +92,13 @@ public sealed class GetApplicationByIdHandler
     : IQueryHandler<GetApplicationByIdQuery, ApplicationDetailDto>
 {
     private readonly IApplicationsDbContext _db;
-    public GetApplicationByIdHandler(IApplicationsDbContext db) => _db = db;
+    private readonly IJobDirectory _jobs;
+
+    public GetApplicationByIdHandler(IApplicationsDbContext db, IJobDirectory jobs)
+    {
+        _db = db;
+        _jobs = jobs;
+    }
 
     public async Task<Result<ApplicationDetailDto>> Handle(GetApplicationByIdQuery query, CancellationToken ct)
     {
@@ -88,14 +108,15 @@ public sealed class GetApplicationByIdHandler
             join s in _db.PipelineStages.AsNoTracking() on a.CurrentStageId equals s.Id
             where a.Id == query.Id
             select new ApplicationDetailDto(
-                a.Id, a.JobId, c.Id, c.FirstName + " " + c.LastName, c.Email,
+                a.Id, a.JobId, "", c.Id, c.FirstName + " " + c.LastName, c.Email,
                 c.Phone, a.CurrentStageId, s.Name, a.Status.ToString(),
                 a.CoverLetter, a.RejectionReason, a.CvFileKey != null, a.AppliedAtUtc))
             .FirstOrDefaultAsync(ct);
 
-        return detail is null
-            ? Result.Failure<ApplicationDetailDto>(ApplicationErrors.NotFound)
-            : Result.Success(detail);
+        if (detail is null)
+            return Result.Failure<ApplicationDetailDto>(ApplicationErrors.NotFound);
+
+        return Result.Success(detail with { JobTitle = await _jobs.GetJobTitleByIdAsync(detail.JobId, ct) ?? "" });
     }
 }
 
