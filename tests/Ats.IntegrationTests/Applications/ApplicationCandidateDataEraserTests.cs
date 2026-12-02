@@ -20,7 +20,6 @@ public sealed class ApplicationCandidateDataEraserTests
     private const string FirstName = "Mira";
     private const string LastName = "Tolun";
     private const string Phone = "+905550102030";
-    private const string LinkedIn = "https://www.linkedin.com/in/mira-tolun-test";
     private const string CoverLetter = "Mira Tolun would love to build your hiring tools.";
     private const string RejectionReason = "Mira lacks distributed systems experience.";
     private const string CandidateIp = "198.51.100.23";
@@ -29,7 +28,7 @@ public sealed class ApplicationCandidateDataEraserTests
     private const string RecruiterBrowser = "OfficeBrowser/2.0";
 
     private static readonly string[] PersonalValues =
-        [Email, FirstName, LastName, Phone, LinkedIn, CoverLetter, RejectionReason, CandidateIp, CandidateBrowser];
+        [Email, FirstName, LastName, Phone, CoverLetter, RejectionReason, CandidateIp, CandidateBrowser];
 
     private readonly PostgresContainerFixture _fixture;
     private readonly Guid _accountId = Guid.NewGuid();
@@ -56,7 +55,6 @@ public sealed class ApplicationCandidateDataEraserTests
             Assert.Equal(AnonymizedEmail.For(seeded.CandidateId), candidate.Email);
             Assert.Equal(Candidate.AnonymizedFirstName, candidate.FirstName);
             Assert.Null(candidate.Phone);
-            Assert.Null(candidate.LinkedInUrl);
 
             var application = await LoadApplicationAsync(seeded.ApplicationId);
             Assert.Null(application.CvFileKey);
@@ -241,7 +239,7 @@ public sealed class ApplicationCandidateDataEraserTests
     {
         var candidateAccountId = accountId ?? _accountId;
         await using var db = NewDb(tenantId, new FixedCurrentUser(candidateAccountId, email), CandidateIp, CandidateBrowser);
-        var candidate = Candidate.Create(email, FirstName, LastName, Phone, LinkedIn);
+        var candidate = Candidate.Create(email, FirstName, LastName, Phone);
         var cvFileKey = $"{tenantId}/{candidate.Id}/{Guid.NewGuid()}-mira-tolun-cv.pdf";
         var application = Application.Create(
             Guid.NewGuid(), candidate.Id, candidateAccountId, Guid.NewGuid(), cvFileKey, CoverLetter);

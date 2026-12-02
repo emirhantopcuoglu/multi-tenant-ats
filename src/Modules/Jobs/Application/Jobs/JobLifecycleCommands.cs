@@ -151,7 +151,9 @@ public sealed record UpdateJobCommand(
     decimal? SalaryMin,
     decimal? SalaryMax,
     string? SalaryCurrency,
-    uint Version) : ICommand<bool>;
+    uint Version,
+    // Null leaves them as they are; an empty list removes them all.
+    IReadOnlyList<JobBenefit>? Benefits = null) : ICommand<bool>;
 
 public sealed class UpdateJobValidator : AbstractValidator<UpdateJobCommand>
 {
@@ -173,6 +175,7 @@ public sealed class UpdateJobValidator : AbstractValidator<UpdateJobCommand>
             .Must(currency => currency is not null && SupportedCurrencies.All.Contains(currency.ToUpperInvariant()))
             .When(x => x.SalaryMin.HasValue || x.SalaryMax.HasValue)
             .WithMessage($"Currency must be one of: {string.Join(", ", SupportedCurrencies.All)}.");
+        RuleForEach(x => x.Benefits).IsInEnum();
     }
 }
 
@@ -199,6 +202,8 @@ public sealed class UpdateJobHandler : ICommandHandler<UpdateJobCommand, bool>
             job.UpdateDetails(
                 command.Title, command.Description, command.Department, command.City, command.Country,
                 command.EmploymentType, command.ExperienceLevel, command.WorkArrangement, salary);
+            if (command.Benefits is not null)
+                job.ReplaceBenefits(command.Benefits);
         }
         catch (InvalidOperationException ex)
         {

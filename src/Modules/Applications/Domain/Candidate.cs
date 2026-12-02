@@ -15,7 +15,6 @@ public sealed class Candidate : ITenantScoped, IAuditable, ISoftDeletable
     public string FirstName { get; private set; } = null!;
     public string LastName { get; private set; } = null!;
     public string? Phone { get; private set; }
-    public string? LinkedInUrl { get; private set; }
 
     public DateTime CreatedAtUtc { get; private set; }
     public Guid? CreatedBy { get; private set; }
@@ -28,8 +27,7 @@ public sealed class Candidate : ITenantScoped, IAuditable, ISoftDeletable
     private Candidate() { }
 
     private Candidate(
-        Guid id, Guid? candidateAccountId, string email, string firstName, string lastName,
-        string? phone, string? linkedInUrl)
+        Guid id, Guid? candidateAccountId, string email, string firstName, string lastName, string? phone)
     {
         Id = id;
         CandidateAccountId = candidateAccountId;
@@ -37,12 +35,10 @@ public sealed class Candidate : ITenantScoped, IAuditable, ISoftDeletable
         FirstName = firstName;
         LastName = lastName;
         Phone = phone;
-        LinkedInUrl = linkedInUrl;
     }
 
     public static Candidate Create(
-        string email, string firstName, string lastName, string? phone = null, string? linkedInUrl = null,
-        Guid? candidateAccountId = null)
+        string email, string firstName, string lastName, string? phone = null, Guid? candidateAccountId = null)
     {
         if (string.IsNullOrWhiteSpace(email))
             throw new ArgumentException("Email is required.", nameof(email));
@@ -53,8 +49,7 @@ public sealed class Candidate : ITenantScoped, IAuditable, ISoftDeletable
 
         return new Candidate(
             Guid.NewGuid(), candidateAccountId, NormalizeEmail(email), firstName.Trim(), lastName.Trim(),
-            string.IsNullOrWhiteSpace(phone) ? null : phone.Trim(),
-            string.IsNullOrWhiteSpace(linkedInUrl) ? null : linkedInUrl.Trim());
+            string.IsNullOrWhiteSpace(phone) ? null : phone.Trim());
     }
 
     // The account's email and name win: they may have changed since the last application.
@@ -73,15 +68,12 @@ public sealed class Candidate : ITenantScoped, IAuditable, ISoftDeletable
         Email = NormalizeEmail(email);
     }
 
-    // A blank field means "nothing new", not "clear it": the form fields are optional, and wiping a
+    // A blank field means "nothing new", not "clear it": the form field is optional, and wiping a
     // working phone number is the worse mistake.
-    public void UpdateContactDetails(string? phone, string? linkedInUrl)
+    public void UpdatePhone(string? phone)
     {
         if (!string.IsNullOrWhiteSpace(phone))
             Phone = phone.Trim();
-
-        if (!string.IsNullOrWhiteSpace(linkedInUrl))
-            LinkedInUrl = linkedInUrl.Trim();
     }
 
     public const string AnonymizedFirstName = "Deleted";
@@ -96,7 +88,6 @@ public sealed class Candidate : ITenantScoped, IAuditable, ISoftDeletable
         FirstName = AnonymizedFirstName;
         LastName = AnonymizedLastName;
         Phone = null;
-        LinkedInUrl = null;
     }
 
     // Lowercased so the unique index is case-insensitive without relying on DB collation.

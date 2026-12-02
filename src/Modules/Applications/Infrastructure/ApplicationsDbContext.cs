@@ -42,7 +42,6 @@ public sealed class ApplicationsDbContext : DbContext, IApplicationsDbContext
             entity.Property(c => c.FirstName).IsRequired().HasMaxLength(100);
             entity.Property(c => c.LastName).IsRequired().HasMaxLength(100);
             entity.Property(c => c.Phone).HasMaxLength(40);
-            entity.Property(c => c.LinkedInUrl).HasMaxLength(300);
             // Account first, so the email update can find a candidate's rows in every tenant with it.
             entity.HasIndex(c => new { c.CandidateAccountId, c.TenantId })
                 .IsUnique()

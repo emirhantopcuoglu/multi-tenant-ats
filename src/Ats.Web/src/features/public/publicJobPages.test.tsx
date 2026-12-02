@@ -1,0 +1,186 @@
+// @vitest-environment jsdom
+import type { ReactNode } from 'react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { CandidateUser } from '@/types/auth';
+import type { PublicJobDetail } from '@/types/job';
+import { PublicApplyPage } from './PublicApplyPage';
+import { PublicJobDetailPage } from './PublicJobDetailPage';
+
+/* i18next is stubbed; `t` returns the key. Data hooks return canned results; the layout is bare. */
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: { count?: number }) =>
+      options?.count === undefined ? key : `${key}:${options.count}`,
+    i18n: { language: 'en' },
+  }),
+}));
+let signedIn: CandidateUser | null = null;
+vi.mock('@/app/auth/auth-context', () => ({ useAuth: () => ({ user: signedIn, isLoading: false }) }));
+vi.mock('./components/PublicLayout', () => ({
+  PublicLayout: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+vi.mock('@/components/Markdown', () => ({ Markdown: ({ children }: { children: string }) => <p>{children}</p> }));
+
+let job: PublicJobDetail;
+vi.mock('./usePublicJobs', () => ({
+  usePublicJob: () => ({ isLoading: false, isError: false, data: job }),
+  usePublicJobs: () => ({ data: { items: [] } }),
+}));
+vi.mock('./usePublicCompany', () => ({ usePublicCompany: () => ({ data: undefined }) }));
+vi.mock('@/features/candidates/useAppliedJobIds', () => ({
+  useAppliedJobIds: () => ({ isLoading: false, data: undefined }),
+}));
+let profilePhone: string | null = null;
+vi.mock('@/features/candidates/useCandidateProfile', () => ({
+  useCandidateProfile: () => ({ isLoading: false, data: { phoneNumber: profilePhone, cv: null } }),
+}));
+vi.mock('./useApplyToJob', () => ({ useApplyToJob: () => ({ mutate: vi.fn(), isPending: false }) }));
+
+function jobWithStatus(
+  status: PublicJobDetail['status'],
+  applicationCount = 0,
+  benefits: PublicJobDetail['benefits'] = [],
+): PublicJobDetail {
+  return {
+    id: 'job-1',
+    title: 'Veri Analisti',
+    department: 'Veri',
+    city: 'Ankara',
+    country: 'Turkey',
+    employmentType: 'FullTime',
+    experienceLevel: 'Mid',
+    workArrangement: 'OnSite',
+    status,
+    slug: 'veri-analisti-1a2b3c4d',
+    createdAtUtc: '2026-11-01T09:00:00Z',
+    expiresAtUtc: null,
+    closeReason: null,
+    canBeRepublished: false,
+    description: 'Work with data.',
+    salaryMin: null,
+    salaryMax: null,
+    salaryCurrency: null,
+    publishedAtUtc: '2026-11-01T09:00:00Z',
+    version: 1,
+    applicationCount,
+    benefits,
+  };
+}
+
+function renderAt(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/:slug/jobs/:jobSlug" element={<PublicJobDetailPage />} />
+        <Route path="/:slug/jobs/:jobSlug/apply" element={<PublicApplyPage />} />
+        <Route path="/candidate/login" element={<p>login page</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => {
+  signedIn = null;
+  profilePhone = null;
+});
+
+describe('a closed job', () => {
+  beforeEach(() => {
+    job = jobWithStatus('Closed');
+  });
+
+  it('should keep its page but drop the apply button', () => {
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.getByRole('status')).toHaveTextContent('public.detail.closed');
+    expect(screen.queryByRole('button', { name: 'public.detail.apply' })).toBeNull();
+  });
+
+  it('should show the notice on the apply page instead of sending to sign-in', () => {
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
+
+    expect(screen.getByText('public.detail.closed')).toBeInTheDocument();
+    expect(screen.queryByText('login page')).toBeNull();
+  });
+});
+
+describe('a published job', () => {
+  it('should list the benefits the company picked', () => {
+    job = jobWithStatus('Published', 0, ['MealCard', 'BirthdayLeave']);
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    const section = screen.getByRole('region', { name: 'public.detail.benefits' });
+    expect(section).toHaveTextContent('jobBenefit.MealCard');
+    expect(section).toHaveTextContent('jobBenefit.BirthdayLeave');
+  });
+
+  it('should leave the benefits section out when none were picked', () => {
+    job = jobWithStatus('Published', 0, []);
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.queryByRole('region', { name: 'public.detail.benefits' })).toBeNull();
+  });
+
+  it('should show how many applications it received', () => {
+    job = jobWithStatus('Published', 12);
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.getByText('public.detail.applicants:12')).toBeInTheDocument();
+  });
+
+  it('should say so when nobody has applied yet', () => {
+    job = jobWithStatus('Published', 0);
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.getByText('public.detail.noApplicants')).toBeInTheDocument();
+  });
+
+  it('should offer the apply button and no notice', () => {
+    job = jobWithStatus('Published');
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.getByRole('button', { name: 'public.detail.apply' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+});
+
+describe('the apply form', () => {
+  beforeEach(() => {
+    job = jobWithStatus('Published');
+    signedIn = {
+      kind: 'candidate',
+      id: 'candidate-1',
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      email: 'ada@example.test',
+      status: 'Active',
+      deletionDueAtUtc: null,
+      isEmailVerified: true,
+    };
+  });
+
+  it("should start from the profile's phone number", () => {
+    profilePhone = '+905550104411';
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
+
+    expect(screen.getByLabelText('candidateSettings.profile.phoneCountryCode')).toHaveValue('TR');
+    expect(screen.getByLabelText('public.apply.phone')).toHaveValue('(555) 010 44 11');
+  });
+
+  it('should take only digits, up to the length of a number', async () => {
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
+
+    await userEvent.setup().type(screen.getByLabelText('public.apply.phone'), 'ab5c3212345678999');
+
+    expect(screen.getByLabelText('public.apply.phone')).toHaveValue('(532) 123 45 67');
+  });
+
+  it('should leave the phone empty when the profile has none', () => {
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
+
+    expect(screen.getByLabelText('public.apply.phone')).toHaveValue('');
+  });
+});

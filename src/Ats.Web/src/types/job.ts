@@ -1,4 +1,11 @@
-import type { EmploymentType, ExperienceLevel, JobCloseReason, JobStatus, WorkArrangement } from './enums';
+import type {
+  EmploymentType,
+  ExperienceLevel,
+  JobBenefit,
+  JobCloseReason,
+  JobStatus,
+  WorkArrangement,
+} from './enums';
 
 /* The list DTO has no description or salary; those come with the detail. */
 export interface Job {
@@ -32,6 +39,12 @@ export interface JobDetail extends Job {
   salaryCurrency: string | null;
   publishedAtUtc: string | null;
   version: number;
+  benefits: JobBenefit[];
+}
+
+/* The public page adds how many applications the job received. */
+export interface PublicJobDetail extends JobDetail {
+  applicationCount: number;
 }
 
 /* Used for both create and update. CreatedBy comes from the token. */
@@ -47,4 +60,5 @@ export interface JobWriteRequest {
   salaryMin: number | null;
   salaryMax: number | null;
   salaryCurrency: string | null;
+  benefits: JobBenefit[];
 }

@@ -6,6 +6,7 @@ import { useAuth } from '@/app/auth/auth-context';
 import { useAppliedJobIds } from '@/features/candidates/useAppliedJobIds';
 import type { Job } from '@/types/job';
 import type { PublicCompanyProfile } from './publicCompanyApi';
+import { JobBenefits } from './components/JobBenefits';
 import { PublicLayout } from './components/PublicLayout';
 import { PublicNotFound } from './components/PublicNotFound';
 import { usePublicCompany } from './usePublicCompany';
@@ -41,6 +42,7 @@ export function PublicJobDetailPage() {
   }
 
   const job = jobQuery.data;
+  const isOpen = job.status === 'Published';
   const company = companyQuery.data;
   const salary = formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, i18n.language);
   const postedOn = job.publishedAtUtc
@@ -79,6 +81,12 @@ export function PublicJobDetailPage() {
                 <span>{t('public.detail.postedOn', { date: postedOn })}</span>
               </>
             )}
+            <span aria-hidden="true">·</span>
+            <span>
+              {job.applicationCount === 0
+                ? t('public.detail.noApplicants')
+                : t('public.detail.applicants', { count: job.applicationCount })}
+            </span>
           </div>
           <div className="flex flex-wrap gap-2 pt-1">
             <Badge tone="neutral">{t(`employmentType.${job.employmentType}`)}</Badge>
@@ -87,9 +95,17 @@ export function PublicJobDetailPage() {
           </div>
         </div>
 
+        {!isOpen && (
+          <p role="status" className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium text-text">
+            {t('public.detail.closed')}
+          </p>
+        )}
+
         <Card>
           <Markdown>{job.description}</Markdown>
         </Card>
+
+        <JobBenefits benefits={job.benefits} />
 
         <div className="flex justify-center">
           {appliedJobIds.data?.has(job.id) ? (
@@ -104,11 +120,11 @@ export function PublicJobDetailPage() {
                 {t('public.detail.viewApplications')}
               </Link>
             </div>
-          ) : (
+          ) : isOpen ? (
             <Button onClick={() => navigate(`/${slug}/jobs/${jobSlug}/apply`)}>
               {t('public.detail.apply')}
             </Button>
-          )}
+          ) : null}
         </div>
 
         {company && <CompanyCard slug={slug} company={company} />}

@@ -4,10 +4,12 @@ import {
   CURRENCIES,
   EMPLOYMENT_TYPES,
   EXPERIENCE_LEVELS,
+  JOB_BENEFITS,
   WORK_ARRANGEMENTS,
   type Currency,
   type EmploymentType,
   type ExperienceLevel,
+  type JobBenefit,
   type WorkArrangement,
 } from '@/types/enums';
 import { CITIES_BY_COUNTRY, COUNTRIES, type Country } from '@/types/location';
@@ -28,6 +30,7 @@ export interface JobFormValues {
   salaryMin: string;
   salaryMax: string;
   salaryCurrency: Currency | '';
+  benefits: JobBenefit[];
 }
 
 const TITLE_MAX = 200;
@@ -54,6 +57,7 @@ export function buildJobSchema(t: TFunction) {
       salaryMax: z.string(),
       // Optional unless a salary is set.
       salaryCurrency: z.enum(['', ...CURRENCIES]),
+      benefits: z.array(z.enum(JOB_BENEFITS)),
     })
     .superRefine((values, ctx) => {
       // Always required, unlike salaryCurrency.
@@ -96,6 +100,7 @@ export function emptyJobValues(): JobFormValues {
     salaryMin: '',
     salaryMax: '',
     salaryCurrency: '',
+    benefits: [],
   };
 }
 
@@ -114,6 +119,7 @@ export function jobToValues(job: JobDetail): JobFormValues {
     salaryMax: job.salaryMax?.toString() ?? '',
     // Display-only cast: an old value outside the list just shows a blank select.
     salaryCurrency: (job.salaryCurrency as Currency | null) ?? '',
+    benefits: job.benefits,
   };
 }
 
@@ -131,5 +137,6 @@ export function valuesToRequest(values: JobFormValues): JobWriteRequest {
     salaryMin: hasSalary ? Number(values.salaryMin) : null,
     salaryMax: hasSalary ? Number(values.salaryMax) : null,
     salaryCurrency: hasSalary ? values.salaryCurrency : null,
+    benefits: values.benefits,
   };
 }

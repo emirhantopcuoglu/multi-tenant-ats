@@ -32,7 +32,6 @@ export interface ApplicationDetail {
   candidateName: string;
   candidateEmail: string;
   phone: string | null;
-  linkedInUrl: string | null;
   stageId: string;
   stageName: string;
   status: ApplicationStatus;

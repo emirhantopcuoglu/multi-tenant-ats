@@ -61,7 +61,7 @@ public sealed class ApplyController : ControllerBase
         }
 
         var command = new SubmitApplicationCommand(
-            jobSlug, candidateAccountId, form.Phone, form.LinkedInUrl, form.CoverLetter, cv);
+            jobSlug, candidateAccountId, form.Phone, form.CoverLetter, cv);
 
         var result = await _sender.Send(command, ct);
 
@@ -88,7 +88,6 @@ public sealed class ApplyController : ControllerBase
     public sealed class ApplyForm
     {
         public string? Phone { get; init; }
-        public string? LinkedInUrl { get; init; }
         public string? CoverLetter { get; init; }
         public IFormFile? Cv { get; init; }
     }

@@ -6,6 +6,7 @@ import { Button, Card, Field, Input, Select } from '@/components/ui';
 import { CURRENCIES, EMPLOYMENT_TYPES, EXPERIENCE_LEVELS, WORK_ARRANGEMENTS } from '@/types/enums';
 import { CITIES_BY_COUNTRY, COUNTRIES } from '@/types/location';
 import { buildJobSchema, type JobFormValues } from '../jobFormSchema';
+import { BenefitPicker } from './BenefitPicker';
 import { MarkdownField } from './MarkdownField';
 
 interface JobFormProps {
@@ -188,6 +189,8 @@ export function JobForm({ defaultValues, mode, showPublish, submitting, onSubmit
           </p>
         )}
       </div>
+
+      <BenefitPicker register={register} />
 
       <div className="flex justify-end gap-2 border-t border-divider pt-4">
         <Button variant="ghost" onClick={onCancel} disabled={submitting}>
