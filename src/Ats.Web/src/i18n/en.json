@@ -296,6 +296,7 @@
     }
   },
   "public": {
+    "companyDashboard": "Company dashboard",
     "careers": {
       "title": "Open positions",
       "empty": "There are no open positions right now.",
@@ -310,6 +311,9 @@
       "applied": "Applied",
       "viewApplications": "View my applications",
       "postedOn": "Posted on {{date}}",
+      "ownJobApplications": "View applications",
+      "editJob": "Edit job",
+      "companyCannotApply": "Sign in with a candidate account to apply.",
       "benefits": "Benefits",
       "applicants_one": "{{count}} applicant",
       "applicants_other": "{{count}} applicants",
@@ -322,6 +326,7 @@
     "apply": {
       "title": "Apply: {{title}}",
       "backToJob": "← Back to the job",
+      "companyTitle": "Company accounts can't apply",
       "firstName": "First name",
       "lastName": "Last name",
       "email": "Email",

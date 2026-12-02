@@ -18,17 +18,40 @@ describe('ApplicationsTable', () => {
             candidateName: 'Ada Lovelace',
             candidateEmail: 'ada@example.test',
             jobId: 'job-1',
+            jobTitle: 'Backend Developer',
             stageId: 'stage-1',
             stageName: 'Screening',
             status: 'Active',
             appliedAtUtc: '2026-11-01T09:00:00Z',
           },
         ]}
-        jobTitleOf={() => 'Backend Developer'}
         onSelect={() => {}}
       />,
     );
 
     expect(screen.getByText('stage.Screening')).toBeInTheDocument();
+  });
+
+  it('should show the job title from the server', () => {
+    render(
+      <ApplicationsTable
+        applications={[
+          {
+            id: 'application-1',
+            candidateName: 'Ada Lovelace',
+            candidateEmail: 'ada@example.test',
+            jobId: 'job-1',
+            jobTitle: 'Veri Analisti',
+            stageId: 'stage-1',
+            stageName: 'Applied',
+            status: 'Active',
+            appliedAtUtc: '2026-11-01T09:00:00Z',
+          },
+        ]}
+        onSelect={() => {}}
+      />,
+    );
+
+    expect(screen.getByText('Veri Analisti')).toBeInTheDocument();
   });
 });

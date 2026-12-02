@@ -67,7 +67,7 @@ and fails above 1% errors or a 500 ms 95th percentile. Both send everything from
 the rate limits:
 
 ```bash
-PER_IP_PERMIT_LIMIT=1000 docker compose --profile app up -d --build api web
+PER_IP_PERMIT_LIMIT=1000 SESSION_REFRESH_PERMIT_LIMIT=1000 docker compose --profile app up -d --build api web
 cd src/Ats.Web && npx playwright install chromium && npm run e2e
 
 PUBLIC_READ_PERMIT_LIMIT=1000000 docker compose --profile app up -d --build api

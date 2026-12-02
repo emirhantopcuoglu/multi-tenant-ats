@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CandidateUser } from '@/types/auth';
+import type { CompanyUser, CurrentUser } from '@/types/auth';
 import type { PublicJobDetail } from '@/types/job';
 import { PublicApplyPage } from './PublicApplyPage';
 import { PublicJobDetailPage } from './PublicJobDetailPage';
@@ -17,8 +17,14 @@ vi.mock('react-i18next', () => ({
     i18n: { language: 'en' },
   }),
 }));
-let signedIn: CandidateUser | null = null;
-vi.mock('@/app/auth/auth-context', () => ({ useAuth: () => ({ user: signedIn, isLoading: false }) }));
+let signedIn: CurrentUser | null = null;
+vi.mock('@/app/auth/auth-context', () => ({
+  useAuth: () => ({
+    user: signedIn,
+    role: signedIn?.kind === 'company' ? signedIn.role : null,
+    isLoading: false,
+  }),
+}));
 vi.mock('./components/PublicLayout', () => ({
   PublicLayout: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
@@ -182,5 +188,48 @@ describe('the apply form', () => {
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
 
     expect(screen.getByLabelText('public.apply.phone')).toHaveValue('');
+  });
+});
+
+describe('a company account', () => {
+  function companyUser(tenantSlug: string): CompanyUser {
+    return {
+      kind: 'company',
+      id: 'user-1',
+      firstName: 'Derya',
+      lastName: 'Koç',
+      email: 'derya@example.test',
+      role: 'Admin',
+      tenant: { companyName: 'Pergel', slug: tenantSlug },
+    };
+  }
+
+  beforeEach(() => {
+    job = jobWithStatus('Published');
+  });
+
+  it('should get links back to the app on its own job instead of an apply button', () => {
+    signedIn = companyUser('pergel');
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.getByRole('button', { name: 'public.detail.ownJobApplications' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'public.detail.editJob' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'public.detail.apply' })).toBeNull();
+  });
+
+  it("should see a note instead of an apply button on another company's job", () => {
+    signedIn = companyUser('kuzey');
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.getByText('public.detail.companyCannotApply')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'public.detail.apply' })).toBeNull();
+  });
+
+  it('should not be sent to the candidate sign-in from the apply page', () => {
+    signedIn = companyUser('kuzey');
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
+
+    expect(screen.getByText('public.apply.companyTitle')).toBeInTheDocument();
+    expect(screen.queryByText('login page')).toBeNull();
   });
 });

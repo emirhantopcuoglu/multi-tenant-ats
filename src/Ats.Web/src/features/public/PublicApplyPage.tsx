@@ -114,6 +114,25 @@ export function PublicApplyPage() {
     );
   }
 
+  // Sending a signed-in company user to the candidate sign-in would only lose their session.
+  if (user?.kind === 'company') {
+    return (
+      <PublicLayout>
+        <Card className="py-12">
+          <EmptyState
+            title={t('public.apply.companyTitle')}
+            description={t('public.detail.companyCannotApply')}
+            action={
+              <Link to={`/${slug}/jobs/${jobSlug}`} className="text-sm font-medium text-accent hover:underline">
+                {t('public.apply.backToJob')}
+              </Link>
+            }
+          />
+        </Card>
+      </PublicLayout>
+    );
+  }
+
   if (!user || user.kind !== 'candidate') {
     return <Navigate to="/candidate/login" replace state={{ from: location }} />;
   }

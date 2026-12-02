@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Avatar, Badge, Button, Card, Skeleton } from '@/components/ui';
 import { Markdown } from '@/components/Markdown';
 import { useAuth } from '@/app/auth/auth-context';
+import { canManageJobs } from '@/features/jobs/jobPermissions';
 import { useAppliedJobIds } from '@/features/candidates/useAppliedJobIds';
 import type { Job } from '@/types/job';
 import type { PublicCompanyProfile } from './publicCompanyApi';
@@ -20,7 +21,7 @@ export function PublicJobDetailPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { slug = '', jobSlug = '' } = useParams();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const jobQuery = usePublicJob(slug, jobSlug);
   const companyQuery = usePublicCompany(slug);
   const jobsQuery = usePublicJobs(slug);
@@ -43,6 +44,8 @@ export function PublicJobDetailPage() {
 
   const job = jobQuery.data;
   const isOpen = job.status === 'Published';
+  // A company account can't apply anywhere; on its own job it gets the way back to the app instead.
+  const isOwnJob = user?.kind === 'company' && user.tenant.slug === slug;
   const company = companyQuery.data;
   const salary = formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency, i18n.language);
   const postedOn = job.publishedAtUtc
@@ -120,6 +123,19 @@ export function PublicJobDetailPage() {
                 {t('public.detail.viewApplications')}
               </Link>
             </div>
+          ) : isOwnJob ? (
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button onClick={() => navigate(`/applications?job=${job.id}`)}>
+                {t('public.detail.ownJobApplications')}
+              </Button>
+              {canManageJobs(role) && (
+                <Button variant="secondary" onClick={() => navigate(`/jobs/${job.id}/edit`)}>
+                  {t('public.detail.editJob')}
+                </Button>
+              )}
+            </div>
+          ) : user?.kind === 'company' ? (
+            isOpen && <p className="text-center text-sm text-text-muted">{t('public.detail.companyCannotApply')}</p>
           ) : isOpen ? (
             <Button onClick={() => navigate(`/${slug}/jobs/${jobSlug}/apply`)}>
               {t('public.detail.apply')}

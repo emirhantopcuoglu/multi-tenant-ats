@@ -83,6 +83,7 @@ public sealed class AuthController : ControllerBase
     }
 
     [HttpPost("refresh")]
+    [EnableRateLimiting(RateLimitPolicies.SessionRefresh)]
     public async Task<IActionResult> Refresh()
     {
         var result = CompanySessionCookie.Read(Request) is { } refreshToken

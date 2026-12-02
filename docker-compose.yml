@@ -39,6 +39,7 @@ x-api-environment: &api-environment
   # app's own.
   RateLimiting__PerIpPermitLimit: ${PER_IP_PERMIT_LIMIT:-5}
   RateLimiting__PublicReadPermitLimit: ${PUBLIC_READ_PERMIT_LIMIT:-60}
+  RateLimiting__SessionRefreshPermitLimit: ${SESSION_REFRESH_PERMIT_LIMIT:-60}
 
 services:
   migrate:
