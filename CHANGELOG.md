@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.20.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.19.0...v0.20.0) (2026-12-02)
+
+
+### Features
+
+* **applications:** drop the LinkedIn field and fill the phone from the profile ([#383](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/383)) ([df99e1c](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/df99e1c53bcb09eb196808d64dcf05b76a32beea))
+* **jobs:** keep a closed job's page open for a week ([#381](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/381)) ([8ac1822](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/8ac18228dd78fade4f95636f06a5dcaa9e8b5eac))
+* **jobs:** let companies list benefits on a job ([#384](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/384)) ([afae768](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/afae7685be0287ad82de7364af1ba549861f6f59))
+* **jobs:** show how many applications a job received on its public page ([#382](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/382)) ([be2450a](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/be2450a7811f154fcf5abce10483eb84e5eea982))
+
 ## [0.19.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.18.0...v0.19.0) (2026-12-01)
 
 
