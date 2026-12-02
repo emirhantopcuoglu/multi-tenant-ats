@@ -79,7 +79,8 @@ COMPANY["jobs"] = JOBS
 CANDIDATE = {
     "label": "Candidate with a profile, a CV and an interview",
     "email": "baran.ergin@example.test", "firstName": "Baran", "lastName": "Ergin",
-    "profile": {"phoneNumber": "+905550004411", "country": "Turkey", "city": "Eskisehir", "birthDate": "1995-09-03"},
+    "profile": {"phoneNumber": "+905550004411", "country": "Turkey", "city": "Eskisehir", "birthDate": "1995-09-03",
+                "militaryStatus": "Completed", "drivingLicenses": ["B"]},
     "cv": ["Baran Ergin", "Backend Developer - Eskisehir, Turkey", "baran.ergin@example.test", "",
            "SUMMARY", "Backend developer with 7 years of experience building .NET services and APIs.", "",
            "EXPERIENCE", "Senior Software Engineer, Kumsal Lojistik (2021 - present)",
@@ -211,7 +212,8 @@ SECOND_SET_COMPANIES = [LODOS, DEFNE]
 # their phone number.
 SECOND_SET_CANDIDATES = [
     {"label": "Candidate (Ozan Kılıç)", "email": "ozan.kilic@example.test", "firstName": "Ozan", "lastName": "Kılıç",
-     "profile": {"phoneNumber": "+905550017733", "country": "Turkey", "city": "Izmir", "birthDate": "1996-04-12"},
+     "profile": {"phoneNumber": "+905550017733", "country": "Turkey", "city": "Izmir", "birthDate": "1996-04-12",
+                 "militaryStatus": "Postponed", "drivingLicenses": ["A2", "B"]},
      "cv": ["Ozan Kilic", "Mobile Developer - Izmir, Turkey", "", "EXPERIENCE",
             "Mobile Developer, Marti Yazilim (2020 - present)", "- Flutter apps for field teams, offline first",
             "- Moved two native apps to one Flutter code base", "",
@@ -220,7 +222,8 @@ SECOND_SET_CANDIDATES = [
      "applications": [(LODOS, "mobile", "Sahada çalışan ekipler için çevrimdışı Flutter uygulamaları geliştiriyorum."),
                       (DEFNE, "devops", "Uygulamalarımızın dağıtım hattını da ben kurdum, altyapıya geçmek istiyorum.")]},
     {"label": "Candidate (Elif Yalçın)", "email": "elif.yalcin@example.test", "firstName": "Elif", "lastName": "Yalçın",
-     "profile": {"phoneNumber": "+905550028844", "country": "Turkey", "city": "Ankara", "birthDate": "1991-11-02"},
+     "profile": {"phoneNumber": "+905550028844", "country": "Turkey", "city": "Ankara", "birthDate": "1991-11-02",
+                 "drivingLicenses": ["B"]},
      "cv": ["Elif Yalcin", "Product Manager - Ankara", "", "EXPERIENCE",
             "Product Manager, Ardic Saglik (2019 - present)", "- Clinic scheduling product used by 300 practices",
             "Business Analyst, Kale Danismanlik (2015 - 2019)", "",
@@ -229,6 +232,8 @@ SECOND_SET_CANDIDATES = [
      "applications": [(DEFNE, "product", "Klinik yazılımlarında altı yıllık ürün deneyimim var."),
                       (DEFNE, "qa", "Ürün tarafından gelip test süreçlerine katkı verebilirim.")]},
     {"label": "Candidate (Burak Şen)", "email": "burak.sen@example.test", "firstName": "Burak", "lastName": "Şen",
+     "profile": {"phoneNumber": "+905550039955", "country": "Turkey", "city": "Izmir", "birthDate": "1990-07-21",
+                 "militaryStatus": "Completed", "drivingLicenses": ["B", "C", "CE"]},
      "cv": ["Burak Sen", "Logistics Specialist - Izmir", "", "EXPERIENCE",
             "Shift Lead, Dogu Ambar (2016 - present)", "- Led a night shift of 18 people in a cross-dock warehouse", "",
             "EDUCATION", "Associate Degree in Logistics, Korfez Vocational School, 2014", "",

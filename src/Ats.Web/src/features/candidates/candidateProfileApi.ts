@@ -1,4 +1,5 @@
 import { apiClient, API_V1 } from '@/lib/apiClient';
+import type { DrivingLicenseClass, MilitaryStatus } from '@/types/enums';
 
 /* Email is read-only here; it has its own verified change flow. birthDate is "yyyy-MM-dd". */
 
@@ -17,6 +18,8 @@ export interface CandidateProfile {
   country: string | null;
   city: string | null;
   birthDate: string | null;
+  militaryStatus: MilitaryStatus | null;
+  drivingLicenses: DrivingLicenseClass[];
   cv: CandidateCv | null;
 }
 
@@ -27,6 +30,8 @@ export interface UpdateCandidateProfileRequest {
   country: string | null;
   city: string | null;
   birthDate: string | null;
+  militaryStatus: MilitaryStatus | null;
+  drivingLicenses: DrivingLicenseClass[];
 }
 
 export async function getCandidateProfile(): Promise<CandidateProfile> {

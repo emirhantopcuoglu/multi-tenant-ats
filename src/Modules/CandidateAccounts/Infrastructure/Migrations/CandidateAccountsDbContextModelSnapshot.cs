@@ -18,7 +18,7 @@ namespace Ats.Modules.CandidateAccounts.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("candidate_accounts")
-                .HasAnnotation("ProductVersion", "9.0.22")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -67,6 +67,10 @@ namespace Ats.Modules.CandidateAccounts.Infrastructure.Migrations
                     b.Property<DateTime?>("DeletionDueAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.PrimitiveCollection<string[]>("DrivingLicenses")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -93,6 +97,10 @@ namespace Ats.Modules.CandidateAccounts.Infrastructure.Migrations
 
                     b.Property<DateTime?>("LockoutEndsAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MilitaryStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()

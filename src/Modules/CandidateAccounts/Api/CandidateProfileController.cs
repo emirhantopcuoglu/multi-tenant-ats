@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Ats.Modules.CandidateAccounts.Application;
+using Ats.Modules.CandidateAccounts.Domain;
 using Ats.Shared.Kernel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -29,7 +30,9 @@ public sealed class CandidateProfileController : ControllerBase
         string? PhoneNumber,
         string? Country,
         string? City,
-        DateOnly? BirthDate);
+        DateOnly? BirthDate,
+        MilitaryStatus? MilitaryStatus,
+        IReadOnlyList<DrivingLicenseClass>? DrivingLicenses);
 
     [HttpGet]
     public async Task<IActionResult> Get()
@@ -52,7 +55,7 @@ public sealed class CandidateProfileController : ControllerBase
 
         var command = new UpdateCandidateProfileCommand(
             request.FirstName, request.LastName, request.PhoneNumber,
-            request.Country, request.City, request.BirthDate);
+            request.Country, request.City, request.BirthDate, request.MilitaryStatus, request.DrivingLicenses);
 
         var result = await _profileService.UpdateAsync(candidateAccountId, command);
 

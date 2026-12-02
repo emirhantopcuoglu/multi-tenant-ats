@@ -741,6 +741,38 @@
       "failedBody": "Verification links expire after 24 hours and can only be used once. Sign in and resend a new one from your applications page."
     }
   },
+  "candidateProfile": {
+    "title": "My profile",
+    "subtitle": "Your personal details and CV.",
+    "loadError": "Couldn't load your profile.",
+    "notProvided": "Not added",
+    "edit": "Edit",
+    "personal": {
+      "heading": "Personal details",
+      "dialogTitle": "Edit personal details",
+      "fullName": "Full name",
+      "email": "Email",
+      "changeEmail": "Change",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phone": "Phone number",
+      "phoneInvalid": "Enter a valid phone number.",
+      "phoneCountryCode": "Country code",
+      "birthDate": "Birth date",
+      "birthDateTooYoung": "You must be at least {{age}} years old.",
+      "birthDateInvalid": "Enter a valid birth date.",
+      "country": "Country",
+      "countryPlaceholder": "Select a country",
+      "city": "City",
+      "cityPlaceholder": "Select a city",
+      "saved": "Profile updated.",
+      "saveError": "Couldn't save your profile. Try again.",
+      "location": "Location",
+      "militaryStatus": "Military service",
+      "drivingLicenses": "Driving licence",
+      "notSelected": "Not selected"
+    }
+  },
   "interviewRoom": {
     "signInTitle": "Sign in to open this room",
     "signInBody": "This link leads to an interview room. Sign in as a candidate or a company user to continue.",
@@ -761,34 +793,12 @@
   },
   "candidateSettings": {
     "title": "Settings",
-    "subtitle": "Manage your profile, security and account.",
+    "subtitle": "Manage your security and account.",
     "currentPassword": "Current password",
     "currentPasswordInvalid": "Your current password is incorrect.",
     "nav": {
-      "profile": "Profile",
       "security": "Security",
       "account": "Account"
-    },
-    "profile": {
-      "heading": "Profile information",
-      "subheading": "Your personal and contact details.",
-      "loadError": "Couldn't load your profile.",
-      "email": "Email",
-      "emailReadonlyHint": "Your email is your sign-in ID; change it from the \"Change email\" section in Security.",
-      "firstName": "First name",
-      "lastName": "Last name",
-      "phone": "Phone number",
-      "phoneInvalid": "Enter a valid phone number.",
-      "phoneCountryCode": "Country code",
-      "birthDate": "Birth date",
-      "birthDateTooYoung": "You must be at least {{age}} years old.",
-      "birthDateInvalid": "Enter a valid birth date.",
-      "country": "Country",
-      "countryPlaceholder": "Select a country",
-      "city": "City",
-      "cityPlaceholder": "Select a city",
-      "saved": "Profile updated.",
-      "saveError": "Couldn't save your profile. Try again."
     },
     "security": {
       "heading": "Security",
@@ -827,7 +837,7 @@
       "freezeDialogDescription": "Everything pauses until you reactivate. Sign in any time and undo this with one click.",
       "freezeDialogConfirm": "Yes, freeze it",
       "deleteTitle": "Delete account",
-      "deleteWarning": "Your account is deleted for good after 14 days. Until then you can sign in and cancel. Once deleted, your name, phone number, location, birth date and CV are erased and cannot be recovered. Your applications are anonymized at every company, and open ones are withdrawn. Your email address becomes available for a new registration.",
+      "deleteWarning": "Your account is deleted for good after 14 days. Until then you can sign in and cancel. Once deleted, your profile details and CV are erased and cannot be recovered. Your applications are anonymized at every company, and open ones are withdrawn. Your email address becomes available for a new registration.",
       "deleteSubmit": "Delete my account",
       "deleteError": "Couldn't delete your account. Try again.",
       "deletionScheduled": "Your account will be deleted after {{date}}. Until then you can sign in and cancel.",
@@ -1059,6 +1069,12 @@
     "leave": "Leave",
     "flexibilityAndGrowth": "Flexibility and growth",
     "financial": "Financial"
+  },
+  "militaryStatus": {
+    "Completed": "Completed",
+    "Exempt": "Exempt",
+    "Postponed": "Postponed",
+    "NotCompleted": "Not completed"
   },
   "role": {
     "Admin": "Admin",
