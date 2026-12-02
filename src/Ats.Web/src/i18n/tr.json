@@ -296,6 +296,7 @@
     }
   },
   "public": {
+    "companyDashboard": "Şirket paneli",
     "careers": {
       "title": "Açık pozisyonlar",
       "empty": "Şu anda açık pozisyon bulunmuyor.",
@@ -310,6 +311,9 @@
       "applied": "Başvuruldu",
       "viewApplications": "Başvurularımı görüntüle",
       "postedOn": "{{date}} tarihinde yayınlandı",
+      "ownJobApplications": "Başvuruları gör",
+      "editJob": "İlanı düzenle",
+      "companyCannotApply": "Başvurmak için aday hesabıyla giriş yapmalısın.",
       "benefits": "Yan haklar",
       "applicants_one": "{{count}} kişi başvurdu",
       "applicants_other": "{{count}} kişi başvurdu",
@@ -322,6 +326,7 @@
     "apply": {
       "title": "Başvuru: {{title}}",
       "backToJob": "← İlana dön",
+      "companyTitle": "Şirket hesabıyla başvurulamaz",
       "firstName": "Ad",
       "lastName": "Soyad",
       "email": "E-posta",
