@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.20.1](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.20.0...v0.20.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **applications:** show the job title on the company's application screens ([#388](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/388)) ([f72c179](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/f72c1794d664494a743bd8455bd9ecdb0995aa46))
+* **auth:** give session refresh its own rate limit ([#388](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/388)) ([f72c179](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/f72c1794d664494a743bd8455bd9ecdb0995aa46))
+* **web:** handle company accounts on the public job pages ([#388](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/388)) ([f72c179](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/f72c1794d664494a743bd8455bd9ecdb0995aa46))
+
 ## [0.20.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.19.0...v0.20.0) (2026-12-02)
 
 
