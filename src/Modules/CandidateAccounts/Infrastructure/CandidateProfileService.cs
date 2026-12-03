@@ -93,6 +93,27 @@ public sealed class CandidateProfileService : ICandidateProfileService
             return Result.Success(ToDto(account));
         });
 
+    public Task<Result<CandidateProfileDto>> SetCoverLetterAsync(Guid candidateAccountId, string? coverLetter) =>
+        ConflictRetry.RunAsync(_db, async () =>
+        {
+            var account = await _db.CandidateAccounts.FirstOrDefaultAsync(c => c.Id == candidateAccountId);
+            if (account is null)
+                return Result.Failure<CandidateProfileDto>(CandidateProfileErrors.NotFound);
+
+            try
+            {
+                account.SetCoverLetter(coverLetter);
+            }
+            catch (ArgumentException invariantViolation)
+            {
+                return Result.Failure<CandidateProfileDto>(
+                    CandidateProfileErrors.InvalidData(invariantViolation.Message));
+            }
+
+            await _db.SaveChangesAsync();
+            return Result.Success(ToDto(account));
+        });
+
     public async Task<Result> SetPreferredLanguageAsync(Guid candidateAccountId, string language)
     {
         // Rejected, not normalized: this endpoint only sets the language, so a bad value is a client bug.
@@ -436,7 +457,7 @@ public sealed class CandidateProfileService : ICandidateProfileService
     private static CandidateProfileDto ToDto(CandidateAccount account) =>
         new(account.Id, account.Email, account.FirstName, account.LastName,
             account.PhoneNumber, account.Country, account.City, account.BirthDate,
-            account.MilitaryStatus, account.DrivingLicenses, ToCvDto(account));
+            account.MilitaryStatus, account.DrivingLicenses, account.CoverLetter, ToCvDto(account));
 
     private static CandidateCvDto? ToCvDto(CandidateAccount account) =>
         account is { CvFileName: { } fileName, CvUploadedAtUtc: { } uploadedAt }

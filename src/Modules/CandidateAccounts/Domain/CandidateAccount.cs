@@ -27,6 +27,9 @@ public sealed class CandidateAccount
     private List<DrivingLicenseClass> _drivingLicenses = [];
     public IReadOnlyList<DrivingLicenseClass> DrivingLicenses => _drivingLicenses;
 
+    // A starting point for the apply form. Each application keeps its own copy.
+    public string? CoverLetter { get; private set; }
+
     // The three CV fields only change together, through AttachCv/RemoveCv.
     public string? CvFileKey { get; private set; }
 
@@ -174,6 +177,16 @@ public sealed class CandidateAccount
             throw new ArgumentException("Unknown driving licence class.", nameof(drivingLicenses));
 
         _drivingLicenses = picked;
+    }
+
+    // Blank removes it.
+    public void SetCoverLetter(string? coverLetter)
+    {
+        var normalized = CoverLetterRules.Normalize(coverLetter);
+        if (normalized is not null && CoverLetterRules.FindProblem(normalized) is { } problem)
+            throw new ArgumentException(problem, nameof(coverLetter));
+
+        CoverLetter = normalized;
     }
 
     // Returns the replaced key so the caller can delete that object once the save succeeds.
@@ -334,6 +347,7 @@ public sealed class CandidateAccount
         BirthDate = null;
         MilitaryStatus = null;
         _drivingLicenses = [];
+        CoverLetter = null;
         SecurityStamp = Guid.NewGuid();
 
         _ = RemoveCv();

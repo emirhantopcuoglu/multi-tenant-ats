@@ -17,6 +17,7 @@ public sealed class CandidateAccountLifecycleTests
             "Jane", "Doe", "+905321234567", "Türkiye", "İstanbul", new DateOnly(1995, 5, 1));
         account.SetMilitaryStatus(MilitaryStatus.Completed);
         account.ReplaceDrivingLicenses([DrivingLicenseClass.B]);
+        account.SetCoverLetter("Beş yıldır lojistik yazılımları geliştiriyorum ve bu ekibe katkı vermek isterim.");
         return account;
     }
 
@@ -192,6 +193,7 @@ public sealed class CandidateAccountLifecycleTests
         Assert.Null(account.BirthDate);
         Assert.Null(account.MilitaryStatus);
         Assert.Empty(account.DrivingLicenses);
+        Assert.Null(account.CoverLetter);
         Assert.Null(account.CvFileKey);
     }
 

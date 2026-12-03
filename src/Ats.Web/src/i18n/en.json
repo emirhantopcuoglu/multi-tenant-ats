@@ -13,7 +13,9 @@
     "errorRetry": "Please try again later.",
     "remove": "Remove",
     "concurrencyConflict": "Someone else changed this first. The latest version is now shown.",
-    "editConflict": "Someone else saved this while you were editing, so your changes were not saved. Copy anything you need and reload the page to see their version."
+    "editConflict": "Someone else saved this while you were editing, so your changes were not saved. Copy anything you need and reload the page to see their version.",
+    "showMore": "Show all",
+    "showLess": "Show less"
   },
   "nav": {
     "overview": "Overview",
@@ -333,6 +335,8 @@
       "phone": "Phone",
       "coverLetter": "Cover letter",
       "coverLetterPlaceholder": "Tell us why you're a great fit (optional).",
+      "coverLetterUseProfile": "My profile's cover letter",
+      "coverLetterWriteNew": "Write one for this job",
       "cv": "CV / Résumé",
       "cvPrompt": "Click to upload or drag and drop",
       "cvHint": "PDF or DOCX, up to 10 MB",
@@ -743,7 +747,7 @@
   },
   "candidateProfile": {
     "title": "My profile",
-    "subtitle": "Your personal details and CV.",
+    "subtitle": "Your personal details, CV and cover letter.",
     "loadError": "Couldn't load your profile.",
     "notProvided": "Not added",
     "edit": "Edit",
@@ -771,6 +775,17 @@
       "militaryStatus": "Military service",
       "drivingLicenses": "Driving licence",
       "notSelected": "Not selected"
+    },
+    "coverLetter": {
+      "heading": "Cover letter",
+      "description": "Filled in when you apply; you can change it for each job.",
+      "empty": "You haven't added a cover letter yet.",
+      "add": "Add",
+      "placeholder": "Introduce yourself and say why you'd be a good fit in a few paragraphs.",
+      "clear": "Clear",
+      "saved": "Cover letter saved.",
+      "removed": "Cover letter removed.",
+      "saveError": "Couldn't save your cover letter. Try again."
     }
   },
   "interviewRoom": {
@@ -988,7 +1003,10 @@
     "slugFormat": "Use lowercase letters, numbers, and hyphens only.",
     "phone": "Enter a valid phone number.",
     "url": "Enter a full URL starting with http:// or https://.",
-    "maxLength": "Must be {{count}} characters or fewer."
+    "maxLength": "Must be {{count}} characters or fewer.",
+    "minLength": "Must be at least {{count}} characters.",
+    "coverLetterFewLetters": "A cover letter should be mostly words, not digits or symbols.",
+    "hiddenCharacters": "The text has hidden special characters. Try pasting it again as plain text."
   },
   "authError": {
     "invalidCredentials": "Invalid email or password.",

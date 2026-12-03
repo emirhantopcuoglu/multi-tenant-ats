@@ -9,6 +9,8 @@ namespace Ats.Api.IntegrationTests.CandidateAccounts;
 public sealed class CandidateProfileApiTests
 {
     private const string Url = "/api/v1/candidate/profile";
+    private const string CoverLetterUrl = "/api/v1/candidate/profile/cover-letter";
+    private const string Letter = "Beş yıldır lojistik yazılımları geliştiriyorum ve bu ekibe katkı vermek isterim.";
 
     private readonly AtsApiFactory _factory;
 
@@ -70,6 +72,52 @@ public sealed class CandidateProfileApiTests
         var account = export.RootElement.GetProperty("account");
         Assert.Equal("Exempt", account.GetProperty("militaryStatus").GetString());
         Assert.Equal(["A2"], Licenses(account));
+    }
+
+    [Fact]
+    public async Task the_cover_letter_should_survive_a_save_of_the_other_details()
+    {
+        var (client, _) = await _factory.CreateCandidateClientAsync();
+        using var saved = await client.PutAsJsonAsync(CoverLetterUrl, new { coverLetter = $"  {Letter}  " });
+        Assert.Equal(Letter, (await ReadAsync(saved)).RootElement.GetProperty("coverLetter").GetString());
+
+        (await client.PutAsJsonAsync(Url, Profile(militaryStatus: null, drivingLicenses: null))).Dispose();
+
+        using var profile = await ReadAsync(await client.GetAsync(Url));
+        Assert.Equal(Letter, profile.RootElement.GetProperty("coverLetter").GetString());
+    }
+
+    [Fact]
+    public async Task a_blank_cover_letter_should_remove_it()
+    {
+        var (client, _) = await _factory.CreateCandidateClientAsync();
+        (await client.PutAsJsonAsync(CoverLetterUrl, new { coverLetter = Letter })).Dispose();
+
+        using var removed = await client.PutAsJsonAsync(CoverLetterUrl, new { coverLetter = " " });
+
+        using var profile = await ReadAsync(removed);
+        Assert.Equal(JsonValueKind.Null, profile.RootElement.GetProperty("coverLetter").ValueKind);
+    }
+
+    [Fact]
+    public async Task a_cover_letter_that_breaks_the_rules_should_be_rejected()
+    {
+        var (client, _) = await _factory.CreateCandidateClientAsync();
+
+        using var response = await client.PutAsJsonAsync(CoverLetterUrl, new { coverLetter = "Too short." });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task the_export_should_hold_the_cover_letter()
+    {
+        var (client, _) = await _factory.CreateCandidateClientAsync();
+        (await client.PutAsJsonAsync(CoverLetterUrl, new { coverLetter = Letter })).Dispose();
+
+        using var export = await ReadAsync(await client.GetAsync("/api/v1/candidate/account/export"));
+
+        Assert.Equal(Letter, export.RootElement.GetProperty("account").GetProperty("coverLetter").GetString());
     }
 
     private static object Profile(string? militaryStatus, string[]? drivingLicenses) => new

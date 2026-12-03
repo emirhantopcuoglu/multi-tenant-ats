@@ -43,6 +43,7 @@ public sealed class CandidateAccountsDbContext : DbContext
                 .HasField("_drivingLicenses")
                 .UsePropertyAccessMode(PropertyAccessMode.Field)
                 .ElementType(element => element.HasConversion<string>());
+            entity.Property(c => c.CoverLetter).HasMaxLength(CoverLetterRules.MaxLength);
             entity.Property(c => c.CvFileKey).HasMaxLength(512);
             entity.Property(c => c.CvFileName).HasMaxLength(255);
             // Older accounts registered when all mail was English, hence the default.

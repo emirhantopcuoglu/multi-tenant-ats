@@ -67,6 +67,24 @@ public sealed class CandidateProfileController : ControllerBase
             : BadRequest(new { result.Error.Code, result.Error.Message });
     }
 
+    public sealed record SetCoverLetterRequest(string? CoverLetter);
+
+    [HttpPut("cover-letter")]
+    public async Task<IActionResult> SetCoverLetter(SetCoverLetterRequest request)
+    {
+        if (_currentUser.UserId is not { } candidateAccountId)
+            return Unauthorized();
+
+        var result = await _profileService.SetCoverLetterAsync(candidateAccountId, request.CoverLetter);
+
+        if (result.IsSuccess)
+            return Ok(result.Value);
+
+        return result.Error == CandidateProfileErrors.NotFound
+            ? NotFound(new { result.Error.Code, result.Error.Message })
+            : BadRequest(new { result.Error.Code, result.Error.Message });
+    }
+
     public sealed record SetPreferredLanguageRequest(string Language);
 
     [HttpPut("language")]

@@ -228,4 +228,28 @@ public class CandidateAccountProfileTests
             () => account.ReplaceDrivingLicenses([DrivingLicenseClass.A, (DrivingLicenseClass)99]));
         Assert.Equal([DrivingLicenseClass.B], account.DrivingLicenses);
     }
+
+    private const string Letter = "Beş yıldır lojistik yazılımları geliştiriyorum ve bu ekibe katkı vermek isterim.";
+
+    [Fact]
+    public void SetCoverLetter_should_store_it_trimmed_and_clear_it_when_blank()
+    {
+        var account = CreateAccount();
+
+        account.SetCoverLetter($"  {Letter}  ");
+        Assert.Equal(Letter, account.CoverLetter);
+
+        account.SetCoverLetter("   ");
+        Assert.Null(account.CoverLetter);
+    }
+
+    [Fact]
+    public void SetCoverLetter_should_reject_a_letter_that_breaks_the_rules_and_keep_the_old_one()
+    {
+        var account = CreateAccount();
+        account.SetCoverLetter(Letter);
+
+        Assert.Throws<ArgumentException>(() => account.SetCoverLetter("Too short."));
+        Assert.Equal(Letter, account.CoverLetter);
+    }
 }

@@ -44,7 +44,15 @@ public sealed class SubmitApplicationValidator : AbstractValidator<SubmitApplica
                 .WithMessage($"Phone must contain {PhoneMinDigits} to {PhoneMaxDigits} digits.")
             .When(x => !string.IsNullOrWhiteSpace(x.Phone));
 
-        RuleFor(x => x.CoverLetter).MaximumLength(5000);
+        RuleFor(x => x.CoverLetter)
+            .Custom((coverLetter, context) =>
+            {
+                if (CoverLetterRules.Normalize(coverLetter) is { } letter &&
+                    CoverLetterRules.FindProblem(letter) is { } problem)
+                {
+                    context.AddFailure(problem);
+                }
+            });
     }
 
     private static bool HaveAPlausibleDigitCount(string phone)
@@ -152,7 +160,8 @@ public sealed class SubmitApplicationHandler : ICommandHandler<SubmitApplication
         var cvKey = cvKeyResult.Value;
 
         var application = ApplicationEntity.Create(
-            job.Id, candidate.Id, command.CandidateAccountId, initialStageId, cvKey, command.CoverLetter);
+            job.Id, candidate.Id, command.CandidateAccountId, initialStageId, cvKey,
+            CoverLetterRules.Normalize(command.CoverLetter));
         _db.Applications.Add(application);
 
         // Published before saving so the outbox message commits with the application.

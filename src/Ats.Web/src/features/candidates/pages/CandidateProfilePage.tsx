@@ -3,6 +3,7 @@ import { Card, Skeleton } from '@/components/ui';
 import { PublicLayout } from '@/features/public/components/PublicLayout';
 import { useCandidateProfile } from '../useCandidateProfile';
 import { CandidateCvCard } from '../components/CandidateCvCard';
+import { CoverLetterCard } from '../components/profile/CoverLetterCard';
 import { PersonalInfoCard } from '../components/profile/PersonalInfoCard';
 
 export function CandidateProfilePage() {
@@ -30,6 +31,7 @@ export function CandidateProfilePage() {
         <div className="space-y-5">
           <PersonalInfoCard profile={profileQuery.data} />
           <CandidateCvCard cv={profileQuery.data.cv} />
+          <CoverLetterCard coverLetter={profileQuery.data.coverLetter} />
         </div>
       )}
     </PublicLayout>
