@@ -19,7 +19,11 @@ vi.mock('@/features/public/components/PublicLayout', () => ({
 let profile: CandidateProfile;
 const updateProfile = vi.fn();
 const setCoverLetter = vi.fn();
+const saveEntry = vi.fn();
+const removeEntry = vi.fn();
 vi.mock('../useCandidateProfile', () => ({
+  useSaveResumeEntry: () => ({ mutate: saveEntry, isPending: false }),
+  useRemoveResumeEntry: () => ({ mutate: removeEntry, isPending: false }),
   useSetCandidateCoverLetter: () => ({ mutate: setCoverLetter, isPending: false }),
   useCandidateProfile: () => ({ isLoading: false, isError: false, data: profile }),
   useUpdateCandidateProfile: () => ({ mutate: updateProfile, isPending: false }),
@@ -45,6 +49,8 @@ describe('CandidateProfilePage', () => {
   beforeEach(() => {
     updateProfile.mockReset();
     setCoverLetter.mockReset();
+    saveEntry.mockReset();
+    removeEntry.mockReset();
     profile = {
       id: 'candidate-1',
       email: 'ada@example.test',
@@ -58,6 +64,9 @@ describe('CandidateProfilePage', () => {
       drivingLicenses: ['B', 'A2'],
       coverLetter: null,
       cv: null,
+      educations: [],
+      experiences: [],
+      certificates: [],
     };
   });
 
@@ -142,6 +151,125 @@ describe('CandidateProfilePage', () => {
       await user.click(within(section()).getByRole('button', { name: 'common.save' }));
 
       expect(setCoverLetter.mock.calls[0][0]).toBeNull();
+    });
+  });
+
+  describe('experience, education and certificates', () => {
+    const section = (heading: string) => screen.getByRole('region', { name: heading });
+
+    async function pickMonth(legend: string, month: string, year: string) {
+      const user = userEvent.setup();
+      const dialog = screen.getByRole('dialog');
+      await user.selectOptions(within(dialog).getByLabelText(`${legend}: candidateProfile.resume.month`), month);
+      await user.selectOptions(within(dialog).getByLabelText(`${legend}: candidateProfile.resume.year`), year);
+    }
+
+    it('should add an education with its level, school, department and dates', async () => {
+      renderPage();
+      const user = userEvent.setup();
+
+      await user.click(within(section('candidateProfile.educations.heading')).getByRole('button', { name: 'candidateProfile.resume.add' }));
+      const dialog = screen.getByRole('dialog');
+      await user.selectOptions(within(dialog).getByLabelText('candidateProfile.educations.level'), 'Bachelor');
+      await user.type(within(dialog).getByLabelText('candidateProfile.educations.school'), '  Ege   Üniversitesi ');
+      await user.type(within(dialog).getByLabelText('candidateProfile.educations.department'), 'Bilgisayar Mühendisliği');
+      await pickMonth('candidateProfile.resume.start', '9', '2015');
+      await pickMonth('candidateProfile.resume.end', '6', '2019');
+      await user.click(within(dialog).getByRole('button', { name: 'common.save' }));
+
+      expect(saveEntry.mock.calls[0][0]).toEqual({
+        id: null,
+        input: {
+          level: 'Bachelor',
+          school: 'Ege Üniversitesi',
+          department: 'Bilgisayar Mühendisliği',
+          startedOn: '2015-09-01',
+          endedOn: '2019-06-01',
+        },
+      });
+    });
+
+    it('should hide the department for high school and send no end while it goes on', async () => {
+      renderPage();
+      const user = userEvent.setup();
+
+      await user.click(within(section('candidateProfile.educations.heading')).getByRole('button', { name: 'candidateProfile.resume.add' }));
+      const dialog = screen.getByRole('dialog');
+      await user.selectOptions(within(dialog).getByLabelText('candidateProfile.educations.level'), 'HighSchool');
+      await user.type(within(dialog).getByLabelText('candidateProfile.educations.school'), 'Karşıyaka Lisesi');
+      await pickMonth('candidateProfile.resume.start', '9', '2022');
+      await user.click(within(dialog).getByLabelText('candidateProfile.educations.ongoing'));
+      await user.click(within(dialog).getByRole('button', { name: 'common.save' }));
+
+      expect(within(dialog).queryByLabelText('candidateProfile.educations.department')).not.toBeInTheDocument();
+      expect(within(dialog).getByLabelText('candidateProfile.resume.end: candidateProfile.resume.month')).toBeDisabled();
+      expect(saveEntry.mock.calls[0][0].input).toMatchObject({ department: null, endedOn: null });
+    });
+
+    it('should refuse a name with symbols and an end before the start', async () => {
+      renderPage();
+      const user = userEvent.setup();
+
+      await user.click(within(section('candidateProfile.experiences.heading')).getByRole('button', { name: 'candidateProfile.resume.add' }));
+      const dialog = screen.getByRole('dialog');
+      await user.type(within(dialog).getByLabelText('candidateProfile.experiences.position'), '<b>Developer</b>');
+      await user.type(within(dialog).getByLabelText('candidateProfile.experiences.company'), 'Kumsal Lojistik');
+      await pickMonth('candidateProfile.resume.start', '5', '2020');
+      await pickMonth('candidateProfile.resume.end', '1', '2019');
+      await user.click(within(dialog).getByRole('button', { name: 'common.save' }));
+
+      expect(within(dialog).getByText('validation.resumeCharacters')).toBeInTheDocument();
+      expect(within(dialog).getByText('validation.endBeforeStart')).toBeInTheDocument();
+      expect(saveEntry).not.toHaveBeenCalled();
+    });
+
+    it('should open an entry with its saved values and send the change for that entry', async () => {
+      profile.experiences = [
+        { id: 'experience-1', company: 'Kumsal Lojistik', position: 'Backend Developer', startedOn: '2021-01-01', endedOn: null },
+      ];
+      renderPage();
+      const user = userEvent.setup();
+
+      expect(section('candidateProfile.experiences.heading')).toHaveTextContent('Jan 2021 – candidateProfile.resume.present');
+      await user.click(screen.getByRole('button', { name: 'candidateProfile.resume.editEntry' }));
+      const dialog = screen.getByRole('dialog');
+      expect(within(dialog).getByLabelText('candidateProfile.experiences.ongoing')).toBeChecked();
+      await user.clear(within(dialog).getByLabelText('candidateProfile.experiences.position'));
+      await user.type(within(dialog).getByLabelText('candidateProfile.experiences.position'), 'Lead Developer');
+      await user.click(within(dialog).getByRole('button', { name: 'common.save' }));
+
+      expect(saveEntry.mock.calls[0][0]).toEqual({
+        id: 'experience-1',
+        input: { company: 'Kumsal Lojistik', position: 'Lead Developer', startedOn: '2021-01-01', endedOn: null },
+      });
+    });
+
+    it('should remove an entry only after it is confirmed', async () => {
+      profile.certificates = [{ id: 'certificate-1', name: 'Scrum Master', issuer: 'Scrum.org', issuedOn: '2022-04-01' }];
+      renderPage();
+      const user = userEvent.setup();
+
+      await user.click(screen.getByRole('button', { name: 'candidateProfile.resume.removeEntry' }));
+      expect(removeEntry).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'candidateProfile.resume.removeConfirm' }));
+
+      expect(removeEntry.mock.calls[0][0]).toBe('certificate-1');
+    });
+
+    it('should stop adding once a section is full', () => {
+      profile.educations = Array.from({ length: 10 }, (_, index) => ({
+        id: `education-${index}`,
+        level: 'Bachelor' as const,
+        school: `Okul ${index}`,
+        department: 'Fizik',
+        startedOn: '2010-09-01',
+        endedOn: '2014-06-01',
+      }));
+      renderPage();
+
+      const educations = section('candidateProfile.educations.heading');
+      expect(within(educations).getByRole('button', { name: 'candidateProfile.resume.add' })).toBeDisabled();
+      expect(within(educations).getByText('candidateProfile.educations.limit')).toBeInTheDocument();
     });
   });
 });

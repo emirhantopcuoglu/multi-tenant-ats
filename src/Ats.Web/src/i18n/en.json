@@ -747,7 +747,7 @@
   },
   "candidateProfile": {
     "title": "My profile",
-    "subtitle": "Your personal details, CV and cover letter.",
+    "subtitle": "Your personal details, experience, education, CV and cover letter.",
     "loadError": "Couldn't load your profile.",
     "notProvided": "Not added",
     "edit": "Edit",
@@ -786,6 +786,64 @@
       "saved": "Cover letter saved.",
       "removed": "Cover letter removed.",
       "saveError": "Couldn't save your cover letter. Try again."
+    },
+    "resume": {
+      "add": "Add",
+      "select": "Select",
+      "start": "Start",
+      "end": "End",
+      "month": "Month",
+      "year": "Year",
+      "present": "Present",
+      "editEntry": "Edit {{name}}",
+      "removeEntry": "Remove {{name}}",
+      "removeTitle": "Remove this entry?",
+      "removeDescription": "\"{{name}}\" will be removed from your profile.",
+      "removeConfirm": "Remove",
+      "saved": "Saved.",
+      "removed": "Removed.",
+      "saveError": "Couldn't save. Try again.",
+      "removeError": "Couldn't remove. Try again."
+    },
+    "experiences": {
+      "heading": "Experience",
+      "description": "Where you've worked and your positions.",
+      "empty": "You haven't added any experience yet.",
+      "addTitle": "Add experience",
+      "editTitle": "Edit experience",
+      "limit": "You can add up to {{count}} experience entries.",
+      "position": "Position",
+      "positionPlaceholder": "e.g. Backend Developer",
+      "company": "Company",
+      "companyPlaceholder": "e.g. Kumsal Logistics",
+      "ongoing": "I currently work here"
+    },
+    "educations": {
+      "heading": "Education",
+      "description": "Your schools, departments and graduation dates.",
+      "empty": "You haven't added any education yet.",
+      "addTitle": "Add education",
+      "editTitle": "Edit education",
+      "limit": "You can add up to {{count}} education entries.",
+      "level": "Level",
+      "school": "School",
+      "schoolPlaceholder": "e.g. Ege University",
+      "department": "Department",
+      "departmentPlaceholder": "e.g. Computer Engineering",
+      "ongoing": "I'm still studying here"
+    },
+    "certificates": {
+      "heading": "Certificates and courses",
+      "description": "Certificates you hold and courses you've completed.",
+      "empty": "You haven't added any certificates or courses yet.",
+      "addTitle": "Add a certificate or course",
+      "editTitle": "Edit certificate",
+      "limit": "You can add up to {{count}} certificates or courses.",
+      "name": "Certificate or course name",
+      "namePlaceholder": "e.g. Scrum Master",
+      "issuer": "Issued by",
+      "issuerPlaceholder": "e.g. Scrum.org",
+      "issuedOn": "Date"
     }
   },
   "interviewRoom": {
@@ -1006,7 +1064,13 @@
     "maxLength": "Must be {{count}} characters or fewer.",
     "minLength": "Must be at least {{count}} characters.",
     "coverLetterFewLetters": "A cover letter should be mostly words, not digits or symbols.",
-    "hiddenCharacters": "The text has hidden special characters. Try pasting it again as plain text."
+    "hiddenCharacters": "The text has hidden special characters. Try pasting it again as plain text.",
+    "resumeCharacters": "Only letters, digits, spaces and . , ' & ( ) / + # : - are allowed.",
+    "needsLetter": "Must contain at least one letter.",
+    "monthYearRequired": "Pick a month and a year.",
+    "futureMonth": "A future month can't be picked.",
+    "tooOld": "Can't be more than {{count}} years ago.",
+    "endBeforeStart": "The end can't be before the start."
   },
   "authError": {
     "invalidCredentials": "Invalid email or password.",
@@ -1093,6 +1157,13 @@
     "Exempt": "Exempt",
     "Postponed": "Postponed",
     "NotCompleted": "Not completed"
+  },
+  "educationLevel": {
+    "HighSchool": "High school",
+    "Associate": "Associate degree",
+    "Bachelor": "Bachelor's degree",
+    "Master": "Master's degree",
+    "Doctorate": "Doctorate"
   },
   "role": {
     "Admin": "Admin",

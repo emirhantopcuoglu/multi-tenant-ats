@@ -57,6 +57,10 @@ export const DRIVING_LICENSE_CLASSES = [
 ] as const;
 export type DrivingLicenseClass = (typeof DRIVING_LICENSE_CLASSES)[number];
 
+/* Lowest first, as the dropdown lists them. */
+export const EDUCATION_LEVELS = ['HighSchool', 'Associate', 'Bachelor', 'Master', 'Doctorate'] as const;
+export type EducationLevel = (typeof EDUCATION_LEVELS)[number];
+
 export const PIPELINE_STAGE_TYPES = ['Initial', 'Active', 'Interview', 'FinalHired', 'FinalRejected'] as const;
 export type PipelineStageType = (typeof PIPELINE_STAGE_TYPES)[number];
 

@@ -11,6 +11,13 @@ import {
   type CandidateCv,
   type CandidateProfile,
 } from './candidateProfileApi';
+import {
+  removeResumeEntry,
+  saveResumeEntry,
+  type ResumeEntries,
+  type ResumeEntryInput,
+  type ResumeSection,
+} from './resumeApi';
 import { candidateUserQueryKey } from './useCandidateCurrentUser';
 import { tokenStore } from '@/lib/tokenStore';
 import type { CandidateUser } from '@/types/auth';
@@ -45,6 +52,33 @@ export function useUpdateCandidateProfile() {
           : user,
       );
     },
+  });
+}
+
+/* Each call answers with the whole section, which replaces the cached one. */
+function useReplaceResumeSection<S extends ResumeSection>(section: S) {
+  const queryClient = useQueryClient();
+  return (entries: ResumeEntries[S][]) =>
+    queryClient.setQueryData<CandidateProfile>(candidateProfileQueryKey, (profile) =>
+      profile ? { ...profile, [section]: entries } : profile,
+    );
+}
+
+/* Adds when id is null, otherwise changes that entry. */
+export function useSaveResumeEntry<S extends ResumeSection>(section: S) {
+  const replaceSection = useReplaceResumeSection(section);
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string | null; input: ResumeEntryInput<S> }) =>
+      saveResumeEntry(section, id, input),
+    onSuccess: replaceSection,
+  });
+}
+
+export function useRemoveResumeEntry<S extends ResumeSection>(section: S) {
+  const replaceSection = useReplaceResumeSection(section);
+  return useMutation({
+    mutationFn: (id: string) => removeResumeEntry(section, id),
+    onSuccess: replaceSection,
   });
 }
 

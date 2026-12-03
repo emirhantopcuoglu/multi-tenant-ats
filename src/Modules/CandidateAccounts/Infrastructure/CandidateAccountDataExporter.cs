@@ -1,3 +1,4 @@
+using Ats.Modules.CandidateAccounts.Application;
 using Ats.Shared.Kernel;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,7 @@ public sealed class CandidateAccountDataExporter : ICandidateDataExporter
     {
         var account = await _db.CandidateAccounts
             .AsNoTracking()
+            .IncludeResume()
             .SingleAsync(a => a.Id == candidateAccountId, cancellationToken);
 
         return new
@@ -31,6 +33,15 @@ public sealed class CandidateAccountDataExporter : ICandidateDataExporter
             MilitaryStatus = account.MilitaryStatus?.ToString(),
             DrivingLicenses = account.DrivingLicenses.Select(licenseClass => licenseClass.ToString()).ToList(),
             account.CoverLetter,
+            Educations = CandidateResumeMapping.ToDtos(account.Educations)
+                .Select(e => new { Level = e.Level.ToString(), e.School, e.Department, e.StartedOn, e.EndedOn })
+                .ToList(),
+            Experiences = CandidateResumeMapping.ToDtos(account.Experiences)
+                .Select(e => new { e.Company, e.Position, e.StartedOn, e.EndedOn })
+                .ToList(),
+            Certificates = CandidateResumeMapping.ToDtos(account.Certificates)
+                .Select(c => new { c.Name, c.Issuer, c.IssuedOn })
+                .ToList(),
             account.PreferredLanguage,
             account.CvFileName,
             account.CvUploadedAtUtc,

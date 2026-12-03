@@ -30,6 +30,20 @@ public sealed class CandidateAccount
     // A starting point for the apply form. Each application keeps its own copy.
     public string? CoverLetter { get; private set; }
 
+    // Enough for a full CV. The caps stop one account from storing an unbounded number of rows.
+    public const int MaxEducations = 10;
+    public const int MaxExperiences = 20;
+    public const int MaxCertificates = 30;
+
+    private readonly List<CandidateEducation> _educations = [];
+    public IReadOnlyList<CandidateEducation> Educations => _educations;
+
+    private readonly List<CandidateExperience> _experiences = [];
+    public IReadOnlyList<CandidateExperience> Experiences => _experiences;
+
+    private readonly List<CandidateCertificate> _certificates = [];
+    public IReadOnlyList<CandidateCertificate> Certificates => _certificates;
+
     // The three CV fields only change together, through AttachCv/RemoveCv.
     public string? CvFileKey { get; private set; }
 
@@ -187,6 +201,64 @@ public sealed class CandidateAccount
             throw new ArgumentException(problem, nameof(coverLetter));
 
         CoverLetter = normalized;
+    }
+
+    // The entry methods need their list loaded. Change and Remove return false for an unknown id.
+    public CandidateEducation AddEducation(EducationDetails details, DateOnly today)
+    {
+        EnsureRoom(_educations.Count, MaxEducations, "education entries");
+        var education = CandidateEducation.Create(details, today);
+        _educations.Add(education);
+        return education;
+    }
+
+    public bool ChangeEducation(Guid educationId, EducationDetails details, DateOnly today)
+    {
+        var education = _educations.Find(e => e.Id == educationId);
+        education?.Change(details, today);
+        return education is not null;
+    }
+
+    public bool RemoveEducation(Guid educationId) => _educations.RemoveAll(e => e.Id == educationId) > 0;
+
+    public CandidateExperience AddExperience(ExperienceDetails details, DateOnly today)
+    {
+        EnsureRoom(_experiences.Count, MaxExperiences, "experience entries");
+        var experience = CandidateExperience.Create(details, today);
+        _experiences.Add(experience);
+        return experience;
+    }
+
+    public bool ChangeExperience(Guid experienceId, ExperienceDetails details, DateOnly today)
+    {
+        var experience = _experiences.Find(e => e.Id == experienceId);
+        experience?.Change(details, today);
+        return experience is not null;
+    }
+
+    public bool RemoveExperience(Guid experienceId) => _experiences.RemoveAll(e => e.Id == experienceId) > 0;
+
+    public CandidateCertificate AddCertificate(CertificateDetails details, DateOnly today)
+    {
+        EnsureRoom(_certificates.Count, MaxCertificates, "certificates");
+        var certificate = CandidateCertificate.Create(details, today);
+        _certificates.Add(certificate);
+        return certificate;
+    }
+
+    public bool ChangeCertificate(Guid certificateId, CertificateDetails details, DateOnly today)
+    {
+        var certificate = _certificates.Find(c => c.Id == certificateId);
+        certificate?.Change(details, today);
+        return certificate is not null;
+    }
+
+    public bool RemoveCertificate(Guid certificateId) => _certificates.RemoveAll(c => c.Id == certificateId) > 0;
+
+    private static void EnsureRoom(int count, int max, string entries)
+    {
+        if (count >= max)
+            throw new InvalidOperationException($"At most {max} {entries} can be added.");
     }
 
     // Returns the replaced key so the caller can delete that object once the save succeeds.
@@ -348,6 +420,10 @@ public sealed class CandidateAccount
         MilitaryStatus = null;
         _drivingLicenses = [];
         CoverLetter = null;
+        // The caller loads these lists; one left unloaded would keep its rows.
+        _educations.Clear();
+        _experiences.Clear();
+        _certificates.Clear();
         SecurityStamp = Guid.NewGuid();
 
         _ = RemoveCv();

@@ -1,5 +1,6 @@
 import { apiClient, API_V1 } from '@/lib/apiClient';
 import type { DrivingLicenseClass, MilitaryStatus } from '@/types/enums';
+import type { CandidateCertificate, CandidateEducation, CandidateExperience } from './resumeApi';
 
 /* Email is read-only here; it has its own verified change flow. birthDate is "yyyy-MM-dd". */
 
@@ -22,6 +23,10 @@ export interface CandidateProfile {
   drivingLicenses: DrivingLicenseClass[];
   coverLetter: string | null;
   cv: CandidateCv | null;
+  /* In display order: current entries first, then the most recent. */
+  educations: CandidateEducation[];
+  experiences: CandidateExperience[];
+  certificates: CandidateCertificate[];
 }
 
 export interface UpdateCandidateProfileRequest {

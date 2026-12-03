@@ -747,7 +747,7 @@
   },
   "candidateProfile": {
     "title": "Profilim",
-    "subtitle": "Kişisel bilgilerin, CV'n ve ön yazın.",
+    "subtitle": "Kişisel bilgilerin, deneyim ve eğitimin, CV'n ve ön yazın.",
     "loadError": "Profilin yüklenemedi.",
     "notProvided": "Eklenmedi",
     "edit": "Düzenle",
@@ -786,6 +786,64 @@
       "saved": "Ön yazı kaydedildi.",
       "removed": "Ön yazı kaldırıldı.",
       "saveError": "Ön yazı kaydedilemedi. Tekrar dene."
+    },
+    "resume": {
+      "add": "Ekle",
+      "select": "Seç",
+      "start": "Başlangıç",
+      "end": "Bitiş",
+      "month": "Ay",
+      "year": "Yıl",
+      "present": "Devam ediyor",
+      "editEntry": "Düzenle: {{name}}",
+      "removeEntry": "Sil: {{name}}",
+      "removeTitle": "Bu kayıt silinsin mi?",
+      "removeDescription": "\"{{name}}\" profilinden kaldırılacak.",
+      "removeConfirm": "Sil",
+      "saved": "Kaydedildi.",
+      "removed": "Silindi.",
+      "saveError": "Kaydedilemedi. Tekrar dene.",
+      "removeError": "Silinemedi. Tekrar dene."
+    },
+    "experiences": {
+      "heading": "Deneyim",
+      "description": "Çalıştığın yerler ve pozisyonların.",
+      "empty": "Henüz deneyim eklemedin.",
+      "addTitle": "Deneyim ekle",
+      "editTitle": "Deneyimi düzenle",
+      "limit": "En fazla {{count}} deneyim ekleyebilirsin.",
+      "position": "Pozisyon",
+      "positionPlaceholder": "ör. Backend Geliştirici",
+      "company": "Şirket",
+      "companyPlaceholder": "ör. Kumsal Lojistik",
+      "ongoing": "Halen burada çalışıyorum"
+    },
+    "educations": {
+      "heading": "Eğitim",
+      "description": "Okulların, bölümlerin ve mezuniyet tarihlerin.",
+      "empty": "Henüz eğitim bilgisi eklemedin.",
+      "addTitle": "Eğitim ekle",
+      "editTitle": "Eğitimi düzenle",
+      "limit": "En fazla {{count}} eğitim ekleyebilirsin.",
+      "level": "Seviye",
+      "school": "Okul",
+      "schoolPlaceholder": "ör. Ege Üniversitesi",
+      "department": "Bölüm",
+      "departmentPlaceholder": "ör. Bilgisayar Mühendisliği",
+      "ongoing": "Devam ediyorum"
+    },
+    "certificates": {
+      "heading": "Sertifika ve kurslar",
+      "description": "Aldığın sertifikalar ve bitirdiğin kurslar.",
+      "empty": "Henüz sertifika veya kurs eklemedin.",
+      "addTitle": "Sertifika veya kurs ekle",
+      "editTitle": "Sertifikayı düzenle",
+      "limit": "En fazla {{count}} sertifika veya kurs ekleyebilirsin.",
+      "name": "Sertifika veya kurs adı",
+      "namePlaceholder": "ör. Scrum Master",
+      "issuer": "Veren kurum",
+      "issuerPlaceholder": "ör. Scrum.org",
+      "issuedOn": "Tarih"
     }
   },
   "interviewRoom": {
@@ -1006,7 +1064,13 @@
     "maxLength": "En fazla {{count}} karakter olmalı.",
     "minLength": "En az {{count}} karakter olmalı.",
     "coverLetterFewLetters": "Ön yazı çoğunlukla harflerden oluşmalı.",
-    "hiddenCharacters": "Metinde görünmeyen özel karakterler var. Düz metin olarak yeniden yapıştırmayı dene."
+    "hiddenCharacters": "Metinde görünmeyen özel karakterler var. Düz metin olarak yeniden yapıştırmayı dene.",
+    "resumeCharacters": "Yalnızca harf, rakam, boşluk ve . , ' & ( ) / + # : - kullanılabilir.",
+    "needsLetter": "En az bir harf içermeli.",
+    "monthYearRequired": "Ay ve yıl seç.",
+    "futureMonth": "Gelecekteki bir ay seçilemez.",
+    "tooOld": "En fazla {{count}} yıl öncesi seçilebilir.",
+    "endBeforeStart": "Bitiş, başlangıçtan önce olamaz."
   },
   "authError": {
     "invalidCredentials": "E-posta veya parola hatalı.",
@@ -1093,6 +1157,13 @@
     "Exempt": "Muaf",
     "Postponed": "Tecilli",
     "NotCompleted": "Yapılmadı"
+  },
+  "educationLevel": {
+    "HighSchool": "Lise",
+    "Associate": "Önlisans",
+    "Bachelor": "Lisans",
+    "Master": "Yüksek lisans",
+    "Doctorate": "Doktora"
   },
   "role": {
     "Admin": "Yönetici",
