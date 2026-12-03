@@ -155,6 +155,7 @@ function PersonalInfoForm({ profile, onDone }: { profile: CandidateProfile; onDo
 
   return (
     <form id={formId} onSubmit={onSubmit} noValidate className="space-y-4">
+      {/* Phone and licences get a full row; next to another field the number box is too narrow. */}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t('candidateProfile.personal.firstName')} error={formState.errors.firstName?.message}>
           {({ id, describedById, invalid }) => (
@@ -167,27 +168,27 @@ function PersonalInfoForm({ profile, onDone }: { profile: CandidateProfile; onDo
             <Input id={id} aria-describedby={describedById} invalid={invalid} {...register('lastName')} />
           )}
         </Field>
-      </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
         {/* Controller, because a controlled masked input can't use register(). */}
-        <Field label={t('candidateProfile.personal.phone')} error={formState.errors.phoneNumber?.message}>
-          {({ id, describedById, invalid }) => (
-            <Controller
-              control={control}
-              name="phoneNumber"
-              render={({ field }) => (
-                <PhoneInput
-                  id={id}
-                  value={field.value}
-                  onChange={field.onChange}
-                  describedById={describedById}
-                  invalid={invalid}
-                />
-              )}
-            />
-          )}
-        </Field>
+        <div className="sm:col-span-2">
+          <Field label={t('candidateProfile.personal.phone')} error={formState.errors.phoneNumber?.message}>
+            {({ id, describedById, invalid }) => (
+              <Controller
+                control={control}
+                name="phoneNumber"
+                render={({ field }) => (
+                  <PhoneInput
+                    id={id}
+                    value={field.value}
+                    onChange={field.onChange}
+                    describedById={describedById}
+                    invalid={invalid}
+                  />
+                )}
+              />
+            )}
+          </Field>
+        </div>
 
         <Field label={t('candidateProfile.personal.birthDate')} error={formState.errors.birthDate?.message}>
           {({ id, describedById, invalid }) => (
@@ -202,9 +203,20 @@ function PersonalInfoForm({ profile, onDone }: { profile: CandidateProfile; onDo
             />
           )}
         </Field>
-      </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t('candidateProfile.personal.militaryStatus')}>
+          {({ id }) => (
+            <Select id={id} {...register('militaryStatus')}>
+              <option value="">{t('candidateProfile.personal.notSelected')}</option>
+              {MILITARY_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {t(`militaryStatus.${status}`)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+
         <Field label={t('candidateProfile.personal.country')} error={formState.errors.country?.message}>
           {({ id, describedById, invalid }) => (
             <Select
@@ -241,33 +253,20 @@ function PersonalInfoForm({ profile, onDone }: { profile: CandidateProfile; onDo
             </Select>
           )}
         </Field>
-      </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('candidateProfile.personal.militaryStatus')}>
-          {({ id }) => (
-            <Select id={id} {...register('militaryStatus')}>
-              <option value="">{t('candidateProfile.personal.notSelected')}</option>
-              {MILITARY_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {t(`militaryStatus.${status}`)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-
-        <Field label={t('candidateProfile.personal.drivingLicenses')}>
-          {({ id, labelId }) => (
-            <Controller
-              control={control}
-              name="drivingLicenses"
-              render={({ field }) => (
-                <DrivingLicenseSelect id={id} labelId={labelId} value={field.value} onChange={field.onChange} />
-              )}
-            />
-          )}
-        </Field>
+        <div className="sm:col-span-2">
+          <Field label={t('candidateProfile.personal.drivingLicenses')}>
+            {({ id, labelId }) => (
+              <Controller
+                control={control}
+                name="drivingLicenses"
+                render={({ field }) => (
+                  <DrivingLicenseSelect id={id} labelId={labelId} value={field.value} onChange={field.onChange} />
+                )}
+              />
+            )}
+          </Field>
+        </div>
       </div>
 
       <div className="flex justify-end gap-2 pt-1">
