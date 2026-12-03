@@ -13,7 +13,9 @@
     "errorRetry": "Lütfen daha sonra tekrar deneyin.",
     "remove": "Kaldır",
     "concurrencyConflict": "Bu kaydı sizden önce başka biri değiştirdi. Güncel hali gösteriliyor.",
-    "editConflict": "Siz düzenlerken bunu başka biri kaydetti, bu yüzden değişiklikleriniz kaydedilmedi. Gerekenleri kopyalayıp güncel hali görmek için sayfayı yenileyin."
+    "editConflict": "Siz düzenlerken bunu başka biri kaydetti, bu yüzden değişiklikleriniz kaydedilmedi. Gerekenleri kopyalayıp güncel hali görmek için sayfayı yenileyin.",
+    "showMore": "Tamamını gör",
+    "showLess": "Daha az göster"
   },
   "nav": {
     "overview": "Genel bakış",
@@ -333,6 +335,8 @@
       "phone": "Telefon",
       "coverLetter": "Ön yazı",
       "coverLetterPlaceholder": "Neden uygun olduğunuzu anlatın (isteğe bağlı).",
+      "coverLetterUseProfile": "Profilimdeki ön yazı",
+      "coverLetterWriteNew": "Bu ilana özel yaz",
       "cv": "CV / Özgeçmiş",
       "cvPrompt": "Yüklemek için tıklayın veya sürükleyip bırakın",
       "cvHint": "PDF veya DOCX, en fazla 10 MB",
@@ -743,7 +747,7 @@
   },
   "candidateProfile": {
     "title": "Profilim",
-    "subtitle": "Kişisel bilgilerin ve CV'n.",
+    "subtitle": "Kişisel bilgilerin, CV'n ve ön yazın.",
     "loadError": "Profilin yüklenemedi.",
     "notProvided": "Eklenmedi",
     "edit": "Düzenle",
@@ -771,6 +775,17 @@
       "militaryStatus": "Askerlik durumu",
       "drivingLicenses": "Ehliyet",
       "notSelected": "Seçilmedi"
+    },
+    "coverLetter": {
+      "heading": "Ön yazı",
+      "description": "Başvururken hazır gelir; istersen ilana özel değiştirebilirsin.",
+      "empty": "Henüz ön yazı eklemedin.",
+      "add": "Ekle",
+      "placeholder": "Kendini ve neden iyi bir aday olduğunu birkaç paragrafta anlat.",
+      "clear": "Temizle",
+      "saved": "Ön yazı kaydedildi.",
+      "removed": "Ön yazı kaldırıldı.",
+      "saveError": "Ön yazı kaydedilemedi. Tekrar dene."
     }
   },
   "interviewRoom": {
@@ -988,7 +1003,10 @@
     "slugFormat": "Yalnızca küçük harf, rakam ve tire kullanın.",
     "phone": "Geçerli bir telefon numarası girin.",
     "url": "http:// veya https:// ile başlayan tam bir URL girin.",
-    "maxLength": "En fazla {{count}} karakter olmalı."
+    "maxLength": "En fazla {{count}} karakter olmalı.",
+    "minLength": "En az {{count}} karakter olmalı.",
+    "coverLetterFewLetters": "Ön yazı çoğunlukla harflerden oluşmalı.",
+    "hiddenCharacters": "Metinde görünmeyen özel karakterler var. Düz metin olarak yeniden yapıştırmayı dene."
   },
   "authError": {
     "invalidCredentials": "E-posta veya parola hatalı.",

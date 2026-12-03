@@ -123,6 +123,7 @@ public sealed class EndpointAuthorizationTests
         "POST /{slug}/jobs/{jobSlug}/apply -> CandidateOnly",
         "PUT /api/v{version:apiVersion}/auth/me/language -> signed-in",
         "PUT /api/v{version:apiVersion}/candidate/profile -> CandidateOnly",
+        "PUT /api/v{version:apiVersion}/candidate/profile/cover-letter -> CandidateOnly",
         "PUT /api/v{version:apiVersion}/candidate/profile/language -> CandidateOnly",
         "PUT /api/v{version:apiVersion}/interviews/{id:guid}/interviewers -> CanManageInterviews",
         "PUT /api/v{version:apiVersion}/interviews/{id:guid}/reschedule -> CanManageInterviews",

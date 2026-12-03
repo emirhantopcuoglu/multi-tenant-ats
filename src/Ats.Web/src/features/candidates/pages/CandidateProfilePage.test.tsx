@@ -18,7 +18,9 @@ vi.mock('@/features/public/components/PublicLayout', () => ({
 
 let profile: CandidateProfile;
 const updateProfile = vi.fn();
+const setCoverLetter = vi.fn();
 vi.mock('../useCandidateProfile', () => ({
+  useSetCandidateCoverLetter: () => ({ mutate: setCoverLetter, isPending: false }),
   useCandidateProfile: () => ({ isLoading: false, isError: false, data: profile }),
   useUpdateCandidateProfile: () => ({ mutate: updateProfile, isPending: false }),
   useUploadCandidateCv: () => ({ mutate: vi.fn(), isPending: false }),
@@ -42,6 +44,7 @@ function detail(label: string) {
 describe('CandidateProfilePage', () => {
   beforeEach(() => {
     updateProfile.mockReset();
+    setCoverLetter.mockReset();
     profile = {
       id: 'candidate-1',
       email: 'ada@example.test',
@@ -53,6 +56,7 @@ describe('CandidateProfilePage', () => {
       birthDate: '1995-05-01',
       militaryStatus: null,
       drivingLicenses: ['B', 'A2'],
+      coverLetter: null,
       cv: null,
     };
   });
@@ -99,5 +103,45 @@ describe('CandidateProfilePage', () => {
     await user.click(within(dialog).getByRole('button', { name: 'common.save' }));
 
     expect(updateProfile.mock.calls[0][0].militaryStatus).toBeNull();
+  });
+
+  describe('cover letter', () => {
+    const letter = 'Beş yıldır lojistik yazılımları geliştiriyorum ve bu ekibe katkı vermek isterim.';
+    const section = () => screen.getByRole('region', { name: 'candidateProfile.coverLetter.heading' });
+
+    it('should save a letter written in place', async () => {
+      renderPage();
+      const user = userEvent.setup();
+
+      await user.click(within(section()).getByRole('button', { name: 'candidateProfile.coverLetter.add' }));
+      await user.type(within(section()).getByRole('textbox'), letter);
+      await user.click(within(section()).getByRole('button', { name: 'common.save' }));
+
+      expect(setCoverLetter.mock.calls[0][0]).toBe(letter);
+    });
+
+    it('should refuse a letter that is too short', async () => {
+      renderPage();
+      const user = userEvent.setup();
+
+      await user.click(within(section()).getByRole('button', { name: 'candidateProfile.coverLetter.add' }));
+      await user.type(within(section()).getByRole('textbox'), 'Kısa bir not.');
+      await user.click(within(section()).getByRole('button', { name: 'common.save' }));
+
+      expect(within(section()).getByText('validation.minLength')).toBeInTheDocument();
+      expect(setCoverLetter).not.toHaveBeenCalled();
+    });
+
+    it('should remove the letter when it is cleared and saved', async () => {
+      profile.coverLetter = letter;
+      renderPage();
+      const user = userEvent.setup();
+
+      await user.click(within(section()).getByRole('button', { name: 'candidateProfile.edit' }));
+      await user.click(within(section()).getByRole('button', { name: 'candidateProfile.coverLetter.clear' }));
+      await user.click(within(section()).getByRole('button', { name: 'common.save' }));
+
+      expect(setCoverLetter.mock.calls[0][0]).toBeNull();
+    });
   });
 });

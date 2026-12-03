@@ -5,6 +5,7 @@ import {
   getCandidateProfile,
   removeCandidateCv,
   requestCandidateEmailChange,
+  setCandidateCoverLetter,
   updateCandidateProfile,
   uploadCandidateCv,
   type CandidateCv,
@@ -44,6 +45,15 @@ export function useUpdateCandidateProfile() {
           : user,
       );
     },
+  });
+}
+
+/* The apply form reads the letter from the same cache entry. */
+export function useSetCandidateCoverLetter() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: setCandidateCoverLetter,
+    onSuccess: (profile) => queryClient.setQueryData(candidateProfileQueryKey, profile),
   });
 }
 

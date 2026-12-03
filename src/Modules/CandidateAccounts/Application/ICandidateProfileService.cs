@@ -14,6 +14,7 @@ public sealed record CandidateProfileDto(
     DateOnly? BirthDate,
     MilitaryStatus? MilitaryStatus,
     IReadOnlyList<DrivingLicenseClass> DrivingLicenses,
+    string? CoverLetter,
     CandidateCvDto? Cv);
 
 // No storage key here; the file is only reachable through the presigned URL endpoint.
@@ -49,6 +50,9 @@ public interface ICandidateProfileService
 {
     Task<Result<CandidateProfileDto>> GetAsync(Guid candidateAccountId);
     Task<Result<CandidateProfileDto>> UpdateAsync(Guid candidateAccountId, UpdateCandidateProfileCommand command);
+
+    // Separate from UpdateAsync: the letter has its own card, and saving the other details must not clear it.
+    Task<Result<CandidateProfileDto>> SetCoverLetterAsync(Guid candidateAccountId, string? coverLetter);
     Task<Result<CandidatePasswordChangeResult>> ChangePasswordAsync(
         Guid candidateAccountId, ChangeCandidatePasswordCommand command);
     Task<Result> RequestEmailChangeAsync(

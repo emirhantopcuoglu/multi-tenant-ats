@@ -20,6 +20,7 @@ export interface CandidateProfile {
   birthDate: string | null;
   militaryStatus: MilitaryStatus | null;
   drivingLicenses: DrivingLicenseClass[];
+  coverLetter: string | null;
   cv: CandidateCv | null;
 }
 
@@ -43,6 +44,14 @@ export async function updateCandidateProfile(
   request: UpdateCandidateProfileRequest,
 ): Promise<CandidateProfile> {
   const { data } = await apiClient.put<CandidateProfile>(`${API_V1}/candidate/profile`, request);
+  return data;
+}
+
+/* Null or blank removes it. */
+export async function setCandidateCoverLetter(coverLetter: string | null): Promise<CandidateProfile> {
+  const { data } = await apiClient.put<CandidateProfile>(`${API_V1}/candidate/profile/cover-letter`, {
+    coverLetter,
+  });
   return data;
 }
 

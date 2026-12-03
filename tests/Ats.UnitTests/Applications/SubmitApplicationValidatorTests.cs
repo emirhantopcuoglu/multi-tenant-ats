@@ -67,10 +67,30 @@ public class SubmitApplicationValidatorTests
         Assert.Contains(result.Errors, e => e.PropertyName == nameof(SubmitApplicationCommand.Phone));
     }
 
-    [Fact]
-    public void Rejects_a_cover_letter_that_exceeds_5000_characters()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    [InlineData("  Beş yıldır lojistik yazılımları geliştiriyorum ve bu ekibe katkı vermek isterim.  ")]
+    public void Accepts_no_cover_letter_or_one_that_follows_the_rules(string? coverLetter)
     {
-        var command = ValidCommand() with { CoverLetter = new string('a', 5001) };
+        var result = _validator.Validate(ValidCommand() with { CoverLetter = coverLetter });
+
+        Assert.True(result.IsValid);
+    }
+
+    [Fact]
+    public void Rejects_a_cover_letter_under_50_characters()
+    {
+        var result = _validator.Validate(ValidCommand() with { CoverLetter = "I would love to join your team." });
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.PropertyName == nameof(SubmitApplicationCommand.CoverLetter));
+    }
+
+    [Fact]
+    public void Rejects_a_cover_letter_that_exceeds_1000_characters()
+    {
+        var command = ValidCommand() with { CoverLetter = new string('a', 1001) };
         var result = _validator.Validate(command);
 
         Assert.False(result.IsValid);

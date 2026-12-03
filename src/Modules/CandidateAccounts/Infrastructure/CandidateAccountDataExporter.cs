@@ -30,6 +30,7 @@ public sealed class CandidateAccountDataExporter : ICandidateDataExporter
             account.BirthDate,
             MilitaryStatus = account.MilitaryStatus?.ToString(),
             DrivingLicenses = account.DrivingLicenses.Select(licenseClass => licenseClass.ToString()).ToList(),
+            account.CoverLetter,
             account.PreferredLanguage,
             account.CvFileName,
             account.CvUploadedAtUtc,

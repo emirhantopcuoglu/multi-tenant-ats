@@ -40,10 +40,16 @@ vi.mock('@/features/candidates/useAppliedJobIds', () => ({
   useAppliedJobIds: () => ({ isLoading: false, data: undefined }),
 }));
 let profilePhone: string | null = null;
+let profileLetter: string | null = null;
+let profileCv: { fileName: string; uploadedAtUtc: string } | null = null;
 vi.mock('@/features/candidates/useCandidateProfile', () => ({
-  useCandidateProfile: () => ({ isLoading: false, data: { phoneNumber: profilePhone, cv: null } }),
+  useCandidateProfile: () => ({
+    isLoading: false,
+    data: { phoneNumber: profilePhone, coverLetter: profileLetter, cv: profileCv },
+  }),
 }));
-vi.mock('./useApplyToJob', () => ({ useApplyToJob: () => ({ mutate: vi.fn(), isPending: false }) }));
+const applyMutate = vi.fn();
+vi.mock('./useApplyToJob', () => ({ useApplyToJob: () => ({ mutate: applyMutate, isPending: false }) }));
 
 function jobWithStatus(
   status: PublicJobDetail['status'],
@@ -91,6 +97,9 @@ function renderAt(path: string) {
 beforeEach(() => {
   signedIn = null;
   profilePhone = null;
+  profileLetter = null;
+  profileCv = null;
+  applyMutate.mockReset();
 });
 
 describe('a closed job', () => {
@@ -188,6 +197,51 @@ describe('the apply form', () => {
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
 
     expect(screen.getByLabelText('public.apply.phone')).toHaveValue('');
+  });
+
+  describe('cover letter', () => {
+    const letter = 'Beş yıldır lojistik yazılımları geliştiriyorum ve bu ekibe katkı vermek isterim.';
+    const submit = () => screen.getByRole('button', { name: 'public.apply.submit' });
+
+    beforeEach(() => {
+      profileCv = { fileName: 'cv.pdf', uploadedAtUtc: '2026-11-01T09:00:00Z' };
+    });
+
+    it("should send the profile's letter unless one is written for this job", async () => {
+      profileLetter = letter;
+      renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
+
+      expect(screen.getByRole('radio', { name: 'public.apply.coverLetterUseProfile' })).toBeChecked();
+      expect(screen.getByText(letter)).toBeInTheDocument();
+      await userEvent.setup().click(submit());
+
+      expect(applyMutate.mock.calls[0][0].coverLetter).toBe(letter);
+    });
+
+    it('should start the letter for this job from the profile one', async () => {
+      profileLetter = letter;
+      renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
+      const user = userEvent.setup();
+
+      await user.click(screen.getByRole('radio', { name: 'public.apply.coverLetterWriteNew' }));
+      const box = screen.getByRole('textbox', { name: 'public.apply.coverLetterWriteNew' });
+      expect(box).toHaveValue(letter);
+      await user.type(box, ' Ankara ofisine taşınabilirim.');
+      await user.click(submit());
+
+      expect(applyMutate.mock.calls[0][0].coverLetter).toBe(`${letter} Ankara ofisine taşınabilirim.`);
+    });
+
+    it('should not send a letter that is too short', async () => {
+      renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
+      const user = userEvent.setup();
+
+      await user.type(screen.getByLabelText('public.apply.coverLetter'), 'Başvurmak istiyorum.');
+      await user.click(submit());
+
+      expect(screen.getByText('validation.minLength:50')).toBeInTheDocument();
+      expect(applyMutate).not.toHaveBeenCalled();
+    });
   });
 });
 
