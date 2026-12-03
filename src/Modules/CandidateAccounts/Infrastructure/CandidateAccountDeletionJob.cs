@@ -77,7 +77,8 @@ public sealed class CandidateAccountDeletionJob
 
         var erasure = await ConflictRetry.RunAsync(_db, async () =>
         {
-            var account = await _db.CandidateAccounts.FirstOrDefaultAsync(a => a.Id == accountId, ct);
+            // With the entries, which Erase() clears.
+            var account = await _db.CandidateAccounts.IncludeResume().FirstOrDefaultAsync(a => a.Id == accountId, ct);
 
             // Another run got there first.
             if (account is null || !account.IsDeletionDue(nowUtc))

@@ -99,6 +99,7 @@ public static class IdentityAndAuthorizationExtensions
         builder.Services.AddScoped<ICandidateSessionIssuer, CandidateSessionIssuer>();
         builder.Services.AddScoped<ICandidateAuthService, CandidateAuthService>();
         builder.Services.AddScoped<ICandidateProfileService, CandidateProfileService>();
+        builder.Services.AddScoped<ICandidateResumeService, CandidateResumeService>();
         builder.Services.AddScoped<ICandidatePasswordResetService, CandidatePasswordResetService>();
         // Registration uses it, so it is registered before ICandidateAuthService.
         builder.Services.AddScoped<ICandidateEmailVerificationService, CandidateEmailVerificationService>();

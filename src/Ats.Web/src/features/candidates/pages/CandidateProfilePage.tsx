@@ -5,6 +5,9 @@ import { useCandidateProfile } from '../useCandidateProfile';
 import { CandidateCvCard } from '../components/CandidateCvCard';
 import { CoverLetterCard } from '../components/profile/CoverLetterCard';
 import { PersonalInfoCard } from '../components/profile/PersonalInfoCard';
+import { CertificateCard } from '../components/profile/resume/CertificateCard';
+import { EducationCard } from '../components/profile/resume/EducationCard';
+import { ExperienceCard } from '../components/profile/resume/ExperienceCard';
 
 export function CandidateProfilePage() {
   const { t } = useTranslation();
@@ -30,6 +33,9 @@ export function CandidateProfilePage() {
       ) : (
         <div className="space-y-5">
           <PersonalInfoCard profile={profileQuery.data} />
+          <ExperienceCard experiences={profileQuery.data.experiences} />
+          <EducationCard educations={profileQuery.data.educations} />
+          <CertificateCard certificates={profileQuery.data.certificates} />
           <CandidateCvCard cv={profileQuery.data.cv} />
           <CoverLetterCard coverLetter={profileQuery.data.coverLetter} />
         </div>

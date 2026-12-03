@@ -56,8 +56,52 @@ public sealed class CandidateAccountsDbContext : DbContext
                 .HasMaxLength(20)
                 .HasDefaultValue(CandidateAccountStatus.Active);
             entity.HasIndex(c => c.Email).IsUnique();
+            // Not loaded with every account read; IncludeResume() loads them where they're needed. Required,
+            // so an entry removed from its list is deleted instead of left behind with a null owner.
+            entity.HasMany(c => c.Educations).WithOne().HasForeignKey("CandidateAccountId").IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.Navigation(c => c.Educations).HasField("_educations")
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+            entity.HasMany(c => c.Experiences).WithOne().HasForeignKey("CandidateAccountId").IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.Navigation(c => c.Experiences).HasField("_experiences")
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+            entity.HasMany(c => c.Certificates).WithOne().HasForeignKey("CandidateAccountId").IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.Navigation(c => c.Certificates).HasField("_certificates")
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
             // Hides deleted accounts from login, the stamp check and the cross-module reader.
             entity.HasQueryFilter(c => c.Status != CandidateAccountStatus.Deleted);
+        });
+
+        // Entry ids are set by the domain. ValueGeneratedNever, or EF would take a new entry added to a
+        // loaded account for an existing row and send an UPDATE.
+        builder.Entity<CandidateEducation>(entity =>
+        {
+            entity.ToTable("CandidateEducations");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.Level).HasConversion<string>().HasMaxLength(20);
+            entity.Property(e => e.School).IsRequired().HasMaxLength(ResumeEntryRules.MaxSchoolLength);
+            entity.Property(e => e.Department).HasMaxLength(ResumeEntryRules.MaxTextLength);
+        });
+
+        builder.Entity<CandidateExperience>(entity =>
+        {
+            entity.ToTable("CandidateExperiences");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.Company).IsRequired().HasMaxLength(ResumeEntryRules.MaxTextLength);
+            entity.Property(e => e.Position).IsRequired().HasMaxLength(ResumeEntryRules.MaxTextLength);
+        });
+
+        builder.Entity<CandidateCertificate>(entity =>
+        {
+            entity.ToTable("CandidateCertificates");
+            entity.HasKey(c => c.Id);
+            entity.Property(c => c.Id).ValueGeneratedNever();
+            entity.Property(c => c.Name).IsRequired().HasMaxLength(ResumeEntryRules.MaxTextLength);
+            entity.Property(c => c.Issuer).IsRequired().HasMaxLength(ResumeEntryRules.MaxTextLength);
         });
 
         builder.Entity<EmailChangeRequest>(entity =>

@@ -81,6 +81,14 @@ CANDIDATE = {
     "email": "baran.ergin@example.test", "firstName": "Baran", "lastName": "Ergin",
     "profile": {"phoneNumber": "+905550004411", "country": "Turkey", "city": "Eskisehir", "birthDate": "1995-09-03",
                 "militaryStatus": "Completed", "drivingLicenses": ["B"]},
+    "resume": {
+        "experiences": [
+            {"company": "Kumsal Lojistik", "position": "Kıdemli Yazılım Mühendisi", "startedOn": "2021-03-01", "endedOn": None},
+            {"company": "Dörtyol Bilişim", "position": "Yazılım Mühendisi", "startedOn": "2018-07-01", "endedOn": "2021-02-01"}],
+        "educations": [
+            {"level": "Bachelor", "school": "Yeşilvadi Teknik Üniversitesi", "department": "Bilgisayar Mühendisliği",
+             "startedOn": "2014-09-01", "endedOn": "2018-06-01"}],
+        "certificates": [{"name": "Azure Developer Associate", "issuer": "Microsoft", "issuedOn": "2023-03-01"}]},
     "coverLetter": "Merhaba, yedi yıldır .NET ve PostgreSQL ile lojistik ve takip sistemleri geliştiriyorum. "
                    "Ölçeklenen servisler yazmayı ve ekip içinde bilgi paylaşmayı seviyorum.",
     "cv": ["Baran Ergin", "Backend Developer - Eskisehir, Turkey", "baran.ergin@example.test", "",
@@ -216,6 +224,12 @@ SECOND_SET_CANDIDATES = [
     {"label": "Candidate (Ozan Kılıç)", "email": "ozan.kilic@example.test", "firstName": "Ozan", "lastName": "Kılıç",
      "profile": {"phoneNumber": "+905550017733", "country": "Turkey", "city": "Izmir", "birthDate": "1996-04-12",
                  "militaryStatus": "Postponed", "drivingLicenses": ["A2", "B"]},
+     "resume": {
+         "experiences": [
+             {"company": "Martı Yazılım", "position": "Mobil Geliştirici", "startedOn": "2020-02-01", "endedOn": None}],
+         "educations": [
+             {"level": "Bachelor", "school": "Ege Kıyısı Üniversitesi", "department": "Bilgisayar Mühendisliği",
+              "startedOn": "2015-09-01", "endedOn": "2019-06-01"}]},
      "coverLetter": "Beş yıldır Flutter ile sahada çalışan ekipler için çevrimdışı çalışan mobil uygulamalar "
                     "geliştiriyorum.",
      "cv": ["Ozan Kilic", "Mobile Developer - Izmir, Turkey", "", "EXPERIENCE",
@@ -228,6 +242,15 @@ SECOND_SET_CANDIDATES = [
     {"label": "Candidate (Elif Yalçın)", "email": "elif.yalcin@example.test", "firstName": "Elif", "lastName": "Yalçın",
      "profile": {"phoneNumber": "+905550028844", "country": "Turkey", "city": "Ankara", "birthDate": "1991-11-02",
                  "drivingLicenses": ["B"]},
+     "resume": {
+         "experiences": [
+             {"company": "Ardıç Sağlık", "position": "Ürün Yöneticisi", "startedOn": "2019-04-01", "endedOn": None},
+             {"company": "Kale Danışmanlık", "position": "İş Analisti", "startedOn": "2015-07-01", "endedOn": "2019-03-01"}],
+         "educations": [
+             {"level": "Bachelor", "school": "Bozkır Teknik Üniversitesi", "department": "Endüstri Mühendisliği",
+              "startedOn": "2011-09-01", "endedOn": "2015-06-01"}],
+         "certificates": [
+             {"name": "Professional Scrum Product Owner", "issuer": "Scrum.org", "issuedOn": "2020-10-01"}]},
      "cv": ["Elif Yalcin", "Product Manager - Ankara", "", "EXPERIENCE",
             "Product Manager, Ardic Saglik (2019 - present)", "- Clinic scheduling product used by 300 practices",
             "Business Analyst, Kale Danismanlik (2015 - 2019)", "",
@@ -238,6 +261,14 @@ SECOND_SET_CANDIDATES = [
     {"label": "Candidate (Burak Şen)", "email": "burak.sen@example.test", "firstName": "Burak", "lastName": "Şen",
      "profile": {"phoneNumber": "+905550039955", "country": "Turkey", "city": "Izmir", "birthDate": "1990-07-21",
                  "militaryStatus": "Completed", "drivingLicenses": ["B", "C", "CE"]},
+     "resume": {
+         "experiences": [
+             {"company": "Doğu Ambar", "position": "Vardiya Amiri", "startedOn": "2016-05-01", "endedOn": None}],
+         "educations": [
+             {"level": "Associate", "school": "Körfez Meslek Yüksekokulu", "department": "Lojistik",
+              "startedOn": "2012-09-01", "endedOn": "2014-06-01"}],
+         "certificates": [
+             {"name": "Forklift Operatörlüğü", "issuer": "Körfez Halk Eğitim Merkezi", "issuedOn": "2015-03-01"}]},
      "cv": ["Burak Sen", "Logistics Specialist - Izmir", "", "EXPERIENCE",
             "Shift Lead, Dogu Ambar (2016 - present)", "- Led a night shift of 18 people in a cross-dock warehouse", "",
             "EDUCATION", "Associate Degree in Logistics, Korfez Vocational School, 2014", "",
@@ -458,6 +489,9 @@ def with_profile(person):
     if "coverLetter" in person:
         ok(call("PUT", "/api/v1/candidate/profile/cover-letter", {"coverLetter": person["coverLetter"]}, token),
            f"{person['firstName']} cover letter")
+    for section, entries in person.get("resume", {}).items():
+        for entry in entries:
+            ok(call("POST", f"/api/v1/candidate/profile/{section}", entry, token), f"{person['firstName']} {section}")
     return token
 
 

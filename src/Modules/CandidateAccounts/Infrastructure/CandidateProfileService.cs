@@ -50,6 +50,7 @@ public sealed class CandidateProfileService : ICandidateProfileService
     {
         var account = await _db.CandidateAccounts
             .AsNoTracking()
+            .IncludeResume()
             .FirstOrDefaultAsync(c => c.Id == candidateAccountId);
 
         return account is null
@@ -61,7 +62,10 @@ public sealed class CandidateProfileService : ICandidateProfileService
         Guid candidateAccountId, UpdateCandidateProfileCommand command) =>
         ConflictRetry.RunAsync(_db, async () =>
         {
-            var account = await _db.CandidateAccounts.FirstOrDefaultAsync(c => c.Id == candidateAccountId);
+            // With the entries: the response is the whole profile, and the client replaces its copy with it.
+            var account = await _db.CandidateAccounts
+                .IncludeResume()
+                .FirstOrDefaultAsync(c => c.Id == candidateAccountId);
             if (account is null)
                 return Result.Failure<CandidateProfileDto>(CandidateProfileErrors.NotFound);
 
@@ -96,7 +100,9 @@ public sealed class CandidateProfileService : ICandidateProfileService
     public Task<Result<CandidateProfileDto>> SetCoverLetterAsync(Guid candidateAccountId, string? coverLetter) =>
         ConflictRetry.RunAsync(_db, async () =>
         {
-            var account = await _db.CandidateAccounts.FirstOrDefaultAsync(c => c.Id == candidateAccountId);
+            var account = await _db.CandidateAccounts
+                .IncludeResume()
+                .FirstOrDefaultAsync(c => c.Id == candidateAccountId);
             if (account is null)
                 return Result.Failure<CandidateProfileDto>(CandidateProfileErrors.NotFound);
 
@@ -457,7 +463,10 @@ public sealed class CandidateProfileService : ICandidateProfileService
     private static CandidateProfileDto ToDto(CandidateAccount account) =>
         new(account.Id, account.Email, account.FirstName, account.LastName,
             account.PhoneNumber, account.Country, account.City, account.BirthDate,
-            account.MilitaryStatus, account.DrivingLicenses, account.CoverLetter, ToCvDto(account));
+            account.MilitaryStatus, account.DrivingLicenses, account.CoverLetter, ToCvDto(account),
+            CandidateResumeMapping.ToDtos(account.Educations),
+            CandidateResumeMapping.ToDtos(account.Experiences),
+            CandidateResumeMapping.ToDtos(account.Certificates));
 
     private static CandidateCvDto? ToCvDto(CandidateAccount account) =>
         account is { CvFileName: { } fileName, CvUploadedAtUtc: { } uploadedAt }

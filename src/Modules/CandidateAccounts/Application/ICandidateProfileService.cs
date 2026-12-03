@@ -15,7 +15,10 @@ public sealed record CandidateProfileDto(
     MilitaryStatus? MilitaryStatus,
     IReadOnlyList<DrivingLicenseClass> DrivingLicenses,
     string? CoverLetter,
-    CandidateCvDto? Cv);
+    CandidateCvDto? Cv,
+    IReadOnlyList<CandidateEducationDto> Educations,
+    IReadOnlyList<CandidateExperienceDto> Experiences,
+    IReadOnlyList<CandidateCertificateDto> Certificates);
 
 // No storage key here; the file is only reachable through the presigned URL endpoint.
 public sealed record CandidateCvDto(string FileName, DateTime UploadedAtUtc);
