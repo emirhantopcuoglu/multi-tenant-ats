@@ -125,7 +125,7 @@ services:
   minio:
     # minio/minio is no longer published on Docker Hub; Chainguard builds the same server. Its free
     # tier only has a latest tag, so the digest pins the version.
-    image: cgr.dev/chainguard/minio:latest@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
+    image: cgr.dev/chainguard/minio:latest@sha256:33c0bd052ced5ed23feb802e08c43dc241129ceeccec4182be87fdfb7cccfcf7
     container_name: ats-minio
     command: server /data --console-address ":9001"
     environment:
