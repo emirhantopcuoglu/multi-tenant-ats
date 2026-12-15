@@ -708,6 +708,8 @@
     "exploreJobs": "Açık pozisyonları keşfet",
     "loadError": "Başvurular yüklenemedi.",
     "retry": "Tekrar dene",
+    "lastInterest": "Son ilgi: {{time}}",
+    "notOpenedYet": "Şirket henüz bakmadı",
     "interviews": {
       "title": "Mülakatlarım",
       "subtitle": "Tüm başvuruların genelinde planlanan mülakatlar.",
@@ -736,6 +738,12 @@
       "rejected": "Süreç olumsuz sonuçlandı",
       "hiredEvent": "Tebrikler — işe alındın!",
       "withdrawnEvent": "Başvurunuzu geri çektiniz",
+      "interest": {
+        "cvDownloads": "CV'n indirildi",
+        "profileViews": "Profilin incelendi",
+        "summary_one": "son: {{date}}",
+        "summary_other": "{{count}} farklı günde · son: {{date}}"
+      },
       "interviews": {
         "title": "Mülakatlar"
       }

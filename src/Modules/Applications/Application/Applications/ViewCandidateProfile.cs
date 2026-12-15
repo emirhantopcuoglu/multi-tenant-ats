@@ -6,6 +6,7 @@ using Ats.Shared.Kernel;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using ApplicationEntity = Ats.Modules.Applications.Domain.Application;
 
 namespace Ats.Modules.Applications.Application.Applications;
 
@@ -44,7 +45,7 @@ public sealed class GetApplicationCandidateProfileHandler
 }
 
 // Sent by the API after the profile is returned, like MarkApplicationViewedCommand. Only the first view
-// counts.
+// notifies the candidate and goes into the activity log; every view is counted for the tracking page.
 public sealed record MarkProfileViewedCommand(Guid ApplicationId) : ICommand<bool>;
 
 public sealed class MarkProfileViewedHandler : ICommandHandler<MarkProfileViewedCommand, bool>
@@ -79,8 +80,15 @@ public sealed class MarkProfileViewedHandler : ICommandHandler<MarkProfileViewed
         if (application is null)
             return Result.Failure<bool>(ApplicationErrors.NotFound);
 
+        var isFirstView = await TryStampFirstViewAsync(application, ct);
+        await CompanyInterest.RecordProfileViewAsync(_db, application.Id, ct);
+        return Result.Success(isFirstView);
+    }
+
+    private async Task<bool> TryStampFirstViewAsync(ApplicationEntity application, CancellationToken ct)
+    {
         if (!application.MarkProfileViewed())
-            return Result.Success(false);
+            return false;
 
         // Published before SaveChanges so the outbox message commits with the view stamp.
         var jobTitle = await _jobs.GetJobTitleByIdAsync(application.JobId, ct);
@@ -91,11 +99,11 @@ public sealed class MarkProfileViewedHandler : ICommandHandler<MarkProfileViewed
             ct);
 
         if (!await FirstStampSave.TrySaveAsync(_db, ct))
-            return Result.Success(false);
+            return false;
 
         await _activityLog.TryAddAsync(
             ApplicationActivity.ProfileViewed(application.Id, _currentUser.UserId), _logger, ct);
 
-        return Result.Success(true);
+        return true;
     }
 }

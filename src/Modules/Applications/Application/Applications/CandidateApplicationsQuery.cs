@@ -16,7 +16,8 @@ public sealed record CandidateApplicationSummaryDto(
     string JobSlug,
     DateTime AppliedAtUtc,
     string Status,
-    string? CurrentStageName);
+    string? CurrentStageName,
+    DateTime? LastCompanyActivityAtUtc);
 
 public sealed record ListCandidateApplicationsQuery(Guid CandidateAccountId, int Page = 1, int PageSize = 20)
     : IQuery<PagedResult<CandidateApplicationSummaryDto>>;
@@ -55,7 +56,16 @@ public sealed class ListCandidateApplicationsHandler
             .OrderByDescending(a => a.AppliedAtUtc)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(a => new { a.Id, a.JobId, a.TenantId, a.CurrentStageId, a.Status, a.AppliedAtUtc })
+            .Select(a => new
+            {
+                a.Id,
+                a.JobId,
+                a.TenantId,
+                a.CurrentStageId,
+                a.Status,
+                a.AppliedAtUtc,
+                a.LastCompanyActivityAtUtc
+            })
             .ToListAsync(ct);
 
         if (rows.Count == 0)
@@ -83,7 +93,7 @@ public sealed class ListCandidateApplicationsHandler
                 stages.TryGetValue(r.CurrentStageId, out var stageName);
                 return new CandidateApplicationSummaryDto(
                     r.Id, job.Title, company.CompanyName, company.Slug,
-                    job.Slug, r.AppliedAtUtc, r.Status.ToString(), stageName);
+                    job.Slug, r.AppliedAtUtc, r.Status.ToString(), stageName, r.LastCompanyActivityAtUtc);
             })
             .ToList();
 
@@ -95,6 +105,9 @@ public sealed class ListCandidateApplicationsHandler
 public sealed record CandidatePipelineStageDto(Guid Id, string Name, string Type, int Order);
 
 public sealed record CandidateTimelineEntryDto(string Type, string? StageName, DateTime OccurredAtUtc);
+
+// DayCount is the number of days with at least one download or view.
+public sealed record CandidateInterestDto(int DayCount, DateTime LastAtUtc);
 
 // Its own record so a Shared.Contracts type isn't exposed directly. RoomToken is null for phone screens.
 public sealed record CandidateInterviewDto(
@@ -110,6 +123,8 @@ public sealed record CandidateApplicationDetailDto(
     string Status,
     DateTime AppliedAtUtc,
     DateTime? FirstViewedAtUtc,
+    CandidateInterestDto? CvDownloads,
+    CandidateInterestDto? ProfileViews,
     Guid CurrentStageId,
     IReadOnlyList<CandidatePipelineStageDto> PipelineStages,
     IReadOnlyList<CandidateTimelineEntryDto> Timeline,
@@ -159,7 +174,11 @@ public sealed class GetCandidateApplicationDetailHandler
                 a.CurrentStageId,
                 a.Status,
                 a.AppliedAtUtc,
-                a.FirstViewedAtUtc
+                a.FirstViewedAtUtc,
+                a.CvDownloadDayCount,
+                a.LastCvDownloadedAtUtc,
+                a.ProfileViewDayCount,
+                a.LastProfileViewedAtUtc
             })
             .FirstOrDefaultAsync(ct);
 
@@ -190,8 +209,13 @@ public sealed class GetCandidateApplicationDetailHandler
         return Result.Success(new CandidateApplicationDetailDto(
             application.Id, job.Title, job.Slug, company.CompanyName, company.Slug,
             application.Status.ToString(), application.AppliedAtUtc, application.FirstViewedAtUtc,
+            ToInterest(application.CvDownloadDayCount, application.LastCvDownloadedAtUtc),
+            ToInterest(application.ProfileViewDayCount, application.LastProfileViewedAtUtc),
             application.CurrentStageId, stages, timeline, interviewDtos));
     }
+
+    private static CandidateInterestDto? ToInterest(int dayCount, DateTime? lastAtUtc) =>
+        lastAtUtc is { } last ? new CandidateInterestDto(dayCount, last) : null;
 
     private async Task<IReadOnlyList<CandidatePipelineStageDto>> LoadPipelineStagesAsync(
         Guid jobId, Guid tenantId, CancellationToken ct)

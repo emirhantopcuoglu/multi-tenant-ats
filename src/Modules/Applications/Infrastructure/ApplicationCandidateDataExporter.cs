@@ -40,6 +40,11 @@ public sealed class ApplicationCandidateDataExporter : ICandidateDataExporter
                 a.RejectionReason,
                 a.ClosedAtUtc,
                 a.FirstProfileViewedAtUtc,
+                a.CvDownloadDayCount,
+                a.LastCvDownloadedAtUtc,
+                a.ProfileViewDayCount,
+                a.LastProfileViewedAtUtc,
+                a.LastCompanyActivityAtUtc,
                 c.Phone
             })
             .OrderBy(a => a.AppliedAtUtc)
@@ -59,6 +64,11 @@ public sealed class ApplicationCandidateDataExporter : ICandidateDataExporter
             r.RejectionReason,
             r.ClosedAtUtc,
             r.FirstProfileViewedAtUtc,
+            r.CvDownloadDayCount,
+            r.LastCvDownloadedAtUtc,
+            r.ProfileViewDayCount,
+            r.LastProfileViewedAtUtc,
+            r.LastCompanyActivityAtUtc,
             r.Phone
         }).ToList();
     }

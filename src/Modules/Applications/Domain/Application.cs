@@ -29,6 +29,16 @@ public sealed class Application : ITenantScoped, IAuditable, ISoftDeletable
     // When someone at the company first opened the candidate's profile from this application.
     public DateTime? FirstProfileViewedAtUtc { get; private set; }
 
+    // Every view after the first, for the candidate. Written with a direct UPDATE, not through this
+    // entity. Each count is the number of days with a download or view, so reloads don't add to it.
+    public int CvDownloadDayCount { get; private set; }
+    public DateTime? LastCvDownloadedAtUtc { get; private set; }
+    public int ProfileViewDayCount { get; private set; }
+    public DateTime? LastProfileViewedAtUtc { get; private set; }
+
+    // The last time someone at the company opened, moved or decided on it.
+    public DateTime? LastCompanyActivityAtUtc { get; private set; }
+
     // Withdrawing takes the profile back, and an erased application (no CV key left) has nothing to show it
     // next to. Rows from before candidate accounts have no profile.
     public bool IsCandidateProfileShared =>
@@ -85,6 +95,7 @@ public sealed class Application : ITenantScoped, IAuditable, ISoftDeletable
 
         EnsureActive("moved to another stage");
         CurrentStageId = stageId;
+        LastCompanyActivityAtUtc = DateTime.UtcNow;
     }
 
     // Takes the terminal stage so status and stage always change together.
@@ -98,6 +109,7 @@ public sealed class Application : ITenantScoped, IAuditable, ISoftDeletable
         EnsureActive("rejected");
         Status = ApplicationStatus.Rejected;
         ClosedAtUtc = DateTime.UtcNow;
+        LastCompanyActivityAtUtc = ClosedAtUtc;
         RejectionReason = reason.Trim();
         CurrentStageId = rejectedStageId;
     }
@@ -110,6 +122,7 @@ public sealed class Application : ITenantScoped, IAuditable, ISoftDeletable
         EnsureActive("hired");
         Status = ApplicationStatus.Hired;
         ClosedAtUtc = DateTime.UtcNow;
+        LastCompanyActivityAtUtc = ClosedAtUtc;
         CurrentStageId = hiredStageId;
     }
 

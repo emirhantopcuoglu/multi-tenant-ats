@@ -142,6 +142,42 @@ public class ApplicationLifecycleTests
     }
 
     [Fact]
+    public void MoveToStage_should_count_as_company_activity()
+    {
+        var application = CreateActive();
+
+        application.MoveToStage(Guid.NewGuid());
+
+        Assert.NotNull(application.LastCompanyActivityAtUtc);
+    }
+
+    [Fact]
+    public void Reject_and_hire_should_count_as_company_activity_at_the_close()
+    {
+        var rejected = CreateActive();
+        var hired = CreateActive();
+
+        rejected.Reject("Not a fit", Guid.NewGuid());
+        hired.Hire(Guid.NewGuid());
+
+        Assert.NotNull(rejected.LastCompanyActivityAtUtc);
+        Assert.Equal(rejected.ClosedAtUtc, rejected.LastCompanyActivityAtUtc);
+        Assert.NotNull(hired.LastCompanyActivityAtUtc);
+        Assert.Equal(hired.ClosedAtUtc, hired.LastCompanyActivityAtUtc);
+    }
+
+    // The candidate leaving isn't interest from the company.
+    [Fact]
+    public void Withdraw_should_not_count_as_company_activity()
+    {
+        var application = CreateActive();
+
+        application.Withdraw();
+
+        Assert.Null(application.LastCompanyActivityAtUtc);
+    }
+
+    [Fact]
     public void A_terminal_application_cannot_be_moved_or_decided_again()
     {
         var application = CreateActive();

@@ -4,8 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { formatRelativeTime } from '@/lib/relativeTime';
 import type { NotificationItem } from '../notificationsApi';
-import { formatNotificationTime, renderNotification } from '../notificationText';
+import { renderNotification } from '../notificationText';
 import type { candidateNotifications, companyNotifications } from '../useNotifications';
 
 const DROPDOWN_PAGE_SIZE = 5;
@@ -116,7 +117,7 @@ export function NotificationBell({ hooks, applicationBasePath, notificationsPath
                       {renderNotification(item, t, i18n.language).text}
                     </span>
                     <span className="block text-xs text-text-muted">
-                      {formatNotificationTime(item.createdAtUtc, i18n.language)}
+                      {formatRelativeTime(item.createdAtUtc, i18n.language)}
                     </span>
                   </span>
                 </DropdownMenu.Item>

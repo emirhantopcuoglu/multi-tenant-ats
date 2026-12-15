@@ -708,6 +708,8 @@
     "exploreJobs": "Explore open positions",
     "loadError": "Couldn't load your applications.",
     "retry": "Try again",
+    "lastInterest": "Last interest: {{time}}",
+    "notOpenedYet": "Not opened by the company yet",
     "interviews": {
       "title": "My interviews",
       "subtitle": "Every interview scheduled across your applications.",
@@ -736,6 +738,12 @@
       "rejected": "The process ended unsuccessfully",
       "hiredEvent": "Congratulations — you were hired!",
       "withdrawnEvent": "You withdrew your application",
+      "interest": {
+        "cvDownloads": "Your CV was downloaded",
+        "profileViews": "Your profile was viewed",
+        "summary_one": "last: {{date}}",
+        "summary_other": "on {{count}} different days · last: {{date}}"
+      },
       "interviews": {
         "title": "Interviews"
       }
