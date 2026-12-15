@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.21.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.20.1...v0.21.0) (2026-12-15)
+
+
+### Features
+
+* **applications:** let companies view the candidate's profile ([#404](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/404)) ([ffb69ba](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/ffb69ba877774aeeb9f027fc91a56e8d8385ba38))
+* **applications:** show candidates repeat CV and profile views ([#405](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/405)) ([3e38f2b](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/3e38f2bdf03457198ce63218ce44a502b80a0b7c))
+* **candidates:** add a cover letter to the profile and apply form ([#394](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/394)) ([f803945](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/f8039455a5542855a9df6f6fbae06c2de0301222))
+* **candidates:** add experience, education and certificates ([#395](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/395)) ([704b7bf](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/704b7bf83d0ae5201533a4f7374ff5402de23d78))
+* **candidates:** add profile page with military service and licences ([#392](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/392)) ([d2d77c4](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/d2d77c4b9a39d9248f6d1aec694c7f122daa2ab7))
+
+
+### Bug Fixes
+
+* **deps:** pin Microsoft.Bcl.Cryptography to 10.0.16 ([#403](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/403)) ([4ea6d59](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/4ea6d596929a26a117e29c84047b1e5a2b7618c1))
+* **web:** give the phone field a full row in the profile dialog ([#393](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/393)) ([6a09f17](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/6a09f1734a057e6e3beec065354f959ebb3153fa))
+
 ## [0.20.1](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.20.0...v0.20.1) (2026-12-02)
 
 
