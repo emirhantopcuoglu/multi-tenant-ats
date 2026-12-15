@@ -68,6 +68,9 @@ namespace Ats.Modules.Applications.Infrastructure.Migrations
                     b.Property<DateTime?>("FirstCvDownloadedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("FirstProfileViewedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("FirstViewedAtUtc")
                         .HasColumnType("timestamp with time zone");
 

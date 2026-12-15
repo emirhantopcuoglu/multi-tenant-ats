@@ -3,15 +3,10 @@ import { Pencil, Plus, Trash2, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button, IconButton, Modal, useToast } from '@/components/ui';
 import type { ResumeEntries, ResumeSection } from '../../../resumeApi';
+import type { EntrySummary } from '../../../resumeFormat';
 import { RESUME_LIMITS } from '../../../resumeRules';
 import { useRemoveResumeEntry } from '../../../useCandidateProfile';
 import { ProfileSection } from '../ProfileSection';
-
-export interface EntrySummary {
-  title: string;
-  subtitle: string;
-  meta: string;
-}
 
 interface ResumeSectionCardProps<S extends ResumeSection> {
   section: S;

@@ -8,6 +8,7 @@ import { CandidateSearchPage } from '@/features/candidate-search/CandidateSearch
 import { JobsPage } from '@/features/jobs/JobsPage';
 import { JobFormPage } from '@/features/jobs/JobFormPage';
 import { ApplicationsPage } from '@/features/applications/ApplicationsPage';
+import { ApplicationCandidateProfilePage } from '@/features/applications/ApplicationCandidateProfilePage';
 import { ApplicationDetailPage } from '@/features/applications/ApplicationDetailPage';
 import { InterviewsPage } from '@/features/interviews/InterviewsPage';
 import { InterviewDetailPage } from '@/features/interviews/InterviewDetailPage';
@@ -102,6 +103,7 @@ export default function App() {
           <Route path="/jobs/:id/edit" element={<JobFormPage />} />
           <Route path="/applications" element={<ApplicationsPage />} />
           <Route path="/applications/:id" element={<ApplicationDetailPage />} />
+          <Route path="/applications/:id/profile" element={<ApplicationCandidateProfilePage />} />
           <Route path="/interviews" element={<InterviewsPage />} />
           <Route path="/interviews/:id" element={<InterviewDetailPage />} />
           <Route path="/candidates" element={<CandidateSearchPage />} />

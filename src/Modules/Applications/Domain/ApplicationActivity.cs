@@ -56,6 +56,9 @@ public sealed class ApplicationActivity : ITenantScoped
     public static ApplicationActivity Viewed(Guid applicationId, Guid? actorUserId) =>
         new(applicationId, ApplicationActivityType.Viewed, actorUserId, "{}");
 
+    public static ApplicationActivity ProfileViewed(Guid applicationId, Guid? actorUserId) =>
+        new(applicationId, ApplicationActivityType.ProfileViewed, actorUserId, "{}");
+
     // No actor: only the candidate can withdraw, and ActorUserId is for company users.
     public static ApplicationActivity Withdrawn(Guid applicationId) =>
         new(applicationId, ApplicationActivityType.Withdrawn, actorUserId: null, "{}");

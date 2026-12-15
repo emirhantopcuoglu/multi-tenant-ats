@@ -6,7 +6,7 @@ import { Award } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Field, Input } from '@/components/ui';
 import type { CandidateCertificate } from '../../../resumeApi';
-import { formatMonth } from '../../../resumeFormat';
+import { summarizeCertificate } from '../../../resumeFormat';
 import {
   addTextIssue,
   cleanText,
@@ -28,11 +28,7 @@ export function CertificateCard({ certificates }: { certificates: CandidateCerti
       section="certificates"
       icon={Award}
       entries={certificates}
-      summarize={(certificate) => ({
-        title: certificate.name,
-        subtitle: certificate.issuer,
-        meta: formatMonth(certificate.issuedOn, i18n.language),
-      })}
+      summarize={(certificate) => summarizeCertificate(certificate, i18n.language)}
       renderForm={(certificate, onDone) => <CertificateForm certificate={certificate} onDone={onDone} />}
     />
   );

@@ -105,6 +105,7 @@ public static class IdentityAndAuthorizationExtensions
         builder.Services.AddScoped<ICandidateEmailVerificationService, CandidateEmailVerificationService>();
         builder.Services.AddScoped<ICandidateAccountLifecycleService, CandidateAccountLifecycleService>();
         builder.Services.AddScoped<ICandidateAccountReader, CandidateAccountReader>();
+        builder.Services.AddScoped<ICandidateProfileReader, CandidateProfileReader>();
 
         var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()!;
 

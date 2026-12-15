@@ -67,6 +67,11 @@ public sealed class CandidateAccount
 
     public CandidateAccountStatus Status { get; private set; }
     public bool IsActive => Status == CandidateAccountStatus.Active;
+
+    // Companies the candidate applied to see the profile until a deletion request. Listed, so a new
+    // status hides it until someone decides otherwise.
+    public bool SharesProfile => Status is CandidateAccountStatus.Active or CandidateAccountStatus.Frozen;
+
     public DateTime? FrozenAtUtc { get; private set; }
     public DateTime? DeletionDueAtUtc { get; private set; }
     public DateTime? DeletedAtUtc { get; private set; }
@@ -174,6 +179,16 @@ public sealed class CandidateAccount
         Country = normalizedCountry;
         City = normalizedCity;
         BirthDate = birthDate;
+    }
+
+    // Whole years, so a company can be shown the age without the birth date.
+    public int? AgeOn(DateOnly today)
+    {
+        if (BirthDate is not { } birthDate)
+            return null;
+
+        var age = today.Year - birthDate.Year;
+        return birthDate.AddYears(age) > today ? age - 1 : age;
     }
 
     public void SetMilitaryStatus(MilitaryStatus? militaryStatus)

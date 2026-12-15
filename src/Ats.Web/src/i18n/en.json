@@ -137,6 +137,24 @@
       "body": "Only names and email addresses are searched. Check the spelling, or try a single word."
     }
   },
+  "applicationProfile": {
+    "back": "Back to application",
+    "title": "Candidate profile",
+    "age_one": "{{count}} year old",
+    "age_other": "{{count}} years old",
+    "ageLabel": "Age",
+    "loadError": "The profile couldn't be loaded.",
+    "retry": "Try again",
+    "notShared": {
+      "title": "The candidate isn't sharing their profile",
+      "body": "Profiles aren't shown for withdrawn or erased applications, or for accounts being deleted."
+    },
+    "empty": {
+      "experiences": "No experience added.",
+      "educations": "No education added.",
+      "certificates": "No certificates or courses added."
+    }
+  },
   "applicationDetail": {
     "back": "Back to applications",
     "moveStage": "Move stage",
@@ -144,6 +162,7 @@
     "scheduleAnotherInterview": "Schedule another interview",
     "hire": "Hire",
     "reject": "Reject",
+    "viewProfile": "View profile",
     "notFound": "This application could not be found.",
     "tabs": {
       "cv": "CV",
@@ -183,6 +202,7 @@
       "error": "Couldn't load the activity.",
       "submitted": "Application submitted",
       "viewed": "Application viewed",
+      "profileViewed": "Candidate profile viewed",
       "moved": "Moved from {{from}} to {{to}}",
       "corrected": "Stage corrected from {{from}} to {{to}}",
       "rejected": "Application rejected",
@@ -972,6 +992,7 @@
     "viewAll": "View all notifications",
     "applicationViewed": "Your application for \"{{jobTitle}}\" was viewed by the company",
     "cvDownloaded": "Your CV for \"{{jobTitle}}\" was downloaded by the company",
+    "profileViewed": "The company viewed your profile for your \"{{jobTitle}}\" application",
     "newApplication": "{{candidateName}} applied for \"{{jobTitle}}\"",
     "stageChanged": "Your application for \"{{jobTitle}}\" moved to the \"{{stage}}\" stage",
     "interviewScheduled": "An interview for \"{{jobTitle}}\" was scheduled: {{type}}, {{date}}",

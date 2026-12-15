@@ -11,7 +11,8 @@ public enum PipelineStageType { Initial, Active, Interview, FinalHired, FinalRej
 // Each value has a payload shape from the matching ApplicationActivity factory.
 //   StageCorrected - a fix for a wrong move, in any direction, always with a reason
 //   Withdrawn      - closed by the candidate; ActorUserId is null
+//   ProfileViewed  - the first time someone at the company opened the candidate's profile
 public enum ApplicationActivityType
 {
-    Submitted, StageChanged, Rejected, Viewed, Hired, StageCorrected, Withdrawn
+    Submitted, StageChanged, Rejected, Viewed, Hired, StageCorrected, Withdrawn, ProfileViewed
 }

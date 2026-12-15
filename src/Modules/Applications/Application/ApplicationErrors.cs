@@ -34,6 +34,10 @@ public static class ApplicationErrors
         new("application.cv_required",
             "Attach a CV, or upload one to your profile so it can be reused.");
 
+    // Its own code so the company page can tell "not shared" from "no such application".
+    public static readonly Error ProfileNotShared =
+        new("application.profile_not_shared", "The candidate does not share a profile with this application.");
+
     public static readonly Error CvNotParsed =
         new("application.cv_not_parsed", "The CV has not been parsed yet.");
 

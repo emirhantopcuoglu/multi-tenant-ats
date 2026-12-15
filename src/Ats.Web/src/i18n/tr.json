@@ -137,6 +137,24 @@
       "body": "Yalnızca ad ve e-posta adresleri aranır. Yazımı kontrol edin veya tek kelime deneyin."
     }
   },
+  "applicationProfile": {
+    "back": "Başvuruya dön",
+    "title": "Aday profili",
+    "age_one": "{{count}} yaş",
+    "age_other": "{{count}} yaş",
+    "ageLabel": "Yaş",
+    "loadError": "Profil yüklenemedi.",
+    "retry": "Tekrar dene",
+    "notShared": {
+      "title": "Aday profilini paylaşmıyor",
+      "body": "Geri çekilen ya da verileri silinen başvurularda ve silinmekte olan hesaplarda profil gösterilmez."
+    },
+    "empty": {
+      "experiences": "Deneyim eklenmemiş.",
+      "educations": "Eğitim bilgisi eklenmemiş.",
+      "certificates": "Sertifika veya kurs eklenmemiş."
+    }
+  },
   "applicationDetail": {
     "back": "Başvurulara dön",
     "moveStage": "Aşama değiştir",
@@ -144,6 +162,7 @@
     "scheduleAnotherInterview": "Başka mülakat planla",
     "hire": "İşe al",
     "reject": "Reddet",
+    "viewProfile": "Profili gör",
     "notFound": "Bu başvuru bulunamadı.",
     "tabs": {
       "cv": "CV",
@@ -183,6 +202,7 @@
       "error": "Hareketler yüklenemedi.",
       "submitted": "Başvuru gönderildi",
       "viewed": "Başvuru görüntülendi",
+      "profileViewed": "Aday profili görüntülendi",
       "moved": "{{from}} aşamasından {{to}} aşamasına taşındı",
       "corrected": "{{from}} aşamasından {{to}} aşamasına düzeltildi",
       "rejected": "Başvuru reddedildi",
@@ -972,6 +992,7 @@
     "viewAll": "Tüm bildirimleri gör",
     "applicationViewed": "\"{{jobTitle}}\" başvurun şirket tarafından görüntülendi",
     "cvDownloaded": "\"{{jobTitle}}\" için CV'n şirket tarafından indirildi",
+    "profileViewed": "\"{{jobTitle}}\" başvurun için profilin şirket tarafından görüntülendi",
     "newApplication": "{{candidateName}}, \"{{jobTitle}}\" pozisyonuna başvurdu",
     "stageChanged": "\"{{jobTitle}}\" başvurun \"{{stage}}\" aşamasına taşındı",
     "interviewScheduled": "\"{{jobTitle}}\" için mülakat planlandı: {{type}}, {{date}}",

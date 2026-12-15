@@ -5,7 +5,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ats.Modules.Applications.Infrastructure;
 
-// Every application of the candidate, in every company, with what they sent and how it ended.
+// Every application of the candidate, in every company, with what they sent, how it ended and when the
+// company first opened their profile.
 public sealed class ApplicationCandidateDataExporter : ICandidateDataExporter
 {
     private readonly ApplicationsDbContext _db;
@@ -38,6 +39,7 @@ public sealed class ApplicationCandidateDataExporter : ICandidateDataExporter
                 a.CoverLetter,
                 a.RejectionReason,
                 a.ClosedAtUtc,
+                a.FirstProfileViewedAtUtc,
                 c.Phone
             })
             .OrderBy(a => a.AppliedAtUtc)
@@ -56,6 +58,7 @@ public sealed class ApplicationCandidateDataExporter : ICandidateDataExporter
             r.CoverLetter,
             r.RejectionReason,
             r.ClosedAtUtc,
+            r.FirstProfileViewedAtUtc,
             r.Phone
         }).ToList();
     }
