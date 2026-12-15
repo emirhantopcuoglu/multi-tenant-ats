@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { IconTimeline, IconTimelineItem } from '@/components/ui';
 import { stageLabel } from '@/lib/stageLabel';
 import type { CandidateApplicationDetail } from '../candidateApplicationsApi';
-import { isHiredStage, type TrackingStep } from '../trackingSteps';
+import { isHiredStage, type TrackingInterest, type TrackingStep } from '../trackingSteps';
 
 export function TrackingTimeline({
   steps,
@@ -29,9 +29,39 @@ export function TrackingTimeline({
           meta={
             step.occurredAtUtc ? dateFormatter.format(new Date(step.occurredAtUtc)) : undefined
           }
-        />
+        >
+          {step.interest.length > 0 && (
+            <InterestLines lines={step.interest} dateFormatter={dateFormatter} />
+          )}
+        </IconTimelineItem>
       ))}
     </IconTimeline>
+  );
+}
+
+function InterestLines({
+  lines,
+  dateFormatter,
+}: {
+  lines: TrackingInterest[];
+  dateFormatter: Intl.DateTimeFormat;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <ul className="mt-2 space-y-2 border-l border-border pl-3">
+      {lines.map((line) => (
+        <li key={line.kind} className="space-y-0.5">
+          <p className="text-sm text-text">{t(`candidatePortal.tracking.interest.${line.kind}`)}</p>
+          <p className="text-xs text-text-muted">
+            {t('candidatePortal.tracking.interest.summary', {
+              count: line.dayCount,
+              date: dateFormatter.format(new Date(line.lastAtUtc)),
+            })}
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }
 

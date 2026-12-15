@@ -6,6 +6,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using ApplicationEntity = Ats.Modules.Applications.Domain.Application;
 
 namespace Ats.Modules.Applications.Application.Applications;
 
@@ -202,7 +203,7 @@ public sealed class CorrectApplicationStageHandler : ICommandHandler<CorrectAppl
 }
 
 // Sent by the API when a company user opens the application; there is no client endpoint for it,
-// so it can't be faked. Only the first view counts.
+// so it can't be faked. Only the first view is stamped; every view counts as company activity.
 public sealed record MarkApplicationViewedCommand(Guid ApplicationId) : ICommand<bool>;
 
 public sealed class MarkApplicationViewedHandler : ICommandHandler<MarkApplicationViewedCommand, bool>
@@ -237,8 +238,15 @@ public sealed class MarkApplicationViewedHandler : ICommandHandler<MarkApplicati
         if (application is null)
             return Result.Failure<bool>(ApplicationErrors.NotFound);
 
+        var isFirstView = await TryStampFirstViewAsync(application, ct);
+        await CompanyInterest.RecordViewAsync(_db, application.Id, ct);
+        return Result.Success(isFirstView);
+    }
+
+    private async Task<bool> TryStampFirstViewAsync(ApplicationEntity application, CancellationToken ct)
+    {
         if (!application.MarkViewed())
-            return Result.Success(false);
+            return false;
 
         // Published before SaveChanges so the outbox message commits with the view stamp.
         var jobTitle = await _jobs.GetJobTitleByIdAsync(application.JobId, ct);
@@ -249,12 +257,12 @@ public sealed class MarkApplicationViewedHandler : ICommandHandler<MarkApplicati
             ct);
 
         if (!await FirstStampSave.TrySaveAsync(_db, ct))
-            return Result.Success(false);
+            return false;
 
         await _activityLog.TryAddAsync(
             ApplicationActivity.Viewed(application.Id, _currentUser.UserId), _logger, ct);
 
-        return Result.Success(true);
+        return true;
     }
 }
 
@@ -282,8 +290,15 @@ public sealed class MarkCvDownloadedHandler : ICommandHandler<MarkCvDownloadedCo
         if (application is null)
             return Result.Failure<bool>(ApplicationErrors.NotFound);
 
+        var isFirstDownload = await TryStampFirstDownloadAsync(application, ct);
+        await CompanyInterest.RecordCvDownloadAsync(_db, application.Id, ct);
+        return Result.Success(isFirstDownload);
+    }
+
+    private async Task<bool> TryStampFirstDownloadAsync(ApplicationEntity application, CancellationToken ct)
+    {
         if (!application.MarkCvDownloaded())
-            return Result.Success(false);
+            return false;
 
         // Published before SaveChanges so the outbox message commits with the download stamp.
         var jobTitle = await _jobs.GetJobTitleByIdAsync(application.JobId, ct);
@@ -293,7 +308,7 @@ public sealed class MarkCvDownloadedHandler : ICommandHandler<MarkCvDownloadedCo
                 application.CandidateId, application.CandidateAccountId, application.TenantId),
             ct);
 
-        return Result.Success(await FirstStampSave.TrySaveAsync(_db, ct));
+        return await FirstStampSave.TrySaveAsync(_db, ct);
     }
 }
 

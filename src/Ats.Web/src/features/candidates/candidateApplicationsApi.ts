@@ -11,6 +11,8 @@ export interface CandidateApplicationItem {
   appliedAtUtc: string;
   status: ApplicationStatus;
   currentStageName: string | null;
+  /* The last time the company opened, moved or decided on it. */
+  lastCompanyActivityAtUtc: string | null;
 }
 
 /* Already sanitized by the backend: no actor, no rejection reason, stage names resolved. */
@@ -36,6 +38,12 @@ export interface CandidateTimelineEntry {
   occurredAtUtc: string;
 }
 
+/* dayCount is the number of days with at least one download or view. */
+export interface CandidateInterest {
+  dayCount: number;
+  lastAtUtc: string;
+}
+
 export interface CandidateInterview {
   id: string;
   type: InterviewType;
@@ -54,6 +62,8 @@ export interface CandidateApplicationDetail {
   status: ApplicationStatus;
   appliedAtUtc: string;
   firstViewedAtUtc: string | null;
+  cvDownloads: CandidateInterest | null;
+  profileViews: CandidateInterest | null;
   currentStageId: string;
   pipelineStages: CandidatePipelineStage[];
   timeline: CandidateTimelineEntry[];

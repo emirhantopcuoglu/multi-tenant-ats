@@ -47,7 +47,7 @@ public sealed class ApplicationCandidateProfileApiTests
     }
 
     [Fact]
-    public async Task only_the_first_view_should_be_recorded_and_reach_the_candidate()
+    public async Task two_views_on_one_day_should_notify_once_and_count_one_day()
     {
         var tenantId = Guid.NewGuid();
         var (candidate, accountId) = await _factory.CreateCandidateClientAsync();
@@ -70,10 +70,14 @@ public sealed class ApplicationCandidateProfileApiTests
             notifications.RootElement.GetProperty("items").EnumerateArray(),
             n => n.GetProperty("type").GetString() == "ApplicationProfileViewed");
 
-        // KVKK: the candidate can see when the company opened their profile.
+        // KVKK: the candidate can see when and how often the company opened their profile.
         using var export = await ReadAsync(await candidate.GetAsync("/api/v1/candidate/account/export"));
         var exported = Assert.Single(export.RootElement.GetProperty("applications").EnumerateArray());
         Assert.Equal(JsonValueKind.String, exported.GetProperty("firstProfileViewedAtUtc").ValueKind);
+        Assert.Equal(1, exported.GetProperty("profileViewDayCount").GetInt32());
+        Assert.Equal(
+            exported.GetProperty("lastProfileViewedAtUtc").GetDateTime(),
+            exported.GetProperty("lastCompanyActivityAtUtc").GetDateTime());
     }
 
     [Fact]

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Badge, Card, EmptyState, Pagination, Skeleton } from '@/components/ui';
+import { formatRelativeTime } from '@/lib/relativeTime';
 import { stageLabel } from '@/lib/stageLabel';
 import { applicationStatusTone } from '@/lib/statusColors';
 import { PublicLayout } from '@/features/public/components/PublicLayout';
@@ -11,7 +12,7 @@ import { EmailVerificationBanner } from '../components/EmailVerificationBanner';
 const PAGE_SIZE = 10;
 
 export function CandidateApplicationsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [page, setPage] = useState(1);
   const query = useCandidateApplications(page, PAGE_SIZE);
   const items = query.data?.items ?? [];
@@ -77,6 +78,15 @@ export function CandidateApplicationsPage() {
                         {item.jobTitle}
                       </Link>
                       <p className="text-sm text-text-muted">{item.companyName}</p>
+                      {item.status === 'Active' && (
+                        <p className="text-xs text-text-muted">
+                          {item.lastCompanyActivityAtUtc
+                            ? t('candidatePortal.lastInterest', {
+                                time: formatRelativeTime(item.lastCompanyActivityAtUtc, i18n.language),
+                              })
+                            : t('candidatePortal.notOpenedYet')}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">

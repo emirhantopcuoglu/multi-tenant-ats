@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, EmptyState, Pagination, Skeleton } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { formatRelativeTime } from '@/lib/relativeTime';
 import type { NotificationItem } from '../notificationsApi';
-import { formatNotificationTime, renderNotification } from '../notificationText';
+import { renderNotification } from '../notificationText';
 import type { candidateNotifications, companyNotifications } from '../useNotifications';
 
 const PAGE_SIZE = 10;
@@ -108,7 +109,7 @@ export function NotificationsFeed({ hooks, applicationBasePath, subtitleKey }: N
                           {renderNotification(item, t, i18n.language).text}
                         </span>
                         <span className="block text-xs text-text-muted">
-                          {formatNotificationTime(item.createdAtUtc, i18n.language)}
+                          {formatRelativeTime(item.createdAtUtc, i18n.language)}
                         </span>
                       </span>
                     </button>
