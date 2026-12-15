@@ -23,7 +23,7 @@ vi.mock('@/features/notifications/components/CandidateNotificationBell', () => (
 describe('CandidateSettingsPage', () => {
   it('should keep the candidate menu in the header', () => {
     render(
-      <MemoryRouter initialEntries={['/candidate/settings/profile']}>
+      <MemoryRouter initialEntries={['/candidate/settings/security']}>
         <Routes>
           <Route path="/candidate/settings/*" element={<CandidateSettingsPage />} />
         </Routes>

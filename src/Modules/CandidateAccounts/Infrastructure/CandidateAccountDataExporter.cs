@@ -1,3 +1,4 @@
+using Ats.Modules.CandidateAccounts.Application;
 using Ats.Shared.Kernel;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,28 +12,44 @@ public sealed class CandidateAccountDataExporter : ICandidateDataExporter
 
     public string Section => "account";
 
-    public async Task<object> ExportAsync(Guid candidateAccountId, CancellationToken cancellationToken = default) =>
-        await _db.CandidateAccounts
+    // Mapped in memory so an empty military status stays null instead of becoming "".
+    public async Task<object> ExportAsync(Guid candidateAccountId, CancellationToken cancellationToken = default)
+    {
+        var account = await _db.CandidateAccounts
             .AsNoTracking()
-            .Where(a => a.Id == candidateAccountId)
-            .Select(a => new
-            {
-                a.Id,
-                a.Email,
-                a.FirstName,
-                a.LastName,
-                a.PhoneNumber,
-                a.Country,
-                a.City,
-                a.BirthDate,
-                a.PreferredLanguage,
-                a.CvFileName,
-                a.CvUploadedAtUtc,
-                Status = a.Status.ToString(),
-                a.CreatedAtUtc,
-                a.EmailVerifiedAtUtc,
-                a.ConsentVersion,
-                a.ConsentAcceptedAtUtc
-            })
-            .SingleAsync(cancellationToken);
+            .IncludeResume()
+            .SingleAsync(a => a.Id == candidateAccountId, cancellationToken);
+
+        return new
+        {
+            account.Id,
+            account.Email,
+            account.FirstName,
+            account.LastName,
+            account.PhoneNumber,
+            account.Country,
+            account.City,
+            account.BirthDate,
+            MilitaryStatus = account.MilitaryStatus?.ToString(),
+            DrivingLicenses = account.DrivingLicenses.Select(licenseClass => licenseClass.ToString()).ToList(),
+            account.CoverLetter,
+            Educations = CandidateResumeMapping.ToDtos(account.Educations)
+                .Select(e => new { Level = e.Level.ToString(), e.School, e.Department, e.StartedOn, e.EndedOn })
+                .ToList(),
+            Experiences = CandidateResumeMapping.ToDtos(account.Experiences)
+                .Select(e => new { e.Company, e.Position, e.StartedOn, e.EndedOn })
+                .ToList(),
+            Certificates = CandidateResumeMapping.ToDtos(account.Certificates)
+                .Select(c => new { c.Name, c.Issuer, c.IssuedOn })
+                .ToList(),
+            account.PreferredLanguage,
+            account.CvFileName,
+            account.CvUploadedAtUtc,
+            Status = account.Status.ToString(),
+            account.CreatedAtUtc,
+            account.EmailVerifiedAtUtc,
+            account.ConsentVersion,
+            account.ConsentAcceptedAtUtc
+        };
+    }
 }

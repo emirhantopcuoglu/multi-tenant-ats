@@ -27,6 +27,8 @@ function detailOf(overrides: Partial<CandidateApplicationDetail>): CandidateAppl
     status: 'Active',
     appliedAtUtc: '2026-07-01T09:00:00Z',
     firstViewedAtUtc: null,
+    cvDownloads: null,
+    profileViews: null,
     currentStageId: 'applied',
     pipelineStages: stages,
     timeline: [],
@@ -223,6 +225,45 @@ describe('buildTrackingSteps — degenerate input', () => {
     const steps = buildTrackingSteps(detailOf({ currentStageId: 'applied', timeline: [] }));
 
     expect(steps.find((s) => s.isCurrent)!.stageName).toBe('Applied');
+  });
+});
+
+describe('buildTrackingSteps — company interest', () => {
+  const viewed: CandidateTimelineEntry = {
+    type: 'Viewed',
+    stageName: null,
+    occurredAtUtc: '2026-07-02T14:00:00Z',
+  };
+  const cvDownloads = { dayCount: 3, lastAtUtc: '2026-07-08T09:30:00Z' };
+  const profileViews = { dayCount: 1, lastAtUtc: '2026-07-03T16:10:00Z' };
+
+  it('puts the CV and profile lines under the first view, CV first', () => {
+    const steps = buildTrackingSteps(
+      detailOf({ timeline: [submitted, viewed], cvDownloads, profileViews }),
+    );
+
+    const viewedStep = steps.find((s) => s.label === 'viewed')!;
+    expect(viewedStep.interest).toEqual([
+      { kind: 'cvDownloads', ...cvDownloads },
+      { kind: 'profileViews', ...profileViews },
+    ]);
+    expect(steps.filter((s) => s.interest.length > 0)).toHaveLength(1);
+  });
+
+  it('only lists what happened', () => {
+    const steps = buildTrackingSteps(detailOf({ timeline: [submitted, viewed], profileViews }));
+
+    expect(steps.find((s) => s.label === 'viewed')!.interest.map((line) => line.kind)).toEqual([
+      'profileViews',
+    ]);
+  });
+
+  it('falls back to the first step when the view was never logged', () => {
+    // The activity log is written after the save and may miss an entry; the counts still exist.
+    const steps = buildTrackingSteps(detailOf({ timeline: [submitted], cvDownloads }));
+
+    expect(steps[0].label).toBe('submitted');
+    expect(steps[0].interest).toEqual([{ kind: 'cvDownloads', ...cvDownloads }]);
   });
 });
 

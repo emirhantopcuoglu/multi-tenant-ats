@@ -79,7 +79,18 @@ COMPANY["jobs"] = JOBS
 CANDIDATE = {
     "label": "Candidate with a profile, a CV and an interview",
     "email": "baran.ergin@example.test", "firstName": "Baran", "lastName": "Ergin",
-    "profile": {"phoneNumber": "+905550004411", "country": "Turkey", "city": "Eskisehir", "birthDate": "1995-09-03"},
+    "profile": {"phoneNumber": "+905550004411", "country": "Turkey", "city": "Eskisehir", "birthDate": "1995-09-03",
+                "militaryStatus": "Completed", "drivingLicenses": ["B"]},
+    "resume": {
+        "experiences": [
+            {"company": "Kumsal Lojistik", "position": "Kıdemli Yazılım Mühendisi", "startedOn": "2021-03-01", "endedOn": None},
+            {"company": "Dörtyol Bilişim", "position": "Yazılım Mühendisi", "startedOn": "2018-07-01", "endedOn": "2021-02-01"}],
+        "educations": [
+            {"level": "Bachelor", "school": "Yeşilvadi Teknik Üniversitesi", "department": "Bilgisayar Mühendisliği",
+             "startedOn": "2014-09-01", "endedOn": "2018-06-01"}],
+        "certificates": [{"name": "Azure Developer Associate", "issuer": "Microsoft", "issuedOn": "2023-03-01"}]},
+    "coverLetter": "Merhaba, yedi yıldır .NET ve PostgreSQL ile lojistik ve takip sistemleri geliştiriyorum. "
+                   "Ölçeklenen servisler yazmayı ve ekip içinde bilgi paylaşmayı seviyorum.",
     "cv": ["Baran Ergin", "Backend Developer - Eskisehir, Turkey", "baran.ergin@example.test", "",
            "SUMMARY", "Backend developer with 7 years of experience building .NET services and APIs.", "",
            "EXPERIENCE", "Senior Software Engineer, Kumsal Lojistik (2021 - present)",
@@ -103,7 +114,7 @@ REJECTED = {
            "Frontend Developer, Papatya Dijital (2020 - present)", "- React, TypeScript, Tailwind CSS", "",
            "EDUCATION", "BSc Software Engineering, Karadere University, 2020", "",
            "SKILLS", "React, TypeScript, JavaScript, CSS, Vite, Vitest"],
-    "applications": [("backend", "Merhaba, backend tarafına geçmek istiyorum.")],
+    "applications": [("backend", "Merhaba, iki yıldır arayüz yazıyorum ve backend tarafına geçmek istiyorum.")],
 }
 
 HIRED = {
@@ -124,8 +135,8 @@ WITHDRAWN = {
            "UX Designer, Lale Tasarim (2017 - present)", "- Dashboards and design systems for B2B products", "",
            "EDUCATION", "BA Visual Communication Design, Ilgaz University, 2017", "",
            "SKILLS", "Figma, user research, prototyping, design systems"],
-    "applications": [("frontend", "Arayüz tasarımı tarafında katkı verebilirim."),
-                     ("data", "Raporların görselleştirilmesiyle ilgileniyorum.")],
+    "applications": [("frontend", "Arayüz tasarımı tarafında katkı verebilirim, Figma ile de çalışıyorum."),
+                     ("data", "Raporların görselleştirilmesiyle ilgileniyorum, Power BI biliyorum.")],
 }
 
 OTHERS = [REJECTED, HIRED, WITHDRAWN]
@@ -211,7 +222,16 @@ SECOND_SET_COMPANIES = [LODOS, DEFNE]
 # their phone number.
 SECOND_SET_CANDIDATES = [
     {"label": "Candidate (Ozan Kılıç)", "email": "ozan.kilic@example.test", "firstName": "Ozan", "lastName": "Kılıç",
-     "profile": {"phoneNumber": "+905550017733", "country": "Turkey", "city": "Izmir", "birthDate": "1996-04-12"},
+     "profile": {"phoneNumber": "+905550017733", "country": "Turkey", "city": "Izmir", "birthDate": "1996-04-12",
+                 "militaryStatus": "Postponed", "drivingLicenses": ["A2", "B"]},
+     "resume": {
+         "experiences": [
+             {"company": "Martı Yazılım", "position": "Mobil Geliştirici", "startedOn": "2020-02-01", "endedOn": None}],
+         "educations": [
+             {"level": "Bachelor", "school": "Ege Kıyısı Üniversitesi", "department": "Bilgisayar Mühendisliği",
+              "startedOn": "2015-09-01", "endedOn": "2019-06-01"}]},
+     "coverLetter": "Beş yıldır Flutter ile sahada çalışan ekipler için çevrimdışı çalışan mobil uygulamalar "
+                    "geliştiriyorum.",
      "cv": ["Ozan Kilic", "Mobile Developer - Izmir, Turkey", "", "EXPERIENCE",
             "Mobile Developer, Marti Yazilim (2020 - present)", "- Flutter apps for field teams, offline first",
             "- Moved two native apps to one Flutter code base", "",
@@ -220,7 +240,17 @@ SECOND_SET_CANDIDATES = [
      "applications": [(LODOS, "mobile", "Sahada çalışan ekipler için çevrimdışı Flutter uygulamaları geliştiriyorum."),
                       (DEFNE, "devops", "Uygulamalarımızın dağıtım hattını da ben kurdum, altyapıya geçmek istiyorum.")]},
     {"label": "Candidate (Elif Yalçın)", "email": "elif.yalcin@example.test", "firstName": "Elif", "lastName": "Yalçın",
-     "profile": {"phoneNumber": "+905550028844", "country": "Turkey", "city": "Ankara", "birthDate": "1991-11-02"},
+     "profile": {"phoneNumber": "+905550028844", "country": "Turkey", "city": "Ankara", "birthDate": "1991-11-02",
+                 "drivingLicenses": ["B"]},
+     "resume": {
+         "experiences": [
+             {"company": "Ardıç Sağlık", "position": "Ürün Yöneticisi", "startedOn": "2019-04-01", "endedOn": None},
+             {"company": "Kale Danışmanlık", "position": "İş Analisti", "startedOn": "2015-07-01", "endedOn": "2019-03-01"}],
+         "educations": [
+             {"level": "Bachelor", "school": "Bozkır Teknik Üniversitesi", "department": "Endüstri Mühendisliği",
+              "startedOn": "2011-09-01", "endedOn": "2015-06-01"}],
+         "certificates": [
+             {"name": "Professional Scrum Product Owner", "issuer": "Scrum.org", "issuedOn": "2020-10-01"}]},
      "cv": ["Elif Yalcin", "Product Manager - Ankara", "", "EXPERIENCE",
             "Product Manager, Ardic Saglik (2019 - present)", "- Clinic scheduling product used by 300 practices",
             "Business Analyst, Kale Danismanlik (2015 - 2019)", "",
@@ -229,21 +259,31 @@ SECOND_SET_CANDIDATES = [
      "applications": [(DEFNE, "product", "Klinik yazılımlarında altı yıllık ürün deneyimim var."),
                       (DEFNE, "qa", "Ürün tarafından gelip test süreçlerine katkı verebilirim.")]},
     {"label": "Candidate (Burak Şen)", "email": "burak.sen@example.test", "firstName": "Burak", "lastName": "Şen",
+     "profile": {"phoneNumber": "+905550039955", "country": "Turkey", "city": "Izmir", "birthDate": "1990-07-21",
+                 "militaryStatus": "Completed", "drivingLicenses": ["B", "C", "CE"]},
+     "resume": {
+         "experiences": [
+             {"company": "Doğu Ambar", "position": "Vardiya Amiri", "startedOn": "2016-05-01", "endedOn": None}],
+         "educations": [
+             {"level": "Associate", "school": "Körfez Meslek Yüksekokulu", "department": "Lojistik",
+              "startedOn": "2012-09-01", "endedOn": "2014-06-01"}],
+         "certificates": [
+             {"name": "Forklift Operatörlüğü", "issuer": "Körfez Halk Eğitim Merkezi", "issuedOn": "2015-03-01"}]},
      "cv": ["Burak Sen", "Logistics Specialist - Izmir", "", "EXPERIENCE",
             "Shift Lead, Dogu Ambar (2016 - present)", "- Led a night shift of 18 people in a cross-dock warehouse", "",
             "EDUCATION", "Associate Degree in Logistics, Korfez Vocational School, 2014", "",
             "SKILLS", "Warehouse management systems, Excel, forklift licence"],
      "applications": [(LODOS, "operations", "Sevkiyat planlamasında sekiz yıllık deneyimim var."),
-                      (LODOS, "warehouse", "Gece vardiyasında ekip yönetiyorum.")]},
+                      (LODOS, "warehouse", "Gece vardiyasında on kişilik bir depo ekibini yönetiyorum.")]},
     {"label": "Candidate (Zehra Polat)", "email": "zehra.polat@example.test", "firstName": "Zehra", "lastName": "Polat",
      "cv": ["Zehra Polat", "QA Engineer - Izmir", "", "EXPERIENCE",
             "QA Engineer, Yelken Dijital (2021 - present)", "- Playwright suites for a booking site",
             "- API tests in Postman and k6", "",
             "EDUCATION", "BSc Mathematics, Karaburun University, 2020", "",
             "SKILLS", "Playwright, TypeScript, Postman, k6, SQL"],
-     "applications": [(DEFNE, "qa", "Playwright ile uçtan uca test altyapısı kurdum."),
+     "applications": [(DEFNE, "qa", "Son işimde Playwright ile uçtan uca test altyapısı kurdum."),
                       (LODOS, "mobile", "Mobil uygulamalarda test otomasyonu deneyimim var."),
-                      (LODOS, "accounting", "Finans ekibinde yarı zamanlı çalışmıştım.")]},
+                      (LODOS, "accounting", "Üniversitedeyken bir finans ekibinde yarı zamanlı çalışmıştım.")]},
 ]
 
 
@@ -446,6 +486,12 @@ def with_profile(person):
         ok(call("PUT", "/api/v1/candidate/profile",
                 {"firstName": person["firstName"], "lastName": person["lastName"], **person["profile"]}, token),
            f"{person['firstName']} profile")
+    if "coverLetter" in person:
+        ok(call("PUT", "/api/v1/candidate/profile/cover-letter", {"coverLetter": person["coverLetter"]}, token),
+           f"{person['firstName']} cover letter")
+    for section, entries in person.get("resume", {}).items():
+        for entry in entries:
+            ok(call("POST", f"/api/v1/candidate/profile/{section}", entry, token), f"{person['firstName']} {section}")
     return token
 
 

@@ -147,6 +147,36 @@ public sealed class NotificationConsumerMappingTests
     }
 
     [Fact]
+    public void should_map_profile_viewed_to_a_candidate_notification()
+    {
+        // Arrange
+        var candidateAccountId = Guid.NewGuid();
+        var applicationId = Guid.NewGuid();
+        var message = ProfileViewedMessage(candidateAccountId, applicationId);
+
+        // Act
+        var notification = ApplicationProfileViewedNotificationConsumer.TryBuildNotification(message);
+
+        // Assert
+        Assert.NotNull(notification);
+        Assert.Equal(NotificationRecipientType.Candidate, notification.RecipientType);
+        Assert.Equal(candidateAccountId, notification.RecipientId);
+        Assert.Equal(NotificationType.ApplicationProfileViewed, notification.Type);
+
+        using var payload = JsonDocument.Parse(notification.Payload);
+        Assert.Equal(applicationId, payload.RootElement.GetProperty("applicationId").GetGuid());
+        Assert.Equal("Staff Engineer", payload.RootElement.GetProperty("jobTitle").GetString());
+    }
+
+    [Fact]
+    public void should_skip_profile_viewed_notification_without_candidate_account()
+    {
+        var message = ProfileViewedMessage(candidateAccountId: null, Guid.NewGuid());
+
+        Assert.Null(ApplicationProfileViewedNotificationConsumer.TryBuildNotification(message));
+    }
+
+    [Fact]
     public void should_fan_out_one_new_application_notification_per_tenant_user()
     {
         // Arrange: three members of the tenant
@@ -201,6 +231,12 @@ public sealed class NotificationConsumerMappingTests
             "Technical", scheduledAtUtc, 60, "room-token-abc", Guid.NewGuid());
 
     private static ApplicationViewedIntegrationEvent ViewedMessage(
+        Guid? candidateAccountId, Guid applicationId) =>
+        new(
+            applicationId, Guid.NewGuid(), "Staff Engineer",
+            Guid.NewGuid(), candidateAccountId, Guid.NewGuid());
+
+    private static ApplicationProfileViewedIntegrationEvent ProfileViewedMessage(
         Guid? candidateAccountId, Guid applicationId) =>
         new(
             applicationId, Guid.NewGuid(), "Staff Engineer",

@@ -6,6 +6,7 @@ export type IconTimelineTone = 'accent' | 'success' | 'danger' | 'warning' | 'ne
 export type IconTimelineIcon =
   | 'submitted'
   | 'viewed'
+  | 'profile'
   | 'movedTo'
   | 'hired'
   | 'rejected'
@@ -31,6 +32,8 @@ function iconPath(icon: IconTimelineIcon): string {
       return 'M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z';
     case 'viewed':
       return 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z';
+    case 'profile':
+      return 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z';
     case 'movedTo':
       return 'M5 12h14M13 6l6 6-6 6';
     case 'hired':

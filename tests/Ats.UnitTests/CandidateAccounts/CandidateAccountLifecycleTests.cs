@@ -15,6 +15,15 @@ public sealed class CandidateAccountLifecycleTests
         var account = CreateAccount();
         account.UpdateProfile(
             "Jane", "Doe", "+905321234567", "Türkiye", "İstanbul", new DateOnly(1995, 5, 1));
+        account.SetMilitaryStatus(MilitaryStatus.Completed);
+        account.ReplaceDrivingLicenses([DrivingLicenseClass.B]);
+        account.SetCoverLetter("Beş yıldır lojistik yazılımları geliştiriyorum ve bu ekibe katkı vermek isterim.");
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        account.AddEducation(
+            new EducationDetails(EducationLevel.Bachelor, "Ege Üniversitesi", "Bilgisayar Mühendisliği",
+                new DateOnly(2013, 9, 1), new DateOnly(2017, 6, 1)), today);
+        account.AddExperience(new ExperienceDetails("Kumsal Lojistik", "Backend Developer", new DateOnly(2018, 1, 1), null), today);
+        account.AddCertificate(new CertificateDetails("Scrum Master", "Scrum.org", new DateOnly(2022, 4, 1)), today);
         return account;
     }
 
@@ -188,6 +197,12 @@ public sealed class CandidateAccountLifecycleTests
         Assert.Null(account.Country);
         Assert.Null(account.City);
         Assert.Null(account.BirthDate);
+        Assert.Null(account.MilitaryStatus);
+        Assert.Empty(account.DrivingLicenses);
+        Assert.Null(account.CoverLetter);
+        Assert.Empty(account.Educations);
+        Assert.Empty(account.Experiences);
+        Assert.Empty(account.Certificates);
         Assert.Null(account.CvFileKey);
     }
 

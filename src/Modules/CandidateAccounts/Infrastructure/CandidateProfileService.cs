@@ -50,6 +50,7 @@ public sealed class CandidateProfileService : ICandidateProfileService
     {
         var account = await _db.CandidateAccounts
             .AsNoTracking()
+            .IncludeResume()
             .FirstOrDefaultAsync(c => c.Id == candidateAccountId);
 
         return account is null
@@ -61,7 +62,10 @@ public sealed class CandidateProfileService : ICandidateProfileService
         Guid candidateAccountId, UpdateCandidateProfileCommand command) =>
         ConflictRetry.RunAsync(_db, async () =>
         {
-            var account = await _db.CandidateAccounts.FirstOrDefaultAsync(c => c.Id == candidateAccountId);
+            // With the entries: the response is the whole profile, and the client replaces its copy with it.
+            var account = await _db.CandidateAccounts
+                .IncludeResume()
+                .FirstOrDefaultAsync(c => c.Id == candidateAccountId);
             if (account is null)
                 return Result.Failure<CandidateProfileDto>(CandidateProfileErrors.NotFound);
 
@@ -79,10 +83,35 @@ public sealed class CandidateProfileService : ICandidateProfileService
             {
                 account.UpdateProfile(
                     command.FirstName, command.LastName, command.PhoneNumber, country, city, command.BirthDate);
+                account.SetMilitaryStatus(command.MilitaryStatus);
+                account.ReplaceDrivingLicenses(command.DrivingLicenses ?? []);
             }
             catch (ArgumentException invariantViolation)
             {
                 // Domain guards throw; turn them into a 400 instead of a 500.
+                return Result.Failure<CandidateProfileDto>(
+                    CandidateProfileErrors.InvalidData(invariantViolation.Message));
+            }
+
+            await _db.SaveChangesAsync();
+            return Result.Success(ToDto(account));
+        });
+
+    public Task<Result<CandidateProfileDto>> SetCoverLetterAsync(Guid candidateAccountId, string? coverLetter) =>
+        ConflictRetry.RunAsync(_db, async () =>
+        {
+            var account = await _db.CandidateAccounts
+                .IncludeResume()
+                .FirstOrDefaultAsync(c => c.Id == candidateAccountId);
+            if (account is null)
+                return Result.Failure<CandidateProfileDto>(CandidateProfileErrors.NotFound);
+
+            try
+            {
+                account.SetCoverLetter(coverLetter);
+            }
+            catch (ArgumentException invariantViolation)
+            {
                 return Result.Failure<CandidateProfileDto>(
                     CandidateProfileErrors.InvalidData(invariantViolation.Message));
             }
@@ -434,7 +463,10 @@ public sealed class CandidateProfileService : ICandidateProfileService
     private static CandidateProfileDto ToDto(CandidateAccount account) =>
         new(account.Id, account.Email, account.FirstName, account.LastName,
             account.PhoneNumber, account.Country, account.City, account.BirthDate,
-            ToCvDto(account));
+            account.MilitaryStatus, account.DrivingLicenses, account.CoverLetter, ToCvDto(account),
+            CandidateResumeMapping.ToDtos(account.Educations),
+            CandidateResumeMapping.ToDtos(account.Experiences),
+            CandidateResumeMapping.ToDtos(account.Certificates));
 
     private static CandidateCvDto? ToCvDto(CandidateAccount account) =>
         account is { CvFileName: { } fileName, CvUploadedAtUtc: { } uploadedAt }

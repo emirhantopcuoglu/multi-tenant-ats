@@ -55,6 +55,8 @@ public static class NotificationPayloads
 
     public sealed record ApplicationCvDownloaded(Guid ApplicationId, string JobTitle);
 
+    public sealed record ApplicationProfileViewed(Guid ApplicationId, string JobTitle);
+
     public sealed record NewApplication(
         Guid ApplicationId, string JobTitle, string CandidateFirstName, string CandidateLastName);
 

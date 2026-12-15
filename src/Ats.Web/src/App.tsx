@@ -8,6 +8,7 @@ import { CandidateSearchPage } from '@/features/candidate-search/CandidateSearch
 import { JobsPage } from '@/features/jobs/JobsPage';
 import { JobFormPage } from '@/features/jobs/JobFormPage';
 import { ApplicationsPage } from '@/features/applications/ApplicationsPage';
+import { ApplicationCandidateProfilePage } from '@/features/applications/ApplicationCandidateProfilePage';
 import { ApplicationDetailPage } from '@/features/applications/ApplicationDetailPage';
 import { InterviewsPage } from '@/features/interviews/InterviewsPage';
 import { InterviewDetailPage } from '@/features/interviews/InterviewDetailPage';
@@ -36,7 +37,7 @@ import { CandidateInterviewsPage } from '@/features/candidates/pages/CandidateIn
 import { InterviewRoomPage } from '@/features/interview-room/InterviewRoomPage';
 import { CandidateNotificationsPage } from '@/features/notifications/pages/CandidateNotificationsPage';
 import { CandidateSettingsPage } from '@/features/candidates/pages/CandidateSettingsPage';
-import { CandidateProfileSettingsTab } from '@/features/candidates/pages/CandidateProfileSettingsTab';
+import { CandidateProfilePage } from '@/features/candidates/pages/CandidateProfilePage';
 import { CandidateSecuritySettingsTab } from '@/features/candidates/pages/CandidateSecuritySettingsTab';
 import { CandidateAccountSettingsTab } from '@/features/candidates/pages/CandidateAccountSettingsTab';
 import { CandidateReactivatePage } from '@/features/candidates/pages/CandidateReactivatePage';
@@ -77,9 +78,11 @@ export default function App() {
           <Route path="/candidate/applications/:id" element={<CandidateApplicationDetailPage />} />
           <Route path="/candidate/interviews" element={<CandidateInterviewsPage />} />
           <Route path="/candidate/notifications" element={<CandidateNotificationsPage />} />
+          <Route path="/candidate/profile" element={<CandidateProfilePage />} />
           <Route path="/candidate/settings" element={<CandidateSettingsPage />}>
-            <Route index element={<Navigate to="profile" replace />} />
-            <Route path="profile" element={<CandidateProfileSettingsTab />} />
+            <Route index element={<Navigate to="security" replace />} />
+            {/* The profile had its own tab here before; old links still land on it. */}
+            <Route path="profile" element={<Navigate to="/candidate/profile" replace />} />
             <Route path="security" element={<CandidateSecuritySettingsTab />} />
             <Route path="account" element={<CandidateAccountSettingsTab />} />
           </Route>
@@ -100,6 +103,7 @@ export default function App() {
           <Route path="/jobs/:id/edit" element={<JobFormPage />} />
           <Route path="/applications" element={<ApplicationsPage />} />
           <Route path="/applications/:id" element={<ApplicationDetailPage />} />
+          <Route path="/applications/:id/profile" element={<ApplicationCandidateProfilePage />} />
           <Route path="/interviews" element={<InterviewsPage />} />
           <Route path="/interviews/:id" element={<InterviewDetailPage />} />
           <Route path="/candidates" element={<CandidateSearchPage />} />

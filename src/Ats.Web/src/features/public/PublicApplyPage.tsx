@@ -1,26 +1,25 @@
 import { useMemo, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, EmptyState, Field, Skeleton, Textarea } from '@/components/ui';
+import { Button, Card, EmptyState, Field, Skeleton } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { useAppliedJobIds } from '@/features/candidates/useAppliedJobIds';
 import { useCandidateProfile } from '@/features/candidates/useCandidateProfile';
 import { composePhoneValue, parsePhoneValue } from '@/features/candidates/phoneFormat';
 import { PhoneInput } from '@/features/candidates/components/PhoneInput';
+import { coverLetterError } from '@/features/candidates/coverLetter';
 import { toApiError } from '@/lib/problemDetails';
 import { PublicLayout } from './components/PublicLayout';
 import { PublicNotFound } from './components/PublicNotFound';
 import { ApplyCvField } from './components/CvField';
+import { ApplyCoverLetterField, type CoverLetterSource } from './components/ApplyCoverLetterField';
 import { usePublicJob } from './usePublicJobs';
 import { useApplyToJob } from './useApplyToJob';
 import { validateCvFile, type CvFileError } from './cvFile';
-import {
-  COVER_LETTER_MAX_LENGTH,
-  isPlausiblePhone,
-} from './applyValidation';
+import { isPlausiblePhone } from './applyValidation';
 
 const FILE_ERROR_KEYS = {
   'file.empty': 'public.apply.fileEmpty',
@@ -50,36 +49,48 @@ export function PublicApplyPage() {
   /* Starts on the saved CV if there is one; picking a file switches to it. */
   const [useSavedCv, setUseSavedCv] = useState(true);
 
-  // All optional; rules mirror SubmitApplicationValidator (see applyValidation.ts).
+  // All optional; rules mirror SubmitApplicationValidator (see applyValidation.ts and coverLetter.ts).
+  // A letter typed here is checked only while it is the one being sent.
   const schema = useMemo(
     () =>
-      z.object({
-        phone: z
-          .string()
-          .trim()
-          .refine((value) => value === '' || isPlausiblePhone(value), t('validation.phone')),
-        coverLetter: z
-          .string()
-          .trim()
-          .max(COVER_LETTER_MAX_LENGTH, t('validation.maxLength', { count: COVER_LETTER_MAX_LENGTH })),
-      }),
+      z
+        .object({
+          phone: z
+            .string()
+            .trim()
+            .refine((value) => value === '' || isPlausiblePhone(value), t('validation.phone')),
+          coverLetterSource: z.enum(['profile', 'custom']),
+          coverLetter: z.string().trim(),
+        })
+        .superRefine((values, ctx) => {
+          if (values.coverLetterSource !== 'custom' || values.coverLetter === '') return;
+          const error = coverLetterError(values.coverLetter, t);
+          if (error) ctx.addIssue({ code: 'custom', path: ['coverLetter'], message: error });
+        }),
     [t],
   );
   type ApplyForm = z.infer<typeof schema>;
 
-  // Starts from the profile's number once it loads; a number the candidate already typed is kept.
+  // Starts from the profile's number and letter once they load; what the candidate already changed is kept.
   const profilePhone = profileQuery.data?.phoneNumber ?? null;
-  const formValues = useMemo(() => {
+  const profileLetter = profileQuery.data?.coverLetter ?? null;
+  const formValues = useMemo((): ApplyForm => {
     const parsed = profilePhone ? parsePhoneValue(profilePhone) : null;
-    return { phone: parsed ? composePhoneValue(parsed.country, parsed.nationalDigits) : '', coverLetter: '' };
-  }, [profilePhone]);
+    return {
+      phone: parsed ? composePhoneValue(parsed.country, parsed.nationalDigits) : '',
+      coverLetterSource: profileLetter ? 'profile' : 'custom',
+      coverLetter: '',
+    };
+  }, [profilePhone, profileLetter]);
 
-  const { register, control, handleSubmit, formState } = useForm<ApplyForm>({
+  const { register, control, handleSubmit, getValues, setValue, clearErrors, formState } = useForm<ApplyForm>({
     resolver: zodResolver(schema),
-    defaultValues: { phone: '', coverLetter: '' },
+    defaultValues: { phone: '', coverLetterSource: 'custom', coverLetter: '' },
     values: formValues,
     resetOptions: { keepDirtyValues: true },
   });
+  const coverLetterSource = useWatch({ control, name: 'coverLetterSource' });
+  const coverLetterLength = useWatch({ control, name: 'coverLetter' }).length;
 
   // Disabled queries aren't loading, so only candidates wait. Without the profile the form can't know
   // whether a saved CV exists.
@@ -152,6 +163,15 @@ export function PublicApplyPage() {
 
   const willUseSavedCv = savedCv !== null && useSavedCv;
 
+  // Writing one for this job starts from the profile's letter, since most people change only a few lines.
+  const changeCoverLetterSource = (source: CoverLetterSource) => {
+    setValue('coverLetterSource', source, { shouldDirty: true });
+    if (source === 'custom' && getValues('coverLetter') === '' && profileLetter) {
+      setValue('coverLetter', profileLetter, { shouldDirty: true });
+    }
+    clearErrors('coverLetter');
+  };
+
   // The CV isn't part of react-hook-form, so check it in both branches or a schema error would hide it.
   const onSubmit = handleSubmit(
     (values) => {
@@ -165,7 +185,10 @@ export function PublicApplyPage() {
       apply.mutate(
         {
           phone: values.phone || undefined,
-          coverLetter: values.coverLetter || undefined,
+          coverLetter:
+            values.coverLetterSource === 'profile' && profileLetter
+              ? profileLetter
+              : values.coverLetter || undefined,
           // Omitted: the server copies the account's CV.
           cv: willUseSavedCv ? undefined : (cv ?? undefined),
         },
@@ -359,21 +382,14 @@ export function PublicApplyPage() {
               )}
             </Field>
 
-            <Field
-              label={t('public.apply.coverLetter')}
+            <ApplyCoverLetterField
+              profileLetter={profileLetter}
+              source={coverLetterSource}
+              onSourceChange={changeCoverLetterSource}
+              registration={register('coverLetter')}
+              length={coverLetterLength}
               error={formState.errors.coverLetter?.message}
-            >
-              {({ id, describedById, invalid }) => (
-                <Textarea
-                  id={id}
-                  rows={5}
-                  placeholder={t('public.apply.coverLetterPlaceholder')}
-                  aria-describedby={describedById}
-                  invalid={invalid}
-                  {...register('coverLetter')}
-                />
-              )}
-            </Field>
+            />
 
             <ApplyCvField
               savedCv={savedCv}

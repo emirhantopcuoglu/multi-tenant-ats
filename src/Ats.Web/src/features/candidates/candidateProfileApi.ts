@@ -1,4 +1,6 @@
 import { apiClient, API_V1 } from '@/lib/apiClient';
+import type { DrivingLicenseClass, MilitaryStatus } from '@/types/enums';
+import type { CandidateCertificate, CandidateEducation, CandidateExperience } from './resumeApi';
 
 /* Email is read-only here; it has its own verified change flow. birthDate is "yyyy-MM-dd". */
 
@@ -17,7 +19,14 @@ export interface CandidateProfile {
   country: string | null;
   city: string | null;
   birthDate: string | null;
+  militaryStatus: MilitaryStatus | null;
+  drivingLicenses: DrivingLicenseClass[];
+  coverLetter: string | null;
   cv: CandidateCv | null;
+  /* In display order: current entries first, then the most recent. */
+  educations: CandidateEducation[];
+  experiences: CandidateExperience[];
+  certificates: CandidateCertificate[];
 }
 
 export interface UpdateCandidateProfileRequest {
@@ -27,6 +36,8 @@ export interface UpdateCandidateProfileRequest {
   country: string | null;
   city: string | null;
   birthDate: string | null;
+  militaryStatus: MilitaryStatus | null;
+  drivingLicenses: DrivingLicenseClass[];
 }
 
 export async function getCandidateProfile(): Promise<CandidateProfile> {
@@ -38,6 +49,14 @@ export async function updateCandidateProfile(
   request: UpdateCandidateProfileRequest,
 ): Promise<CandidateProfile> {
   const { data } = await apiClient.put<CandidateProfile>(`${API_V1}/candidate/profile`, request);
+  return data;
+}
+
+/* Null or blank removes it. */
+export async function setCandidateCoverLetter(coverLetter: string | null): Promise<CandidateProfile> {
+  const { data } = await apiClient.put<CandidateProfile>(`${API_V1}/candidate/profile/cover-letter`, {
+    coverLetter,
+  });
   return data;
 }
 

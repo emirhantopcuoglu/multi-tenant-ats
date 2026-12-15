@@ -1,6 +1,7 @@
 import type { IconTimelineIcon, IconTimelineTone } from '@/components/ui';
 import type {
   CandidateApplicationDetail,
+  CandidateInterest,
   CandidatePipelineStage,
   CandidateTimelineEntry,
 } from './candidateApplicationsApi';
@@ -21,6 +22,10 @@ export type TrackingLabel =
   | 'current'
   | 'upcoming';
 
+export interface TrackingInterest extends CandidateInterest {
+  kind: 'cvDownloads' | 'profileViews';
+}
+
 export interface TrackingStep {
   key: string;
   kind: IconTimelineIcon;
@@ -29,6 +34,8 @@ export interface TrackingStep {
   occurredAtUtc: string | null;
   tone: TrackingTone;
   isCurrent: boolean;
+  /* Lines under the step; only the company's first view gets them. */
+  interest: TrackingInterest[];
 }
 
 export function buildTrackingSteps(detail: CandidateApplicationDetail): TrackingStep[] {
@@ -39,6 +46,10 @@ export function buildTrackingSteps(detail: CandidateApplicationDetail): Tracking
     .map(toEventStep)
     .filter((_, index) => index !== currentEntryIndex);
 
+  // The first step stands in when the view itself wasn't logged.
+  const interestHost = steps.find((s) => s.label === 'viewed') ?? steps[0];
+  if (interestHost) interestHost.interest = interestOf(detail);
+
   // Upcoming stages only while the application is active.
   if (detail.status === 'Active') {
     const enteredAtUtc =
@@ -47,6 +58,13 @@ export function buildTrackingSteps(detail: CandidateApplicationDetail): Tracking
   }
 
   return steps;
+}
+
+function interestOf(detail: CandidateApplicationDetail): TrackingInterest[] {
+  const lines: TrackingInterest[] = [];
+  if (detail.cvDownloads) lines.push({ kind: 'cvDownloads', ...detail.cvDownloads });
+  if (detail.profileViews) lines.push({ kind: 'profileViews', ...detail.profileViews });
+  return lines;
 }
 
 /* Searched from the end: a stage can be entered more than once. */
@@ -67,6 +85,7 @@ function toEventStep(entry: CandidateTimelineEntry, index: number): TrackingStep
     stageName: entry.stageName,
     occurredAtUtc: entry.occurredAtUtc,
     isCurrent: false,
+    interest: [],
   };
 
   switch (entry.type) {
@@ -107,6 +126,7 @@ function buildRoadmap(
       occurredAtUtc: enteredAtUtc,
       tone: 'warning',
       isCurrent: true,
+      interest: [],
     },
     ...ahead.map(
       (stage): TrackingStep => ({
@@ -117,6 +137,7 @@ function buildRoadmap(
         occurredAtUtc: null,
         tone: 'neutral',
         isCurrent: false,
+        interest: [],
       }),
     ),
   ];

@@ -2,6 +2,8 @@ import { useId, type ReactNode } from 'react';
 
 interface FieldRenderProps {
   id: string;
+  /* For controls a <label> can't name, such as a menu button that also shows its value. */
+  labelId: string;
   describedById: string | undefined;
   invalid: boolean;
 }
@@ -18,14 +20,15 @@ export function Field({
   children: (props: FieldRenderProps) => ReactNode;
 }) {
   const id = useId();
+  const labelId = `${id}-label`;
   const errorId = `${id}-error`;
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-text">
+      <label id={labelId} htmlFor={id} className="block text-sm font-medium text-text">
         {label}
       </label>
-      {children({ id, describedById: error ? errorId : undefined, invalid: Boolean(error) })}
+      {children({ id, labelId, describedById: error ? errorId : undefined, invalid: Boolean(error) })}
       {error && (
         <p id={errorId} className="text-xs text-danger">
           {error}

@@ -166,8 +166,8 @@
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
-        "resolved": "10.0.2",
-        "contentHash": "LG9Yll3B5aNpxv0+D47g6LiOiKBIlodhcHdQwcYzo8VeexFLGqx5ymetmA2aBRyo9cCcWsQWrFsdbsr8LvmWDw=="
+        "resolved": "10.0.16",
+        "contentHash": "RwBTKBhOWE9vu8iX9RQPoEooRSaBwGdQMK+fRRjzan21cmjstnitC5d31xmxzdtXnpxXSFVhw1GZFOIo7NTHkA=="
       },
       "Microsoft.CodeCoverage": {
         "type": "Transitive",
@@ -721,6 +721,7 @@
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[9.0.23, )",
           "Microsoft.AspNetCore.DataProtection.EntityFrameworkCore": "[9.0.23, )",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[9.0.23, )",
+          "Microsoft.Bcl.Cryptography": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore": "[9.0.23, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[9.0.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.23.0, )"

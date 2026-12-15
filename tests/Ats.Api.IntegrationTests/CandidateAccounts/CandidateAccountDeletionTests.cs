@@ -74,6 +74,11 @@ public sealed class CandidateAccountDeletionTests
             var account = CandidateAccount.Register(
                 $"candidate-{Guid.NewGuid():N}@example.test", hasher.Hash(Password), "Mira", "Tolun",
                 SupportedLanguages.Default);
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            account.AddEducation(new EducationDetails(
+                EducationLevel.HighSchool, "Karşıyaka Lisesi", null, new DateOnly(2010, 9, 1), new DateOnly(2014, 6, 1)), today);
+            account.AddExperience(new ExperienceDetails("Kumsal Lojistik", "Planlama Uzmanı", new DateOnly(2019, 3, 1), null), today);
+            account.AddCertificate(new CertificateDetails("Scrum Master", "Scrum.org", new DateOnly(2022, 4, 1)), today);
             account.RequestDeletion(DateTime.UtcNow - CandidateAccount.DeletionGracePeriod);
             db.CandidateAccounts.Add(account);
             await db.SaveChangesAsync();
@@ -91,6 +96,9 @@ public sealed class CandidateAccountDeletionTests
             var erased = await db.CandidateAccounts.IgnoreQueryFilters().SingleAsync(a => a.Id == accountId);
             Assert.Equal(CandidateAccountStatus.Deleted, erased.Status);
             Assert.Equal(CandidateAccount.AnonymizedFirstName, erased.FirstName);
+            Assert.False(await db.Set<CandidateEducation>().AnyAsync(e => EF.Property<Guid>(e, "CandidateAccountId") == accountId));
+            Assert.False(await db.Set<CandidateExperience>().AnyAsync(e => EF.Property<Guid>(e, "CandidateAccountId") == accountId));
+            Assert.False(await db.Set<CandidateCertificate>().AnyAsync(c => EF.Property<Guid>(c, "CandidateAccountId") == accountId));
         }
     }
 

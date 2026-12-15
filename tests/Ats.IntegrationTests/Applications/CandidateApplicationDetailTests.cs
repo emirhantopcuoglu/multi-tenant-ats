@@ -7,6 +7,7 @@ using Ats.Modules.Applications.Infrastructure;
 using Ats.Shared.Contracts.Interviews;
 using Ats.Shared.Contracts.Jobs;
 using Ats.Shared.Contracts.Tenants;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ats.IntegrationTests.Applications;
@@ -273,6 +274,61 @@ public sealed class CandidateApplicationDetailTests
     }
 
     [Fact]
+    public async Task should_summarise_cv_downloads_and_leave_out_profile_views_that_never_happened()
+    {
+        // Arrange: CV downloads on three days, no profile view.
+        var accountId = Guid.NewGuid();
+        var jobId = Guid.NewGuid();
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var lastDownload = new DateTime(2026, 12, 10, 9, 30, 0, DateTimeKind.Utc);
+        var applicationId = await SeedOwnedApplicationAsync(tenant, accountId, jobId, application =>
+        {
+            application.Property(nameof(Application.CvDownloadDayCount)).CurrentValue = 3;
+            application.Property(nameof(Application.LastCvDownloadedAtUtc)).CurrentValue = lastDownload;
+        });
+
+        // Act
+        await using var readDb = NewDb(tenant);
+        var handler = new GetCandidateApplicationDetailHandler(
+            readDb,
+            new FakeJobDirectory(new JobSummary(jobId, "Staff Engineer", "staff-engineer", tenant.TenantId!.Value)),
+            new FakeTenantDirectory(new TenantSummary(tenant.TenantId!.Value, "Acme", "acme")),
+            new InMemoryActivityLog([]),
+            new FakeInterviewDirectory([]));
+        var result = await handler.Handle(
+            new GetCandidateApplicationDetailQuery(accountId, applicationId), CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equal(new CandidateInterestDto(3, lastDownload), result.Value.CvDownloads);
+        Assert.Null(result.Value.ProfileViews);
+    }
+
+    [Fact]
+    public async Task should_list_the_last_company_activity_for_each_application()
+    {
+        // Arrange
+        var accountId = Guid.NewGuid();
+        var jobId = Guid.NewGuid();
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var lastActivity = new DateTime(2026, 12, 12, 14, 5, 0, DateTimeKind.Utc);
+        await SeedOwnedApplicationAsync(tenant, accountId, jobId, application =>
+            application.Property(nameof(Application.LastCompanyActivityAtUtc)).CurrentValue = lastActivity);
+
+        // Act
+        await using var readDb = NewDb(new FixedTenant(Guid.NewGuid()));
+        var handler = new ListCandidateApplicationsHandler(
+            readDb,
+            new FakeJobDirectory(new JobSummary(jobId, "Staff Engineer", "staff-engineer", tenant.TenantId!.Value)),
+            new FakeTenantDirectory(new TenantSummary(tenant.TenantId!.Value, "Acme", "acme")));
+        var result = await handler.Handle(new ListCandidateApplicationsQuery(accountId), CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equal(lastActivity, Assert.Single(result.Value.Items).LastCompanyActivityAtUtc);
+    }
+
+    [Fact]
     public async Task should_return_not_found_for_another_candidates_application()
     {
         // Arrange: an application owned by someone else; probing its id must look identical
@@ -308,6 +364,23 @@ public sealed class CandidateApplicationDetailTests
     private static ActivityLogEntry Entry(
         Guid applicationId, string type, Guid? actor, string payload, DateTime occurredAtUtc) =>
         new(Guid.NewGuid(), applicationId, type, actor, payload, occurredAtUtc);
+
+    // The setter stands in for views recorded earlier; the entity has no public way to set them.
+    private async Task<Guid> SeedOwnedApplicationAsync(
+        FixedTenant tenant, Guid accountId, Guid jobId, Action<EntityEntry<Application>> setInterest)
+    {
+        await using var db = NewDb(tenant);
+        var pipeline = Pipeline.CreateDefault(jobId);
+        db.Pipelines.Add(pipeline);
+        var candidate = Candidate.Create($"{Guid.NewGuid():N}@acme.test", "Inter", "Ested");
+        db.Candidates.Add(candidate);
+        var application = Application.Create(
+            jobId, candidate.Id, accountId, pipeline.InitialStage.Id, "cv/interest.pdf");
+        db.Applications.Add(application);
+        setInterest(db.Entry(application));
+        await db.SaveChangesAsync();
+        return application.Id;
+    }
 
     private ApplicationsDbContext NewDb(FixedTenant tenant) =>
         new(PostgresContainerFixture.BuildApplicationsOptions(_fixture.ConnectionString, tenant), tenant);

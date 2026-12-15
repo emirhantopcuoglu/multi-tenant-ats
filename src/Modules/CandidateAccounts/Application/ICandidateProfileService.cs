@@ -1,3 +1,4 @@
+using Ats.Modules.CandidateAccounts.Domain;
 using Ats.Shared.Kernel;
 
 namespace Ats.Modules.CandidateAccounts.Application;
@@ -11,7 +12,13 @@ public sealed record CandidateProfileDto(
     string? Country,
     string? City,
     DateOnly? BirthDate,
-    CandidateCvDto? Cv);
+    MilitaryStatus? MilitaryStatus,
+    IReadOnlyList<DrivingLicenseClass> DrivingLicenses,
+    string? CoverLetter,
+    CandidateCvDto? Cv,
+    IReadOnlyList<CandidateEducationDto> Educations,
+    IReadOnlyList<CandidateExperienceDto> Experiences,
+    IReadOnlyList<CandidateCertificateDto> Certificates);
 
 // No storage key here; the file is only reachable through the presigned URL endpoint.
 public sealed record CandidateCvDto(string FileName, DateTime UploadedAtUtc);
@@ -22,13 +29,16 @@ public sealed record UploadCandidateCvCommand(
 
 public sealed record CandidateCvDownloadDto(string Url, int ExpiresInSeconds);
 
+// Replaces the whole profile: a null military status or licence list clears it.
 public sealed record UpdateCandidateProfileCommand(
     string FirstName,
     string LastName,
     string? PhoneNumber,
     string? Country,
     string? City,
-    DateOnly? BirthDate);
+    DateOnly? BirthDate,
+    MilitaryStatus? MilitaryStatus = null,
+    IReadOnlyList<DrivingLicenseClass>? DrivingLicenses = null);
 
 public sealed record ChangeCandidatePasswordCommand(string CurrentPassword, string NewPassword);
 
@@ -43,6 +53,9 @@ public interface ICandidateProfileService
 {
     Task<Result<CandidateProfileDto>> GetAsync(Guid candidateAccountId);
     Task<Result<CandidateProfileDto>> UpdateAsync(Guid candidateAccountId, UpdateCandidateProfileCommand command);
+
+    // Separate from UpdateAsync: the letter has its own card, and saving the other details must not clear it.
+    Task<Result<CandidateProfileDto>> SetCoverLetterAsync(Guid candidateAccountId, string? coverLetter);
     Task<Result<CandidatePasswordChangeResult>> ChangePasswordAsync(
         Guid candidateAccountId, ChangeCandidatePasswordCommand command);
     Task<Result> RequestEmailChangeAsync(

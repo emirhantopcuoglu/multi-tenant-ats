@@ -50,6 +50,8 @@ public sealed class CandidateAccountDeletionJobTests : IAsyncLifetime
         Assert.Null(account.PhoneNumber);
         Assert.Null(account.City);
         Assert.Null(account.BirthDate);
+        Assert.Null(account.MilitaryStatus);
+        Assert.Empty(account.DrivingLicenses);
     }
 
     [Fact]
@@ -294,6 +296,8 @@ public sealed class CandidateAccountDeletionJobTests : IAsyncLifetime
         await using var db = CreateDbContext();
         var account = CandidateAccount.Register(email, Hasher.Hash(Password), "Jane", "Doe", SupportedLanguages.Default);
         account.UpdateProfile("Jane", "Doe", "+905321234567", "Turkey", "Istanbul", new DateOnly(1995, 5, 1));
+        account.SetMilitaryStatus(MilitaryStatus.Exempt);
+        account.ReplaceDrivingLicenses([DrivingLicenseClass.B, DrivingLicenseClass.A2]);
         prepare?.Invoke(account);
         db.CandidateAccounts.Add(account);
         await db.SaveChangesAsync();

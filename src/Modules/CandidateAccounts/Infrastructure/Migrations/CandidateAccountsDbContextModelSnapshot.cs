@@ -18,7 +18,7 @@ namespace Ats.Modules.CandidateAccounts.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("candidate_accounts")
-                .HasAnnotation("ProductVersion", "9.0.22")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -47,6 +47,10 @@ namespace Ats.Modules.CandidateAccounts.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("CoverLetter")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -66,6 +70,10 @@ namespace Ats.Modules.CandidateAccounts.Infrastructure.Migrations
 
                     b.Property<DateTime?>("DeletionDueAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<string[]>("DrivingLicenses")
+                        .IsRequired()
+                        .HasColumnType("text[]");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -93,6 +101,10 @@ namespace Ats.Modules.CandidateAccounts.Infrastructure.Migrations
 
                     b.Property<DateTime?>("LockoutEndsAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MilitaryStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -133,6 +145,100 @@ namespace Ats.Modules.CandidateAccounts.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("CandidateAccounts", "candidate_accounts");
+                });
+
+            modelBuilder.Entity("Ats.Modules.CandidateAccounts.Domain.CandidateCertificate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CandidateAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("IssuedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Issuer")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidateAccountId");
+
+                    b.ToTable("CandidateCertificates", "candidate_accounts");
+                });
+
+            modelBuilder.Entity("Ats.Modules.CandidateAccounts.Domain.CandidateEducation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CandidateAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Department")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateOnly?>("EndedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("School")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateOnly>("StartedOn")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidateAccountId");
+
+                    b.ToTable("CandidateEducations", "candidate_accounts");
+                });
+
+            modelBuilder.Entity("Ats.Modules.CandidateAccounts.Domain.CandidateExperience", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CandidateAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Company")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateOnly?>("EndedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Position")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateOnly>("StartedOn")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidateAccountId");
+
+                    b.ToTable("CandidateExperiences", "candidate_accounts");
                 });
 
             modelBuilder.Entity("Ats.Modules.CandidateAccounts.Domain.CandidateRefreshToken", b =>
@@ -283,6 +389,33 @@ namespace Ats.Modules.CandidateAccounts.Infrastructure.Migrations
                     b.ToTable("PasswordResetRequests", "candidate_accounts");
                 });
 
+            modelBuilder.Entity("Ats.Modules.CandidateAccounts.Domain.CandidateCertificate", b =>
+                {
+                    b.HasOne("Ats.Modules.CandidateAccounts.Domain.CandidateAccount", null)
+                        .WithMany("Certificates")
+                        .HasForeignKey("CandidateAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Ats.Modules.CandidateAccounts.Domain.CandidateEducation", b =>
+                {
+                    b.HasOne("Ats.Modules.CandidateAccounts.Domain.CandidateAccount", null)
+                        .WithMany("Educations")
+                        .HasForeignKey("CandidateAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Ats.Modules.CandidateAccounts.Domain.CandidateExperience", b =>
+                {
+                    b.HasOne("Ats.Modules.CandidateAccounts.Domain.CandidateAccount", null)
+                        .WithMany("Experiences")
+                        .HasForeignKey("CandidateAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Ats.Modules.CandidateAccounts.Domain.CandidateRefreshToken", b =>
                 {
                     b.HasOne("Ats.Modules.CandidateAccounts.Domain.CandidateAccount", null)
@@ -317,6 +450,15 @@ namespace Ats.Modules.CandidateAccounts.Infrastructure.Migrations
                         .HasForeignKey("CandidateAccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Ats.Modules.CandidateAccounts.Domain.CandidateAccount", b =>
+                {
+                    b.Navigation("Certificates");
+
+                    b.Navigation("Educations");
+
+                    b.Navigation("Experiences");
                 });
 #pragma warning restore 612, 618
         }

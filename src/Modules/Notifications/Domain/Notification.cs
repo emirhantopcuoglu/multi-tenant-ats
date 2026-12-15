@@ -22,6 +22,7 @@ public enum NotificationType
 
     // One value for both reminders; the payload's reminderKind picks the sentence.
     InterviewReminder = 8,
+    ApplicationProfileViewed = 9,
 }
 
 // Payload is structured data, never pre-rendered text: the client renders it in its own language.

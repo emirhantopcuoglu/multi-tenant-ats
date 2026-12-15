@@ -187,4 +187,69 @@ public class CandidateAccountProfileTests
         Assert.Null(account.City);
         Assert.Null(account.BirthDate);
     }
+
+    [Fact]
+    public void SetMilitaryStatus_should_store_and_clear_the_status()
+    {
+        var account = CreateAccount();
+
+        account.SetMilitaryStatus(MilitaryStatus.Postponed);
+        Assert.Equal(MilitaryStatus.Postponed, account.MilitaryStatus);
+
+        account.SetMilitaryStatus(null);
+        Assert.Null(account.MilitaryStatus);
+    }
+
+    [Fact]
+    public void SetMilitaryStatus_should_reject_an_undefined_value()
+    {
+        var account = CreateAccount();
+
+        Assert.Throws<ArgumentException>(() => account.SetMilitaryStatus((MilitaryStatus)99));
+    }
+
+    [Fact]
+    public void ReplaceDrivingLicenses_should_drop_duplicates_and_keep_the_official_order()
+    {
+        var account = CreateAccount();
+
+        account.ReplaceDrivingLicenses([DrivingLicenseClass.C, DrivingLicenseClass.A2, DrivingLicenseClass.B, DrivingLicenseClass.C]);
+
+        Assert.Equal([DrivingLicenseClass.A2, DrivingLicenseClass.B, DrivingLicenseClass.C], account.DrivingLicenses);
+    }
+
+    [Fact]
+    public void ReplaceDrivingLicenses_should_reject_an_undefined_class_and_keep_the_old_list()
+    {
+        var account = CreateAccount();
+        account.ReplaceDrivingLicenses([DrivingLicenseClass.B]);
+
+        Assert.Throws<ArgumentException>(
+            () => account.ReplaceDrivingLicenses([DrivingLicenseClass.A, (DrivingLicenseClass)99]));
+        Assert.Equal([DrivingLicenseClass.B], account.DrivingLicenses);
+    }
+
+    private const string Letter = "Beş yıldır lojistik yazılımları geliştiriyorum ve bu ekibe katkı vermek isterim.";
+
+    [Fact]
+    public void SetCoverLetter_should_store_it_trimmed_and_clear_it_when_blank()
+    {
+        var account = CreateAccount();
+
+        account.SetCoverLetter($"  {Letter}  ");
+        Assert.Equal(Letter, account.CoverLetter);
+
+        account.SetCoverLetter("   ");
+        Assert.Null(account.CoverLetter);
+    }
+
+    [Fact]
+    public void SetCoverLetter_should_reject_a_letter_that_breaks_the_rules_and_keep_the_old_one()
+    {
+        var account = CreateAccount();
+        account.SetCoverLetter(Letter);
+
+        Assert.Throws<ArgumentException>(() => account.SetCoverLetter("Too short."));
+        Assert.Equal(Letter, account.CoverLetter);
+    }
 }

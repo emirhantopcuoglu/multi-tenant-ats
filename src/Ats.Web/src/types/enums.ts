@@ -48,11 +48,24 @@ export const JOB_BENEFITS = [
 ] as const;
 export type JobBenefit = (typeof JOB_BENEFITS)[number];
 
+export const MILITARY_STATUSES = ['Completed', 'Exempt', 'Postponed', 'NotCompleted'] as const;
+export type MilitaryStatus = (typeof MILITARY_STATUSES)[number];
+
+/* Official order, same as DrivingLicenseClass on the server. */
+export const DRIVING_LICENSE_CLASSES = [
+  'M', 'A1', 'A2', 'A', 'B1', 'B', 'BE', 'C1', 'C1E', 'C', 'CE', 'D1', 'D1E', 'D', 'DE', 'F', 'G',
+] as const;
+export type DrivingLicenseClass = (typeof DRIVING_LICENSE_CLASSES)[number];
+
+/* Lowest first, as the dropdown lists them. */
+export const EDUCATION_LEVELS = ['HighSchool', 'Associate', 'Bachelor', 'Master', 'Doctorate'] as const;
+export type EducationLevel = (typeof EDUCATION_LEVELS)[number];
+
 export const PIPELINE_STAGE_TYPES = ['Initial', 'Active', 'Interview', 'FinalHired', 'FinalRejected'] as const;
 export type PipelineStageType = (typeof PIPELINE_STAGE_TYPES)[number];
 
 export const APPLICATION_ACTIVITY_TYPES =
-  ['Submitted', 'Viewed', 'StageChanged', 'StageCorrected', 'Rejected', 'Hired', 'Withdrawn'] as const;
+  ['Submitted', 'Viewed', 'StageChanged', 'StageCorrected', 'Rejected', 'Hired', 'Withdrawn', 'ProfileViewed'] as const;
 export type ApplicationActivityType = (typeof APPLICATION_ACTIVITY_TYPES)[number];
 
 export const INTERVIEW_TYPES = ['PhoneScreen', 'Technical', 'Cultural', 'Final'] as const;

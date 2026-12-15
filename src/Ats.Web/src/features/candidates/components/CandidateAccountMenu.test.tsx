@@ -36,6 +36,7 @@ describe('CandidateAccountMenu', () => {
     await user.click(screen.getByRole('button', { name: 'common.accountMenu' }));
 
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'candidateProfile.title',
       'candidateAuth.myApplications',
       'candidateAuth.myInterviews',
       'candidateSettings.title',

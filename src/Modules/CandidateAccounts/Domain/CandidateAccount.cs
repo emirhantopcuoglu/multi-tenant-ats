@@ -22,6 +22,28 @@ public sealed class CandidateAccount
     public string? City { get; private set; }
     public DateOnly? BirthDate { get; private set; }
 
+    public MilitaryStatus? MilitaryStatus { get; private set; }
+
+    private List<DrivingLicenseClass> _drivingLicenses = [];
+    public IReadOnlyList<DrivingLicenseClass> DrivingLicenses => _drivingLicenses;
+
+    // A starting point for the apply form. Each application keeps its own copy.
+    public string? CoverLetter { get; private set; }
+
+    // Enough for a full CV. The caps stop one account from storing an unbounded number of rows.
+    public const int MaxEducations = 10;
+    public const int MaxExperiences = 20;
+    public const int MaxCertificates = 30;
+
+    private readonly List<CandidateEducation> _educations = [];
+    public IReadOnlyList<CandidateEducation> Educations => _educations;
+
+    private readonly List<CandidateExperience> _experiences = [];
+    public IReadOnlyList<CandidateExperience> Experiences => _experiences;
+
+    private readonly List<CandidateCertificate> _certificates = [];
+    public IReadOnlyList<CandidateCertificate> Certificates => _certificates;
+
     // The three CV fields only change together, through AttachCv/RemoveCv.
     public string? CvFileKey { get; private set; }
 
@@ -45,6 +67,11 @@ public sealed class CandidateAccount
 
     public CandidateAccountStatus Status { get; private set; }
     public bool IsActive => Status == CandidateAccountStatus.Active;
+
+    // Companies the candidate applied to see the profile until a deletion request. Listed, so a new
+    // status hides it until someone decides otherwise.
+    public bool SharesProfile => Status is CandidateAccountStatus.Active or CandidateAccountStatus.Frozen;
+
     public DateTime? FrozenAtUtc { get; private set; }
     public DateTime? DeletionDueAtUtc { get; private set; }
     public DateTime? DeletedAtUtc { get; private set; }
@@ -152,6 +179,101 @@ public sealed class CandidateAccount
         Country = normalizedCountry;
         City = normalizedCity;
         BirthDate = birthDate;
+    }
+
+    // Whole years, so a company can be shown the age without the birth date.
+    public int? AgeOn(DateOnly today)
+    {
+        if (BirthDate is not { } birthDate)
+            return null;
+
+        var age = today.Year - birthDate.Year;
+        return birthDate.AddYears(age) > today ? age - 1 : age;
+    }
+
+    public void SetMilitaryStatus(MilitaryStatus? militaryStatus)
+    {
+        if (militaryStatus is { } status && !Enum.IsDefined(status))
+            throw new ArgumentException("Unknown military status.", nameof(militaryStatus));
+
+        MilitaryStatus = militaryStatus;
+    }
+
+    public void ReplaceDrivingLicenses(IEnumerable<DrivingLicenseClass> drivingLicenses)
+    {
+        var picked = drivingLicenses.Distinct().Order().ToList();
+        if (picked.Any(licenseClass => !Enum.IsDefined(licenseClass)))
+            throw new ArgumentException("Unknown driving licence class.", nameof(drivingLicenses));
+
+        _drivingLicenses = picked;
+    }
+
+    // Blank removes it.
+    public void SetCoverLetter(string? coverLetter)
+    {
+        var normalized = CoverLetterRules.Normalize(coverLetter);
+        if (normalized is not null && CoverLetterRules.FindProblem(normalized) is { } problem)
+            throw new ArgumentException(problem, nameof(coverLetter));
+
+        CoverLetter = normalized;
+    }
+
+    // The entry methods need their list loaded. Change and Remove return false for an unknown id.
+    public CandidateEducation AddEducation(EducationDetails details, DateOnly today)
+    {
+        EnsureRoom(_educations.Count, MaxEducations, "education entries");
+        var education = CandidateEducation.Create(details, today);
+        _educations.Add(education);
+        return education;
+    }
+
+    public bool ChangeEducation(Guid educationId, EducationDetails details, DateOnly today)
+    {
+        var education = _educations.Find(e => e.Id == educationId);
+        education?.Change(details, today);
+        return education is not null;
+    }
+
+    public bool RemoveEducation(Guid educationId) => _educations.RemoveAll(e => e.Id == educationId) > 0;
+
+    public CandidateExperience AddExperience(ExperienceDetails details, DateOnly today)
+    {
+        EnsureRoom(_experiences.Count, MaxExperiences, "experience entries");
+        var experience = CandidateExperience.Create(details, today);
+        _experiences.Add(experience);
+        return experience;
+    }
+
+    public bool ChangeExperience(Guid experienceId, ExperienceDetails details, DateOnly today)
+    {
+        var experience = _experiences.Find(e => e.Id == experienceId);
+        experience?.Change(details, today);
+        return experience is not null;
+    }
+
+    public bool RemoveExperience(Guid experienceId) => _experiences.RemoveAll(e => e.Id == experienceId) > 0;
+
+    public CandidateCertificate AddCertificate(CertificateDetails details, DateOnly today)
+    {
+        EnsureRoom(_certificates.Count, MaxCertificates, "certificates");
+        var certificate = CandidateCertificate.Create(details, today);
+        _certificates.Add(certificate);
+        return certificate;
+    }
+
+    public bool ChangeCertificate(Guid certificateId, CertificateDetails details, DateOnly today)
+    {
+        var certificate = _certificates.Find(c => c.Id == certificateId);
+        certificate?.Change(details, today);
+        return certificate is not null;
+    }
+
+    public bool RemoveCertificate(Guid certificateId) => _certificates.RemoveAll(c => c.Id == certificateId) > 0;
+
+    private static void EnsureRoom(int count, int max, string entries)
+    {
+        if (count >= max)
+            throw new InvalidOperationException($"At most {max} {entries} can be added.");
     }
 
     // Returns the replaced key so the caller can delete that object once the save succeeds.
@@ -310,6 +432,13 @@ public sealed class CandidateAccount
         Country = null;
         City = null;
         BirthDate = null;
+        MilitaryStatus = null;
+        _drivingLicenses = [];
+        CoverLetter = null;
+        // The caller loads these lists; one left unloaded would keep its rows.
+        _educations.Clear();
+        _experiences.Clear();
+        _certificates.Clear();
         SecurityStamp = Guid.NewGuid();
 
         _ = RemoveCv();

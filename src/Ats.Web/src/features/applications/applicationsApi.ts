@@ -2,6 +2,7 @@ import { apiClient, API_V1 } from '@/lib/apiClient';
 import type { PagedResult } from '@/types/pagination';
 import type {
   ApplicationActivity,
+  ApplicationCandidateProfile,
   ApplicationDetail,
   ApplicationListItem,
   CvDownloadUrl,
@@ -56,6 +57,12 @@ export async function getApplicationActivities(
   const { data } = await apiClient.get<PagedResult<ApplicationActivity>>(`${APPLICATIONS_BASE}/${id}/activities`, {
     params: { page, pageSize },
   });
+  return data;
+}
+
+/* Read live from the candidate's account. The first read records a view the candidate is told about. */
+export async function getApplicationCandidateProfile(id: string): Promise<ApplicationCandidateProfile> {
+  const { data } = await apiClient.get<ApplicationCandidateProfile>(`${APPLICATIONS_BASE}/${id}/candidate-profile`);
   return data;
 }
 
