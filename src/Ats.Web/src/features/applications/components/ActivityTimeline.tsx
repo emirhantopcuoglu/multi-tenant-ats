@@ -20,6 +20,7 @@ interface ActivityTimelineProps {
 const displayByType: Record<ApplicationActivityType, { icon: IconTimelineIcon; tone: IconTimelineTone }> = {
   Submitted: { icon: 'submitted', tone: 'success' },
   Viewed: { icon: 'viewed', tone: 'accent' },
+  ProfileViewed: { icon: 'profile', tone: 'accent' },
   StageChanged: { icon: 'movedTo', tone: 'accent' },
   // Warning tone: a correction is a fix, not progress.
   StageCorrected: { icon: 'movedTo', tone: 'warning' },
@@ -59,6 +60,8 @@ export function ActivityTimeline({ activities, stages }: ActivityTimelineProps) 
         return t('applicationDetail.activity.submitted');
       case 'Viewed':
         return t('applicationDetail.activity.viewed');
+      case 'ProfileViewed':
+        return t('applicationDetail.activity.profileViewed');
       case 'StageChanged':
         return t('applicationDetail.activity.moved', {
           from: stageName(activity.payload.fromStageId),

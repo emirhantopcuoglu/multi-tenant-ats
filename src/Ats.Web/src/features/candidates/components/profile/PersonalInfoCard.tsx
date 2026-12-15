@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Pencil, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button } from '@/components/ui';
 import type { CandidateProfile } from '../../candidateProfileApi';
 import { composePhoneValue, parsePhoneValue } from '../../phoneFormat';
+import { InfoItem } from './InfoItem';
 import { PersonalInfoDialog } from './PersonalInfoDialog';
 import { ProfileSection } from './ProfileSection';
 
@@ -72,20 +73,5 @@ export function PersonalInfoCard({ profile }: { profile: CandidateProfile }) {
 
       <PersonalInfoDialog profile={profile} open={isEditing} onOpenChange={setIsEditing} />
     </ProfileSection>
-  );
-}
-
-/* Empty values read "Not added" instead of leaving a gap. */
-function InfoItem({ label, children }: { label: string; children: ReactNode }) {
-  const { t } = useTranslation();
-  const isEmpty = children === null || children === undefined || children === false || children === '';
-
-  return (
-    <div className="min-w-0 space-y-1">
-      <dt className="text-xs font-medium text-text-muted">{label}</dt>
-      <dd className={isEmpty ? 'text-sm text-text-muted' : 'text-sm text-text'}>
-        {isEmpty ? t('candidateProfile.notProvided') : children}
-      </dd>
-    </div>
   );
 }

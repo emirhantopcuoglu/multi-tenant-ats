@@ -48,6 +48,7 @@ public static class MessagingExtensions
             bus.AddConsumer<InterviewReminderNotificationConsumer>();
             bus.AddConsumer<ApplicationViewedNotificationConsumer>();
             bus.AddConsumer<ApplicationCvDownloadedNotificationConsumer>();
+            bus.AddConsumer<ApplicationProfileViewedNotificationConsumer>();
             bus.AddConsumer<NewApplicationNotificationConsumer>();
 
             // Provider is set by the Llm config section.

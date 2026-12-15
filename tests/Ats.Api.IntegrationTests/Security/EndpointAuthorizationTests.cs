@@ -45,6 +45,7 @@ public sealed class EndpointAuthorizationTests
         "GET /api/v{version:apiVersion}/applications -> CanViewApplications",
         "GET /api/v{version:apiVersion}/applications/{id:guid} -> CanViewApplications",
         "GET /api/v{version:apiVersion}/applications/{id:guid}/activities -> CanViewApplications",
+        "GET /api/v{version:apiVersion}/applications/{id:guid}/candidate-profile -> CanViewApplications",
         "GET /api/v{version:apiVersion}/applications/{id:guid}/cv-download-url -> CanViewApplications",
         "GET /api/v{version:apiVersion}/applications/{id:guid}/cv-parse-result -> CanViewApplications",
         "GET /api/v{version:apiVersion}/auth/me -> signed-in",

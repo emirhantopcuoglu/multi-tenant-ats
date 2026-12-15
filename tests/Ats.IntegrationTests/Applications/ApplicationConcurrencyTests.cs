@@ -83,6 +83,26 @@ public sealed class ApplicationConcurrencyTests
         Assert.False(result.Value);
     }
 
+    [Fact]
+    public async Task should_not_fail_when_another_user_marks_the_first_profile_view_concurrently()
+    {
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var (application, _) = await SeedActiveApplicationAsync(tenant);
+
+        await using var handlerDb = NewDb(tenant);
+        await handlerDb.Applications.SingleAsync(a => a.Id == application.Id);
+        await MarkInOtherContextAsync(tenant, application.Id, a => a.MarkProfileViewed());
+
+        var handler = new MarkProfileViewedHandler(
+            handlerDb, new CapturingPublisher(), new FakeJobDirectory(null), new NullCurrentUser(),
+            new InMemoryActivityLog([]), NullLogger<MarkProfileViewedHandler>.Instance);
+
+        var result = await handler.Handle(new MarkProfileViewedCommand(application.Id), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.False(result.Value);
+    }
+
     private async Task MarkInOtherContextAsync(FixedTenant tenant, Guid applicationId, Action<Application> mark)
     {
         await using var otherDb = NewDb(tenant);

@@ -60,6 +60,22 @@ public sealed class ApplicationsController : ControllerBase
         return Ok(result.Value);
     }
 
+    // 404 for both a missing application and a profile the candidate doesn't share; the error code tells
+    // them apart.
+    [HttpGet("{id:guid}/candidate-profile")]
+    [Authorize(Policy = Policies.CanViewApplications)]
+    public async Task<IActionResult> GetCandidateProfile(Guid id)
+    {
+        var result = await _sender.Send(new GetApplicationCandidateProfileQuery(id));
+        if (!result.IsSuccess)
+            return NotFound(new { result.Error.Code, result.Error.Message });
+
+        // Records the first profile view for the candidate. Best-effort, like the view above.
+        await _sender.Send(new MarkProfileViewedCommand(id));
+
+        return Ok(result.Value);
+    }
+
     [HttpGet("{id:guid}/activities")]
     [Authorize(Policy = Policies.CanViewApplications)]
     public async Task<IActionResult> GetActivities(Guid id, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)

@@ -26,6 +26,14 @@ public sealed class Application : ITenantScoped, IAuditable, ISoftDeletable
     // When someone at the company first downloaded the CV.
     public DateTime? FirstCvDownloadedAtUtc { get; private set; }
 
+    // When someone at the company first opened the candidate's profile from this application.
+    public DateTime? FirstProfileViewedAtUtc { get; private set; }
+
+    // Withdrawing takes the profile back, and an erased application (no CV key left) has nothing to show it
+    // next to. Rows from before candidate accounts have no profile.
+    public bool IsCandidateProfileShared =>
+        Status != ApplicationStatus.Withdrawn && CvFileKey is not null && CandidateAccountId is not null;
+
     public DateTime CreatedAtUtc { get; private set; }
     public Guid? CreatedBy { get; private set; }
     public DateTime? ModifiedAtUtc { get; private set; }
@@ -136,6 +144,15 @@ public sealed class Application : ITenantScoped, IAuditable, ISoftDeletable
             return false;
 
         FirstCvDownloadedAtUtc = DateTime.UtcNow;
+        return true;
+    }
+
+    public bool MarkProfileViewed()
+    {
+        if (FirstProfileViewedAtUtc is not null)
+            return false;
+
+        FirstProfileViewedAtUtc = DateTime.UtcNow;
         return true;
     }
 

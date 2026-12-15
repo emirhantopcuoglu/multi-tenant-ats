@@ -2,6 +2,9 @@ import type {
   ApplicationActivityType,
   ApplicationStatus,
   CvJobFitRating,
+  DrivingLicenseClass,
+  EducationLevel,
+  MilitaryStatus,
   PipelineStageType,
 } from './enums';
 
@@ -83,4 +86,41 @@ export interface ApplicationActivity {
   actorUserId: string | null;
   payload: Record<string, unknown>;
   occurredAtUtc: string;
+}
+
+/* What the company sees of the candidate's profile: the age, never the birth date, and no contact details
+   or cover letter. Entries come in display order, dates as "yyyy-MM-01". 404 "application.profile_not_shared"
+   once the application is withdrawn or erased, or the account is being deleted. */
+export interface ApplicationCandidateProfile {
+  firstName: string;
+  lastName: string;
+  age: number | null;
+  country: string | null;
+  city: string | null;
+  militaryStatus: MilitaryStatus | null;
+  drivingLicenses: DrivingLicenseClass[];
+  educations: ProfileEducation[];
+  experiences: ProfileExperience[];
+  certificates: ProfileCertificate[];
+}
+
+export interface ProfileEducation {
+  level: EducationLevel;
+  school: string;
+  department: string | null;
+  startedOn: string;
+  endedOn: string | null;
+}
+
+export interface ProfileExperience {
+  company: string;
+  position: string;
+  startedOn: string;
+  endedOn: string | null;
+}
+
+export interface ProfileCertificate {
+  name: string;
+  issuer: string;
+  issuedOn: string;
 }

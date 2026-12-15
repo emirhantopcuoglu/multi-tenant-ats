@@ -6,7 +6,7 @@ import { Briefcase } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Field, Input } from '@/components/ui';
 import type { CandidateExperience } from '../../../resumeApi';
-import { formatPeriod } from '../../../resumeFormat';
+import { summarizeExperience } from '../../../resumeFormat';
 import {
   addPeriodIssues,
   addTextIssue,
@@ -28,11 +28,7 @@ export function ExperienceCard({ experiences }: { experiences: CandidateExperien
       section="experiences"
       icon={Briefcase}
       entries={experiences}
-      summarize={(experience) => ({
-        title: experience.position,
-        subtitle: experience.company,
-        meta: formatPeriod(experience.startedOn, experience.endedOn, i18n.language, t('candidateProfile.resume.present')),
-      })}
+      summarize={(experience) => summarizeExperience(experience, t, i18n.language)}
       renderForm={(experience, onDone) => <ExperienceForm experience={experience} onDone={onDone} />}
     />
   );

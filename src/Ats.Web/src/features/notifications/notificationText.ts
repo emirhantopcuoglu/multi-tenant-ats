@@ -44,6 +44,13 @@ export function renderNotification(
         }),
         applicationId: readString(item.payload, 'applicationId') || null,
       };
+    case 'ApplicationProfileViewed':
+      return {
+        text: t('notifications.profileViewed', {
+          jobTitle: readString(item.payload, 'jobTitle'),
+        }),
+        applicationId: readString(item.payload, 'applicationId') || null,
+      };
     case 'ApplicationStageChanged':
       return {
         // stageLabel translates the default stage names.

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Field, Input, Select } from '@/components/ui';
 import { EDUCATION_LEVELS } from '@/types/enums';
 import type { CandidateEducation } from '../../../resumeApi';
-import { formatPeriod } from '../../../resumeFormat';
+import { summarizeEducation } from '../../../resumeFormat';
 import {
   addPeriodIssues,
   addTextIssue,
@@ -30,11 +30,7 @@ export function EducationCard({ educations }: { educations: CandidateEducation[]
       section="educations"
       icon={GraduationCap}
       entries={educations}
-      summarize={(education) => ({
-        title: education.school,
-        subtitle: [t(`educationLevel.${education.level}`), education.department].filter(Boolean).join(' · '),
-        meta: formatPeriod(education.startedOn, education.endedOn, i18n.language, t('candidateProfile.resume.present')),
-      })}
+      summarize={(education) => summarizeEducation(education, t, i18n.language)}
       renderForm={(education, onDone) => <EducationForm education={education} onDone={onDone} />}
     />
   );
