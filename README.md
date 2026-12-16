@@ -46,12 +46,21 @@ http://localhost:8025.
 
 ## Demo data
 
-`python tools/demo-seed/seed.py` fills the stack through the API with three fictional companies, eleven jobs
-and eight candidates at different stages. The data comes in sets, and a set whose first company already
-exists is skipped, so a later run adds only what is missing. It takes a few minutes because sign-ups are
-rate limited. Each run makes random passwords and adds the sign-ins to
-`secrets/demo-accounts-<api host>.txt`, which git ignores. The script reads confirmation links from
-Mailpit; `DEMO_API_URL`, `DEMO_WEB_URL` and `DEMO_MAILPIT_URL` point it at another setup.
+`python tools/demo-seed/seed.py` fills the stack through the API with fictional companies, jobs and
+candidates at different stages. The data comes in sets, and a set whose first company already exists is
+skipped, so a later run adds only what is missing. It takes a few minutes because sign-ups are rate
+limited. Each run makes random passwords and adds the sign-ins to `secrets/demo-accounts-<api host>.txt`,
+which git ignores. The script reads confirmation links from Mailpit; `DEMO_API_URL`, `DEMO_WEB_URL` and
+`DEMO_MAILPIT_URL` point it at another setup.
+
+The history set adds four companies with five months of hiring and about 140 applications. It needs a
+higher per-IP limit and moves its dates back in the databases with `docker exec`:
+
+```bash
+PER_IP_PERMIT_LIMIT=1000 docker compose --profile app up -d api
+python tools/demo-seed/seed.py
+docker compose --profile app up -d api
+```
 
 ## Tests
 
