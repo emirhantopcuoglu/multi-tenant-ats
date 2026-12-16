@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.22.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.21.0...v0.22.0) (2026-12-16)
+
+
+### Features
+
+* **applications:** add the company response badge ([#412](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/412)) ([edafdcb](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/edafdcbd19b29dbd84fae876f505cecfb79454c6))
+* **tenants:** add company logo upload ([#410](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/410)) ([8108579](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/8108579d90ac41458280bc0cda7a643f652819bd))
+* **tenants:** add industry, size, founded year, links and benefits ([#409](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/409)) ([3546e72](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/3546e72a435845b10b09b89e296815365d4cc92f))
+* **tools:** add a demo history set with backdated applications ([#411](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/411)) ([bd5ce8b](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/bd5ce8b03628a10ab35d4ef627713ff9fc71d0d1))
+* **web:** show the response badge and the company's progress card ([#413](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/413)) ([3b72381](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/3b723812b1f0f666fc89969e1f516e20aeceb7c5))
+
 ## [0.21.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.20.1...v0.21.0) (2026-12-15)
 
 
