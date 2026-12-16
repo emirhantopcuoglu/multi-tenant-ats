@@ -30,7 +30,7 @@ public sealed record JobDetailDto(
     string EmploymentType, string ExperienceLevel, string WorkArrangement, string Status, string Slug,
     decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency, DateTime CreatedAtUtc,
     DateTime? PublishedAtUtc, DateTime? ExpiresAtUtc, string? CloseReason, bool CanBeRepublished, uint Version,
-    IReadOnlyList<JobBenefit> Benefits);
+    IReadOnlyList<Benefit> Benefits);
 
 public sealed record GetJobByIdQuery(Guid JobId) : IQuery<JobDetailDto>;
 
@@ -164,7 +164,7 @@ public sealed record PublicJobDetailDto(
     string EmploymentType, string ExperienceLevel, string WorkArrangement, string Status, string Slug,
     decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency, DateTime CreatedAtUtc,
     DateTime? PublishedAtUtc, DateTime? ExpiresAtUtc, string? CloseReason, bool CanBeRepublished, uint Version,
-    IReadOnlyList<JobBenefit> Benefits, int ApplicationCount)
+    IReadOnlyList<Benefit> Benefits, int ApplicationCount)
 {
     public static PublicJobDetailDto From(JobDetailDto job, int applicationCount) => new(
         job.Id, job.Title, job.Description, job.Department, job.City, job.Country, job.EmploymentType,

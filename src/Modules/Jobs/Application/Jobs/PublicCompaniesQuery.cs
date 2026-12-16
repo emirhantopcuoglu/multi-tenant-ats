@@ -77,6 +77,14 @@ public sealed record PublicCompanyProfileDto(
     string? Description,
     string? Website,
     string? Location,
+    string? Sector,
+    string? EmployeeCount,
+    int? FoundedYear,
+    string? LinkedInUrl,
+    string? InstagramUrl,
+    string? XUrl,
+    string? GitHubUrl,
+    IReadOnlyList<string> Benefits,
     int OpenJobCount);
 
 public sealed record GetPublicCompanyBySlugQuery(string Slug) : IQuery<PublicCompanyProfileDto>;
@@ -106,8 +114,19 @@ public sealed class GetPublicCompanyBySlugHandler
             .CountAsync(j => !j.IsDeleted && j.TenantId == company.Id && j.Status == JobStatus.Published, ct);
 
         return Result.Success(new PublicCompanyProfileDto(
-            company.CompanyName, company.Slug,
-            company.Description, company.Website, company.Location,
+            company.CompanyName,
+            company.Slug,
+            company.Description,
+            company.Website,
+            company.Location,
+            company.Sector,
+            company.EmployeeCount,
+            company.FoundedYear,
+            company.LinkedInUrl,
+            company.InstagramUrl,
+            company.XUrl,
+            company.GitHubUrl,
+            company.Benefits,
             openJobCount));
     }
 }

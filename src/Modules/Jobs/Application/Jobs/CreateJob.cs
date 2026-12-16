@@ -17,7 +17,7 @@ public sealed record CreateJobCommand(
     decimal? SalaryMax,
     string? SalaryCurrency,
     Guid CreatedBy,
-    IReadOnlyList<JobBenefit>? Benefits = null) : ICommand<Guid>;
+    IReadOnlyList<Benefit>? Benefits = null) : ICommand<Guid>;
 
 public sealed class CreateJobValidator : AbstractValidator<CreateJobCommand>
 {

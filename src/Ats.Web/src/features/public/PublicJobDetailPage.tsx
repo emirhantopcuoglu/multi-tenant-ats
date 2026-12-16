@@ -7,7 +7,7 @@ import { canManageJobs } from '@/features/jobs/jobPermissions';
 import { useAppliedJobIds } from '@/features/candidates/useAppliedJobIds';
 import type { Job } from '@/types/job';
 import type { PublicCompanyProfile } from './publicCompanyApi';
-import { JobBenefits } from './components/JobBenefits';
+import { BenefitList } from './components/BenefitList';
 import { PublicLayout } from './components/PublicLayout';
 import { PublicNotFound } from './components/PublicNotFound';
 import { usePublicCompany } from './usePublicCompany';
@@ -108,7 +108,7 @@ export function PublicJobDetailPage() {
           <Markdown>{job.description}</Markdown>
         </Card>
 
-        <JobBenefits benefits={job.benefits} />
+        <BenefitList benefits={job.benefits} title={t('public.detail.benefits')} />
 
         <div className="flex justify-center">
           {appliedJobIds.data?.has(job.id) ? (

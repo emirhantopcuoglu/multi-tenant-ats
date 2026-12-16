@@ -153,7 +153,7 @@ public sealed record UpdateJobCommand(
     string? SalaryCurrency,
     uint Version,
     // Null leaves them as they are; an empty list removes them all.
-    IReadOnlyList<JobBenefit>? Benefits = null) : ICommand<bool>;
+    IReadOnlyList<Benefit>? Benefits = null) : ICommand<bool>;
 
 public sealed class UpdateJobValidator : AbstractValidator<UpdateJobCommand>
 {

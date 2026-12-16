@@ -276,6 +276,18 @@
       "website": "Website",
       "location": "Location",
       "locationPlaceholder": "e.g. Istanbul, TR",
+      "sectionGeneral": "General",
+      "sectionFacts": "Company facts",
+      "sectionSocial": "Social media",
+      "sector": "Industry",
+      "employeeCount": "Company size",
+      "foundedYear": "Founded",
+      "foundedYearPlaceholder": "e.g. 2015",
+      "foundedYearRange": "Enter a year between {{min}} and {{max}}.",
+      "notSelected": "Not set",
+      "socialInvalid": "Enter your {{site}} page address, starting with https://.",
+      "benefits": "Company-wide benefits",
+      "benefitsHint": "What every employee gets. Shown on your careers page; pick job-specific ones on the job form.",
       "saved": "Company profile saved.",
       "saveError": "Couldn't save the profile. Please try again.",
       "loadError": "Couldn't load the company profile."
@@ -323,6 +335,9 @@
       "title": "Open positions",
       "empty": "There are no open positions right now.",
       "website": "Visit website",
+      "founded": "Founded in {{year}}",
+      "links": "Company links",
+      "benefits": "Benefits for every employee",
       "openCount_one": "{{count}} open role",
       "openCount_other": "{{count}} open roles"
     },
@@ -1155,7 +1170,7 @@
     "Hired": "Hired",
     "Rejected": "Rejected"
   },
-  "jobBenefit": {
+  "benefit": {
     "PrivateHealthInsurance": "Private health insurance",
     "LifeInsurance": "Life insurance",
     "PrivatePension": "Private pension contribution",
@@ -1174,12 +1189,39 @@
     "Bonus": "Bonus",
     "StockOptions": "Stock options"
   },
-  "jobBenefitGroup": {
+  "benefitGroup": {
     "health": "Health and insurance",
     "mealsAndTransport": "Meals and transport",
     "leave": "Leave",
     "flexibilityAndGrowth": "Flexibility and growth",
     "financial": "Financial"
+  },
+  "companySector": {
+    "Technology": "Software & Technology",
+    "FinanceAndBanking": "Finance & Banking",
+    "ECommerceAndRetail": "E-commerce & Retail",
+    "Healthcare": "Healthcare",
+    "Education": "Education",
+    "Manufacturing": "Manufacturing & Industry",
+    "Energy": "Energy",
+    "Telecommunications": "Telecommunications",
+    "MediaAndAdvertising": "Media & Advertising",
+    "LogisticsAndTransportation": "Logistics & Transport",
+    "TourismAndHospitality": "Tourism & Hospitality",
+    "ConstructionAndRealEstate": "Construction & Real Estate",
+    "FoodAndBeverage": "Food & Beverage",
+    "Automotive": "Automotive",
+    "Consulting": "Consulting",
+    "Gaming": "Gaming",
+    "PublicAndNonProfit": "Public Sector & Non-profit",
+    "Other": "Other"
+  },
+  "employeeCountRange": {
+    "From1To10": "1–10 employees",
+    "From11To50": "11–50 employees",
+    "From51To200": "51–200 employees",
+    "From201To500": "201–500 employees",
+    "Over500": "500+ employees"
   },
   "militaryStatus": {
     "Completed": "Completed",

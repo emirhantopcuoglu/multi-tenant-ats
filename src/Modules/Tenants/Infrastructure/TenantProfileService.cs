@@ -27,7 +27,7 @@ public sealed class TenantProfileService : ITenantProfileService
     public async Task<Result<TenantProfileDto>> UpdateAsync(
         UpdateTenantProfileRequest request, CancellationToken cancellationToken = default)
     {
-        var validationError = Validate(request);
+        var validationError = TenantProfileValidator.Validate(request);
         if (validationError is not null)
             return Result.Failure<TenantProfileDto>(validationError);
 
@@ -38,6 +38,9 @@ public sealed class TenantProfileService : ITenantProfileService
         // Saves only if the row is still the version the form loaded, otherwise it's a 409.
         _db.Entry(tenant).Property(t => t.Version).OriginalValue = request.Version;
         tenant.UpdateProfile(request.Description, request.Website, request.Location);
+        tenant.UpdateCompanyFacts(request.Sector, request.EmployeeCount, request.FoundedYear);
+        tenant.UpdateSocialLinks(request.LinkedInUrl, request.InstagramUrl, request.XUrl, request.GitHubUrl);
+        tenant.ReplaceBenefits(request.Benefits ?? []);
         await _db.SaveChangesAsync(cancellationToken);
 
         return Result.Success(ToDto(tenant));
@@ -52,29 +55,19 @@ public sealed class TenantProfileService : ITenantProfileService
         return await _db.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId, cancellationToken);
     }
 
-    // Returns typed errors; the entity's guards would throw and become a 500.
-    private static Error? Validate(UpdateTenantProfileRequest request)
-    {
-        if (request.Description?.Trim().Length > Tenant.DescriptionMaxLength)
-            return TenantProfileErrors.DescriptionTooLong;
-
-        if (request.Website?.Trim().Length > Tenant.WebsiteMaxLength)
-            return TenantProfileErrors.WebsiteTooLong;
-
-        if (request.Location?.Trim().Length > Tenant.LocationMaxLength)
-            return TenantProfileErrors.LocationTooLong;
-
-        if (!string.IsNullOrWhiteSpace(request.Website) && !IsAbsoluteHttpUrl(request.Website.Trim()))
-            return TenantProfileErrors.WebsiteNotAnAbsoluteHttpUrl;
-
-        return null;
-    }
-
-    // Rendered as a link on the careers page, so it must be an absolute http(s) URL.
-    private static bool IsAbsoluteHttpUrl(string url) =>
-        Uri.TryCreate(url, UriKind.Absolute, out var uri)
-        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
-
     private static TenantProfileDto ToDto(Tenant tenant) => new(
-        tenant.Name, tenant.Slug, tenant.Description, tenant.Website, tenant.Location, tenant.Version);
+        tenant.Name,
+        tenant.Slug,
+        tenant.Description,
+        tenant.Website,
+        tenant.Location,
+        tenant.Sector,
+        tenant.EmployeeCount,
+        tenant.FoundedYear,
+        tenant.LinkedInUrl,
+        tenant.InstagramUrl,
+        tenant.XUrl,
+        tenant.GitHubUrl,
+        tenant.Benefits,
+        tenant.Version);
 }

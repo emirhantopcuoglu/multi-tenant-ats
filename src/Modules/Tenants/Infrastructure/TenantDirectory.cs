@@ -1,3 +1,4 @@
+using Ats.Modules.Tenants.Domain;
 using Ats.Shared.Contracts.Tenants;
 using Microsoft.EntityFrameworkCore;
 
@@ -51,13 +52,29 @@ public sealed class TenantDirectory : ITenantDirectory
 
         var normalized = slug.Trim().ToLower();
 
-        return await _db.Tenants
+        // Mapped in memory: the enum-to-name step has no SQL translation.
+        var tenant = await _db.Tenants
             .AsNoTracking()
-            .Where(t => t.Slug == normalized)
-            .Select(t => new TenantPublicProfile(
-                t.Id, t.Name, t.Slug, t.Description, t.Website, t.Location))
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(t => t.Slug == normalized, cancellationToken);
+
+        return tenant is null ? null : ToPublicProfile(tenant);
     }
+
+    private static TenantPublicProfile ToPublicProfile(Tenant tenant) => new(
+        tenant.Id,
+        tenant.Name,
+        tenant.Slug,
+        tenant.Description,
+        tenant.Website,
+        tenant.Location,
+        tenant.Sector?.ToString(),
+        tenant.EmployeeCount?.ToString(),
+        tenant.FoundedYear,
+        tenant.LinkedInUrl,
+        tenant.InstagramUrl,
+        tenant.XUrl,
+        tenant.GitHubUrl,
+        tenant.Benefits.Select(benefit => benefit.ToString()).ToList());
 
     public async Task<IReadOnlyCollection<Guid>> GetTenantUserIdsAsync(
         Guid tenantId, CancellationToken cancellationToken = default)

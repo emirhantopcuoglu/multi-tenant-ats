@@ -39,6 +39,67 @@ public sealed class TenantProfileServiceTests
     }
 
     [Fact]
+    public async Task should_save_the_company_details_and_read_them_back()
+    {
+        // Arrange
+        var tenantId = await SeedTenantAsync("Acme Inc", $"acme-{Guid.NewGuid():N}");
+        var loaded = await GetAsync(tenantId);
+
+        // Act: benefits arrive out of order and with a repeat
+        var update = await UpdateAsync(tenantId, DetailedRequest(loaded.Value.Version));
+        var read = await GetAsync(tenantId);
+
+        // Assert: enums and the benefit array survive the round trip through Postgres
+        Assert.True(update.IsSuccess);
+        Assert.Equal(CompanySector.Technology, read.Value.Sector);
+        Assert.Equal(EmployeeCountRange.From51To200, read.Value.EmployeeCount);
+        Assert.Equal(2015, read.Value.FoundedYear);
+        Assert.Equal("https://www.linkedin.com/company/acme", read.Value.LinkedInUrl);
+        Assert.Equal("https://github.com/acme", read.Value.GitHubUrl);
+        Assert.Null(read.Value.InstagramUrl);
+        Assert.Equal([Benefit.PrivateHealthInsurance, Benefit.FlexibleHours], read.Value.Benefits);
+    }
+
+    // The form always sends every field, so one it leaves out was cleared.
+    [Fact]
+    public async Task should_clear_the_company_details_when_the_update_leaves_them_out()
+    {
+        // Arrange
+        var tenantId = await SeedTenantAsync("Acme Inc", $"acme-{Guid.NewGuid():N}");
+        var loaded = await GetAsync(tenantId);
+        await UpdateAsync(tenantId, DetailedRequest(loaded.Value.Version));
+
+        // Act
+        var result = await UpdateAsync(tenantId, "Only a description", null, null);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        var read = await GetAsync(tenantId);
+        Assert.Null(read.Value.Sector);
+        Assert.Null(read.Value.FoundedYear);
+        Assert.Null(read.Value.LinkedInUrl);
+        Assert.Empty(read.Value.Benefits);
+    }
+
+    [Fact]
+    public async Task should_not_save_anything_when_a_social_link_points_elsewhere()
+    {
+        // Arrange
+        var tenantId = await SeedTenantAsync("Acme Inc", $"acme-{Guid.NewGuid():N}");
+        var loaded = await GetAsync(tenantId);
+
+        // Act
+        var result = await UpdateAsync(tenantId, DetailedRequest(loaded.Value.Version) with
+        {
+            LinkedInUrl = "https://linkedin.com.example.org/acme",
+        });
+
+        // Assert: the valid fields in the same request weren't saved either
+        Assert.Equal(TenantProfileErrors.LinkedInUrlInvalid.Code, result.Error.Code);
+        Assert.Null((await GetAsync(tenantId)).Value.Sector);
+    }
+
+    [Fact]
     public async Task should_clear_fields_when_the_update_sends_blank_values()
     {
         // Arrange: a profile that already has values
@@ -146,6 +207,18 @@ public sealed class TenantProfileServiceTests
         Assert.True(second.IsSuccess);
         Assert.Equal("Istanbul", (await GetAsync(tenantId)).Value.Location);
     }
+
+    private static UpdateTenantProfileRequest DetailedRequest(uint version) => new(
+        "We build rockets.",
+        null,
+        null,
+        version,
+        Sector: CompanySector.Technology,
+        EmployeeCount: EmployeeCountRange.From51To200,
+        FoundedYear: 2015,
+        LinkedInUrl: "https://www.linkedin.com/company/acme",
+        GitHubUrl: "https://github.com/acme",
+        Benefits: [Benefit.FlexibleHours, Benefit.PrivateHealthInsurance, Benefit.FlexibleHours]);
 
     private async Task<Result<TenantProfileDto>> GetAsync(Guid tenantId)
     {

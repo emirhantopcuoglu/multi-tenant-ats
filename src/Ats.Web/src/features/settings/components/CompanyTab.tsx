@@ -1,19 +1,27 @@
-import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useForm, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Field, Input, Skeleton, Textarea, useToast } from '@/components/ui';
+import { BenefitPicker } from '@/components/BenefitPicker';
+import { Button, Card, Field, Input, Select, Skeleton, Textarea, useToast } from '@/components/ui';
 import { CareersPageLink } from '@/components/CareersPageLink';
 import { isConcurrencyConflict, toApiError } from '@/lib/problemDetails';
-import { isAbsoluteHttpUrl } from '@/lib/validation';
+import { SOCIAL_LINK_FIELDS, SOCIAL_PLATFORMS } from '@/lib/socialLinks';
+import { COMPANY_SECTORS, EMPLOYEE_COUNT_RANGES } from '@/types/enums';
 import type { CompanyProfile } from '../companyProfileApi';
+import {
+  buildCompanyProfileSchema,
+  serverFieldError,
+  toFormValues,
+  toRequest,
+  type CompanyProfileFormValues,
+} from '../companyProfileSchema';
 import { useCompanyProfile, useUpdateCompanyProfile } from '../useCompanyProfile';
 
-/* Mirror Tenant.*MaxLength on the backend. */
-const DESCRIPTION_MAX_LENGTH = 2000;
-const WEBSITE_MAX_LENGTH = 300;
-const LOCATION_MAX_LENGTH = 200;
+interface FieldsProps {
+  register: UseFormRegister<CompanyProfileFormValues>;
+  errors: FieldErrors<CompanyProfileFormValues>;
+}
 
 /* Loads /tenant/profile rather than the auth context, which is a login-time snapshot. */
 export function CompanyTab() {
@@ -22,7 +30,7 @@ export function CompanyTab() {
 
   if (profileQuery.isLoading) {
     return (
-      <Card className="max-w-xl space-y-4">
+      <Card className="max-w-2xl space-y-4">
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-10 w-full" />
@@ -32,7 +40,7 @@ export function CompanyTab() {
 
   if (profileQuery.isError || !profileQuery.data) {
     return (
-      <Card className="max-w-xl">
+      <Card className="max-w-2xl">
         <p className="text-sm text-text-muted">{t('settings.company.loadError')}</p>
       </Card>
     );
@@ -49,88 +57,86 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }) {
   // Not read from props: a refetch must not let a stale form save over newer changes.
   const [version, setVersion] = useState(profile.version);
 
-  const schema = useMemo(
-    () =>
-      z.object({
-        description: z
-          .string()
-          .trim()
-          .max(DESCRIPTION_MAX_LENGTH, t('validation.maxLength', { count: DESCRIPTION_MAX_LENGTH })),
-        website: z
-          .string()
-          .trim()
-          .max(WEBSITE_MAX_LENGTH, t('validation.maxLength', { count: WEBSITE_MAX_LENGTH }))
-          .refine((value) => value === '' || isAbsoluteHttpUrl(value), t('validation.url')),
-        location: z
-          .string()
-          .trim()
-          .max(LOCATION_MAX_LENGTH, t('validation.maxLength', { count: LOCATION_MAX_LENGTH })),
-      }),
-    [t],
-  );
-  type ProfileForm = z.infer<typeof schema>;
-
-  const { register, handleSubmit, reset, setError, formState } = useForm<ProfileForm>({
+  const schema = useMemo(() => buildCompanyProfileSchema(t), [t]);
+  const { register, handleSubmit, reset, setError, formState } = useForm<CompanyProfileFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      description: profile.description ?? '',
-      website: profile.website ?? '',
-      location: profile.location ?? '',
-    },
+    defaultValues: toFormValues(profile),
   });
 
   const onSubmit = handleSubmit((form) => {
-    // The API uses null for cleared, the form uses ''.
-    update.mutate(
-      {
-        description: form.description || null,
-        website: form.website || null,
-        location: form.location || null,
-        version,
+    update.mutate(toRequest(form, version), {
+      onSuccess: (saved) => {
+        toast({ title: t('settings.company.saved'), tone: 'success' });
+        setVersion(saved.version);
+        reset(form);
       },
-      {
-        onSuccess: (saved) => {
-          toast({ title: t('settings.company.saved'), tone: 'success' });
-          setVersion(saved.version);
-          reset(form);
-        },
-        onError: (error) => {
-          const { code } = toApiError(error);
-          if (code === 'tenant_profile.website_invalid') {
-            setError('website', { message: t('validation.url') });
-            return;
-          }
-          const message = isConcurrencyConflict(error) ? 'common.editConflict' : 'settings.company.saveError';
-          toast({ title: t(message), tone: 'danger' });
-        },
+      onError: (error) => {
+        const fieldError = serverFieldError(toApiError(error).code, t);
+        if (fieldError) {
+          setError(fieldError.field, { message: fieldError.message });
+          return;
+        }
+        const message = isConcurrencyConflict(error) ? 'common.editConflict' : 'settings.company.saveError';
+        toast({ title: t(message), tone: 'danger' });
       },
-    );
+    });
   });
 
   return (
-    <Card className="max-w-xl">
-      <form onSubmit={onSubmit} noValidate className="space-y-4">
-        <ReadonlyRow label={t('settings.company.name')} value={profile.companyName} />
-        <ReadonlyRow label={t('settings.company.slug')} value={profile.slug} mono />
-        <p className="text-xs text-text-muted">{t('settings.company.readonlyHint')}</p>
+    <Card className="max-w-2xl">
+      <form onSubmit={onSubmit} noValidate className="space-y-8">
+        <FormSection title={t('settings.company.sectionGeneral')}>
+          <ReadonlyRow label={t('settings.company.name')} value={profile.companyName} />
+          <ReadonlyRow label={t('settings.company.slug')} value={profile.slug} mono />
+          <p className="text-xs text-text-muted">{t('settings.company.readonlyHint')}</p>
+          <GeneralFields register={register} errors={formState.errors} />
+        </FormSection>
 
-        <Field
-          label={t('settings.company.description')}
-          error={formState.errors.description?.message}
-        >
-          {({ id, describedById, invalid }) => (
-            <Textarea
-              id={id}
-              rows={5}
-              aria-describedby={describedById}
-              invalid={invalid}
-              placeholder={t('settings.company.descriptionPlaceholder')}
-              {...register('description')}
-            />
-          )}
-        </Field>
+        <FormSection title={t('settings.company.sectionFacts')}>
+          <CompanyFactsFields register={register} errors={formState.errors} />
+        </FormSection>
 
-        <Field label={t('settings.company.website')} error={formState.errors.website?.message}>
+        <FormSection title={t('settings.company.sectionSocial')}>
+          <SocialLinkFields register={register} errors={formState.errors} />
+        </FormSection>
+
+        <BenefitPicker
+          registration={register('benefits')}
+          label={t('settings.company.benefits')}
+          hint={t('settings.company.benefitsHint')}
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-divider pt-4">
+          <CareersPageLink slug={profile.slug} />
+          <Button type="submit" disabled={!formState.isDirty || update.isPending}>
+            {t('common.save')}
+          </Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+function GeneralFields({ register, errors }: FieldsProps) {
+  const { t } = useTranslation();
+
+  return (
+    <>
+      <Field label={t('settings.company.description')} error={errors.description?.message}>
+        {({ id, describedById, invalid }) => (
+          <Textarea
+            id={id}
+            rows={5}
+            aria-describedby={describedById}
+            invalid={invalid}
+            placeholder={t('settings.company.descriptionPlaceholder')}
+            {...register('description')}
+          />
+        )}
+      </Field>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t('settings.company.website')} error={errors.website?.message}>
           {({ id, describedById, invalid }) => (
             <Input
               id={id}
@@ -144,7 +150,7 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }) {
           )}
         </Field>
 
-        <Field label={t('settings.company.location')} error={formState.errors.location?.message}>
+        <Field label={t('settings.company.location')} error={errors.location?.message}>
           {({ id, describedById, invalid }) => (
             <Input
               id={id}
@@ -155,15 +161,89 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }) {
             />
           )}
         </Field>
+      </div>
+    </>
+  );
+}
 
-        <div className="flex items-center justify-between gap-4">
-          <CareersPageLink slug={profile.slug} />
-          <Button type="submit" disabled={!formState.isDirty || update.isPending}>
-            {t('common.save')}
-          </Button>
-        </div>
-      </form>
-    </Card>
+function CompanyFactsFields({ register, errors }: FieldsProps) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="sm:col-span-2">
+        <Field label={t('settings.company.sector')}>
+          {({ id }) => (
+            <Select id={id} {...register('sector')}>
+              <option value="">{t('settings.company.notSelected')}</option>
+              {COMPANY_SECTORS.map((sector) => (
+                <option key={sector} value={sector}>
+                  {t(`companySector.${sector}`)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      </div>
+
+      <Field label={t('settings.company.employeeCount')}>
+        {({ id }) => (
+          <Select id={id} {...register('employeeCount')}>
+            <option value="">{t('settings.company.notSelected')}</option>
+            {EMPLOYEE_COUNT_RANGES.map((range) => (
+              <option key={range} value={range}>
+                {t(`employeeCountRange.${range}`)}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+
+      <Field label={t('settings.company.foundedYear')} error={errors.foundedYear?.message}>
+        {({ id, describedById, invalid }) => (
+          <Input
+            id={id}
+            inputMode="numeric"
+            maxLength={4}
+            aria-describedby={describedById}
+            invalid={invalid}
+            placeholder={t('settings.company.foundedYearPlaceholder')}
+            {...register('foundedYear')}
+          />
+        )}
+      </Field>
+    </div>
+  );
+}
+
+function SocialLinkFields({ register, errors }: FieldsProps) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {SOCIAL_LINK_FIELDS.map((field) => (
+        <Field key={field} label={SOCIAL_PLATFORMS[field].name} error={errors[field]?.message}>
+          {({ id, describedById, invalid }) => (
+            <Input
+              id={id}
+              type="url"
+              inputMode="url"
+              aria-describedby={describedById}
+              invalid={invalid}
+              placeholder={SOCIAL_PLATFORMS[field].placeholder}
+              {...register(field)}
+            />
+          )}
+        </Field>
+      ))}
+    </div>
+  );
+}
+
+function FormSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-4">
+      <h2 className="text-base font-semibold tracking-tight text-text">{title}</h2>
+      {children}
+    </section>
   );
 }
 

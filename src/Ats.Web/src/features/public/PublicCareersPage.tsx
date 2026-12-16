@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Badge, Card, EmptyState, Skeleton } from '@/components/ui';
+import { BenefitList } from './components/BenefitList';
+import { CompanyHeader } from './components/CompanyHeader';
 import { PublicLayout } from './components/PublicLayout';
 import { PublicNotFound } from './components/PublicNotFound';
 import { usePublicCompany } from './usePublicCompany';
@@ -37,30 +39,13 @@ export function PublicCareersPage() {
   return (
     <PublicLayout>
       <div className="space-y-8">
-        <header className="space-y-3">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight">{company?.companyName ?? slug}</h1>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
-              {company?.location && <span>{company.location}</span>}
-              {company?.location && company?.website && <span aria-hidden="true">·</span>}
-              {company?.website && (
-                <a
-                  href={company.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-accent hover:underline"
-                >
-                  {t('public.careers.website')}
-                </a>
-              )}
-            </div>
-          </div>
-          {company?.description && (
-            <p className="max-w-2xl whitespace-pre-line text-sm leading-relaxed text-text-muted">
-              {company.description}
-            </p>
-          )}
-        </header>
+        {company ? (
+          <CompanyHeader company={company} />
+        ) : (
+          <h1 className="text-2xl font-semibold tracking-tight">{slug}</h1>
+        )}
+
+        {company && <BenefitList benefits={company.benefits} title={t('public.careers.benefits')} />}
 
         <div className="space-y-4">
           <h2 className="text-lg font-semibold tracking-tight">
