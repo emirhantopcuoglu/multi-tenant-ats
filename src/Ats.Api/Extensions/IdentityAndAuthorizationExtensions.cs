@@ -77,6 +77,7 @@ public static class IdentityAndAuthorizationExtensions
         builder.Services.AddScoped<ITokenService, TokenService>();
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<ITenantProfileService, TenantProfileService>();
+        builder.Services.AddScoped<ITenantLogoService, TenantLogoService>();
         builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 
         builder.Services.AddScoped<ITenantDirectory, TenantDirectory>();

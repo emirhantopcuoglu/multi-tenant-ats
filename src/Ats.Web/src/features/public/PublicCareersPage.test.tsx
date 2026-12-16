@@ -36,6 +36,7 @@ function bareCompany(): PublicCompanyProfile {
     xUrl: null,
     gitHubUrl: null,
     benefits: [],
+    logoId: null,
     openJobCount: 0,
   };
 }

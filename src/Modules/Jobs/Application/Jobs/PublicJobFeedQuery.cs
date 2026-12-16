@@ -8,7 +8,7 @@ namespace Ats.Modules.Jobs.Application.Jobs;
 public sealed record PublicJobFeedItemDto(
     Guid Id, string Title, string CompanyName, string CompanySlug,
     string City, string? Country, string EmploymentType, string ExperienceLevel, string WorkArrangement,
-    string Slug, DateTime? PublishedAtUtc);
+    string Slug, DateTime? PublishedAtUtc, string? CompanyLogoId);
 
 // Enum filters arrive as strings; unknown values mean "no filter", not a 400.
 public sealed record ListPublicJobFeedQuery(
@@ -104,7 +104,7 @@ public sealed class ListPublicJobFeedHandler
                 return new PublicJobFeedItemDto(
                     r.Id, r.Title, company.CompanyName, company.Slug,
                     r.City, r.Country, r.EmploymentType, r.ExperienceLevel, r.WorkArrangement,
-                    r.Slug, r.PublishedAtUtc);
+                    r.Slug, r.PublishedAtUtc, company.LogoId);
             })
             .ToList();
 

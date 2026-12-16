@@ -9,6 +9,7 @@ public sealed class Tenant
     public const int LocationMaxLength = 200;
     public const int SocialLinkMaxLength = 300;
     public const int EarliestFoundedYear = 1800;
+    public const int LogoKeyMaxLength = 200;
 
     public Guid Id { get; private set; }
     public string Name { get; private set; } = null!;
@@ -31,6 +32,10 @@ public sealed class Tenant
 
     private List<Benefit> _benefits = [];
     public IReadOnlyList<Benefit> Benefits => _benefits;
+
+    // Every upload gets a new key, so the file name doubles as a version for caching.
+    public string? LogoKey { get; private set; }
+    public string? LogoId => LogoKey is null ? null : Path.GetFileNameWithoutExtension(LogoKey);
 
     // Changes on every save. The profile form sends back the one it loaded.
     public uint Version { get; private set; }
@@ -110,6 +115,24 @@ public sealed class Tenant
             throw new ArgumentException($"Value exceeds the {maxLength}-character limit.", paramName);
 
         return trimmed;
+    }
+
+    // Both return the key they replaced, so the caller deletes that file only after the save.
+    public string? ReplaceLogo(string logoKey)
+    {
+        if (string.IsNullOrWhiteSpace(logoKey) || logoKey.Length > LogoKeyMaxLength)
+            throw new ArgumentException("Invalid logo key.", nameof(logoKey));
+
+        var replaced = LogoKey;
+        LogoKey = logoKey;
+        return replaced;
+    }
+
+    public string? RemoveLogo()
+    {
+        var removed = LogoKey;
+        LogoKey = null;
+        return removed;
     }
 
     public void Activate() => Status = TenantStatus.Active;

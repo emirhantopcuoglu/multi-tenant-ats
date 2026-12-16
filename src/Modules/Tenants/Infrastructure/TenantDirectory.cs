@@ -24,7 +24,7 @@ public sealed class TenantDirectory : ITenantDirectory
             .Where(t => ids.Contains(t.Id))
             .ToDictionaryAsync(
                 t => t.Id,
-                t => new TenantSummary(t.Id, t.Name, t.Slug),
+                t => new TenantSummary(t.Id, t.Name, t.Slug, t.LogoId),
                 cancellationToken);
     }
 
@@ -74,7 +74,8 @@ public sealed class TenantDirectory : ITenantDirectory
         tenant.InstagramUrl,
         tenant.XUrl,
         tenant.GitHubUrl,
-        tenant.Benefits.Select(benefit => benefit.ToString()).ToList());
+        tenant.Benefits.Select(benefit => benefit.ToString()).ToList(),
+        tenant.LogoId);
 
     public async Task<IReadOnlyCollection<Guid>> GetTenantUserIdsAsync(
         Guid tenantId, CancellationToken cancellationToken = default)

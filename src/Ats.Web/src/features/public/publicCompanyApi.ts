@@ -17,6 +17,7 @@ export interface PublicCompanyProfile {
   xUrl: string | null;
   gitHubUrl: string | null;
   benefits: Benefit[];
+  logoId: string | null;
   openJobCount: number;
 }
 

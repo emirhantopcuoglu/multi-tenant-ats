@@ -288,6 +288,18 @@
       "socialInvalid": "Enter your {{site}} page address, starting with https://.",
       "benefits": "Company-wide benefits",
       "benefitsHint": "What every employee gets. Shown on your careers page; pick job-specific ones on the job form.",
+      "logo": {
+        "label": "Company logo",
+        "hint": "PNG, JPEG or WebP, up to 2 MB. A square image works best.",
+        "upload": "Upload logo",
+        "replace": "Change logo",
+        "remove": "Remove",
+        "tooLarge": "The logo can be at most 2 MB.",
+        "unsupportedType": "Only PNG, JPEG and WebP images are accepted.",
+        "dimensionsTooLarge": "The image can be at most 4096 × 4096 pixels.",
+        "unreadable": "This image couldn't be read. Try another file.",
+        "saveError": "The logo couldn't be saved. Please try again."
+      },
       "saved": "Company profile saved.",
       "saveError": "Couldn't save the profile. Please try again.",
       "loadError": "Couldn't load the company profile."

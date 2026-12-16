@@ -18,6 +18,7 @@ public sealed record TenantProfileDto(
     string? XUrl,
     string? GitHubUrl,
     IReadOnlyList<Benefit> Benefits,
+    string? LogoId,
     uint Version);
 
 // A full replace: a field left out is cleared, like a blank one.

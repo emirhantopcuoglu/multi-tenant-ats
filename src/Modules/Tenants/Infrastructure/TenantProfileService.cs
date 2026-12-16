@@ -21,7 +21,7 @@ public sealed class TenantProfileService : ITenantProfileService
         var tenant = await FindCurrentTenantAsync(cancellationToken);
         return tenant is null
             ? Result.Failure<TenantProfileDto>(TenantProfileErrors.TenantNotFound)
-            : Result.Success(ToDto(tenant));
+            : Result.Success(tenant.ToProfileDto());
     }
 
     public async Task<Result<TenantProfileDto>> UpdateAsync(
@@ -43,7 +43,7 @@ public sealed class TenantProfileService : ITenantProfileService
         tenant.ReplaceBenefits(request.Benefits ?? []);
         await _db.SaveChangesAsync(cancellationToken);
 
-        return Result.Success(ToDto(tenant));
+        return Result.Success(tenant.ToProfileDto());
     }
 
     // Tenant isn't tenant-scoped, so the id from the token is used explicitly.
@@ -55,19 +55,4 @@ public sealed class TenantProfileService : ITenantProfileService
         return await _db.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId, cancellationToken);
     }
 
-    private static TenantProfileDto ToDto(Tenant tenant) => new(
-        tenant.Name,
-        tenant.Slug,
-        tenant.Description,
-        tenant.Website,
-        tenant.Location,
-        tenant.Sector,
-        tenant.EmployeeCount,
-        tenant.FoundedYear,
-        tenant.LinkedInUrl,
-        tenant.InstagramUrl,
-        tenant.XUrl,
-        tenant.GitHubUrl,
-        tenant.Benefits,
-        tenant.Version);
 }

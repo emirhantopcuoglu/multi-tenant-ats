@@ -53,6 +53,14 @@ public static class RateLimitingExtensions
                     rateLimitingOptions.PublicReadPermitLimit,
                     rateLimitWindow));
 
+            // Apart from page reads, so a list full of logos doesn't use up the budget for the pages.
+            options.AddPolicy(RateLimitPolicies.PublicAsset, httpContext =>
+                FailOpenRedisFixedWindow(
+                    httpContext,
+                    $"asset:{httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"}",
+                    rateLimitingOptions.PublicAssetPermitLimit,
+                    rateLimitWindow));
+
             // Apart from sign-in too: several people behind one office IP reload pages far more often than
             // anyone signs in.
             options.AddPolicy(RateLimitPolicies.SessionRefresh, httpContext =>

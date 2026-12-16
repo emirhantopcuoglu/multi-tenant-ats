@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Badge, Button, Card, Skeleton } from '@/components/ui';
+import { CompanyLogo } from '@/components/CompanyLogo';
+import { Badge, Button, Card, Skeleton } from '@/components/ui';
 import { Markdown } from '@/components/Markdown';
 import { useAuth } from '@/app/auth/auth-context';
 import { canManageJobs } from '@/features/jobs/jobPermissions';
@@ -177,7 +178,7 @@ function CompanyCard({ slug, company }: { slug: string; company: PublicCompanyPr
   return (
     <Card className="space-y-3">
       <div className="flex items-center gap-3">
-        <Avatar name={company.companyName} size="lg" className="h-12 w-12 rounded-xl text-base" />
+        <CompanyLogo name={company.companyName} slug={slug} logoId={company.logoId} size="lg" />
         <div className="min-w-0">
           <Link
             to={`/${slug}`}

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { CompanyLogo } from '@/components/CompanyLogo';
 import { Badge, Card, EmptyState, Pagination, Select, Skeleton } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { EMPLOYMENT_TYPES, EXPERIENCE_LEVELS, WORK_ARRANGEMENTS } from '@/types/enums';
@@ -294,25 +295,33 @@ export function MarketplacePage() {
                       to={`/${job.companySlug}/jobs/${job.slug}`}
                       className="block"
                     >
-                      <Card className="space-y-2 transition-colors hover:border-accent">
-                        <div className="flex items-start justify-between gap-4">
-                          <h3 className="text-base font-semibold text-text">{job.title}</h3>
-                          {job.publishedAtUtc && (
-                            <span className="shrink-0 text-xs text-text-muted">
-                              {dateFormat.format(new Date(job.publishedAtUtc))}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-sm font-medium text-accent">
-                          {t('public.marketplace.at', { company: job.companyName })}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
-                          <span>{job.country ? `${job.city}, ${job.country}` : job.city}</span>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <Badge tone="neutral">{t(`employmentType.${job.employmentType}`)}</Badge>
-                          <Badge tone="neutral">{t(`experienceLevel.${job.experienceLevel}`)}</Badge>
-                          <Badge tone="neutral">{t(`workArrangement.${job.workArrangement}`)}</Badge>
+                      <Card className="flex gap-4 transition-colors hover:border-accent">
+                        <CompanyLogo
+                          name={job.companyName}
+                          slug={job.companySlug}
+                          logoId={job.companyLogoId}
+                          size="md"
+                        />
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <div className="flex items-start justify-between gap-4">
+                            <h3 className="text-base font-semibold text-text">{job.title}</h3>
+                            {job.publishedAtUtc && (
+                              <span className="shrink-0 text-xs text-text-muted">
+                                {dateFormat.format(new Date(job.publishedAtUtc))}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm font-medium text-accent">
+                            {t('public.marketplace.at', { company: job.companyName })}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
+                            <span>{job.country ? `${job.city}, ${job.country}` : job.city}</span>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <Badge tone="neutral">{t(`employmentType.${job.employmentType}`)}</Badge>
+                            <Badge tone="neutral">{t(`experienceLevel.${job.experienceLevel}`)}</Badge>
+                            <Badge tone="neutral">{t(`workArrangement.${job.workArrangement}`)}</Badge>
+                          </div>
                         </div>
                       </Card>
                     </Link>

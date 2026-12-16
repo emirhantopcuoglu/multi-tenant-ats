@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { AxiosError, type AxiosResponse } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CompanyProfile } from '../companyProfileApi';
 import { CompanyTab } from './CompanyTab';
@@ -15,9 +16,12 @@ vi.mock('@/components/ui', async (importOriginal) => ({
 }));
 let profile: CompanyProfile;
 const mutate = vi.fn();
+const uploadLogo = vi.fn();
 vi.mock('../useCompanyProfile', () => ({
   useCompanyProfile: () => ({ isLoading: false, isError: false, data: profile }),
   useUpdateCompanyProfile: () => ({ mutate, isPending: false }),
+  useUploadCompanyLogo: () => ({ mutate: uploadLogo, isPending: false }),
+  useRemoveCompanyLogo: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 function savedProfile(): CompanyProfile {
@@ -35,6 +39,7 @@ function savedProfile(): CompanyProfile {
     xUrl: null,
     gitHubUrl: 'https://github.com/acme',
     benefits: ['Bonus'],
+    logoId: null,
     version: 7,
   };
 }
@@ -43,6 +48,7 @@ describe('CompanyTab', () => {
   beforeEach(() => {
     profile = savedProfile();
     mutate.mockReset();
+    uploadLogo.mockReset();
   });
 
   it('should send every field, with the cleared ones as null', async () => {
@@ -83,6 +89,46 @@ describe('CompanyTab', () => {
     expect(mutate).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Instagram')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByText('settings.company.socialInvalid')).toBeInTheDocument();
+  });
+
+  /* The logo saves on its own, so the form must send the version that save returned. */
+  it('should save the form with the version the logo upload returned', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    uploadLogo.mockImplementation((_input, options) => options.onSuccess({ ...profile, logoId: 'abc', version: 8 }));
+    render(<CompanyTab />);
+
+    await user.upload(screen.getByLabelText('settings.company.logo.label'), new File(['png'], 'logo.png', { type: 'image/png' }));
+    await user.type(screen.getByLabelText('settings.company.location'), 'İzmir');
+    await user.click(screen.getByRole('button', { name: 'common.save' }));
+
+    expect(uploadLogo.mock.calls[0][0]).toMatchObject({ version: 7 });
+    expect(mutate.mock.calls[0][0]).toMatchObject({ location: 'İzmir', version: 8 });
+  });
+
+  it('should not upload a file over the size limit', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    render(<CompanyTab />);
+    const huge = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'logo.png', { type: 'image/png' });
+
+    await user.upload(screen.getByLabelText('settings.company.logo.label'), huge);
+
+    expect(uploadLogo).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('settings.company.logo.tooLarge');
+  });
+
+  it('should explain a logo the server refused', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    uploadLogo.mockImplementation((_input, options) =>
+      options.onError(new AxiosError('bad', '400', undefined, undefined, {
+        status: 400,
+        data: { code: 'logo.dimensions_too_large', message: 'too big' },
+      } as AxiosResponse)),
+    );
+    render(<CompanyTab />);
+
+    await user.upload(screen.getByLabelText('settings.company.logo.label'), new File(['png'], 'logo.png', { type: 'image/png' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('settings.company.logo.dimensionsTooLarge');
   });
 
   it('should not save a founded year in the future', async () => {

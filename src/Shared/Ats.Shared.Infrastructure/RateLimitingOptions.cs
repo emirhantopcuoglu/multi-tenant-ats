@@ -10,6 +10,9 @@ public sealed class RateLimitingOptions
     // Public job and company pages, per client IP.
     public int PublicReadPermitLimit { get; init; } = 60;
 
+    // Company logos, per client IP. One job list shows up to 20; a browser caches each for good.
+    public int PublicAssetPermitLimit { get; init; } = 300;
+
     // Session refresh, per client IP. Every page load refreshes, and there is no password to guess.
     public int SessionRefreshPermitLimit { get; init; } = 60;
 
