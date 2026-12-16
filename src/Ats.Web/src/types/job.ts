@@ -1,7 +1,7 @@
 import type {
   EmploymentType,
   ExperienceLevel,
-  JobBenefit,
+  Benefit,
   JobCloseReason,
   JobStatus,
   WorkArrangement,
@@ -39,7 +39,7 @@ export interface JobDetail extends Job {
   salaryCurrency: string | null;
   publishedAtUtc: string | null;
   version: number;
-  benefits: JobBenefit[];
+  benefits: Benefit[];
 }
 
 /* The public page adds how many applications the job received. */
@@ -60,5 +60,5 @@ export interface JobWriteRequest {
   salaryMin: number | null;
   salaryMax: number | null;
   salaryCurrency: string | null;
-  benefits: JobBenefit[];
+  benefits: Benefit[];
 }

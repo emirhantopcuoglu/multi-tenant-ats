@@ -15,7 +15,7 @@ export function initialsOf(name: string): string {
     .map((word) => word[0] ?? '')
     .slice(0, 2)
     .join('')
-    .toUpperCase();
+    .toLocaleUpperCase('tr');
 }
 
 interface AvatarProps {
@@ -24,7 +24,7 @@ interface AvatarProps {
   className?: string;
 }
 
-/* Initials only; the API has no images. */
+/* Initials only; people have no photos. Companies use CompanyLogo. */
 export function Avatar({ name, size = 'md', className }: AvatarProps) {
   return (
     <span

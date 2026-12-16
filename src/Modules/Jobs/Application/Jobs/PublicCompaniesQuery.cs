@@ -1,4 +1,5 @@
 using Ats.Modules.Jobs.Domain;
+using Ats.Shared.Contracts.Applications;
 using Ats.Shared.Contracts.Tenants;
 using Ats.Shared.Kernel;
 using Microsoft.EntityFrameworkCore;
@@ -77,7 +78,17 @@ public sealed record PublicCompanyProfileDto(
     string? Description,
     string? Website,
     string? Location,
-    int OpenJobCount);
+    string? Sector,
+    string? EmployeeCount,
+    int? FoundedYear,
+    string? LinkedInUrl,
+    string? InstagramUrl,
+    string? XUrl,
+    string? GitHubUrl,
+    IReadOnlyList<string> Benefits,
+    string? LogoId,
+    int OpenJobCount,
+    bool HasResponseBadge);
 
 public sealed record GetPublicCompanyBySlugQuery(string Slug) : IQuery<PublicCompanyProfileDto>;
 
@@ -86,11 +97,14 @@ public sealed class GetPublicCompanyBySlugHandler
 {
     private readonly IJobsDbContext _db;
     private readonly ITenantDirectory _tenants;
+    private readonly IApplicationDirectory _applications;
 
-    public GetPublicCompanyBySlugHandler(IJobsDbContext db, ITenantDirectory tenants)
+    public GetPublicCompanyBySlugHandler(
+        IJobsDbContext db, ITenantDirectory tenants, IApplicationDirectory applications)
     {
         _db = db;
         _tenants = tenants;
+        _applications = applications;
     }
 
     public async Task<Result<PublicCompanyProfileDto>> Handle(
@@ -104,11 +118,25 @@ public sealed class GetPublicCompanyBySlugHandler
             .AsNoTracking()
             .IgnoreQueryFilters()
             .CountAsync(j => !j.IsDeleted && j.TenantId == company.Id && j.Status == JobStatus.Published, ct);
+        var withBadge = await _applications.GetTenantsWithResponseBadgeAsync([company.Id], DateTime.UtcNow, ct);
 
         return Result.Success(new PublicCompanyProfileDto(
-            company.CompanyName, company.Slug,
-            company.Description, company.Website, company.Location,
-            openJobCount));
+            company.CompanyName,
+            company.Slug,
+            company.Description,
+            company.Website,
+            company.Location,
+            company.Sector,
+            company.EmployeeCount,
+            company.FoundedYear,
+            company.LinkedInUrl,
+            company.InstagramUrl,
+            company.XUrl,
+            company.GitHubUrl,
+            company.Benefits,
+            company.LogoId,
+            openJobCount,
+            withBadge.Contains(company.Id)));
     }
 }
 

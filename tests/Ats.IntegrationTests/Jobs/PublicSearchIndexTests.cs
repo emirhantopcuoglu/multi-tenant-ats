@@ -1,4 +1,5 @@
 using System.Data.Common;
+using Ats.IntegrationTests.Interviews;
 using Ats.IntegrationTests.Shared;
 using Ats.Modules.Jobs.Application.Jobs;
 using Ats.Modules.Jobs.Infrastructure;
@@ -45,7 +46,7 @@ public sealed class PublicSearchIndexTests
         await using var jobsDb = new JobsDbContext(jobsOptions, tenant);
         await using var tenantsDb = new TenantsDbContext(tenantsOptions, tenant);
 
-        await new ListPublicJobFeedHandler(jobsDb, new TenantDirectory(tenantsDb))
+        await new ListPublicJobFeedHandler(jobsDb, new TenantDirectory(tenantsDb), new FakeApplicationDirectory(null))
             .Handle(new ListPublicJobFeedQuery(Search: "engineer", Location: "izmir"), CancellationToken.None);
     }
 

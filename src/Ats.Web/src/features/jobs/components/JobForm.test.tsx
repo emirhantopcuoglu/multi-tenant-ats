@@ -25,10 +25,10 @@ describe('JobForm benefits', () => {
     );
     const user = userEvent.setup();
 
-    await user.click(screen.getByLabelText('jobBenefit.BirthdayLeave'));
-    await user.click(screen.getByLabelText('jobBenefit.MealCard'));
-    await user.click(screen.getByLabelText('jobBenefit.Bonus'));
-    await user.click(screen.getByLabelText('jobBenefit.Bonus'));
+    await user.click(screen.getByLabelText('benefit.BirthdayLeave'));
+    await user.click(screen.getByLabelText('benefit.MealCard'));
+    await user.click(screen.getByLabelText('benefit.Bonus'));
+    await user.click(screen.getByLabelText('benefit.Bonus'));
     await user.click(screen.getByRole('button', { name: 'jobForm.saveDraft' }));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
@@ -47,7 +47,7 @@ describe('JobForm benefits', () => {
       />,
     );
 
-    expect(screen.getByLabelText('jobBenefit.Cafeteria')).toBeChecked();
-    expect(screen.getByLabelText('jobBenefit.MealCard')).not.toBeChecked();
+    expect(screen.getByLabelText('benefit.Cafeteria')).toBeChecked();
+    expect(screen.getByLabelText('benefit.MealCard')).not.toBeChecked();
   });
 });

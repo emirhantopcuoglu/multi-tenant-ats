@@ -42,7 +42,9 @@ public sealed class EndpointAuthorizationTests
         "DELETE /api/v{version:apiVersion}/candidate/profile/cv -> CandidateOnly",
         "DELETE /api/v{version:apiVersion}/candidate/profile/educations/{educationId:guid} -> CandidateOnly",
         "DELETE /api/v{version:apiVersion}/candidate/profile/experiences/{experienceId:guid} -> CandidateOnly",
+        "DELETE /api/v{version:apiVersion}/tenant/profile/logo -> CanManageTenant",
         "GET /api/v{version:apiVersion}/applications -> CanViewApplications",
+        "GET /api/v{version:apiVersion}/applications/response-rate -> CanViewApplications",
         "GET /api/v{version:apiVersion}/applications/{id:guid} -> CanViewApplications",
         "GET /api/v{version:apiVersion}/applications/{id:guid}/activities -> CanViewApplications",
         "GET /api/v{version:apiVersion}/applications/{id:guid}/candidate-profile -> CanViewApplications",
@@ -74,6 +76,7 @@ public sealed class EndpointAuthorizationTests
         "GET /api/v{version:apiVersion}/users -> signed-in",
         "GET /public/companies -> public",
         "GET /public/companies/{slug} -> public",
+        "GET /public/companies/{slug}/logo/{logoId} -> public",
         "GET /public/jobs -> public",
         "GET /{slug}/jobs -> public",
         "GET /{slug}/jobs/{jobSlug} -> public",
@@ -139,6 +142,7 @@ public sealed class EndpointAuthorizationTests
         "PUT /api/v{version:apiVersion}/interviews/{id:guid}/reschedule -> CanManageInterviews",
         "PUT /api/v{version:apiVersion}/jobs/{id:guid} -> CanManageJobs",
         "PUT /api/v{version:apiVersion}/tenant/profile -> CanManageTenant",
+        "PUT /api/v{version:apiVersion}/tenant/profile/logo -> CanManageTenant",
         "PUT /api/v{version:apiVersion}/users/{id:guid}/role -> CanManageUsers"
     ];
 

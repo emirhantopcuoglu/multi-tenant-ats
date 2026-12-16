@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getCompanyProfile, updateCompanyProfile } from './companyProfileApi';
+import {
+  getCompanyProfile,
+  removeCompanyLogo,
+  updateCompanyProfile,
+  uploadCompanyLogo,
+} from './companyProfileApi';
 
 export const companyProfileKey = ['company', 'profile'] as const;
 
@@ -15,6 +20,22 @@ export function useUpdateCompanyProfile() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateCompanyProfile,
+    onSuccess: (profile) => queryClient.setQueryData(companyProfileKey, profile),
+  });
+}
+
+export function useUploadCompanyLogo() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ file, version }: { file: File; version: number }) => uploadCompanyLogo(file, version),
+    onSuccess: (profile) => queryClient.setQueryData(companyProfileKey, profile),
+  });
+}
+
+export function useRemoveCompanyLogo() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: removeCompanyLogo,
     onSuccess: (profile) => queryClient.setQueryData(companyProfileKey, profile),
   });
 }

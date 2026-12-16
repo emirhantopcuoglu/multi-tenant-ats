@@ -1,13 +1,14 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Badge, Button, Card, Skeleton } from '@/components/ui';
+import { LogoWithResponseMark, ResponseBadgeChip } from '@/components/ResponseBadge';
+import { Badge, Button, Card, Skeleton } from '@/components/ui';
 import { Markdown } from '@/components/Markdown';
 import { useAuth } from '@/app/auth/auth-context';
 import { canManageJobs } from '@/features/jobs/jobPermissions';
 import { useAppliedJobIds } from '@/features/candidates/useAppliedJobIds';
 import type { Job } from '@/types/job';
 import type { PublicCompanyProfile } from './publicCompanyApi';
-import { JobBenefits } from './components/JobBenefits';
+import { BenefitList } from './components/BenefitList';
 import { PublicLayout } from './components/PublicLayout';
 import { PublicNotFound } from './components/PublicNotFound';
 import { usePublicCompany } from './usePublicCompany';
@@ -108,7 +109,7 @@ export function PublicJobDetailPage() {
           <Markdown>{job.description}</Markdown>
         </Card>
 
-        <JobBenefits benefits={job.benefits} />
+        <BenefitList benefits={job.benefits} title={t('public.detail.benefits')} />
 
         <div className="flex justify-center">
           {appliedJobIds.data?.has(job.id) ? (
@@ -177,7 +178,13 @@ function CompanyCard({ slug, company }: { slug: string; company: PublicCompanyPr
   return (
     <Card className="space-y-3">
       <div className="flex items-center gap-3">
-        <Avatar name={company.companyName} size="lg" className="h-12 w-12 rounded-xl text-base" />
+        <LogoWithResponseMark
+          name={company.companyName}
+          slug={slug}
+          logoId={company.logoId}
+          size="lg"
+          hasResponseBadge={company.hasResponseBadge}
+        />
         <div className="min-w-0">
           <Link
             to={`/${slug}`}
@@ -201,6 +208,7 @@ function CompanyCard({ slug, company }: { slug: string; company: PublicCompanyPr
           </div>
         </div>
       </div>
+      {company.hasResponseBadge && <ResponseBadgeChip />}
       {company.description && (
         <p className="line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-text-muted">
           {company.description}

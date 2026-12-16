@@ -1,3 +1,4 @@
+using Ats.IntegrationTests.Interviews;
 using Ats.IntegrationTests.Shared;
 using Ats.Modules.Jobs.Application;
 using Ats.Modules.Jobs.Application.Jobs;
@@ -126,6 +127,43 @@ public sealed class PublicCompaniesHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task should_include_the_company_details_as_enum_names()
+    {
+        // Arrange
+        var acmeId = await SeedTenantAsync("Acme Inc", "acme");
+        await UpdateCompanyDetailsAsync(acmeId);
+
+        // Act
+        var result = await GetBySlugAsync("acme");
+
+        // Assert: names, not numbers, because the page maps them to labels
+        Assert.True(result.IsSuccess);
+        Assert.Equal("Technology", result.Value.Sector);
+        Assert.Equal("From11To50", result.Value.EmployeeCount);
+        Assert.Equal(2019, result.Value.FoundedYear);
+        Assert.Equal("https://x.com/acme", result.Value.XUrl);
+        Assert.Equal(["MealCard", "LearningBudget"], result.Value.Benefits);
+    }
+
+    [Fact]
+    public async Task should_show_the_response_badge_only_when_the_company_has_it()
+    {
+        // Arrange
+        var acmeId = await SeedTenantAsync("Acme Inc", "acme");
+        await SeedTenantAsync("Globex", "globex");
+        var applications = new FakeApplicationDirectory(null);
+        applications.TenantsWithResponseBadge.Add(acmeId);
+
+        // Act
+        var acme = await GetBySlugAsync("acme", applications);
+        var globex = await GetBySlugAsync("globex", applications);
+
+        // Assert
+        Assert.True(acme.Value.HasResponseBadge);
+        Assert.False(globex.Value.HasResponseBadge);
+    }
+
+    [Fact]
     public async Task should_return_not_found_for_an_unknown_company_slug()
     {
         // Act: no tenant owns this slug
@@ -148,7 +186,8 @@ public sealed class PublicCompaniesHandlerTests : IAsyncLifetime
         return await new ListPublicCompaniesHandler(jobsDb, directory).Handle(query, CancellationToken.None);
     }
 
-    private async Task<Result<PublicCompanyProfileDto>> GetBySlugAsync(string slug)
+    private async Task<Result<PublicCompanyProfileDto>> GetBySlugAsync(
+        string slug, FakeApplicationDirectory? applications = null)
     {
         var tenant = new FixedTenant(Guid.NewGuid());
         await using var jobsDb = new JobsDbContext(
@@ -157,7 +196,7 @@ public sealed class PublicCompaniesHandlerTests : IAsyncLifetime
             PostgresContainerFixture.BuildTenantsOptions(_fixture.ConnectionString, tenant), tenant);
 
         var directory = new TenantDirectory(tenantsDb);
-        return await new GetPublicCompanyBySlugHandler(jobsDb, directory)
+        return await new GetPublicCompanyBySlugHandler(jobsDb, directory, applications ?? new FakeApplicationDirectory(null))
             .Handle(new GetPublicCompanyBySlugQuery(slug), CancellationToken.None);
     }
 
@@ -182,6 +221,19 @@ public sealed class PublicCompaniesHandlerTests : IAsyncLifetime
 
         var company = await db.Tenants.SingleAsync(t => t.Id == tenantId);
         company.UpdateProfile(description, website, location);
+        await db.SaveChangesAsync();
+    }
+
+    private async Task UpdateCompanyDetailsAsync(Guid tenantId)
+    {
+        var tenant = new FixedTenant(null);
+        await using var db = new TenantsDbContext(
+            PostgresContainerFixture.BuildTenantsOptions(_fixture.ConnectionString, tenant), tenant);
+
+        var company = await db.Tenants.SingleAsync(t => t.Id == tenantId);
+        company.UpdateCompanyFacts(CompanySector.Technology, EmployeeCountRange.From11To50, 2019);
+        company.UpdateSocialLinks(null, null, "https://x.com/acme", null);
+        company.ReplaceBenefits([Benefit.LearningBudget, Benefit.MealCard]);
         await db.SaveChangesAsync();
     }
 

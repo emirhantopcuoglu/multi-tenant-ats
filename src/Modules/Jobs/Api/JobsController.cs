@@ -122,7 +122,7 @@ public sealed class JobsController : ControllerBase
         Ats.Modules.Jobs.Domain.ExperienceLevel ExperienceLevel,
         Ats.Modules.Jobs.Domain.WorkArrangement WorkArrangement,
         decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency,
-        IReadOnlyList<Ats.Modules.Jobs.Domain.JobBenefit>? Benefits = null);
+        IReadOnlyList<Benefit>? Benefits = null);
 
     public sealed record CloseJobBody(Ats.Modules.Jobs.Domain.JobCloseReason? Reason);
 
@@ -132,5 +132,5 @@ public sealed class JobsController : ControllerBase
         Ats.Modules.Jobs.Domain.ExperienceLevel ExperienceLevel,
         Ats.Modules.Jobs.Domain.WorkArrangement WorkArrangement,
         decimal? SalaryMin, decimal? SalaryMax, string? SalaryCurrency, uint Version,
-        IReadOnlyList<Ats.Modules.Jobs.Domain.JobBenefit>? Benefits = null);
+        IReadOnlyList<Benefit>? Benefits = null);
 }

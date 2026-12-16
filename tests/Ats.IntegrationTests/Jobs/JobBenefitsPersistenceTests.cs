@@ -25,20 +25,20 @@ public sealed class JobBenefitsPersistenceTests
         var tenant = new FixedTenant(Guid.NewGuid());
 
         // Act
-        var jobId = await CreateAsync(tenant, [JobBenefit.StockOptions, JobBenefit.MealCard]);
+        var jobId = await CreateAsync(tenant, [Benefit.StockOptions, Benefit.MealCard]);
 
         // Assert
-        Assert.Equal([JobBenefit.MealCard, JobBenefit.StockOptions], (await GetAsync(tenant, jobId)).Benefits);
+        Assert.Equal([Benefit.MealCard, Benefit.StockOptions], (await GetAsync(tenant, jobId)).Benefits);
     }
 
     [Fact]
     public async Task an_edit_without_benefits_should_keep_them_and_an_empty_list_should_clear_them()
     {
         var tenant = new FixedTenant(Guid.NewGuid());
-        var jobId = await CreateAsync(tenant, [JobBenefit.Cafeteria]);
+        var jobId = await CreateAsync(tenant, [Benefit.Cafeteria]);
 
         Assert.True((await UpdateAsync(tenant, jobId, benefits: null)).IsSuccess);
-        Assert.Equal([JobBenefit.Cafeteria], (await GetAsync(tenant, jobId)).Benefits);
+        Assert.Equal([Benefit.Cafeteria], (await GetAsync(tenant, jobId)).Benefits);
 
         Assert.True((await UpdateAsync(tenant, jobId, benefits: [])).IsSuccess);
         Assert.Empty((await GetAsync(tenant, jobId)).Benefits);
@@ -48,7 +48,7 @@ public sealed class JobBenefitsPersistenceTests
     public async Task the_public_page_should_list_the_benefits()
     {
         var tenant = new FixedTenant(Guid.NewGuid());
-        var jobId = await CreateAsync(tenant, [JobBenefit.BirthdayLeave]);
+        var jobId = await CreateAsync(tenant, [Benefit.BirthdayLeave]);
         string slug;
         await using (var db = NewDb(tenant))
         {
@@ -62,10 +62,10 @@ public sealed class JobBenefitsPersistenceTests
         var result = await new GetPublicJobBySlugHandler(readDb, new FakeApplicationDirectory(null))
             .Handle(new GetPublicJobBySlugQuery(slug), CancellationToken.None);
 
-        Assert.Equal([JobBenefit.BirthdayLeave], result.Value.Benefits);
+        Assert.Equal([Benefit.BirthdayLeave], result.Value.Benefits);
     }
 
-    private async Task<Guid> CreateAsync(FixedTenant tenant, IReadOnlyList<JobBenefit> benefits)
+    private async Task<Guid> CreateAsync(FixedTenant tenant, IReadOnlyList<Benefit> benefits)
     {
         await using var db = NewDb(tenant);
         var result = await new CreateJobHandler(db).Handle(
@@ -78,7 +78,7 @@ public sealed class JobBenefitsPersistenceTests
     }
 
     private async Task<Result<bool>> UpdateAsync(
-        FixedTenant tenant, Guid jobId, IReadOnlyList<JobBenefit>? benefits)
+        FixedTenant tenant, Guid jobId, IReadOnlyList<Benefit>? benefits)
     {
         var version = (await GetAsync(tenant, jobId)).Version;
         await using var db = NewDb(tenant);

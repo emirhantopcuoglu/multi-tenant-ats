@@ -110,6 +110,8 @@ internal sealed class FakeApplicationDirectory : IApplicationDirectory
 
     public Dictionary<Guid, int> ApplicationCountsByJob { get; } = new();
 
+    public HashSet<Guid> TenantsWithResponseBadge { get; } = new();
+
     public FakeApplicationDirectory(ApplicationForScheduling? application) => _application = application;
 
     public Task<ApplicationForScheduling?> GetForSchedulingAsync(
@@ -155,4 +157,8 @@ internal sealed class FakeApplicationDirectory : IApplicationDirectory
         IReadOnlyCollection<Guid> jobIds, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyDictionary<Guid, int>>(
             ApplicationCountsByJob.Where(pair => jobIds.Contains(pair.Key)).ToDictionary());
+
+    public Task<IReadOnlySet<Guid>> GetTenantsWithResponseBadgeAsync(
+        IReadOnlyCollection<Guid> tenantIds, DateTime nowUtc, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlySet<Guid>>(TenantsWithResponseBadge.Where(tenantIds.Contains).ToHashSet());
 }

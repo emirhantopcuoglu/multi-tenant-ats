@@ -13,4 +13,6 @@ export interface MarketplaceJob {
   workArrangement: WorkArrangement;
   slug: string;
   publishedAtUtc: string | null;
+  companyLogoId: string | null;
+  companyHasResponseBadge: boolean;
 }

@@ -45,6 +45,18 @@ public sealed class TenantsDbContext
             entity.Property(t => t.Description).HasMaxLength(Tenant.DescriptionMaxLength);
             entity.Property(t => t.Website).HasMaxLength(Tenant.WebsiteMaxLength);
             entity.Property(t => t.Location).HasMaxLength(Tenant.LocationMaxLength);
+            entity.Property(t => t.Sector).HasConversion<string>().HasMaxLength(40);
+            entity.Property(t => t.EmployeeCount).HasConversion<string>().HasMaxLength(20);
+            entity.Property(t => t.LinkedInUrl).HasMaxLength(Tenant.SocialLinkMaxLength);
+            entity.Property(t => t.InstagramUrl).HasMaxLength(Tenant.SocialLinkMaxLength);
+            entity.Property(t => t.XUrl).HasMaxLength(Tenant.SocialLinkMaxLength);
+            entity.Property(t => t.GitHubUrl).HasMaxLength(Tenant.SocialLinkMaxLength);
+            entity.PrimitiveCollection(t => t.Benefits)
+                .HasField("_benefits")
+                .UsePropertyAccessMode(PropertyAccessMode.Field)
+                .ElementType(element => element.HasConversion<string>());
+            entity.Property(t => t.LogoKey).HasMaxLength(Tenant.LogoKeyMaxLength);
+            entity.Ignore(t => t.LogoId);
             entity.Property(t => t.Version).IsRowVersion();
         });
 

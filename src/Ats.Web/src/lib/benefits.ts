@@ -18,9 +18,9 @@ import {
   UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react';
-import type { JobBenefit } from '@/types/enums';
+import type { Benefit } from '@/types/enums';
 
-export const BENEFIT_ICONS: Record<JobBenefit, LucideIcon> = {
+export const BENEFIT_ICONS: Record<Benefit, LucideIcon> = {
   PrivateHealthInsurance: HeartPulse,
   LifeInsurance: ShieldCheck,
   PrivatePension: PiggyBank,
@@ -50,4 +50,4 @@ export const BENEFIT_GROUPS = [
     benefits: ['FlexibleHours', 'HomeOfficeAllowance', 'LearningBudget', 'GymMembership', 'ChildcareSupport'],
   },
   { key: 'financial', benefits: ['Bonus', 'StockOptions'] },
-] as const satisfies readonly { key: string; benefits: readonly JobBenefit[] }[];
+] as const satisfies readonly { key: string; benefits: readonly Benefit[] }[];

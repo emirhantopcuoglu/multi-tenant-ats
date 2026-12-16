@@ -21,13 +21,24 @@ public interface ITenantDirectory
         Guid tenantId, CancellationToken cancellationToken = default);
 }
 
-public sealed record TenantSummary(Guid Id, string CompanyName, string Slug);
+// LogoId is null for a company without a logo; it changes with every upload.
+public sealed record TenantSummary(Guid Id, string CompanyName, string Slug, string? LogoId = null);
 
-// Null fields were never filled in; the page hides them.
+// Null fields were never filled in; the page hides them. Sector, EmployeeCount and Benefits are enum
+// names: Contracts can't reference the enums, and the page only needs the names.
 public sealed record TenantPublicProfile(
     Guid Id,
     string CompanyName,
     string Slug,
     string? Description,
     string? Website,
-    string? Location);
+    string? Location,
+    string? Sector,
+    string? EmployeeCount,
+    int? FoundedYear,
+    string? LinkedInUrl,
+    string? InstagramUrl,
+    string? XUrl,
+    string? GitHubUrl,
+    IReadOnlyList<string> Benefits,
+    string? LogoId);
