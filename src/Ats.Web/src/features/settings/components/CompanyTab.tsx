@@ -9,6 +9,7 @@ import { isConcurrencyConflict, toApiError } from '@/lib/problemDetails';
 import { SOCIAL_LINK_FIELDS, SOCIAL_PLATFORMS } from '@/lib/socialLinks';
 import { COMPANY_SECTORS, EMPLOYEE_COUNT_RANGES } from '@/types/enums';
 import type { CompanyProfile } from '../companyProfileApi';
+import { CompanyLogoField } from './CompanyLogoField';
 import {
   buildCompanyProfileSchema,
   serverFieldError,
@@ -86,6 +87,7 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }) {
     <Card className="max-w-2xl">
       <form onSubmit={onSubmit} noValidate className="space-y-8">
         <FormSection title={t('settings.company.sectionGeneral')}>
+          <CompanyLogoField profile={profile} version={version} onSaved={(saved) => setVersion(saved.version)} />
           <ReadonlyRow label={t('settings.company.name')} value={profile.companyName} />
           <ReadonlyRow label={t('settings.company.slug')} value={profile.slug} mono />
           <p className="text-xs text-text-muted">{t('settings.company.readonlyHint')}</p>

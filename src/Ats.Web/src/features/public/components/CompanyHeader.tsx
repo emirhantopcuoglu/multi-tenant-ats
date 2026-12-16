@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Building2, CalendarDays, Globe, MapPin, Users, type LucideIcon } from 'lucide-react';
+import { CompanyLogo } from '@/components/CompanyLogo';
 import { SOCIAL_LINK_FIELDS, SOCIAL_PLATFORMS } from '@/lib/socialLinks';
 import type { PublicCompanyProfile } from '../publicCompanyApi';
 
@@ -8,9 +9,12 @@ import type { PublicCompanyProfile } from '../publicCompanyApi';
 export function CompanyHeader({ company }: { company: PublicCompanyProfile }) {
   return (
     <header className="space-y-4">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{company.companyName}</h1>
-        <CompanyFacts company={company} />
+      <div className="flex items-center gap-4">
+        <CompanyLogo name={company.companyName} slug={company.slug} logoId={company.logoId} size="xl" />
+        <div className="min-w-0 space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight">{company.companyName}</h1>
+          <CompanyFacts company={company} />
+        </div>
       </div>
       <CompanyLinks company={company} />
       {company.description && (

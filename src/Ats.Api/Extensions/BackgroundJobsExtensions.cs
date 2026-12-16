@@ -38,6 +38,7 @@ public static class BackgroundJobsExtensions
         // Every module that stores files registers its owner here, or the cleanup deletes its files.
         builder.Services.AddScoped<IStoredFileOwner, ApplicationCvFileOwner>();
         builder.Services.AddScoped<IStoredFileOwner, CandidateAccountCvFileOwner>();
+        builder.Services.AddScoped<IStoredFileOwner, TenantLogoFileOwner>();
         builder.Services.AddScoped<OrphanFileCleanupJob>();
 
         builder.Services.AddScoped<ApplicationPersonalDataEraser>();

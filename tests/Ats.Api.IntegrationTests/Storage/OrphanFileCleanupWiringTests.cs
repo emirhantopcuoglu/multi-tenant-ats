@@ -1,6 +1,7 @@
 using Ats.Api.IntegrationTests.Infrastructure;
 using Ats.Modules.Applications.Infrastructure;
 using Ats.Modules.CandidateAccounts.Infrastructure;
+using Ats.Modules.Tenants.Infrastructure;
 using Ats.Shared.Infrastructure;
 using Ats.Shared.Kernel;
 using Microsoft.Extensions.DependencyInjection;
@@ -53,7 +54,8 @@ public sealed class OrphanFileCleanupWiringTests
             .Select(owner => owner.GetType())
             .OrderBy(type => type.Name);
 
-        Assert.Equal([typeof(ApplicationCvFileOwner), typeof(CandidateAccountCvFileOwner)], owners);
+        Assert.Equal(
+            [typeof(ApplicationCvFileOwner), typeof(CandidateAccountCvFileOwner), typeof(TenantLogoFileOwner)], owners);
     }
 
     private static async Task<string> UploadAsync(IFileStorage storage)

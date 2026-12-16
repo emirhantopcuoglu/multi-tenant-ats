@@ -85,6 +85,7 @@ public sealed record PublicCompanyProfileDto(
     string? XUrl,
     string? GitHubUrl,
     IReadOnlyList<string> Benefits,
+    string? LogoId,
     int OpenJobCount);
 
 public sealed record GetPublicCompanyBySlugQuery(string Slug) : IQuery<PublicCompanyProfileDto>;
@@ -127,6 +128,7 @@ public sealed class GetPublicCompanyBySlugHandler
             company.XUrl,
             company.GitHubUrl,
             company.Benefits,
+            company.LogoId,
             openJobCount));
     }
 }

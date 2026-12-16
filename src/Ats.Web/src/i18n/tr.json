@@ -288,6 +288,18 @@
       "socialInvalid": "{{site}} sayfanızın https:// ile başlayan adresini girin.",
       "benefits": "Şirket genelindeki yan haklar",
       "benefitsHint": "Tüm çalışanlara sunulanlar. Kariyer sayfanızda görünür; ilana özel olanları ilan formunda seçin.",
+      "logo": {
+        "label": "Şirket logosu",
+        "hint": "PNG, JPEG veya WebP, en fazla 2 MB. Kare bir görsel en iyi sonucu verir.",
+        "upload": "Logo yükle",
+        "replace": "Logoyu değiştir",
+        "remove": "Kaldır",
+        "tooLarge": "Logo en fazla 2 MB olabilir.",
+        "unsupportedType": "Yalnızca PNG, JPEG ve WebP görseller kabul edilir.",
+        "dimensionsTooLarge": "Görsel en fazla 4096 × 4096 piksel olabilir.",
+        "unreadable": "Bu görsel okunamadı. Başka bir dosya deneyin.",
+        "saveError": "Logo kaydedilemedi. Lütfen tekrar deneyin."
+      },
       "saved": "Şirket profili kaydedildi.",
       "saveError": "Profil kaydedilemedi. Lütfen tekrar deneyin.",
       "loadError": "Şirket profili yüklenemedi."

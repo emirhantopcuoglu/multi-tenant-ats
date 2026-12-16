@@ -142,7 +142,7 @@ jobs:
         run: |
           headers="$(curl -fsSI http://localhost:8080/)"
           echo "$headers"
-          echo "$headers" | grep -i "^content-security-policy: default-src 'self'; script-src 'self';.*connect-src 'self' http://localhost:5236;"
+          echo "$headers" | grep -i "^content-security-policy: default-src 'self'; script-src 'self';.*img-src 'self' http://localhost:5236;.*connect-src 'self' http://localhost:5236;"
 
       - name: Setup Node
         uses: actions/setup-node@v7

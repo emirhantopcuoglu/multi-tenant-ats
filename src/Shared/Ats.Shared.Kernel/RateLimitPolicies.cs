@@ -8,5 +8,7 @@ public static class RateLimitPolicies
 
     public const string PublicRead = "public-read";
 
+    public const string PublicAsset = "public-asset";
+
     public const string SessionRefresh = "session-refresh";
 }

@@ -55,6 +55,8 @@ public sealed class TenantsDbContext
                 .HasField("_benefits")
                 .UsePropertyAccessMode(PropertyAccessMode.Field)
                 .ElementType(element => element.HasConversion<string>());
+            entity.Property(t => t.LogoKey).HasMaxLength(Tenant.LogoKeyMaxLength);
+            entity.Ignore(t => t.LogoId);
             entity.Property(t => t.Version).IsRowVersion();
         });
 
