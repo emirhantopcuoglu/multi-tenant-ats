@@ -44,6 +44,7 @@ public sealed class EndpointAuthorizationTests
         "DELETE /api/v{version:apiVersion}/candidate/profile/experiences/{experienceId:guid} -> CandidateOnly",
         "DELETE /api/v{version:apiVersion}/tenant/profile/logo -> CanManageTenant",
         "GET /api/v{version:apiVersion}/applications -> CanViewApplications",
+        "GET /api/v{version:apiVersion}/applications/response-rate -> CanViewApplications",
         "GET /api/v{version:apiVersion}/applications/{id:guid} -> CanViewApplications",
         "GET /api/v{version:apiVersion}/applications/{id:guid}/activities -> CanViewApplications",
         "GET /api/v{version:apiVersion}/applications/{id:guid}/candidate-profile -> CanViewApplications",

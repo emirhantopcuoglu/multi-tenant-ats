@@ -1,3 +1,4 @@
+using Ats.IntegrationTests.Interviews;
 using Ats.IntegrationTests.Shared;
 using Ats.Modules.Jobs.Application;
 using Ats.Modules.Jobs.Application.Jobs;
@@ -145,6 +146,24 @@ public sealed class PublicCompaniesHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task should_show_the_response_badge_only_when_the_company_has_it()
+    {
+        // Arrange
+        var acmeId = await SeedTenantAsync("Acme Inc", "acme");
+        await SeedTenantAsync("Globex", "globex");
+        var applications = new FakeApplicationDirectory(null);
+        applications.TenantsWithResponseBadge.Add(acmeId);
+
+        // Act
+        var acme = await GetBySlugAsync("acme", applications);
+        var globex = await GetBySlugAsync("globex", applications);
+
+        // Assert
+        Assert.True(acme.Value.HasResponseBadge);
+        Assert.False(globex.Value.HasResponseBadge);
+    }
+
+    [Fact]
     public async Task should_return_not_found_for_an_unknown_company_slug()
     {
         // Act: no tenant owns this slug
@@ -167,7 +186,8 @@ public sealed class PublicCompaniesHandlerTests : IAsyncLifetime
         return await new ListPublicCompaniesHandler(jobsDb, directory).Handle(query, CancellationToken.None);
     }
 
-    private async Task<Result<PublicCompanyProfileDto>> GetBySlugAsync(string slug)
+    private async Task<Result<PublicCompanyProfileDto>> GetBySlugAsync(
+        string slug, FakeApplicationDirectory? applications = null)
     {
         var tenant = new FixedTenant(Guid.NewGuid());
         await using var jobsDb = new JobsDbContext(
@@ -176,7 +196,7 @@ public sealed class PublicCompaniesHandlerTests : IAsyncLifetime
             PostgresContainerFixture.BuildTenantsOptions(_fixture.ConnectionString, tenant), tenant);
 
         var directory = new TenantDirectory(tenantsDb);
-        return await new GetPublicCompanyBySlugHandler(jobsDb, directory)
+        return await new GetPublicCompanyBySlugHandler(jobsDb, directory, applications ?? new FakeApplicationDirectory(null))
             .Handle(new GetPublicCompanyBySlugQuery(slug), CancellationToken.None);
     }
 
