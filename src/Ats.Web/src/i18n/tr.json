@@ -258,7 +258,29 @@
     "recentApps": "Son başvurular",
     "upcomingInt": "Yaklaşan mülakatlar",
     "noApps": "Henüz başvuru yok.",
-    "noInterviews": "Yaklaşan mülakat yok."
+    "noInterviews": "Yaklaşan mülakat yok.",
+    "responseRate": {
+      "title": "Geri dönüş rozeti",
+      "about": "Rozet nasıl hesaplanır",
+      "explanation": "Son {{months}} ayda gelen ve en az {{days}} günlük başvurular sayılır, geri çekilenler sayılmaz. Aşama değiştirmek, reddetmek ya da işe almak geri dönüş sayılır. Adaylar oranınızı görmez, yalnızca rozeti görür.",
+      "state": {
+        "NotEnoughApplications": "Yeterli başvuru yok",
+        "BelowTarget": "Hedefin altında",
+        "Earned": "Rozet sizde"
+      },
+      "message": {
+        "NotEnoughApplications": "Rozet, en az {{minimum}} başvuru sayıldığında hesaplanır.",
+        "BelowTarget": "Rozet için oranın en az {{required}} olması gerekiyor. Bekleyen başvuruların aşamasını değiştirerek ya da sonuç vererek geri dönebilirsiniz.",
+        "Earned": "Adaylar şirket sayfanızda ve ilanlarınızda geri dönüş rozetini görüyor."
+      },
+      "answered": "Geri dönülen: {{answered}} / {{counted}} başvuru",
+      "applications": "Sayılan: {{counted}} / {{minimum}} başvuru",
+      "rateSoFar": "Şu anki oran: {{rate}}",
+      "target": "hedef {{required}}",
+      "progressLabel": "Geri dönüş oranı",
+      "countLabel": "Sayılan başvuru",
+      "loadError": "Rozet bilgisi yüklenemedi."
+    }
   },
   "settings": {
     "title": "Ayarlar",
@@ -1259,6 +1281,11 @@
     "candidates": "Aktif adaylar",
     "interviews": "Bu haftaki mülakatlar",
     "offer": "Teklif kabul oranı"
+  },
+  "responseBadge": {
+    "label": "Adaylara geri dönüyor",
+    "about": "Geri dönüş rozeti hakkında",
+    "explanation": "Bu şirket son 12 ayda aldığı başvuruların en az %75'ine geri dönüş yaptı: aşamayı değiştirdi, reddetti ya da işe aldı. Rozet, en az 20 başvurusu olan şirketler için hesaplanır."
   },
   "empty": {
     "title": "Henüz başvuru yok",

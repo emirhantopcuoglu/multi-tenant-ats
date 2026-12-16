@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CompanyLogo } from '@/components/CompanyLogo';
+import { LogoWithResponseMark, ResponseBadgeChip } from '@/components/ResponseBadge';
 import { Badge, Button, Card, Skeleton } from '@/components/ui';
 import { Markdown } from '@/components/Markdown';
 import { useAuth } from '@/app/auth/auth-context';
@@ -178,7 +178,13 @@ function CompanyCard({ slug, company }: { slug: string; company: PublicCompanyPr
   return (
     <Card className="space-y-3">
       <div className="flex items-center gap-3">
-        <CompanyLogo name={company.companyName} slug={slug} logoId={company.logoId} size="lg" />
+        <LogoWithResponseMark
+          name={company.companyName}
+          slug={slug}
+          logoId={company.logoId}
+          size="lg"
+          hasResponseBadge={company.hasResponseBadge}
+        />
         <div className="min-w-0">
           <Link
             to={`/${slug}`}
@@ -202,6 +208,7 @@ function CompanyCard({ slug, company }: { slug: string; company: PublicCompanyPr
           </div>
         </div>
       </div>
+      {company.hasResponseBadge && <ResponseBadgeChip />}
       {company.description && (
         <p className="line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-text-muted">
           {company.description}

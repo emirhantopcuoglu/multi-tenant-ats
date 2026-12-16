@@ -258,7 +258,29 @@
     "recentApps": "Recent applications",
     "upcomingInt": "Upcoming interviews",
     "noApps": "No applications yet.",
-    "noInterviews": "No upcoming interviews."
+    "noInterviews": "No upcoming interviews.",
+    "responseRate": {
+      "title": "Response badge",
+      "about": "How the badge is worked out",
+      "explanation": "Applications from the last {{months}} months that are at least {{days}} days old count; withdrawn ones don't. Moving, rejecting or hiring counts as an answer. Candidates never see your rate, only the badge.",
+      "state": {
+        "NotEnoughApplications": "Not enough applications",
+        "BelowTarget": "Below target",
+        "Earned": "You have the badge"
+      },
+      "message": {
+        "NotEnoughApplications": "The badge is worked out once {{minimum}} applications count.",
+        "BelowTarget": "The badge needs a rate of at least {{required}}. You can answer waiting applications by moving them on or giving a decision.",
+        "Earned": "Candidates see the response badge on your company page and jobs."
+      },
+      "answered": "Answered: {{answered}} of {{counted}} applications",
+      "applications": "Counted: {{counted}} of {{minimum}} applications",
+      "rateSoFar": "Rate so far: {{rate}}",
+      "target": "target {{required}}",
+      "progressLabel": "Response rate",
+      "countLabel": "Applications counted",
+      "loadError": "Couldn't load the badge."
+    }
   },
   "settings": {
     "title": "Settings",
@@ -1259,6 +1281,11 @@
     "candidates": "Active candidates",
     "interviews": "Interviews this week",
     "offer": "Offer acceptance"
+  },
+  "responseBadge": {
+    "label": "Responds to applicants",
+    "about": "About the response badge",
+    "explanation": "In the last 12 months this company answered at least 75% of its applications: it moved them on, rejected them or hired. The badge is worked out for companies with at least 20 applications."
   },
   "empty": {
     "title": "No applications yet",

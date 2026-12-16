@@ -4,6 +4,7 @@ import type {
   FeedbackRecommendation,
   InterviewStatus,
   JobStatus,
+  ResponseBadgeState,
   Role,
 } from '@/types/enums';
 
@@ -33,6 +34,12 @@ export const applicationStatusTone: Record<ApplicationStatus, BadgeTone> = {
   Rejected: 'danger',
   Withdrawn: 'gray',
   Expired: 'gray',
+};
+
+export const responseBadgeStateTone: Record<ResponseBadgeState, BadgeTone> = {
+  NotEnoughApplications: 'neutral',
+  BelowTarget: 'warning',
+  Earned: 'success',
 };
 
 export const interviewStatusTone: Record<InterviewStatus, BadgeTone> = {

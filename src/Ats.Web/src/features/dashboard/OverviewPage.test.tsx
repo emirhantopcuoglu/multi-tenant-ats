@@ -11,6 +11,7 @@ vi.mock('react-i18next', () => ({
 }));
 vi.mock('@/app/auth/auth-context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('./useDashboardStats', () => ({ useDashboardStats: () => ({ isLoading: true }) }));
+vi.mock('./useResponseRate', () => ({ useResponseRate: () => ({ isLoading: true }) }));
 vi.mock('@/features/applications/useApplications', () => ({
   useApplications: () => ({ isLoading: true }),
 }));

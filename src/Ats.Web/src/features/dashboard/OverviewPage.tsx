@@ -6,6 +6,7 @@ import { useAuth } from '@/app/auth/auth-context';
 import { applicationStatusTone } from '@/lib/statusColors';
 import { useApplications } from '@/features/applications/useApplications';
 import { useInterviews } from '@/features/interviews/useInterviews';
+import { ResponseRateCard } from './ResponseRateCard';
 import { useDashboardStats } from './useDashboardStats';
 
 const PREVIEW_PAGE_SIZE = 5;
@@ -55,6 +56,8 @@ export function OverviewPage() {
           value={statsQuery.isLoading ? <Skeleton className="h-7 w-10" /> : (stats?.activeCandidates ?? '—')}
         />
       </div>
+
+      <ResponseRateCard />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <RecentApplications query={recentApplications} />

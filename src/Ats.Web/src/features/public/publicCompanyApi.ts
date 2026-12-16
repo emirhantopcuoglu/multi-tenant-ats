@@ -19,6 +19,7 @@ export interface PublicCompanyProfile {
   benefits: Benefit[];
   logoId: string | null;
   openJobCount: number;
+  hasResponseBadge: boolean;
 }
 
 export async function getPublicCompany(slug: string): Promise<PublicCompanyProfile> {

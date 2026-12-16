@@ -14,4 +14,5 @@ export interface MarketplaceJob {
   slug: string;
   publishedAtUtc: string | null;
   companyLogoId: string | null;
+  companyHasResponseBadge: boolean;
 }
