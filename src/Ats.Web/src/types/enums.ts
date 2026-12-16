@@ -113,3 +113,6 @@ export type Role = (typeof ROLES)[number];
 /* Qualitative, never a numeric score. */
 export const CV_JOB_FIT_RATINGS = ['Weak', 'Moderate', 'Strong'] as const;
 export type CvJobFitRating = (typeof CV_JOB_FIT_RATINGS)[number];
+
+export const RESPONSE_BADGE_STATES = ['NotEnoughApplications', 'BelowTarget', 'Earned'] as const;
+export type ResponseBadgeState = (typeof RESPONSE_BADGE_STATES)[number];

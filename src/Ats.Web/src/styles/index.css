@@ -68,3 +68,53 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
+
+/* The response badge ring around a company's logo. Only the gradient turns, so the rounded square
+   stays still; @property is what lets the angle animate. Without it the ring just stands still. */
+@property --response-ring-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes response-ring-turn {
+  to {
+    --response-ring-angle: 360deg;
+  }
+}
+
+.response-ring {
+  background: conic-gradient(
+    from var(--response-ring-angle),
+    var(--success),
+    color-mix(in srgb, var(--success) 20%, transparent) 30%,
+    var(--success) 50%,
+    color-mix(in srgb, var(--success) 20%, transparent) 80%,
+    var(--success)
+  );
+  animation: response-ring-turn 8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .response-ring {
+    animation: none;
+  }
+}
+
+/* Used through motion-safe: utilities, so reduced motion skips them. */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.1);
+  }
+}

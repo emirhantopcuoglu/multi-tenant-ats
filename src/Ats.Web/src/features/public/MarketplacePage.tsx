@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CompanyLogo } from '@/components/CompanyLogo';
+import { LogoWithResponseMark } from '@/components/ResponseBadge';
 import { Badge, Card, EmptyState, Pagination, Select, Skeleton } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { EMPLOYMENT_TYPES, EXPERIENCE_LEVELS, WORK_ARRANGEMENTS } from '@/types/enums';
@@ -296,11 +296,12 @@ export function MarketplacePage() {
                       className="block"
                     >
                       <Card className="flex gap-4 transition-colors hover:border-accent">
-                        <CompanyLogo
+                        <LogoWithResponseMark
                           name={job.companyName}
                           slug={job.companySlug}
                           logoId={job.companyLogoId}
                           size="md"
+                          hasResponseBadge={job.companyHasResponseBadge}
                         />
                         <div className="min-w-0 flex-1 space-y-2">
                           <div className="flex items-start justify-between gap-4">

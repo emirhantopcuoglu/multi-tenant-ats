@@ -38,6 +38,7 @@ function bareCompany(): PublicCompanyProfile {
     benefits: [],
     logoId: null,
     openJobCount: 0,
+    hasResponseBadge: false,
   };
 }
 
