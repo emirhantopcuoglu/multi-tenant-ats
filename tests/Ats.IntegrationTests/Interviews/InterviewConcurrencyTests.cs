@@ -154,5 +154,9 @@ public sealed class InterviewConcurrencyTests
         public Task<IReadOnlyDictionary<Guid, int>> CountApplicationsByJobAsync(
             IReadOnlyCollection<Guid> jobIds, CancellationToken cancellationToken = default) =>
             _inner.CountApplicationsByJobAsync(jobIds, cancellationToken);
+
+        public Task<IReadOnlySet<Guid>> GetTenantsWithResponseBadgeAsync(
+            IReadOnlyCollection<Guid> tenantIds, DateTime nowUtc, CancellationToken cancellationToken = default) =>
+            _inner.GetTenantsWithResponseBadgeAsync(tenantIds, nowUtc, cancellationToken);
     }
 }

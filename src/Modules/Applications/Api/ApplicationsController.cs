@@ -32,6 +32,15 @@ public sealed class ApplicationsController : ControllerBase
         return Ok(result.Value);
     }
 
+    // The company's own response rate, for its progress card. Never public.
+    [HttpGet("response-rate")]
+    [Authorize(Policy = Policies.CanViewApplications)]
+    public async Task<IActionResult> GetResponseRate()
+    {
+        var result = await _sender.Send(new GetResponseRateQuery(DateTime.UtcNow));
+        return Ok(result.Value);
+    }
+
     [HttpGet("{id:guid}")]
     [Authorize(Policy = Policies.CanViewApplications)]
     public async Task<IActionResult> GetById(Guid id)

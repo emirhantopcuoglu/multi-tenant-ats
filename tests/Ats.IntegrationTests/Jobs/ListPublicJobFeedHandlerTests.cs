@@ -1,3 +1,4 @@
+using Ats.IntegrationTests.Interviews;
 using Ats.IntegrationTests.Shared;
 using Ats.Modules.Jobs.Application;
 using Ats.Modules.Jobs.Application.Jobs;
@@ -172,6 +173,26 @@ public sealed class ListPublicJobFeedHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task should_mark_the_jobs_of_companies_with_the_response_badge()
+    {
+        // Arrange: the Applications module says Acme has the badge and Globex doesn't
+        var acmeId = await SeedTenantAsync("Acme Inc", "acme");
+        var globexId = await SeedTenantAsync("Globex", "globex");
+        await SeedPublishedJobAsync(acmeId, "Backend Engineer");
+        await SeedPublishedJobAsync(globexId, "Product Designer");
+        var applications = new FakeApplicationDirectory(null);
+        applications.TenantsWithResponseBadge.Add(acmeId);
+
+        // Act
+        var result = await HandleAsync(new ListPublicJobFeedQuery(), applications);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.True(result.Value.Items.Single(i => i.CompanySlug == "acme").CompanyHasResponseBadge);
+        Assert.False(result.Value.Items.Single(i => i.CompanySlug == "globex").CompanyHasResponseBadge);
+    }
+
+    [Fact]
     public async Task should_ignore_unparseable_filter_values()
     {
         // Arrange: a hand-edited public URL with junk filters must degrade to the unfiltered list.
@@ -189,7 +210,8 @@ public sealed class ListPublicJobFeedHandlerTests : IAsyncLifetime
         Assert.Equal(2, result.Value.TotalCount);
     }
 
-    private async Task<Result<PagedResult<PublicJobFeedItemDto>>> HandleAsync(ListPublicJobFeedQuery query)
+    private async Task<Result<PagedResult<PublicJobFeedItemDto>>> HandleAsync(
+        ListPublicJobFeedQuery query, FakeApplicationDirectory? applications = null)
     {
         // The handler ignores the ambient tenant (IgnoreQueryFilters), so any tenant on the context is
         // fine; the port reads companies from a real TenantsDbContext.
@@ -200,7 +222,8 @@ public sealed class ListPublicJobFeedHandlerTests : IAsyncLifetime
             PostgresContainerFixture.BuildTenantsOptions(_fixture.ConnectionString, tenant), tenant);
 
         var directory = new TenantDirectory(tenantsDb);
-        return await new ListPublicJobFeedHandler(jobsDb, directory).Handle(query, CancellationToken.None);
+        return await new ListPublicJobFeedHandler(jobsDb, directory, applications ?? new FakeApplicationDirectory(null))
+            .Handle(query, CancellationToken.None);
     }
 
     private async Task<Guid> SeedTenantAsync(string name, string slug)

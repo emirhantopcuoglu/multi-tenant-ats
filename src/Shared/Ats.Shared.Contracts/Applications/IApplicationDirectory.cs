@@ -38,6 +38,10 @@ public interface IApplicationDirectory
     // Jobs with no applications are left out.
     Task<IReadOnlyDictionary<Guid, int>> CountApplicationsByJobAsync(
         IReadOnlyCollection<Guid> jobIds, CancellationToken cancellationToken = default);
+
+    // Spans tenants, for the public pages: which of these companies have the response badge.
+    Task<IReadOnlySet<Guid>> GetTenantsWithResponseBadgeAsync(
+        IReadOnlyCollection<Guid> tenantIds, DateTime nowUtc, CancellationToken cancellationToken = default);
 }
 
 // IsActive answers "can interviews still be scheduled?" so ApplicationStatus stays inside its module.

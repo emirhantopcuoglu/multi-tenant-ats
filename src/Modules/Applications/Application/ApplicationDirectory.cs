@@ -1,3 +1,4 @@
+using Ats.Modules.Applications.Application.Applications;
 using Ats.Modules.Applications.Domain;
 using Ats.Shared.Contracts.Applications;
 using Ats.Shared.Contracts.Jobs;
@@ -152,6 +153,25 @@ public sealed class ApplicationDirectory : IApplicationDirectory
             .GroupBy(a => a.JobId)
             .Select(group => new { JobId = group.Key, Count = group.Count() })
             .ToDictionaryAsync(row => row.JobId, row => row.Count, cancellationToken);
+    }
+
+    public async Task<IReadOnlySet<Guid>> GetTenantsWithResponseBadgeAsync(
+        IReadOnlyCollection<Guid> tenantIds, DateTime nowUtc, CancellationToken cancellationToken = default)
+    {
+        if (tenantIds.Count == 0)
+            return new HashSet<Guid>();
+
+        var applications = _db.Applications
+            .AsNoTracking()
+            .IgnoreQueryFilters()
+            .Where(a => !a.IsDeleted && tenantIds.Contains(a.TenantId));
+        var counts = await ResponseBadge.CountAsync(
+            applications, _db.PipelineStages.AsNoTracking().IgnoreQueryFilters(), nowUtc, cancellationToken);
+
+        return counts
+            .Where(c => ResponseBadge.Evaluate(c.Counted, c.Answered) == ResponseBadgeState.Earned)
+            .Select(c => c.TenantId)
+            .ToHashSet();
     }
 
     public async Task<int> CountActiveCandidatesAsync(CancellationToken cancellationToken = default)

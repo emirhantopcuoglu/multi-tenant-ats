@@ -1,4 +1,5 @@
 using Ats.Modules.Jobs.Domain;
+using Ats.Shared.Contracts.Applications;
 using Ats.Shared.Contracts.Tenants;
 using Ats.Shared.Kernel;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +9,7 @@ namespace Ats.Modules.Jobs.Application.Jobs;
 public sealed record PublicJobFeedItemDto(
     Guid Id, string Title, string CompanyName, string CompanySlug,
     string City, string? Country, string EmploymentType, string ExperienceLevel, string WorkArrangement,
-    string Slug, DateTime? PublishedAtUtc, string? CompanyLogoId);
+    string Slug, DateTime? PublishedAtUtc, string? CompanyLogoId, bool CompanyHasResponseBadge);
 
 // Enum filters arrive as strings; unknown values mean "no filter", not a 400.
 public sealed record ListPublicJobFeedQuery(
@@ -18,17 +19,20 @@ public sealed record ListPublicJobFeedQuery(
     : IQuery<PagedResult<PublicJobFeedItemDto>>;
 
 // The only query here that spans all tenants: it ignores the query filter and re-adds the
-// soft-delete check by hand. Company names come from ITenantDirectory in two batched calls.
+// soft-delete check by hand. Company names come from ITenantDirectory in two batched calls, badges
+// from IApplicationDirectory in one for the page.
 public sealed class ListPublicJobFeedHandler
     : IQueryHandler<ListPublicJobFeedQuery, PagedResult<PublicJobFeedItemDto>>
 {
     private readonly IJobsDbContext _db;
     private readonly ITenantDirectory _tenants;
+    private readonly IApplicationDirectory _applications;
 
-    public ListPublicJobFeedHandler(IJobsDbContext db, ITenantDirectory tenants)
+    public ListPublicJobFeedHandler(IJobsDbContext db, ITenantDirectory tenants, IApplicationDirectory applications)
     {
         _db = db;
         _tenants = tenants;
+        _applications = applications;
     }
 
     public async Task<Result<PagedResult<PublicJobFeedItemDto>>> Handle(
@@ -94,6 +98,7 @@ public sealed class ListPublicJobFeedHandler
 
         var tenantIds = pageRows.Select(r => r.TenantId).Distinct().ToList();
         var companies = await _tenants.GetSummariesAsync(tenantIds, ct);
+        var withBadge = await _applications.GetTenantsWithResponseBadgeAsync(tenantIds, DateTime.UtcNow, ct);
 
         var items = pageRows
             // No FK across schemas, so drop jobs whose tenant no longer exists.
@@ -104,7 +109,7 @@ public sealed class ListPublicJobFeedHandler
                 return new PublicJobFeedItemDto(
                     r.Id, r.Title, company.CompanyName, company.Slug,
                     r.City, r.Country, r.EmploymentType, r.ExperienceLevel, r.WorkArrangement,
-                    r.Slug, r.PublishedAtUtc, company.LogoId);
+                    r.Slug, r.PublishedAtUtc, company.LogoId, withBadge.Contains(r.TenantId));
             })
             .ToList();
 
