@@ -24,8 +24,8 @@ public sealed class Job : ITenantScoped, IAuditable, ISoftDeletable
     public WorkArrangement WorkArrangement { get; private set; }
     public SalaryRange? SalaryRange { get; private set; }
 
-    private List<JobBenefit> _benefits = [];
-    public IReadOnlyList<JobBenefit> Benefits => _benefits;
+    private List<Benefit> _benefits = [];
+    public IReadOnlyList<Benefit> Benefits => _benefits;
     public JobStatus Status { get; private set; }
     public string Slug { get; private set; } = null!;
     public DateTime? PublishedAtUtc { get; private set; }
@@ -176,7 +176,7 @@ public sealed class Job : ITenantScoped, IAuditable, ISoftDeletable
     }
 
     // Kept in the enum's order, so the page lists them the same way whatever order they were picked in.
-    public void ReplaceBenefits(IEnumerable<JobBenefit> benefits)
+    public void ReplaceBenefits(IEnumerable<Benefit> benefits)
     {
         if (Status == JobStatus.Archived)
             throw new InvalidOperationException("An archived job cannot be edited.");

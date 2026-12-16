@@ -276,6 +276,18 @@
       "website": "Web sitesi",
       "location": "Lokasyon",
       "locationPlaceholder": "örn. İstanbul, TR",
+      "sectionGeneral": "Genel bilgiler",
+      "sectionFacts": "Şirket bilgileri",
+      "sectionSocial": "Sosyal medya",
+      "sector": "Sektör",
+      "employeeCount": "Çalışan sayısı",
+      "foundedYear": "Kuruluş yılı",
+      "foundedYearPlaceholder": "örn. 2015",
+      "foundedYearRange": "{{min}} ile {{max}} arasında bir yıl girin.",
+      "notSelected": "Seçilmedi",
+      "socialInvalid": "{{site}} sayfanızın https:// ile başlayan adresini girin.",
+      "benefits": "Şirket genelindeki yan haklar",
+      "benefitsHint": "Tüm çalışanlara sunulanlar. Kariyer sayfanızda görünür; ilana özel olanları ilan formunda seçin.",
       "saved": "Şirket profili kaydedildi.",
       "saveError": "Profil kaydedilemedi. Lütfen tekrar deneyin.",
       "loadError": "Şirket profili yüklenemedi."
@@ -323,6 +335,9 @@
       "title": "Açık pozisyonlar",
       "empty": "Şu anda açık pozisyon bulunmuyor.",
       "website": "Web sitesine git",
+      "founded": "{{year}} yılında kuruldu",
+      "links": "Şirket bağlantıları",
+      "benefits": "Tüm çalışanlara sunulan yan haklar",
       "openCount_one": "{{count}} açık pozisyon",
       "openCount_other": "{{count}} açık pozisyon"
     },
@@ -1155,7 +1170,7 @@
     "Hired": "İşe alındı",
     "Rejected": "Reddedildi"
   },
-  "jobBenefit": {
+  "benefit": {
     "PrivateHealthInsurance": "Özel sağlık sigortası",
     "LifeInsurance": "Hayat sigortası",
     "PrivatePension": "Bireysel emeklilik (BES) katkısı",
@@ -1174,12 +1189,39 @@
     "Bonus": "Prim / ikramiye",
     "StockOptions": "Hisse opsiyonu"
   },
-  "jobBenefitGroup": {
+  "benefitGroup": {
     "health": "Sağlık ve sigorta",
     "mealsAndTransport": "Yemek ve ulaşım",
     "leave": "İzinler",
     "flexibilityAndGrowth": "Esneklik ve gelişim",
     "financial": "Finansal"
+  },
+  "companySector": {
+    "Technology": "Yazılım ve Teknoloji",
+    "FinanceAndBanking": "Finans ve Bankacılık",
+    "ECommerceAndRetail": "E-ticaret ve Perakende",
+    "Healthcare": "Sağlık",
+    "Education": "Eğitim",
+    "Manufacturing": "Üretim ve Sanayi",
+    "Energy": "Enerji",
+    "Telecommunications": "Telekomünikasyon",
+    "MediaAndAdvertising": "Medya ve Reklam",
+    "LogisticsAndTransportation": "Lojistik ve Taşımacılık",
+    "TourismAndHospitality": "Turizm ve Otelcilik",
+    "ConstructionAndRealEstate": "İnşaat ve Gayrimenkul",
+    "FoodAndBeverage": "Gıda ve İçecek",
+    "Automotive": "Otomotiv",
+    "Consulting": "Danışmanlık",
+    "Gaming": "Oyun",
+    "PublicAndNonProfit": "Kamu ve Sivil Toplum",
+    "Other": "Diğer"
+  },
+  "employeeCountRange": {
+    "From1To10": "1–10 çalışan",
+    "From11To50": "11–50 çalışan",
+    "From51To200": "51–200 çalışan",
+    "From201To500": "201–500 çalışan",
+    "Over500": "500+ çalışan"
   },
   "militaryStatus": {
     "Completed": "Yapıldı",

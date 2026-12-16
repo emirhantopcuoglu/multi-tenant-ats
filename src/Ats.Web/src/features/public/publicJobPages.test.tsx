@@ -128,8 +128,8 @@ describe('a published job', () => {
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
 
     const section = screen.getByRole('region', { name: 'public.detail.benefits' });
-    expect(section).toHaveTextContent('jobBenefit.MealCard');
-    expect(section).toHaveTextContent('jobBenefit.BirthdayLeave');
+    expect(section).toHaveTextContent('benefit.MealCard');
+    expect(section).toHaveTextContent('benefit.BirthdayLeave');
   });
 
   it('should leave the benefits section out when none were picked', () => {

@@ -4,12 +4,12 @@ import {
   CURRENCIES,
   EMPLOYMENT_TYPES,
   EXPERIENCE_LEVELS,
-  JOB_BENEFITS,
+  BENEFITS,
   WORK_ARRANGEMENTS,
   type Currency,
   type EmploymentType,
   type ExperienceLevel,
-  type JobBenefit,
+  type Benefit,
   type WorkArrangement,
 } from '@/types/enums';
 import { CITIES_BY_COUNTRY, COUNTRIES, type Country } from '@/types/location';
@@ -30,7 +30,7 @@ export interface JobFormValues {
   salaryMin: string;
   salaryMax: string;
   salaryCurrency: Currency | '';
-  benefits: JobBenefit[];
+  benefits: Benefit[];
 }
 
 const TITLE_MAX = 200;
@@ -57,7 +57,7 @@ export function buildJobSchema(t: TFunction) {
       salaryMax: z.string(),
       // Optional unless a salary is set.
       salaryCurrency: z.enum(['', ...CURRENCIES]),
-      benefits: z.array(z.enum(JOB_BENEFITS)),
+      benefits: z.array(z.enum(BENEFITS)),
     })
     .superRefine((values, ctx) => {
       // Always required, unlike salaryCurrency.

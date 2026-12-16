@@ -126,6 +126,25 @@ public sealed class PublicCompaniesHandlerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task should_include_the_company_details_as_enum_names()
+    {
+        // Arrange
+        var acmeId = await SeedTenantAsync("Acme Inc", "acme");
+        await UpdateCompanyDetailsAsync(acmeId);
+
+        // Act
+        var result = await GetBySlugAsync("acme");
+
+        // Assert: names, not numbers, because the page maps them to labels
+        Assert.True(result.IsSuccess);
+        Assert.Equal("Technology", result.Value.Sector);
+        Assert.Equal("From11To50", result.Value.EmployeeCount);
+        Assert.Equal(2019, result.Value.FoundedYear);
+        Assert.Equal("https://x.com/acme", result.Value.XUrl);
+        Assert.Equal(["MealCard", "LearningBudget"], result.Value.Benefits);
+    }
+
+    [Fact]
     public async Task should_return_not_found_for_an_unknown_company_slug()
     {
         // Act: no tenant owns this slug
@@ -182,6 +201,19 @@ public sealed class PublicCompaniesHandlerTests : IAsyncLifetime
 
         var company = await db.Tenants.SingleAsync(t => t.Id == tenantId);
         company.UpdateProfile(description, website, location);
+        await db.SaveChangesAsync();
+    }
+
+    private async Task UpdateCompanyDetailsAsync(Guid tenantId)
+    {
+        var tenant = new FixedTenant(null);
+        await using var db = new TenantsDbContext(
+            PostgresContainerFixture.BuildTenantsOptions(_fixture.ConnectionString, tenant), tenant);
+
+        var company = await db.Tenants.SingleAsync(t => t.Id == tenantId);
+        company.UpdateCompanyFacts(CompanySector.Technology, EmployeeCountRange.From11To50, 2019);
+        company.UpdateSocialLinks(null, null, "https://x.com/acme", null);
+        company.ReplaceBenefits([Benefit.LearningBudget, Benefit.MealCard]);
         await db.SaveChangesAsync();
     }
 

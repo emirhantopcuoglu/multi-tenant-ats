@@ -26,8 +26,8 @@ export type Currency = (typeof CURRENCIES)[number];
 export const WORK_ARRANGEMENTS = ['Remote', 'Hybrid', 'OnSite'] as const;
 export type WorkArrangement = (typeof WORK_ARRANGEMENTS)[number];
 
-/* Same order as JobBenefit on the server. */
-export const JOB_BENEFITS = [
+/* Same order as Benefit on the server. */
+export const BENEFITS = [
   'PrivateHealthInsurance',
   'LifeInsurance',
   'PrivatePension',
@@ -46,7 +46,33 @@ export const JOB_BENEFITS = [
   'Bonus',
   'StockOptions',
 ] as const;
-export type JobBenefit = (typeof JOB_BENEFITS)[number];
+export type Benefit = (typeof BENEFITS)[number];
+
+/* Same order as CompanySector on the server, which is the dropdown's order. */
+export const COMPANY_SECTORS = [
+  'Technology',
+  'FinanceAndBanking',
+  'ECommerceAndRetail',
+  'Healthcare',
+  'Education',
+  'Manufacturing',
+  'Energy',
+  'Telecommunications',
+  'MediaAndAdvertising',
+  'LogisticsAndTransportation',
+  'TourismAndHospitality',
+  'ConstructionAndRealEstate',
+  'FoodAndBeverage',
+  'Automotive',
+  'Consulting',
+  'Gaming',
+  'PublicAndNonProfit',
+  'Other',
+] as const;
+export type CompanySector = (typeof COMPANY_SECTORS)[number];
+
+export const EMPLOYEE_COUNT_RANGES = ['From1To10', 'From11To50', 'From51To200', 'From201To500', 'Over500'] as const;
+export type EmployeeCountRange = (typeof EMPLOYEE_COUNT_RANGES)[number];
 
 export const MILITARY_STATUSES = ['Completed', 'Exempt', 'Postponed', 'NotCompleted'] as const;
 export type MilitaryStatus = (typeof MILITARY_STATUSES)[number];

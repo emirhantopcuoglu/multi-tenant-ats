@@ -1,5 +1,6 @@
 using Ats.Modules.Jobs.Application.Jobs;
 using Ats.Modules.Jobs.Domain;
+using Ats.Shared.Kernel;
 
 namespace Ats.UnitTests.Jobs;
 
@@ -10,16 +11,16 @@ public class JobBenefitsTests
     {
         var job = NewJob();
 
-        job.ReplaceBenefits([JobBenefit.Bonus, JobBenefit.PrivateHealthInsurance, JobBenefit.Bonus]);
+        job.ReplaceBenefits([Benefit.Bonus, Benefit.PrivateHealthInsurance, Benefit.Bonus]);
 
-        Assert.Equal([JobBenefit.PrivateHealthInsurance, JobBenefit.Bonus], job.Benefits);
+        Assert.Equal([Benefit.PrivateHealthInsurance, Benefit.Bonus], job.Benefits);
     }
 
     [Fact]
     public void An_empty_list_should_remove_them_all()
     {
         var job = NewJob();
-        job.ReplaceBenefits([JobBenefit.MealCard]);
+        job.ReplaceBenefits([Benefit.MealCard]);
 
         job.ReplaceBenefits([]);
 
@@ -32,7 +33,7 @@ public class JobBenefitsTests
         var job = NewJob();
         job.Archive();
 
-        Assert.Throws<InvalidOperationException>(() => job.ReplaceBenefits([JobBenefit.MealCard]));
+        Assert.Throws<InvalidOperationException>(() => job.ReplaceBenefits([Benefit.MealCard]));
     }
 
     [Fact]
@@ -40,7 +41,7 @@ public class JobBenefitsTests
     {
         var job = NewJob();
 
-        Assert.Throws<ArgumentException>(() => job.ReplaceBenefits([(JobBenefit)99]));
+        Assert.Throws<ArgumentException>(() => job.ReplaceBenefits([(Benefit)99]));
     }
 
     [Fact]
@@ -49,7 +50,7 @@ public class JobBenefitsTests
         var result = new CreateJobValidator().Validate(new CreateJobCommand(
             "Staff Engineer", "Lead the platform team", "Engineering", "Istanbul", "Turkey",
             EmploymentType.FullTime, ExperienceLevel.Lead, WorkArrangement.Remote,
-            null, null, null, Guid.NewGuid(), [JobBenefit.MealCard, (JobBenefit)99]));
+            null, null, null, Guid.NewGuid(), [Benefit.MealCard, (Benefit)99]));
 
         Assert.False(result.IsValid);
     }
