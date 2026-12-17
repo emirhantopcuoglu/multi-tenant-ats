@@ -22,6 +22,8 @@ FROM nginx:1.31-alpine AS runtime
 # the default site. The API URL is an origin, so it doubles as the CSP's connect-src.
 ARG VITE_API_BASE_URL
 ENV API_ORIGIN=$VITE_API_BASE_URL
+# The image sources these before filling the templates, and skips them without the exec bit.
+COPY --chmod=0755 docker-entrypoint.d/ /docker-entrypoint.d/
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 

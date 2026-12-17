@@ -1,0 +1,3 @@
+# Run inside Linux containers, where a Windows checkout's CRLF breaks them.
+infra/coturn/* text eol=lf
+src/Ats.Web/docker-entrypoint.d/* text eol=lf

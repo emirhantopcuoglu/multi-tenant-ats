@@ -1,6 +1,9 @@
+using System.Text;
 using System.Text.Json.Serialization;
 using Ats.Modules.Interviews.Api;
 using Ats.Modules.Interviews.Api.Authorization;
+using Ats.Modules.Interviews.Application.Interviews;
+using Ats.Modules.Interviews.Infrastructure;
 using Ats.Shared.Infrastructure;
 using Microsoft.AspNetCore.Http.Connections;
 
@@ -10,7 +13,11 @@ public static class InterviewRoomCallExtensions
 {
     public const string HubPath = "/hubs/interview-room";
 
-    // The call connection, the ticket sign-in it uses and the sweep that closes expired connections.
+    private const int MinTurnSecretBytes = 32;
+    private static readonly string[] TurnUrlSchemes = ["turn:", "turns:"];
+
+    // The call connection, the ticket sign-in it uses, the relay credentials and the sweep that closes
+    // expired connections.
     public static IHostApplicationBuilder AddInterviewRoomCalls(this IHostApplicationBuilder builder)
     {
         // Browsers don't apply CORS to WebSockets, so the ticket handler checks the same origins itself.
@@ -28,9 +35,28 @@ public static class InterviewRoomCallExtensions
                 options => options.AllowedOrigins = corsOptions.AllowedOrigins);
 
         builder.Services.AddHostedService<InterviewRoomAccessSweeper>();
+        AddRelayCredentials(builder);
 
         return builder;
     }
+
+    // Every participant sees a username and its HMAC, so a short secret could be guessed offline.
+    private static void AddRelayCredentials(IHostApplicationBuilder builder)
+    {
+        builder.Services.AddOptions<TurnOptions>()
+            .Bind(builder.Configuration.GetSection(TurnOptions.SectionName))
+            .Validate(
+                options => Encoding.UTF8.GetByteCount(options.Secret) >= MinTurnSecretBytes,
+                $"Turn:Secret must be at least {MinTurnSecretBytes} bytes.")
+            .Validate(
+                options => options.Urls.Length > 0 && options.Urls.All(IsTurnUrl),
+                "Turn:Urls must be turn: or turns: URLs.")
+            .ValidateOnStart();
+        builder.Services.AddSingleton<IInterviewRoomRelayCredentials, CoturnRelayCredentials>();
+    }
+
+    private static bool IsTurnUrl(string url) =>
+        TurnUrlSchemes.Any(scheme => url.StartsWith(scheme, StringComparison.OrdinalIgnoreCase));
 
     // WebSockets only: the ticket is spent on a single handshake, and every browser that can make the call
     // has them.

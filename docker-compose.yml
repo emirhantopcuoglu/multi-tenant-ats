@@ -2,6 +2,10 @@
 # also runs migrations, the API (http://localhost:5236) and the web app (http://localhost:8080).
 # docker-compose.prod.yml adds what a server needs on top of this file; see the README.
 
+# The API signs call relay credentials with it and coturn checks them. The dev default is also in
+# appsettings.Development.json.
+x-turn-secret: &turn-secret ${TURN_SECRET:-ats_dev_turn_secret_0123456789abcdef}
+
 x-api-environment: &api-environment
   ASPNETCORE_ENVIRONMENT: Production
   # The browser, the e2e and load tests (localhost, host.docker.internal) and Prometheus (api).
@@ -35,6 +39,9 @@ x-api-environment: &api-environment
   CandidateEmailVerification__ConfirmBaseUrl: ${WEB_URL:-http://localhost:8080}/candidate/verify-email
   EmailConfirmation__ConfirmBaseUrl: ${WEB_URL:-http://localhost:8080}/confirm-email
   InterviewRoom__BaseUrl: ${WEB_URL:-http://localhost:8080}/interview-room
+  Turn__Secret: *turn-secret
+  Turn__Urls__0: turn:localhost:3478?transport=udp
+  Turn__Urls__1: turn:localhost:3478?transport=tcp
   # End-to-end and load tests send every request from one IP, so they raise these. The defaults are the
   # app's own.
   RateLimiting__PerIpPermitLimit: ${PER_IP_PERMIT_LIMIT:-5}
@@ -220,6 +227,26 @@ services:
       - --data
       - '{"pattern":"_(error|skipped)$$","apply-to":"queues","definition":{"message-ttl":1209600000}}'
       - http://rabbitmq:15672/api/policies/%2F/failed-message-ttl
+
+  # The relay for interview calls. Only its listener is published: relayed traffic goes from one of its
+  # ports to another inside the container.
+  coturn:
+    image: coturn/coturn:4.19.2-alpine@sha256:974824bdefa8759b7aa4508daf5066fdd9f5411e925055b6132fb2904aecca01
+    container_name: ats-coturn
+    entrypoint: ["/bin/sh", "/etc/coturn/start.sh"]
+    environment:
+      TURN_SECRET: *turn-secret
+      TURN_REALM: ats.local
+    ports:
+      - "127.0.0.1:3478:3478/udp"
+      - "127.0.0.1:3478:3478/tcp"
+    volumes:
+      - ./infra/coturn:/etc/coturn:ro
+    # Anyone can make it log a failed sign-in.
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
 
   # Jaeger v2 receives OTLP by default. The UI at http://localhost:16686 shows traces; 4317/4318 are
   # the ingestion ports.

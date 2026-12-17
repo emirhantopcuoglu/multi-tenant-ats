@@ -16,7 +16,7 @@ public sealed record IceCandidate(string Candidate, string? SdpMid, int? SdpMLin
 // What the call connection sends to the browser.
 public interface IInterviewRoomClient
 {
-    Task Joined(Guid sessionId, RoomParticipants room);
+    Task Joined(Guid sessionId, RoomParticipants room, InterviewRoomRelayCredential relay);
 
     Task ParticipantsChanged(RoomParticipants room);
 
