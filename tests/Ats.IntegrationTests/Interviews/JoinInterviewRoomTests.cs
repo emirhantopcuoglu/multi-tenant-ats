@@ -2,8 +2,7 @@ using Ats.IntegrationTests.Shared;
 using Ats.Modules.Interviews.Application;
 using Ats.Modules.Interviews.Application.Interviews;
 using Ats.Modules.Interviews.Domain;
-using Ats.Modules.Interviews.Infrastructure;
-using Ats.Shared.Contracts.Applications;
+using Ats.Shared.Kernel;
 
 namespace Ats.IntegrationTests.Interviews;
 
@@ -11,6 +10,7 @@ namespace Ats.IntegrationTests.Interviews;
 public sealed class JoinInterviewRoomTests
 {
     private readonly PostgresContainerFixture _fixture;
+    private readonly FixedTenant _tenant = new(Guid.NewGuid());
 
     public JoinInterviewRoomTests(PostgresContainerFixture fixture)
     {
@@ -20,16 +20,12 @@ public sealed class JoinInterviewRoomTests
     [Fact]
     public async Task should_allow_the_owning_candidate_when_the_room_is_open()
     {
-        var tenant = new FixedTenant(Guid.NewGuid());
         var candidateAccountId = Guid.NewGuid();
         // Inside the 10-minute lead window: RoomOpensAtUtc = now - 5 min, already open.
         var (interview, applications) = await SeedAsync(
-            tenant, DateTime.UtcNow.AddMinutes(5), candidateAccountId: candidateAccountId);
+            DateTime.UtcNow.AddMinutes(5), candidateAccountId: candidateAccountId);
 
-        var handler = new JoinInterviewRoomHandler(NewDb(tenant), applications);
-        var result = await handler.Handle(
-            new JoinInterviewRoomQuery(interview.RoomToken!, candidateAccountId, null, null),
-            CancellationToken.None);
+        var result = await JoinAsync(applications, interview, InterviewRoomSetup.Candidate(candidateAccountId));
 
         Assert.True(result.IsSuccess);
         Assert.Equal("Open", result.Value.State);
@@ -38,14 +34,24 @@ public sealed class JoinInterviewRoomTests
     [Fact]
     public async Task should_refuse_a_different_candidate()
     {
-        var tenant = new FixedTenant(Guid.NewGuid());
         var (interview, applications) = await SeedAsync(
-            tenant, DateTime.UtcNow.AddMinutes(5), candidateAccountId: Guid.NewGuid());
+            DateTime.UtcNow.AddMinutes(5), candidateAccountId: Guid.NewGuid());
 
-        var handler = new JoinInterviewRoomHandler(NewDb(tenant), applications);
-        var result = await handler.Handle(
-            new JoinInterviewRoomQuery(interview.RoomToken!, Guid.NewGuid(), null, null),
-            CancellationToken.None);
+        var result = await JoinAsync(applications, interview, InterviewRoomSetup.Candidate(Guid.NewGuid()));
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(InterviewErrors.NotFound.Code, result.Error.Code);
+    }
+
+    [Fact]
+    public async Task should_refuse_a_candidate_whose_account_is_frozen()
+    {
+        var candidateAccountId = Guid.NewGuid();
+        var (interview, applications) = await SeedAsync(
+            DateTime.UtcNow.AddMinutes(5), candidateAccountId: candidateAccountId);
+
+        var result = await JoinAsync(
+            applications, interview, InterviewRoomSetup.Candidate(candidateAccountId), isCallerActive: false);
 
         Assert.False(result.IsSuccess);
         Assert.Equal(InterviewErrors.NotFound.Code, result.Error.Code);
@@ -54,32 +60,40 @@ public sealed class JoinInterviewRoomTests
     [Fact]
     public async Task should_allow_an_assigned_interviewer_from_the_right_tenant()
     {
-        var tenant = new FixedTenant(Guid.NewGuid());
         var interviewerId = Guid.NewGuid();
         var (interview, applications) = await SeedAsync(
-            tenant, DateTime.UtcNow.AddMinutes(5), interviewerUserIds: [interviewerId]);
+            DateTime.UtcNow.AddMinutes(5), interviewerUserIds: [interviewerId]);
 
-        var handler = new JoinInterviewRoomHandler(NewDb(tenant), applications);
-        var result = await handler.Handle(
-            new JoinInterviewRoomQuery(interview.RoomToken!, null, interviewerId, tenant.TenantId),
-            CancellationToken.None);
+        var result = await JoinAsync(
+            applications, interview, InterviewRoomSetup.CompanyUser(interviewerId, _tenant.TenantId));
 
         Assert.True(result.IsSuccess);
+    }
+
+    [Fact]
+    public async Task should_refuse_an_interviewer_who_has_been_deactivated()
+    {
+        var interviewerId = Guid.NewGuid();
+        var (interview, applications) = await SeedAsync(
+            DateTime.UtcNow.AddMinutes(5), interviewerUserIds: [interviewerId]);
+
+        var result = await JoinAsync(
+            applications, interview, InterviewRoomSetup.CompanyUser(interviewerId, _tenant.TenantId),
+            isCallerActive: false);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(InterviewErrors.NotFound.Code, result.Error.Code);
     }
 
     [Fact]
     public async Task should_refuse_a_company_user_who_is_not_on_the_panel()
     {
         // Managers in the tenant can see the interview but not join the room; only panel members can.
-        var tenant = new FixedTenant(Guid.NewGuid());
         var (interview, applications) = await SeedAsync(
-            tenant, DateTime.UtcNow.AddMinutes(5), interviewerUserIds: [Guid.NewGuid()]);
+            DateTime.UtcNow.AddMinutes(5), interviewerUserIds: [Guid.NewGuid()]);
 
-        var handler = new JoinInterviewRoomHandler(NewDb(tenant), applications);
-        var result = await handler.Handle(
-            new JoinInterviewRoomQuery(
-                interview.RoomToken!, null, CompanyUserId: Guid.NewGuid(), tenant.TenantId),
-            CancellationToken.None);
+        var result = await JoinAsync(
+            applications, interview, InterviewRoomSetup.CompanyUser(Guid.NewGuid(), _tenant.TenantId));
 
         Assert.False(result.IsSuccess);
         Assert.Equal(InterviewErrors.NotFound.Code, result.Error.Code);
@@ -88,15 +102,12 @@ public sealed class JoinInterviewRoomTests
     [Fact]
     public async Task should_refuse_a_company_user_from_a_different_tenant()
     {
-        var tenant = new FixedTenant(Guid.NewGuid());
         var interviewerId = Guid.NewGuid();
         var (interview, applications) = await SeedAsync(
-            tenant, DateTime.UtcNow.AddMinutes(5), interviewerUserIds: [interviewerId]);
+            DateTime.UtcNow.AddMinutes(5), interviewerUserIds: [interviewerId]);
 
-        var handler = new JoinInterviewRoomHandler(NewDb(tenant), applications);
-        var result = await handler.Handle(
-            new JoinInterviewRoomQuery(interview.RoomToken!, null, interviewerId, Guid.NewGuid()),
-            CancellationToken.None);
+        var result = await JoinAsync(
+            applications, interview, InterviewRoomSetup.CompanyUser(interviewerId, Guid.NewGuid()));
 
         Assert.False(result.IsSuccess);
     }
@@ -104,15 +115,11 @@ public sealed class JoinInterviewRoomTests
     [Fact]
     public async Task should_report_too_early_before_the_lead_window()
     {
-        var tenant = new FixedTenant(Guid.NewGuid());
         var candidateAccountId = Guid.NewGuid();
         var (interview, applications) = await SeedAsync(
-            tenant, DateTime.UtcNow.AddDays(1), candidateAccountId: candidateAccountId);
+            DateTime.UtcNow.AddDays(1), candidateAccountId: candidateAccountId);
 
-        var handler = new JoinInterviewRoomHandler(NewDb(tenant), applications);
-        var result = await handler.Handle(
-            new JoinInterviewRoomQuery(interview.RoomToken!, candidateAccountId, null, null),
-            CancellationToken.None);
+        var result = await JoinAsync(applications, interview, InterviewRoomSetup.Candidate(candidateAccountId));
 
         Assert.True(result.IsSuccess);
         Assert.Equal("TooEarly", result.Value.State);
@@ -121,67 +128,71 @@ public sealed class JoinInterviewRoomTests
     [Fact]
     public async Task should_report_unavailable_for_a_cancelled_interview()
     {
-        var tenant = new FixedTenant(Guid.NewGuid());
         var candidateAccountId = Guid.NewGuid();
         var (interview, applications) = await SeedAsync(
-            tenant, DateTime.UtcNow.AddMinutes(5), candidateAccountId: candidateAccountId);
+            DateTime.UtcNow.AddMinutes(5), candidateAccountId: candidateAccountId);
 
-        await using (var db = NewDb(tenant))
+        await using (var db = InterviewRoomSetup.NewDb(_fixture, _tenant))
         {
             var tracked = await db.Interviews.FindAsync(interview.Id);
             tracked!.Cancel(InterviewCancellationReason.Other, null, tracked.ScheduledAtUtc.AddMinutes(-1));
             await db.SaveChangesAsync();
         }
 
-        var handler = new JoinInterviewRoomHandler(NewDb(tenant), applications);
-        var result = await handler.Handle(
-            new JoinInterviewRoomQuery(interview.RoomToken!, candidateAccountId, null, null),
-            CancellationToken.None);
+        var result = await JoinAsync(applications, interview, InterviewRoomSetup.Candidate(candidateAccountId));
 
         Assert.True(result.IsSuccess);
         Assert.Equal("Unavailable", result.Value.State);
     }
 
     [Fact]
+    public async Task should_not_find_a_deleted_interview()
+    {
+        var candidateAccountId = Guid.NewGuid();
+        var (interview, applications) = await SeedAsync(
+            DateTime.UtcNow.AddMinutes(5), candidateAccountId: candidateAccountId);
+
+        // The audit interceptor turns the remove into a soft delete; the row and its token stay.
+        await using (var db = InterviewRoomSetup.NewDb(_fixture, _tenant))
+        {
+            db.Interviews.Remove((await db.Interviews.FindAsync(interview.Id))!);
+            await db.SaveChangesAsync();
+        }
+
+        var result = await JoinAsync(applications, interview, InterviewRoomSetup.Candidate(candidateAccountId));
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(InterviewErrors.NotFound.Code, result.Error.Code);
+    }
+
+    [Fact]
     public async Task should_refuse_an_unknown_room_token()
     {
-        var tenant = new FixedTenant(Guid.NewGuid());
-        var applications = new FakeApplicationDirectory(null);
+        await using var db = InterviewRoomSetup.NewDb(_fixture, _tenant);
+        var caller = InterviewRoomSetup.Candidate(Guid.NewGuid());
+        var loader = InterviewRoomSetup.NewLoader(db, new FakeApplicationDirectory(null), caller);
 
-        var handler = new JoinInterviewRoomHandler(NewDb(tenant), applications);
-        var result = await handler.Handle(
-            new JoinInterviewRoomQuery("does-not-exist", Guid.NewGuid(), null, null),
-            CancellationToken.None);
+        var result = await new JoinInterviewRoomHandler(loader).Handle(
+            new JoinInterviewRoomQuery("does-not-exist", caller), CancellationToken.None);
 
         Assert.False(result.IsSuccess);
         Assert.Equal(InterviewErrors.NotFound.Code, result.Error.Code);
     }
 
     private async Task<(Interview Interview, FakeApplicationDirectory Applications)> SeedAsync(
-        FixedTenant tenant,
-        DateTime scheduledAtUtc,
-        Guid? candidateAccountId = null,
-        IReadOnlyCollection<Guid>? interviewerUserIds = null)
+        DateTime scheduledAtUtc, Guid? candidateAccountId = null, IReadOnlyCollection<Guid>? interviewerUserIds = null)
     {
-        var applicationId = Guid.NewGuid();
-        // Booked a day earlier, so the minimum lead time allows an interview minutes away.
-        var interview = Interview.Schedule(
-            applicationId, InterviewType.Technical, scheduledAtUtc, 30,
-            interviewerUserIds ?? [Guid.NewGuid()], nowUtc: scheduledAtUtc.AddDays(-1));
-
-        await using (var db = NewDb(tenant))
-        {
-            db.Interviews.Add(interview);
-            await db.SaveChangesAsync();
-        }
-
-        var application = new ApplicationForScheduling(
-            applicationId, IsActive: true, Guid.NewGuid(), "Staff Engineer",
-            Guid.NewGuid(), candidateAccountId, "candidate@acme.test", "Cand");
-
-        return (interview, new FakeApplicationDirectory(application));
+        await using var db = InterviewRoomSetup.NewDb(_fixture, _tenant);
+        return await InterviewRoomSetup.SeedAsync(db, scheduledAtUtc, candidateAccountId, interviewerUserIds);
     }
 
-    private InterviewsDbContext NewDb(FixedTenant tenant) =>
-        new(PostgresContainerFixture.BuildInterviewsOptions(_fixture.ConnectionString, tenant), tenant);
+    private async Task<Result<InterviewRoomDto>> JoinAsync(
+        FakeApplicationDirectory applications, Interview interview, InterviewRoomCaller caller,
+        bool isCallerActive = true)
+    {
+        await using var db = InterviewRoomSetup.NewDb(_fixture, _tenant);
+        var loader = InterviewRoomSetup.NewLoader(db, applications, caller, isCallerActive);
+        return await new JoinInterviewRoomHandler(loader).Handle(
+            new JoinInterviewRoomQuery(interview.RoomToken!, caller), CancellationToken.None);
+    }
 }
