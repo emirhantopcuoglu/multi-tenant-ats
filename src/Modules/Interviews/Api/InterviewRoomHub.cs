@@ -1,0 +1,119 @@
+using Ats.Modules.Interviews.Api.Authorization;
+using Ats.Modules.Interviews.Application;
+using Ats.Modules.Interviews.Application.Interviews;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
+
+namespace Ats.Modules.Interviews.Api;
+
+// The call's signaling: who is in the room, and the WebRTC messages between them. Audio and video go
+// through the TURN relay, never through here.
+[Authorize(AuthenticationSchemes = InterviewRoomTicketAuthenticationHandler.SchemeName)]
+public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
+{
+    private const string InvalidMessageCode = "interview.room_message_invalid";
+
+    private readonly InterviewRoomAccessLoader _loader;
+    private readonly InterviewRoomSeats _seats;
+    private readonly IInterviewRoomTicketStore _tickets;
+
+    public InterviewRoomHub(
+        InterviewRoomAccessLoader loader, InterviewRoomSeats seats, IInterviewRoomTicketStore tickets)
+    {
+        _loader = loader;
+        _seats = seats;
+        _tickets = tickets;
+    }
+
+    // The ticket only says who the caller was when it was issued, so every check runs again here.
+    public override async Task OnConnectedAsync()
+    {
+        var ticket = InterviewRoomPrincipal.Read(Context.User!);
+        var nowUtc = DateTime.UtcNow;
+        var facts = await _loader.LoadAsync(ticket.RoomToken, ticket.Caller, Context.ConnectionAborted);
+        if (facts is null)
+            throw new HubException(InterviewErrors.NotFound.Code);
+
+        var taken = _seats.TryTake(
+            facts.Interview.Id, ticket.Caller, Context.ConnectionId, Context.Abort,
+            InterviewRoomAccess.Evaluate(ticket.Caller, facts, nowUtc),
+            InterviewRoomAccess.AccessExpiresAtUtc(facts.Interview, nowUtc));
+        if (taken.IsFailure)
+            throw new HubException(taken.Error.Code);
+
+        var (seat, replaced, roster) = taken.Value;
+        // The same person in another tab or on another device: the newest connection wins.
+        replaced?.Abort();
+        await Clients.Caller.Joined(seat.SessionId, ToParticipants(roster));
+        await NotifyAsync(roster, exceptConnectionId: seat.ConnectionId);
+    }
+
+    // A ticket that isn't valid for this connection only leaves the access as it was; a failed check
+    // closes the connection.
+    public async Task<bool> RenewAccess(string ticket)
+    {
+        var seat = _seats.SeatOf(Context.ConnectionId);
+        if (seat is null)
+            return false;
+
+        var renewal = string.IsNullOrEmpty(ticket) ? null : await _tickets.ConsumeAsync(ticket);
+        if (renewal is null || renewal != InterviewRoomPrincipal.Read(Context.User!))
+            return false;
+
+        var nowUtc = DateTime.UtcNow;
+        var facts = await _loader.LoadAsync(renewal.RoomToken, renewal.Caller, Context.ConnectionAborted);
+        if (facts is null || !InterviewRoomAccess.Evaluate(renewal.Caller, facts, nowUtc).CanStay)
+        {
+            Context.Abort();
+            return false;
+        }
+
+        return _seats.Renew(Context.ConnectionId, InterviewRoomAccess.AccessExpiresAtUtc(facts.Interview, nowUtc));
+    }
+
+    public Task SendDescription(Guid toSessionId, SessionDescription description)
+    {
+        if (description is not { Type: "offer" or "answer", Sdp.Length: > 0 })
+            throw new HubException(InvalidMessageCode);
+
+        return RelayAsync(toSessionId, (peer, fromSessionId) => peer.DescriptionReceived(fromSessionId, description));
+    }
+
+    public Task SendIceCandidate(Guid toSessionId, IceCandidate candidate)
+    {
+        if (candidate is not { Candidate: not null, SdpMLineIndex: null or >= 0 })
+            throw new HubException(InvalidMessageCode);
+
+        return RelayAsync(toSessionId, (peer, fromSessionId) => peer.IceCandidateReceived(fromSessionId, candidate));
+    }
+
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        var roster = _seats.Release(Context.ConnectionId);
+        if (roster is not null)
+            await NotifyAsync(roster);
+    }
+
+    // The sender is set here, never read from the message. A target that has left gets nothing: the
+    // sender may not have heard yet.
+    private Task RelayAsync(Guid toSessionId, Func<IInterviewRoomClient, Guid, Task> send)
+    {
+        var sender = _seats.SeatOf(Context.ConnectionId);
+        var target = sender is null ? null : _seats.FindInRoom(sender.InterviewId, toSessionId);
+        return sender is null || target is null || target.ConnectionId == sender.ConnectionId
+            ? Task.CompletedTask
+            : send(Clients.Client(target.ConnectionId), sender.SessionId);
+    }
+
+    private Task NotifyAsync(InterviewRoomRoster roster, string? exceptConnectionId = null)
+    {
+        var connectionIds = roster.Seats
+            .Select(seat => seat.ConnectionId)
+            .Where(connectionId => connectionId != exceptConnectionId)
+            .ToList();
+        return Clients.Clients(connectionIds).ParticipantsChanged(ToParticipants(roster));
+    }
+
+    private static RoomParticipants ToParticipants(InterviewRoomRoster roster) =>
+        new(roster.Version, roster.Seats.Select(seat => new RoomParticipant(seat.SessionId, seat.Caller.Role)).ToList());
+}

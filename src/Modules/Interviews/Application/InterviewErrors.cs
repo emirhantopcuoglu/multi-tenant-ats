@@ -37,6 +37,10 @@ public static class InterviewErrors
     public static readonly Error RoomNotOpen =
         new("interview.room_not_open", "The interview room is not open.");
 
+    // 409: every seat for the caller's role is taken.
+    public static readonly Error RoomFull =
+        new("interview.room_full", "The interview room is full.");
+
     // 503: the ticket store is down. Entry is refused rather than allowed unchecked.
     public static readonly Error RoomTicketUnavailable =
         new("interview.room_ticket_unavailable", "The interview room can't be joined right now. Please try again shortly.");

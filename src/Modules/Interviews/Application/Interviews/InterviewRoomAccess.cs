@@ -14,15 +14,30 @@ public sealed record InterviewRoomCaller(InterviewRoomRole Role, Guid UserId, Gu
 public sealed record InterviewRoomFacts(
     Interview Interview, ApplicationForScheduling Application, bool IsCallerActive);
 
-// HasAccess false is answered like a missing room, so a stranger learns nothing.
-public sealed record InterviewRoomDecision(bool HasAccess, InterviewRoomState State);
+// HasAccess false is answered like a missing room, so a stranger learns nothing. State is about joining;
+// CanStay is for someone already in the call, who may stay past the joining window.
+public sealed record InterviewRoomDecision(bool HasAccess, InterviewRoomState State, bool CanStay);
 
 // The one place the room's access rules live; the REST endpoints and the call connection both ask it.
 public static class InterviewRoomAccess
 {
+    // How long a call connection stays open after a passed check. The client renews every 10 minutes, so
+    // one late renewal doesn't cut the call.
+    public static readonly TimeSpan AccessLifetime = TimeSpan.FromMinutes(15);
+
     public static InterviewRoomDecision Evaluate(
-        InterviewRoomCaller caller, InterviewRoomFacts facts, DateTime nowUtc) =>
-        new(HasAccess(caller, facts), ResolveState(facts.Interview, nowUtc));
+        InterviewRoomCaller caller, InterviewRoomFacts facts, DateTime nowUtc)
+    {
+        var hasAccess = HasAccess(caller, facts);
+        return new InterviewRoomDecision(
+            hasAccess, ResolveState(facts.Interview, nowUtc), hasAccess && IsWithinStay(facts.Interview, nowUtc));
+    }
+
+    public static DateTime AccessExpiresAtUtc(Interview interview, DateTime nowUtc)
+    {
+        var lifetimeEnd = nowUtc + AccessLifetime;
+        return lifetimeEnd < interview.RoomStayUntilUtc ? lifetimeEnd : interview.RoomStayUntilUtc;
+    }
 
     // Phone screens have no room token to look up; the type check holds even if one ever gets one.
     private static bool HasAccess(InterviewRoomCaller caller, InterviewRoomFacts facts) =>
@@ -45,4 +60,9 @@ public static class InterviewRoomAccess
         : nowUtc < interview.RoomOpensAtUtc ? InterviewRoomState.TooEarly
         : nowUtc > interview.RoomClosesAtUtc ? InterviewRoomState.Ended
         : InterviewRoomState.Open;
+
+    private static bool IsWithinStay(Interview interview, DateTime nowUtc) =>
+        interview.Status == InterviewStatus.Scheduled
+        && nowUtc >= interview.RoomOpensAtUtc
+        && nowUtc <= interview.RoomStayUntilUtc;
 }

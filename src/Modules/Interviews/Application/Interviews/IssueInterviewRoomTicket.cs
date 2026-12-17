@@ -11,11 +11,14 @@ public sealed class IssueInterviewRoomTicketHandler
     : ICommandHandler<IssueInterviewRoomTicketCommand, InterviewRoomTicketDto>
 {
     private readonly InterviewRoomAccessLoader _loader;
+    private readonly InterviewRoomSeats _seats;
     private readonly IInterviewRoomTicketStore _tickets;
 
-    public IssueInterviewRoomTicketHandler(InterviewRoomAccessLoader loader, IInterviewRoomTicketStore tickets)
+    public IssueInterviewRoomTicketHandler(
+        InterviewRoomAccessLoader loader, InterviewRoomSeats seats, IInterviewRoomTicketStore tickets)
     {
         _loader = loader;
+        _seats = seats;
         _tickets = tickets;
     }
 
@@ -30,8 +33,9 @@ public sealed class IssueInterviewRoomTicketHandler
         if (!decision.HasAccess)
             return Result.Failure<InterviewRoomTicketDto>(InterviewErrors.NotFound);
 
-        if (decision.State != InterviewRoomState.Open)
-            return Result.Failure<InterviewRoomTicketDto>(InterviewErrors.RoomNotOpen);
+        var admission = _seats.CanTake(facts.Interview.Id, command.Caller, decision);
+        if (admission.IsFailure)
+            return Result.Failure<InterviewRoomTicketDto>(admission.Error);
 
         var ticket = await _tickets.IssueAsync(new InterviewRoomTicketClaims(command.RoomToken, command.Caller));
         return ticket is null

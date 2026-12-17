@@ -19,6 +19,16 @@
           "Microsoft.Extensions.Hosting": "9.0.23"
         }
       },
+      "Microsoft.AspNetCore.SignalR.Client": {
+        "type": "Direct",
+        "requested": "[9.0.23, )",
+        "resolved": "9.0.23",
+        "contentHash": "WM4dn+bjKCjg2bCRs+9/a4xuekgO2K8WPKOkmvNvt5EMVEFsdivvpHrS+o5SsJ6Q8HqjKehCnSscIaYbo+RjPw==",
+        "dependencies": {
+          "Microsoft.AspNetCore.Http.Connections.Client": "9.0.23",
+          "Microsoft.AspNetCore.SignalR.Client.Core": "9.0.23"
+        }
+      },
       "Microsoft.NET.Test.Sdk": {
         "type": "Direct",
         "requested": "[17.14.2, )",
@@ -376,6 +386,14 @@
           "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.19.2"
         }
       },
+      "Microsoft.AspNetCore.Connections.Abstractions": {
+        "type": "Transitive",
+        "resolved": "9.0.23",
+        "contentHash": "Yv8blmBfnNFMcVFf26jPl2mmbG8dHfqHwVMxAJE9uqNuQKPdkt8BPz2fYMd+rGxA7+lnPBINqAMV3t2EfeLp2w==",
+        "dependencies": {
+          "Microsoft.Extensions.Features": "9.0.23"
+        }
+      },
       "Microsoft.AspNetCore.Cryptography.Internal": {
         "type": "Transitive",
         "resolved": "9.0.23",
@@ -417,6 +435,25 @@
           "Microsoft.EntityFrameworkCore": "9.0.23"
         }
       },
+      "Microsoft.AspNetCore.Http.Connections.Client": {
+        "type": "Transitive",
+        "resolved": "9.0.23",
+        "contentHash": "EQJsBRkWxDhNZ7rowtdeKPIg7+0tPfjE5Grsos0fpC5G+iN9MdHRAkN5DgDO+wpwGwexeyrSSvQqkGlNHjh1XQ==",
+        "dependencies": {
+          "Microsoft.AspNetCore.Http.Connections.Common": "9.0.23",
+          "Microsoft.Extensions.Logging.Abstractions": "9.0.23",
+          "Microsoft.Extensions.Options": "9.0.23",
+          "System.Net.ServerSentEvents": "9.0.23"
+        }
+      },
+      "Microsoft.AspNetCore.Http.Connections.Common": {
+        "type": "Transitive",
+        "resolved": "9.0.23",
+        "contentHash": "W3YCkM+F4xwda/zO3RpjX5uzZLGHWnF9T24AG0EGBICG6I/HodMtmY3HaEZO2jYm02vOpwnIgEF4BvOaJJsoxg==",
+        "dependencies": {
+          "Microsoft.AspNetCore.Connections.Abstractions": "9.0.23"
+        }
+      },
       "Microsoft.AspNetCore.Identity.EntityFrameworkCore": {
         "type": "Transitive",
         "resolved": "9.0.23",
@@ -432,6 +469,35 @@
         "contentHash": "XUQFCu5oKjV+s6Sl/2twvanjwQ+zI7wPwGuYWK1LcsSjoFKkRx1hOQm09j/lsGq/M9gFPGVGhS/B9v5chpykKw==",
         "dependencies": {
           "Microsoft.OpenApi": "1.6.31"
+        }
+      },
+      "Microsoft.AspNetCore.SignalR.Client.Core": {
+        "type": "Transitive",
+        "resolved": "9.0.23",
+        "contentHash": "hmjZ80ZWG7Nv8Bh/oGwSooY2wFXLQWBxzcGFTxfy5ha+V59xqS2MA6L2dRznAAzztgN5nUV08ce+1npd2hTCTQ==",
+        "dependencies": {
+          "Microsoft.AspNetCore.SignalR.Common": "9.0.23",
+          "Microsoft.AspNetCore.SignalR.Protocols.Json": "9.0.23",
+          "Microsoft.Extensions.DependencyInjection": "9.0.23",
+          "Microsoft.Extensions.Logging": "9.0.23",
+          "System.Threading.Channels": "9.0.23"
+        }
+      },
+      "Microsoft.AspNetCore.SignalR.Common": {
+        "type": "Transitive",
+        "resolved": "9.0.23",
+        "contentHash": "/zy2ZkVMRVBjJQ0DZu53nWng9c9s+xINgfeIwtpdAKXsiaqJQuRFAwT1jMxPmSxM8EtI4xVw83NVjOrhEhP+tA==",
+        "dependencies": {
+          "Microsoft.AspNetCore.Connections.Abstractions": "9.0.23",
+          "Microsoft.Extensions.Options": "9.0.23"
+        }
+      },
+      "Microsoft.AspNetCore.SignalR.Protocols.Json": {
+        "type": "Transitive",
+        "resolved": "9.0.23",
+        "contentHash": "tZj0ErCqYUgEzbk4ASlPyxcoEd3xivgpg+X4VfPamZQOcpcK0YdnrTbVNdEFeWoKSLasFzB7TrhLCuUtUU/BXg==",
+        "dependencies": {
+          "Microsoft.AspNetCore.SignalR.Common": "9.0.23"
         }
       },
       "Microsoft.AspNetCore.TestHost": {
@@ -646,6 +712,11 @@
         "type": "Transitive",
         "resolved": "9.0.0",
         "contentHash": "H1IbHm/MnUgEV0N07WrkPBIIoX7isP6IPaqUdZ3CwbMcUVDGIu+okamW28kyDRfIiZqbTbyHuNIkr4ZSHPyvDw=="
+      },
+      "Microsoft.Extensions.Features": {
+        "type": "Transitive",
+        "resolved": "9.0.23",
+        "contentHash": "Ximmoj8YAvvZ4wIOSAOBPFHHeg0NfYyj7cdkxTgw2hc1s2wZRUBMXYJ5zyqCf/npSOwzP1FKZC/KBWqTrQsAhg=="
       },
       "Microsoft.Extensions.FileProviders.Abstractions": {
         "type": "Transitive",
@@ -1373,6 +1444,11 @@
         "resolved": "4.5.5",
         "contentHash": "XIWiDvKPXaTveaB7HVganDlOCRoj03l+jrwNvcge/t8vhGYKvqV+dMv6G4SAX2NoNmN0wZfVPTAlFwZcZvVOUw=="
       },
+      "System.Net.ServerSentEvents": {
+        "type": "Transitive",
+        "resolved": "9.0.23",
+        "contentHash": "MVDaU/8nizKTW3v2X6lhwYVKSZwysMMjzmvoWWZffG5BpTTd+kZ5ZVLw1XEpI3tst2Fg5SgHbApg5JwuZVv32g=="
+      },
       "System.Reactive": {
         "type": "Transitive",
         "resolved": "6.0.1",
@@ -1417,6 +1493,11 @@
         "type": "Transitive",
         "resolved": "5.0.0",
         "contentHash": "t0MGLukB5WAVU9bO3MGzvlGnyJPgUlcwerXn1kzBRjwLKixT96XV0Uza41W49gVd8zEMFu9vQEFlv0IOrytICA=="
+      },
+      "System.Threading.Channels": {
+        "type": "Transitive",
+        "resolved": "9.0.23",
+        "contentHash": "k/ZZeRcc0pqra0AetlTkgCsuDRvw1BfzuublJWpdP2g1O8xHzcec/K57YdDNCAXpjrKVSh7RdnZCqC2ZW5uJMg=="
       },
       "System.Threading.RateLimiting": {
         "type": "Transitive",

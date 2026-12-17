@@ -53,7 +53,7 @@ public sealed class InterviewRoomController : ControllerBase
     // Anything else is answered like a missing room.
     private IActionResult MapFailure(Error error) => error.Code switch
     {
-        "interview.room_not_open" => Conflict(new { error.Code, error.Message }),
+        "interview.room_not_open" or "interview.room_full" => Conflict(new { error.Code, error.Message }),
         "interview.room_ticket_unavailable" =>
             StatusCode(StatusCodes.Status503ServiceUnavailable, new { error.Code, error.Message }),
         _ => NotFound(new { error.Code, error.Message })

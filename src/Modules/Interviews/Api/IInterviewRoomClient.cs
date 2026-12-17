@@ -1,0 +1,26 @@
+using Ats.Modules.Interviews.Application.Interviews;
+
+namespace Ats.Modules.Interviews.Api;
+
+public sealed record RoomParticipant(Guid SessionId, InterviewRoomRole Role);
+
+// Everyone in the room, the receiver included. A list with a lower version than one already seen is old.
+public sealed record RoomParticipants(long Version, IReadOnlyList<RoomParticipant> Participants);
+
+// Type is "offer" or "answer", as in WebRTC.
+public sealed record SessionDescription(string Type, string Sdp);
+
+// An empty Candidate is WebRTC's "no more candidates".
+public sealed record IceCandidate(string Candidate, string? SdpMid, int? SdpMLineIndex, string? UsernameFragment);
+
+// What the call connection sends to the browser.
+public interface IInterviewRoomClient
+{
+    Task Joined(Guid sessionId, RoomParticipants room);
+
+    Task ParticipantsChanged(RoomParticipants room);
+
+    Task DescriptionReceived(Guid fromSessionId, SessionDescription description);
+
+    Task IceCandidateReceived(Guid fromSessionId, IceCandidate candidate);
+}

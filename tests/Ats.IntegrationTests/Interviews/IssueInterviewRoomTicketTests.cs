@@ -13,6 +13,7 @@ public sealed class IssueInterviewRoomTicketTests
     private readonly FixedTenant _tenant = new(Guid.NewGuid());
     private readonly Guid _candidateAccountId = Guid.NewGuid();
     private readonly RecordingTicketStore _tickets = new();
+    private readonly InterviewRoomSeats _seats = new();
 
     public IssueInterviewRoomTicketTests(PostgresContainerFixture fixture)
     {
@@ -56,6 +57,34 @@ public sealed class IssueInterviewRoomTicketTests
         Assert.Empty(_tickets.Issued);
     }
 
+    // The client renews its access with a new ticket every 10 minutes, also while a call runs over.
+    [Fact]
+    public async Task should_issue_a_ticket_to_someone_already_in_after_joining_ends()
+    {
+        // Ended 20 minutes ago: joining closed 5 minutes ago, staying is allowed for 40 more.
+        var (interview, applications) = await SeedAsync(DateTime.UtcNow.AddMinutes(-50));
+        var caller = InterviewRoomSetup.Candidate(_candidateAccountId);
+        SeatInRoom(interview, caller);
+
+        var result = await IssueAsync(applications, interview, caller);
+
+        Assert.True(result.IsSuccess);
+    }
+
+    [Fact]
+    public async Task should_not_issue_a_ticket_when_every_seat_for_the_callers_role_is_taken()
+    {
+        var interviewerId = Guid.NewGuid();
+        var (interview, applications) = await SeedAsync(DateTime.UtcNow.AddMinutes(5), [interviewerId]);
+        for (var i = 0; i < Interview.MaxInterviewers; i++)
+            SeatInRoom(interview, InterviewRoomSetup.CompanyUser(Guid.NewGuid(), _tenant.TenantId));
+
+        var result = await IssueAsync(applications, interview, InterviewRoomSetup.CompanyUser(interviewerId, _tenant.TenantId));
+
+        Assert.Equal(InterviewErrors.RoomFull.Code, result.Error.Code);
+        Assert.Empty(_tickets.Issued);
+    }
+
     [Fact]
     public async Task should_not_find_the_room_for_a_company_user_off_the_panel()
     {
@@ -78,18 +107,26 @@ public sealed class IssueInterviewRoomTicketTests
         Assert.Equal(InterviewErrors.RoomTicketUnavailable.Code, result.Error.Code);
     }
 
-    private async Task<(Interview Interview, FakeApplicationDirectory Applications)> SeedAsync(DateTime scheduledAtUtc)
+    private async Task<(Interview Interview, FakeApplicationDirectory Applications)> SeedAsync(
+        DateTime scheduledAtUtc, IReadOnlyCollection<Guid>? interviewerUserIds = null)
     {
         await using var db = InterviewRoomSetup.NewDb(_fixture, _tenant);
-        return await InterviewRoomSetup.SeedAsync(db, scheduledAtUtc, candidateAccountId: _candidateAccountId);
+        return await InterviewRoomSetup.SeedAsync(db, scheduledAtUtc, _candidateAccountId, interviewerUserIds);
     }
+
+    // What a call connection does when it joins.
+    private void SeatInRoom(Interview interview, InterviewRoomCaller caller) =>
+        Assert.True(_seats.TryTake(
+            interview.Id, caller, Guid.NewGuid().ToString(), () => { },
+            new InterviewRoomDecision(HasAccess: true, InterviewRoomState.Open, CanStay: true),
+            DateTime.UtcNow.AddMinutes(15)).IsSuccess);
 
     private async Task<Result<InterviewRoomTicketDto>> IssueAsync(
         FakeApplicationDirectory applications, Interview interview, InterviewRoomCaller caller)
     {
         await using var db = InterviewRoomSetup.NewDb(_fixture, _tenant);
         var loader = InterviewRoomSetup.NewLoader(db, applications, caller);
-        return await new IssueInterviewRoomTicketHandler(loader, _tickets).Handle(
+        return await new IssueInterviewRoomTicketHandler(loader, _seats, _tickets).Handle(
             new IssueInterviewRoomTicketCommand(interview.RoomToken!, caller), CancellationToken.None);
     }
 

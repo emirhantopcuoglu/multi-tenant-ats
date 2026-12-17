@@ -1,0 +1,449 @@
+using System.Diagnostics;
+using System.Net.Http.Json;
+using System.Net.WebSockets;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading.Channels;
+using Ats.Api.Extensions;
+using Ats.Api.IntegrationTests.Infrastructure;
+using Ats.Modules.Interviews.Api;
+using Ats.Modules.Interviews.Api.Authorization;
+using Ats.Modules.Interviews.Application;
+using Ats.Modules.Interviews.Application.Interviews;
+using Ats.Modules.Interviews.Domain;
+using Ats.Modules.Tenants.Domain;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Serilog.Events;
+using static Ats.Api.IntegrationTests.Interviews.InterviewRoomApiSetup;
+
+namespace Ats.Api.IntegrationTests.Interviews;
+
+// Over a real WebSocket through the whole pipeline: the ticket sign-in, the hub's own checks and the seats.
+[Collection(ApiTestCollection.Name)]
+public sealed class InterviewRoomHubTests
+{
+    private const string LocalBaseAddress = "http://localhost";
+    private static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(10);
+    private static readonly SessionDescription Offer = new("offer", "v=0 offer");
+    private static readonly SessionDescription Answer = new("answer", "v=0 answer");
+
+    private readonly AtsApiFactory _factory;
+
+    public InterviewRoomHubTests(AtsApiFactory factory) => _factory = factory;
+
+    [Fact]
+    public async Task joining_should_show_who_is_in_the_room_and_tell_the_others()
+    {
+        var room = await NewRoomAsync();
+
+        await using var candidate = await JoinAsync(await IssueTicketAsync(room.Candidate, room.Token));
+        var candidateJoined = await candidate.NextAsync<Joined>();
+        await using var interviewer = await JoinAsync(await IssueTicketAsync(room.Interviewer, room.Token));
+        var interviewerJoined = await interviewer.NextAsync<Joined>();
+        var change = await candidate.NextAsync<RoomParticipants>();
+
+        var candidateSeat = new RoomParticipant(candidateJoined.SessionId, InterviewRoomRole.Candidate);
+        var interviewerSeat = new RoomParticipant(interviewerJoined.SessionId, InterviewRoomRole.Interviewer);
+        Assert.Equal([candidateSeat], candidateJoined.Room.Participants);
+        Assert.Equal([candidateSeat, interviewerSeat], interviewerJoined.Room.Participants);
+        Assert.Equal([candidateSeat, interviewerSeat], change.Participants);
+        Assert.True(change.Version > candidateJoined.Room.Version);
+    }
+
+    [Fact]
+    public async Task a_message_should_reach_the_named_session_with_the_sender_set_by_the_server()
+    {
+        await using var call = await JoinBothAsync(await NewRoomAsync());
+        var candidate = new IceCandidate("candidate:1 1 udp 2122260223 203.0.113.7 49152 typ relay", "0", 0, "f00d");
+
+        await call.Candidate.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendDescription), call.InterviewerSession, Offer);
+        await call.Interviewer.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendIceCandidate), call.CandidateSession, candidate);
+
+        Assert.Equal(new Relayed(call.CandidateSession, Offer), await call.Interviewer.NextAsync<Relayed>());
+        Assert.Equal(new Relayed(call.InterviewerSession, candidate), await call.Candidate.NextAsync<Relayed>());
+    }
+
+    [Fact]
+    public async Task a_message_should_not_reach_a_session_in_another_room()
+    {
+        await using var first = await JoinBothAsync(await NewRoomAsync());
+        await using var second = await JoinBothAsync(await NewRoomAsync());
+
+        await first.Candidate.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendDescription), second.InterviewerSession, Offer);
+        await second.Candidate.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendDescription), second.InterviewerSession, Answer);
+
+        // One connection gets its messages in order, so a stray one would come first.
+        Assert.Equal(new Relayed(second.CandidateSession, Answer), await second.Interviewer.NextAsync<Relayed>());
+    }
+
+    [Fact]
+    public async Task a_message_to_the_senders_own_session_should_go_nowhere()
+    {
+        await using var call = await JoinBothAsync(await NewRoomAsync());
+
+        await call.Candidate.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendDescription), call.CandidateSession, Offer);
+        await call.Interviewer.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendDescription), call.CandidateSession, Answer);
+
+        Assert.Equal(new Relayed(call.InterviewerSession, Answer), await call.Candidate.NextAsync<Relayed>());
+    }
+
+    [Fact]
+    public async Task a_message_that_is_not_an_offer_or_an_answer_should_be_rejected()
+    {
+        await using var call = await JoinBothAsync(await NewRoomAsync());
+
+        var error = await Assert.ThrowsAsync<HubException>(() => call.Candidate.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendDescription), call.InterviewerSession, new SessionDescription("rollback", "v=0")));
+
+        Assert.Contains("interview.room_message_invalid", error.Message);
+    }
+
+    [Fact]
+    public async Task joining_again_should_move_the_seat_to_the_new_connection()
+    {
+        var room = await NewRoomAsync();
+        await using var call = await JoinBothAsync(room);
+
+        await using var newTab = await JoinAsync(await IssueTicketAsync(room.Candidate, room.Token));
+        var newSession = (await newTab.NextAsync<Joined>()).SessionId;
+
+        await call.Candidate.Closed.WaitAsync(WaitLimit);
+        var change = await call.Interviewer.NextAsync<RoomParticipants>();
+        Assert.Equal(
+            [new RoomParticipant(call.InterviewerSession, InterviewRoomRole.Interviewer),
+             new RoomParticipant(newSession, InterviewRoomRole.Candidate)],
+            change.Participants);
+
+        // The old tab's session is gone, so a late message for it reaches nobody.
+        await call.Interviewer.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendDescription), call.CandidateSession, Offer);
+        await call.Interviewer.Connection.InvokeAsync(nameof(InterviewRoomHub.SendDescription), newSession, Answer);
+        Assert.Equal(new Relayed(call.InterviewerSession, Answer), await newTab.NextAsync<Relayed>());
+    }
+
+    [Fact]
+    public async Task leaving_should_tell_the_others()
+    {
+        await using var call = await JoinBothAsync(await NewRoomAsync());
+
+        await call.Candidate.Connection.StopAsync();
+
+        var change = await call.Interviewer.NextAsync<RoomParticipants>();
+        Assert.Equal(
+            [new RoomParticipant(call.InterviewerSession, InterviewRoomRole.Interviewer)], change.Participants);
+    }
+
+    [Fact]
+    public async Task a_ticket_should_open_one_connection_only()
+    {
+        var room = await NewRoomAsync();
+        var ticket = await IssueTicketAsync(room.Candidate, room.Token);
+        await using var candidate = await JoinAsync(ticket);
+
+        await AssertRefusedAsync(_factory.Server, "ws://localhost", ticket, AtsApiFactory.SpaOrigin);
+    }
+
+    [Theory]
+    [InlineData("https://evil.test")]
+    [InlineData(null)]
+    public async Task a_handshake_from_another_origin_should_be_refused_and_leave_the_ticket_unused(string? origin)
+    {
+        var room = await NewRoomAsync();
+        var ticket = await IssueTicketAsync(room.Candidate, room.Token);
+
+        await AssertRefusedAsync(_factory.Server, "ws://localhost", ticket, origin);
+
+        await using var candidate = await JoinAsync(ticket);
+        await candidate.NextAsync<Joined>();
+    }
+
+    // No other transport, so the ticket never has to travel in more than one request.
+    [Fact]
+    public async Task the_hub_should_offer_websockets_only()
+    {
+        var room = await NewRoomAsync();
+        var ticket = await IssueTicketAsync(room.Candidate, room.Token);
+        using var request = new HttpRequestMessage(HttpMethod.Post,
+            $"{InterviewRoomCallExtensions.HubPath}/negotiate?{InterviewRoomTicketAuthenticationHandler.TicketQueryKey}={ticket}");
+        request.Headers.Add("Origin", AtsApiFactory.SpaOrigin);
+
+        using var response = await _factory.CreateClient().SendAsync(request);
+
+        var negotiation = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(
+            ["WebSockets"],
+            negotiation.GetProperty("availableTransports").EnumerateArray()
+                .Select(transport => transport.GetProperty("transport").GetString()));
+    }
+
+    [Fact]
+    public async Task plain_http_should_be_refused_away_from_localhost_and_leave_the_ticket_unused()
+    {
+        await using var factory = _factory.WithWebHostBuilder(builder =>
+            builder.UseSetting("AllowedHosts", "localhost;api.test"));
+        var room = await NewRoomAsync();
+        var ticket = await IssueTicketAsync(room.Candidate, room.Token);
+
+        await AssertRefusedAsync(factory.Server, "ws://api.test", ticket, AtsApiFactory.SpaOrigin);
+
+        await using var candidate = await JoinAsync(ticket, factory.Server, "https://api.test");
+        await candidate.NextAsync<Joined>();
+    }
+
+    [Fact]
+    public async Task the_hub_should_check_access_again_rather_than_trust_the_ticket()
+    {
+        var room = await NewRoomAsync();
+        var ticket = await IssueTicketAsync(room.Interviewer, room.Token);
+        await _factory.DeactivateCompanyUserAsync(room.InterviewerId);
+
+        await using var interviewer = await JoinAsync(ticket);
+
+        Assert.Contains(InterviewErrors.NotFound.Code, (await interviewer.ClosedWithErrorAsync()).Message);
+    }
+
+    [Fact]
+    public async Task the_hub_should_turn_away_someone_whose_seats_filled_up_after_their_ticket()
+    {
+        var room = await NewRoomAsync();
+        var ticket = await IssueTicketAsync(room.Interviewer, room.Token);
+        FillInterviewerSeats(_factory, room.InterviewId, room.TenantId);
+
+        await using var interviewer = await JoinAsync(ticket);
+
+        Assert.Contains(InterviewErrors.RoomFull.Code, (await interviewer.ClosedWithErrorAsync()).Message);
+    }
+
+    [Fact]
+    public async Task renewing_with_a_new_ticket_should_keep_the_call_going()
+    {
+        var room = await NewRoomAsync();
+        await using var candidate = await JoinAsync(await IssueTicketAsync(room.Candidate, room.Token));
+
+        var renewed = await candidate.Connection.InvokeAsync<bool>(
+            nameof(InterviewRoomHub.RenewAccess), await IssueTicketAsync(room.Candidate, room.Token));
+
+        Assert.True(renewed);
+    }
+
+    [Fact]
+    public async Task renewing_with_someone_elses_ticket_should_not_extend_the_access()
+    {
+        var room = await NewRoomAsync();
+        await using var candidate = await JoinAsync(await IssueTicketAsync(room.Candidate, room.Token));
+
+        var renewed = await candidate.Connection.InvokeAsync<bool>(
+            nameof(InterviewRoomHub.RenewAccess), await IssueTicketAsync(room.Interviewer, room.Token));
+
+        Assert.False(renewed);
+        Assert.Equal(HubConnectionState.Connected, candidate.Connection.State);
+    }
+
+    [Fact]
+    public async Task renewing_after_access_was_withdrawn_should_end_the_call()
+    {
+        var room = await NewRoomAsync();
+        await using var interviewer = await JoinAsync(await IssueTicketAsync(room.Interviewer, room.Token));
+        var renewal = await IssueTicketAsync(room.Interviewer, room.Token);
+        await _factory.DeactivateCompanyUserAsync(room.InterviewerId);
+
+        var invocation = interviewer.Connection.InvokeAsync<bool>(nameof(InterviewRoomHub.RenewAccess), renewal);
+
+        await interviewer.Closed.WaitAsync(WaitLimit);
+        // The reply may or may not get out before the connection closes; the close is what counts.
+        await Task.WhenAny(invocation);
+    }
+
+    [Fact]
+    public async Task a_call_whose_access_ran_out_should_be_closed()
+    {
+        await using var call = await JoinBothAsync(await NewRoomAsync());
+
+        Assert.Single(_factory.Services.GetServices<IHostedService>().OfType<InterviewRoomAccessSweeper>());
+        // What the sweep does once the access lifetime passes without a renewal.
+        _factory.Services.GetRequiredService<InterviewRoomSeats>()
+            .CloseExpired(DateTime.UtcNow + InterviewRoomAccess.AccessLifetime + TimeSpan.FromMinutes(1));
+
+        await call.Candidate.Closed.WaitAsync(WaitLimit);
+        await call.Interviewer.Closed.WaitAsync(WaitLimit);
+    }
+
+    [Fact]
+    public async Task the_ticket_should_not_reach_the_trace_of_the_handshake()
+    {
+        var room = await NewRoomAsync();
+        var ticket = await IssueTicketAsync(room.Candidate, room.Token);
+        var handshake = new TaskCompletionSource<Activity>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "Microsoft.AspNetCore",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = activity =>
+            {
+                if (activity.GetTagItem("url.path") as string == InterviewRoomCallExtensions.HubPath)
+                    handshake.TrySetResult(activity);
+            }
+        };
+        ActivitySource.AddActivityListener(listener);
+
+        await using (var candidate = await JoinAsync(ticket))
+            await candidate.NextAsync<Joined>();
+
+        var trace = await handshake.Task.WaitAsync(WaitLimit);
+        Assert.DoesNotContain(trace.TagObjects, tag => tag.Value?.ToString()?.Contains(ticket) == true);
+        Assert.DoesNotContain(ticket, trace.DisplayName);
+    }
+
+    // ASP.NET Core's request lines carry the query string, and SignalR's message logs the arguments; both
+    // would carry a ticket.
+    [Theory]
+    [InlineData("Microsoft.AspNetCore.Hosting.Diagnostics")]
+    [InlineData("Microsoft.AspNetCore.SignalR")]
+    public void the_logs_that_would_carry_a_ticket_should_not_be_written(string category)
+    {
+        var logger = _factory.Services.GetRequiredService<Serilog.ILogger>()
+            .ForContext(Serilog.Core.Constants.SourceContextPropertyName, category);
+
+        Assert.False(logger.IsEnabled(LogEventLevel.Information));
+    }
+
+    // A candidate and a one-person panel, in a room that is open now.
+    private async Task<Room> NewRoomAsync()
+    {
+        var tenantId = Guid.NewGuid();
+        var (candidate, accountId) = await _factory.CreateCandidateClientAsync();
+        var (interviewer, interviewerId) = await _factory.CreateCompanyClientAsync(Roles.HiringManager, tenantId);
+        var interview = await ScheduleAsync(_factory, tenantId, accountId, [interviewerId], StartingInFiveMinutes());
+        return new Room(interview.RoomToken!, interview.Id, tenantId, candidate, interviewer, interviewerId);
+    }
+
+    // Both in, with the candidate's news of the interviewer already read, so each side's next message is new.
+    private async Task<Call> JoinBothAsync(Room room)
+    {
+        var candidate = await JoinAsync(await IssueTicketAsync(room.Candidate, room.Token));
+        var candidateSession = (await candidate.NextAsync<Joined>()).SessionId;
+        var interviewer = await JoinAsync(await IssueTicketAsync(room.Interviewer, room.Token));
+        var interviewerSession = (await interviewer.NextAsync<Joined>()).SessionId;
+        await candidate.NextAsync<RoomParticipants>();
+        return new Call(candidate, candidateSession, interviewer, interviewerSession);
+    }
+
+    private Task<CallClient> JoinAsync(string ticket) => JoinAsync(ticket, _factory.Server, LocalBaseAddress);
+
+    private static async Task<CallClient> JoinAsync(string ticket, TestServer server, string baseAddress)
+    {
+        var connection = new HubConnectionBuilder()
+            .WithUrl(HubUrl(baseAddress, ticket), options =>
+            {
+                // What the web client does: straight to the WebSocket, with no negotiate request first.
+                options.SkipNegotiation = true;
+                options.Transports = HttpTransportType.WebSockets;
+                options.WebSocketFactory = (context, cancellationToken) =>
+                    HandshakeAsync(server, context.Uri, AtsApiFactory.SpaOrigin, cancellationToken);
+            })
+            .AddJsonProtocol(options =>
+                options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+            .Build();
+
+        var client = new CallClient(connection);
+        await connection.StartAsync();
+        return client;
+    }
+
+    private static string HubUrl(string baseAddress, string ticket) =>
+        $"{baseAddress}{InterviewRoomCallExtensions.HubPath}?{InterviewRoomTicketAuthenticationHandler.TicketQueryKey}={ticket}";
+
+    private static async ValueTask<WebSocket> HandshakeAsync(
+        TestServer server, Uri uri, string? origin, CancellationToken cancellationToken)
+    {
+        var client = server.CreateWebSocketClient();
+        client.ConfigureRequest = request =>
+        {
+            if (origin is not null)
+                request.Headers.Origin = origin;
+        };
+        return await client.ConnectAsync(uri, cancellationToken);
+    }
+
+    private static async Task AssertRefusedAsync(
+        TestServer server, string webSocketBaseAddress, string ticket, string? origin)
+    {
+        var refusal = await Assert.ThrowsAsync<InvalidOperationException>(() => HandshakeAsync(
+            server, new Uri(HubUrl(webSocketBaseAddress, ticket)), origin, CancellationToken.None).AsTask());
+        Assert.Equal("Incomplete handshake, status code: 401", refusal.Message);
+    }
+
+    private sealed record Room(
+        string Token, Guid InterviewId, Guid TenantId, HttpClient Candidate, HttpClient Interviewer, Guid InterviewerId);
+
+    private sealed record Joined(Guid SessionId, RoomParticipants Room);
+
+    private sealed record Relayed(Guid FromSessionId, object Message);
+
+    private sealed record Call(
+        CallClient Candidate, Guid CandidateSession, CallClient Interviewer, Guid InterviewerSession) : IAsyncDisposable
+    {
+        public async ValueTask DisposeAsync()
+        {
+            await Candidate.DisposeAsync();
+            await Interviewer.DisposeAsync();
+        }
+    }
+
+    // One browser tab in the call, keeping what it is sent in order.
+    private sealed class CallClient : IAsyncDisposable
+    {
+        private readonly Channel<object> _received = Channel.CreateUnbounded<object>();
+        private readonly TaskCompletionSource<Exception?> _closed =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public CallClient(HubConnection connection)
+        {
+            Connection = connection;
+            connection.On<Guid, RoomParticipants>(
+                nameof(IInterviewRoomClient.Joined), (sessionId, room) => Receive(new Joined(sessionId, room)));
+            connection.On<RoomParticipants>(nameof(IInterviewRoomClient.ParticipantsChanged), room => Receive(room));
+            connection.On<Guid, SessionDescription>(
+                nameof(IInterviewRoomClient.DescriptionReceived), (from, description) => Receive(new Relayed(from, description)));
+            connection.On<Guid, IceCandidate>(
+                nameof(IInterviewRoomClient.IceCandidateReceived), (from, candidate) => Receive(new Relayed(from, candidate)));
+            connection.Closed += error =>
+            {
+                _closed.TrySetResult(error);
+                return Task.CompletedTask;
+            };
+        }
+
+        public HubConnection Connection { get; }
+
+        public Task<Exception?> Closed => _closed.Task;
+
+        public async Task<T> NextAsync<T>()
+        {
+            using var timeout = new CancellationTokenSource(WaitLimit);
+            return Assert.IsType<T>(await _received.Reader.ReadAsync(timeout.Token));
+        }
+
+        public async Task<Exception> ClosedWithErrorAsync()
+        {
+            var error = await Closed.WaitAsync(WaitLimit);
+            return Assert.IsAssignableFrom<Exception>(error);
+        }
+
+        public ValueTask DisposeAsync() => Connection.DisposeAsync();
+
+        private void Receive(object message) => _received.Writer.TryWrite(message);
+    }
+}
