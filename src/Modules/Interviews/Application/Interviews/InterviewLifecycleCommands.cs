@@ -249,7 +249,9 @@ public sealed class ReassignInterviewersValidator : AbstractValidator<ReassignIn
     {
         RuleFor(x => x.InterviewId).NotEmpty();
         RuleFor(x => x.InterviewerUserIds)
-            .NotEmpty().WithMessage("At least one interviewer is required.");
+            .NotEmpty().WithMessage("At least one interviewer is required.")
+            .Must(ids => ids is null || Interview.IsWithinPanelLimit(ids))
+            .WithMessage($"An interview can have at most {Interview.MaxInterviewers} interviewers.");
         RuleForEach(x => x.InterviewerUserIds).NotEmpty();
     }
 }

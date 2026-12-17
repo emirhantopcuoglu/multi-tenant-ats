@@ -30,7 +30,9 @@ public sealed class ScheduleInterviewValidator : AbstractValidator<ScheduleInter
             .WithMessage("Duration must be one of the allowed presets.");
         RuleFor(x => x.Notes).MaximumLength(5000);
         RuleFor(x => x.InterviewerUserIds)
-            .NotEmpty().WithMessage("At least one interviewer is required.");
+            .NotEmpty().WithMessage("At least one interviewer is required.")
+            .Must(ids => ids is null || Interview.IsWithinPanelLimit(ids))
+            .WithMessage($"An interview can have at most {Interview.MaxInterviewers} interviewers.");
         RuleForEach(x => x.InterviewerUserIds).NotEmpty();
     }
 }

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Checkbox, Modal } from '@/components/ui';
-import { fullName, useUsers } from '@/features/users/useUsers';
+import { Button, Modal } from '@/components/ui';
 import type { ReassignInterviewersRequest } from '@/types/interview';
+import { MAX_INTERVIEWERS } from '../scheduleValidation';
+import { InterviewerPicker } from './InterviewerPicker';
 
 interface ReassignInterviewersModalProps {
   open: boolean;
@@ -21,7 +22,6 @@ export function ReassignInterviewersModal({
   onConfirm,
 }: ReassignInterviewersModalProps) {
   const { t } = useTranslation();
-  const usersQuery = useUsers();
   const [selected, setSelected] = useState<string[]>(interviewerUserIds);
 
   // Re-seed only when the dialog opens (during render), so a background refetch doesn't discard an
@@ -50,30 +50,15 @@ export function ReassignInterviewersModal({
           </Button>
           <Button
             onClick={() => onConfirm({ interviewerUserIds: selected })}
-            /* The backend rejects an empty panel. */
-            disabled={submitting || selected.length === 0}
+            /* The backend rejects an empty or oversized panel. */
+            disabled={submitting || selected.length === 0 || selected.length > MAX_INTERVIEWERS}
           >
             {t('interviews.reassign.confirm')}
           </Button>
         </>
       }
     >
-      <div className="space-y-2 rounded-lg border border-border p-3">
-        {usersQuery.isLoading ? (
-          <p className="text-sm text-text-muted">{t('interviews.form.loadingUsers')}</p>
-        ) : (usersQuery.data?.length ?? 0) === 0 ? (
-          <p className="text-sm text-text-muted">{t('interviews.form.noUsers')}</p>
-        ) : (
-          usersQuery.data?.map((user) => (
-            <Checkbox
-              key={user.id}
-              label={fullName(user)}
-              checked={selected.includes(user.id)}
-              onChange={() => toggle(user.id)}
-            />
-          ))
-        )}
-      </div>
+      <InterviewerPicker selectedIds={selected} onToggle={toggle} />
 
       {selected.length === 0 && (
         <p className="pt-2 text-sm text-danger">{t('interviews.reassign.atLeastOne')}</p>

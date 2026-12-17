@@ -537,6 +537,8 @@
       "timeRequired": "Pick a time.",
       "duration": "Duration",
       "interviewers": "Interviewers",
+      "interviewersLimit": "You can pick up to {{count}} interviewers.",
+      "interviewersOverLimit": "This panel has {{selected}} interviewers; it can have at most {{count}}.",
       "loadingUsers": "Loading team…",
       "noUsers": "No team members found.",
       "notes": "Notes",

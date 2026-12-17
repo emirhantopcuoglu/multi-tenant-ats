@@ -18,6 +18,10 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
     // The web form mirrors this list.
     public static readonly IReadOnlyList<int> AllowedDurationMinutes = [10, 15, 20, 30, 45, 60];
 
+    // The video room is a peer-to-peer mesh: everyone sends their video to everyone else, so each
+    // interviewer adds one more upload stream on the candidate's device. The web form mirrors this.
+    public const int MaxInterviewers = 3;
+
     private readonly List<Guid> _interviewerUserIds = new();
 
     public Guid Id { get; private set; }
@@ -81,11 +85,8 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
     {
         if (applicationId == Guid.Empty)
             throw new ArgumentException("ApplicationId is required.", nameof(applicationId));
-        if (interviewerUserIds is null || interviewerUserIds.Count == 0)
-            throw new ArgumentException("At least one interviewer is required.", nameof(interviewerUserIds));
-        if (interviewerUserIds.Any(id => id == Guid.Empty))
-            throw new ArgumentException("Interviewer ids must not be empty.", nameof(interviewerUserIds));
 
+        EnsureValidPanel(interviewerUserIds);
         EnsureSlotIsBookable(scheduledAtUtc, durationMinutes, nowUtc, nameof(scheduledAtUtc));
 
         return new Interview(
@@ -141,11 +142,7 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
     // Only before the start time, so the record of who interviewed can't be rewritten.
     public void ReassignInterviewers(IReadOnlyCollection<Guid> interviewerUserIds, DateTime nowUtc)
     {
-        if (interviewerUserIds is null || interviewerUserIds.Count == 0)
-            throw new ArgumentException("At least one interviewer is required.", nameof(interviewerUserIds));
-        if (interviewerUserIds.Any(id => id == Guid.Empty))
-            throw new ArgumentException("Interviewer ids must not be empty.", nameof(interviewerUserIds));
-
+        EnsureValidPanel(interviewerUserIds);
         EnsurePending("reassigned", nowUtc);
 
         _interviewerUserIds.Clear();
@@ -226,6 +223,10 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
 
     public static bool UsesRoom(InterviewType type) => type != InterviewType.PhoneScreen;
 
+    // Counts people, not entries: duplicates are dropped before the panel is stored.
+    public static bool IsWithinPanelLimit(IEnumerable<Guid> interviewerUserIds) =>
+        interviewerUserIds.Distinct().Count() <= MaxInterviewers;
+
     // Completed, or the scheduled end has passed.
     public bool CanReceiveFeedback(DateTime nowUtc) =>
         Status == InterviewStatus.Completed || IsAwaitingOutcome(nowUtc);
@@ -240,6 +241,18 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
         if (!AllowedDurationMinutes.Contains(durationMinutes))
             throw new ArgumentException(
                 "Duration must be one of the allowed presets.", nameof(durationMinutes));
+    }
+
+    // Interviews booked before the limit existed keep their larger panel; only a new panel is checked.
+    private static void EnsureValidPanel(IReadOnlyCollection<Guid> interviewerUserIds)
+    {
+        if (interviewerUserIds is null || interviewerUserIds.Count == 0)
+            throw new ArgumentException("At least one interviewer is required.", nameof(interviewerUserIds));
+        if (interviewerUserIds.Any(id => id == Guid.Empty))
+            throw new ArgumentException("Interviewer ids must not be empty.", nameof(interviewerUserIds));
+        if (!IsWithinPanelLimit(interviewerUserIds))
+            throw new ArgumentException(
+                $"An interview can have at most {MaxInterviewers} interviewers.", nameof(interviewerUserIds));
     }
 
     private void EnsurePending(string action, DateTime nowUtc)
