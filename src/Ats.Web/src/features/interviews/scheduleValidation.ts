@@ -1,6 +1,8 @@
-/* Shared by the schedule and reschedule forms. MINIMUM_LEAD_MINUTES mirrors
-   Interview.MinimumLeadMinutes; change both together. The backend still checks it. */
+/* Shared by the interview forms. MINIMUM_LEAD_MINUTES mirrors Interview.MinimumLeadMinutes and
+   MAX_INTERVIEWERS mirrors Interview.MaxInterviewers; change both sides together. The backend still
+   checks them. */
 export const MINIMUM_LEAD_MINUTES = 15;
+export const MAX_INTERVIEWERS = 3;
 
 /* Null when either input is missing or invalid. */
 export function toScheduledAt(date: string, time: string): Date | null {

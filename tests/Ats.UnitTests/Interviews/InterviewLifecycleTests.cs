@@ -22,6 +22,8 @@ public class InterviewLifecycleTests
     private static DateTime AfterStart(Interview i) => i.ScheduledAtUtc.AddMinutes(1);
     private static DateTime AfterEnd(Interview i) => i.EndsAtUtc.AddMinutes(1);
 
+    private static Guid[] Panel(int size) => Enumerable.Range(0, size).Select(_ => Guid.NewGuid()).ToArray();
+
     // ---- Creation ----
 
     [Fact]
@@ -74,6 +76,35 @@ public class InterviewLifecycleTests
             Guid.NewGuid(), InterviewType.PhoneScreen, Now.AddDays(1), 30, [], Now);
 
         Assert.Throws<ArgumentException>(act);
+    }
+
+    [Fact]
+    public void Schedule_should_accept_a_full_panel()
+    {
+        var interview = Interview.Schedule(
+            Guid.NewGuid(), InterviewType.Final, Now.AddDays(1), 30, Panel(Interview.MaxInterviewers), Now);
+
+        Assert.Equal(Interview.MaxInterviewers, interview.InterviewerUserIds.Count);
+    }
+
+    [Fact]
+    public void Schedule_should_throw_when_the_panel_is_over_the_limit()
+    {
+        var act = () => Interview.Schedule(
+            Guid.NewGuid(), InterviewType.Final, Now.AddDays(1), 30, Panel(Interview.MaxInterviewers + 1), Now);
+
+        Assert.Throws<ArgumentException>(act);
+    }
+
+    [Fact]
+    public void Schedule_should_count_people_not_entries_against_the_panel_limit()
+    {
+        var panel = Panel(Interview.MaxInterviewers);
+
+        var interview = Interview.Schedule(
+            Guid.NewGuid(), InterviewType.Final, Now.AddDays(1), 30, [.. panel, panel[0]], Now);
+
+        Assert.Equal(Interview.MaxInterviewers, interview.InterviewerUserIds.Count);
     }
 
     [Fact]
@@ -461,6 +492,18 @@ public class InterviewLifecycleTests
 
         Assert.Throws<ArgumentException>(
             () => interview.ReassignInterviewers([], BeforeStart(interview)));
+    }
+
+    [Fact]
+    public void ReassignInterviewers_should_throw_when_the_panel_is_over_the_limit()
+    {
+        var interview = ScheduleValid();
+        var original = interview.InterviewerUserIds.ToList();
+
+        Assert.Throws<ArgumentException>(() => interview.ReassignInterviewers(
+            Panel(Interview.MaxInterviewers + 1), BeforeStart(interview)));
+
+        Assert.Equal(original, interview.InterviewerUserIds);
     }
 
     [Fact]

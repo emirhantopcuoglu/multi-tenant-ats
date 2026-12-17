@@ -537,6 +537,8 @@
       "timeRequired": "Bir saat seç.",
       "duration": "Süre",
       "interviewers": "Görüşmeciler",
+      "interviewersLimit": "En fazla {{count}} görüşmeci seçebilirsin.",
+      "interviewersOverLimit": "Panelde {{selected}} görüşmeci var, en fazla {{count}} olabilir.",
       "loadingUsers": "Ekip yükleniyor…",
       "noUsers": "Ekip üyesi bulunamadı.",
       "notes": "Notlar",
