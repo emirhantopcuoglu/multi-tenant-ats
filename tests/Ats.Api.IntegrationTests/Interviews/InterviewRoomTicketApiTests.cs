@@ -1,17 +1,12 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using Ats.Api.IntegrationTests.Infrastructure;
-using Ats.Modules.Applications.Domain;
-using Ats.Modules.Applications.Infrastructure;
 using Ats.Modules.CandidateAccounts.Infrastructure;
 using Ats.Modules.Interviews.Application.Interviews;
-using Ats.Modules.Interviews.Domain;
-using Ats.Modules.Interviews.Infrastructure;
 using Ats.Modules.Tenants.Domain;
-using Ats.Modules.Tenants.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using static Ats.Api.IntegrationTests.Interviews.InterviewRoomApiSetup;
 
 namespace Ats.Api.IntegrationTests.Interviews;
 
@@ -28,7 +23,7 @@ public sealed class InterviewRoomTicketApiTests
     {
         var tenantId = Guid.NewGuid();
         var (candidate, accountId) = await _factory.CreateCandidateClientAsync();
-        var roomToken = await ScheduleAsync(tenantId, accountId, [Guid.NewGuid()], StartingInFiveMinutes());
+        var roomToken = await ScheduleRoomAsync(tenantId, accountId, [Guid.NewGuid()], StartingInFiveMinutes());
 
         var claims = await ConsumeAsync(await IssueTicketAsync(candidate, roomToken));
 
@@ -42,7 +37,7 @@ public sealed class InterviewRoomTicketApiTests
         var tenantId = Guid.NewGuid();
         var (_, accountId) = await _factory.CreateCandidateClientAsync();
         var (interviewer, userId) = await _factory.CreateCompanyClientAsync(Roles.HiringManager, tenantId);
-        var roomToken = await ScheduleAsync(tenantId, accountId, [userId], StartingInFiveMinutes());
+        var roomToken = await ScheduleRoomAsync(tenantId, accountId, [userId], StartingInFiveMinutes());
 
         var claims = await ConsumeAsync(await IssueTicketAsync(interviewer, roomToken));
 
@@ -55,7 +50,7 @@ public sealed class InterviewRoomTicketApiTests
         var tenantId = Guid.NewGuid();
         var (_, accountId) = await _factory.CreateCandidateClientAsync();
         var (admin, _) = await _factory.CreateCompanyClientAsync(Roles.Admin, tenantId);
-        var roomToken = await ScheduleAsync(tenantId, accountId, [Guid.NewGuid()], StartingInFiveMinutes());
+        var roomToken = await ScheduleRoomAsync(tenantId, accountId, [Guid.NewGuid()], StartingInFiveMinutes());
 
         using var response = await admin.PostAsync(TicketUrl(roomToken), content: null);
 
@@ -68,7 +63,7 @@ public sealed class InterviewRoomTicketApiTests
         // Freezing keeps the session, so the account can reactivate itself; only the status check stops it.
         var tenantId = Guid.NewGuid();
         var (candidate, accountId) = await _factory.CreateCandidateClientAsync();
-        var roomToken = await ScheduleAsync(tenantId, accountId, [Guid.NewGuid()], StartingInFiveMinutes());
+        var roomToken = await ScheduleRoomAsync(tenantId, accountId, [Guid.NewGuid()], StartingInFiveMinutes());
         await FreezeAsync(accountId);
 
         using var response = await candidate.PostAsync(TicketUrl(roomToken), content: null);
@@ -82,7 +77,7 @@ public sealed class InterviewRoomTicketApiTests
         var tenantId = Guid.NewGuid();
         var (_, accountId) = await _factory.CreateCandidateClientAsync();
         var (interviewer, userId) = await _factory.CreateCompanyClientAsync(Roles.HiringManager, tenantId);
-        var roomToken = await ScheduleAsync(tenantId, accountId, [userId], StartingInFiveMinutes());
+        var roomToken = await ScheduleRoomAsync(tenantId, accountId, [userId], StartingInFiveMinutes());
         await _factory.DeactivateCompanyUserAsync(userId);
 
         using var response = await interviewer.PostAsync(TicketUrl(roomToken), content: null);
@@ -95,42 +90,30 @@ public sealed class InterviewRoomTicketApiTests
     {
         var tenantId = Guid.NewGuid();
         var (candidate, accountId) = await _factory.CreateCandidateClientAsync();
-        var roomToken = await ScheduleAsync(tenantId, accountId, [Guid.NewGuid()], DateTime.UtcNow.AddDays(1));
+        var roomToken = await ScheduleRoomAsync(tenantId, accountId, [Guid.NewGuid()], DateTime.UtcNow.AddDays(1));
 
         using var response = await candidate.PostAsync(TicketUrl(roomToken), content: null);
 
         await AssertErrorAsync(response, HttpStatusCode.Conflict, "interview.room_not_open");
     }
 
-    // Inside the 10-minute lead window, so the room is open.
-    private static DateTime StartingInFiveMinutes() => DateTime.UtcNow.AddMinutes(5);
-
-    private static string TicketUrl(string roomToken) => $"/api/v1/interview-room/{roomToken}/ticket";
-
-    // Booked a day earlier, so the minimum lead time allows a start minutes away.
-    private async Task<string> ScheduleAsync(
-        Guid tenantId, Guid accountId, IReadOnlyCollection<Guid> panel, DateTime startsAtUtc)
+    [Fact]
+    public async Task a_full_room_should_refuse_a_ticket()
     {
-        using var scope = _factory.Services.CreateScope();
-        scope.ServiceProvider.GetRequiredService<TenantContext>().SetTenant(tenantId, "room-tests");
+        var tenantId = Guid.NewGuid();
+        var (_, accountId) = await _factory.CreateCandidateClientAsync();
+        var (interviewer, userId) = await _factory.CreateCompanyClientAsync(Roles.HiringManager, tenantId);
+        var interview = await ScheduleAsync(_factory, tenantId, accountId, [userId], StartingInFiveMinutes());
+        FillInterviewerSeats(_factory, interview.Id, tenantId);
 
-        var candidate = Candidate.Create(
-            $"aday-{Guid.NewGuid():N}@example.test", "Jane", "Doe", candidateAccountId: accountId);
-        var application = Application.Create(
-            Guid.NewGuid(), candidate.Id, accountId, Guid.NewGuid(), $"{tenantId}/{candidate.Id}/cv.pdf");
-        var applications = scope.ServiceProvider.GetRequiredService<ApplicationsDbContext>();
-        applications.Candidates.Add(candidate);
-        applications.Applications.Add(application);
-        await applications.SaveChangesAsync();
+        using var response = await interviewer.PostAsync(TicketUrl(interview.RoomToken!), content: null);
 
-        var interview = Interview.Schedule(
-            application.Id, InterviewType.Technical, startsAtUtc, 30, panel, nowUtc: startsAtUtc.AddDays(-1));
-        var interviews = scope.ServiceProvider.GetRequiredService<InterviewsDbContext>();
-        interviews.Interviews.Add(interview);
-        await interviews.SaveChangesAsync();
-
-        return interview.RoomToken!;
+        await AssertErrorAsync(response, HttpStatusCode.Conflict, "interview.room_full");
     }
+
+    private async Task<string> ScheduleRoomAsync(
+        Guid tenantId, Guid accountId, IReadOnlyCollection<Guid> panel, DateTime startsAtUtc) =>
+        (await ScheduleAsync(_factory, tenantId, accountId, panel, startsAtUtc)).RoomToken!;
 
     private async Task FreezeAsync(Guid accountId)
     {
@@ -139,14 +122,6 @@ public sealed class InterviewRoomTicketApiTests
         var account = await db.CandidateAccounts.SingleAsync(a => a.Id == accountId);
         account.Freeze();
         await db.SaveChangesAsync();
-    }
-
-    private static async Task<string> IssueTicketAsync(HttpClient client, string roomToken)
-    {
-        using var response = await client.PostAsync(TicketUrl(roomToken), content: null);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<InterviewRoomTicketDto>();
-        return body!.Ticket;
     }
 
     private Task<InterviewRoomTicketClaims?> ConsumeAsync(string ticket) =>

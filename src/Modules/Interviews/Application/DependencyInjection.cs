@@ -19,6 +19,7 @@ public static class DependencyInjection
 
         services.AddScoped<IInterviewDirectory, InterviewDirectory>();
         services.AddScoped<InterviewRoomAccessLoader>();
+        services.AddSingleton<InterviewRoomSeats>();
 
         return services;
     }

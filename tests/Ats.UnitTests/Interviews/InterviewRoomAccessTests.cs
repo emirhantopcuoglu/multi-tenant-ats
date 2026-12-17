@@ -158,6 +158,67 @@ public sealed class InterviewRoomAccessTests
         Assert.Equal(InterviewRoomState.Unavailable, StateAt(Facts(interview), StartsAtUtc.AddMinutes(25)));
     }
 
+    [Fact]
+    public void should_let_someone_already_in_stay_after_joining_ends_until_the_stay_limit()
+    {
+        var interview = NewInterview();
+        var facts = Facts(interview);
+        var afterJoiningEnds = interview.RoomClosesAtUtc.AddTicks(1);
+
+        Assert.Equal(InterviewRoomState.Ended, StateAt(facts, afterJoiningEnds));
+        Assert.True(CanStayAt(facts, afterJoiningEnds));
+        Assert.True(CanStayAt(facts, interview.RoomStayUntilUtc));
+        Assert.False(CanStayAt(facts, interview.RoomStayUntilUtc.AddTicks(1)));
+    }
+
+    [Fact]
+    public void should_let_nobody_stay_before_the_room_opens()
+    {
+        var interview = NewInterview();
+        var facts = Facts(interview);
+
+        Assert.False(CanStayAt(facts, interview.RoomOpensAtUtc.AddTicks(-1)));
+        Assert.True(CanStayAt(facts, interview.RoomOpensAtUtc));
+    }
+
+    [Fact]
+    public void should_let_only_participants_stay()
+    {
+        var facts = Facts(NewInterview());
+
+        Assert.False(InterviewRoomAccess.Evaluate(Candidate(Guid.NewGuid()), facts, StartsAtUtc).CanStay);
+    }
+
+    [Fact]
+    public void should_let_nobody_stay_once_the_interview_is_completed()
+    {
+        var interview = NewInterview();
+        interview.Complete(StartsAtUtc.AddMinutes(20));
+
+        Assert.False(CanStayAt(Facts(interview), StartsAtUtc.AddMinutes(25)));
+    }
+
+    [Fact]
+    public void should_keep_a_passed_check_good_for_the_access_lifetime()
+    {
+        var interview = NewInterview();
+
+        Assert.Equal(
+            StartsAtUtc + InterviewRoomAccess.AccessLifetime,
+            InterviewRoomAccess.AccessExpiresAtUtc(interview, StartsAtUtc));
+    }
+
+    [Fact]
+    public void should_never_let_access_run_past_the_stay_limit()
+    {
+        var interview = NewInterview();
+        var shortlyBeforeTheLimit = interview.RoomStayUntilUtc.AddMinutes(-1);
+
+        Assert.Equal(
+            interview.RoomStayUntilUtc,
+            InterviewRoomAccess.AccessExpiresAtUtc(interview, shortlyBeforeTheLimit));
+    }
+
     // Booked a day ahead, so the minimum lead time is met.
     private static Interview NewInterview(InterviewType type = InterviewType.Technical) =>
         Interview.Schedule(Guid.NewGuid(), type, StartsAtUtc, 30, [InterviewerId], nowUtc: StartsAtUtc.AddDays(-1));
@@ -174,6 +235,9 @@ public sealed class InterviewRoomAccessTests
 
     private static InterviewRoomState StateAt(InterviewRoomFacts facts, DateTime nowUtc) =>
         InterviewRoomAccess.Evaluate(Candidate(CandidateAccountId), facts, nowUtc).State;
+
+    private static bool CanStayAt(InterviewRoomFacts facts, DateTime nowUtc) =>
+        InterviewRoomAccess.Evaluate(Candidate(CandidateAccountId), facts, nowUtc).CanStay;
 
     private static InterviewRoomCaller Candidate(Guid accountId) =>
         new(InterviewRoomRole.Candidate, accountId, TenantId: null);

@@ -7,7 +7,10 @@ namespace Ats.Modules.Interviews.Domain;
 public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
 {
     public const int RoomOpenLeadMinutes = 10;
+
+    // Joining ends 15 minutes after the scheduled end; a call that runs over may go on until 60.
     public const int RoomCloseGraceMinutes = 15;
+    public const int RoomStayGraceMinutes = 60;
 
     // The second reminder has no constant: it is due when the room opens.
     public const int DayBeforeReminderLeadHours = 24;
@@ -181,6 +184,8 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
     public DateTime RoomOpensAtUtc => ScheduledAtUtc.AddMinutes(-RoomOpenLeadMinutes);
 
     public DateTime RoomClosesAtUtc => EndsAtUtc.AddMinutes(RoomCloseGraceMinutes);
+
+    public DateTime RoomStayUntilUtc => EndsAtUtc.AddMinutes(RoomStayGraceMinutes);
 
     public bool IsRoomOpen(DateTime nowUtc) =>
         RoomToken is not null
