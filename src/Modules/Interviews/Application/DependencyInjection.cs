@@ -1,3 +1,4 @@
+using Ats.Modules.Interviews.Application.Interviews;
 using Ats.Shared.Contracts.Interviews;
 using FluentValidation;
 using MediatR;
@@ -17,6 +18,7 @@ public static class DependencyInjection
             typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
         services.AddScoped<IInterviewDirectory, InterviewDirectory>();
+        services.AddScoped<InterviewRoomAccessLoader>();
 
         return services;
     }

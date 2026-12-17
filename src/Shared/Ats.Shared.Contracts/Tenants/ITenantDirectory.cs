@@ -19,6 +19,9 @@ public interface ITenantDirectory
     // For the new-application fan-out. Takes the tenant explicitly: consumers have no ambient tenant.
     Task<IReadOnlyCollection<Guid>> GetTenantUserIdsAsync(
         Guid tenantId, CancellationToken cancellationToken = default);
+
+    // False for a deactivated user, an unknown one, or one from another tenant.
+    Task<bool> IsActiveUserAsync(Guid tenantId, Guid userId, CancellationToken cancellationToken = default);
 }
 
 // LogoId is null for a company without a logo; it changes with every upload.

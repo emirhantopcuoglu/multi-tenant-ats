@@ -32,4 +32,12 @@ public static class InterviewErrors
 
     public static readonly Error CandidateConflict =
         new("interview.candidate_conflict", "The candidate already has another interview at this time.");
+
+    // 409: the caller is a participant, but the room is not open now. GET on the room says why.
+    public static readonly Error RoomNotOpen =
+        new("interview.room_not_open", "The interview room is not open.");
+
+    // 503: the ticket store is down. Entry is refused rather than allowed unchecked.
+    public static readonly Error RoomTicketUnavailable =
+        new("interview.room_ticket_unavailable", "The interview room can't be joined right now. Please try again shortly.");
 }
