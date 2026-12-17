@@ -1,4 +1,5 @@
 using Ats.Modules.CandidateAccounts.Infrastructure;
+using Ats.Modules.Interviews.Infrastructure;
 using Ats.Modules.Notifications.Infrastructure;
 using Ats.Modules.Tenants.Infrastructure;
 using Ats.Shared.Infrastructure;
@@ -28,6 +29,8 @@ public static class RequiredSettings
         Key(EmailOptions.SectionName, nameof(EmailOptions.Host)),
         Key(EmailOptions.SectionName, nameof(EmailOptions.Port)),
         Key(EmailOptions.SectionName, nameof(EmailOptions.FromAddress)),
+        Key(TurnOptions.SectionName, nameof(TurnOptions.Secret)),
+        Key(TurnOptions.SectionName, nameof(TurnOptions.Urls), "0"),
         // The SPA is served from its own origin.
         Key(CorsOptions.SectionName, nameof(CorsOptions.AllowedOrigins), "0")
     ];

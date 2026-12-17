@@ -16,13 +16,16 @@ public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
     private readonly InterviewRoomAccessLoader _loader;
     private readonly InterviewRoomSeats _seats;
     private readonly IInterviewRoomTicketStore _tickets;
+    private readonly IInterviewRoomRelayCredentials _relay;
 
     public InterviewRoomHub(
-        InterviewRoomAccessLoader loader, InterviewRoomSeats seats, IInterviewRoomTicketStore tickets)
+        InterviewRoomAccessLoader loader, InterviewRoomSeats seats, IInterviewRoomTicketStore tickets,
+        IInterviewRoomRelayCredentials relay)
     {
         _loader = loader;
         _seats = seats;
         _tickets = tickets;
+        _relay = relay;
     }
 
     // The ticket only says who the caller was when it was issued, so every check runs again here.
@@ -44,7 +47,9 @@ public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
         var (seat, replaced, roster) = taken.Value;
         // The same person in another tab or on another device: the newest connection wins.
         replaced?.Abort();
-        await Clients.Caller.Joined(seat.SessionId, ToParticipants(roster));
+        // Past the stay limit the relay refuses its next refresh, so the call ends even if a browser stays.
+        var relay = _relay.Issue(seat.SessionId, facts.Interview.RoomStayUntilUtc);
+        await Clients.Caller.Joined(seat.SessionId, ToParticipants(roster), relay);
         await NotifyAsync(roster, exceptConnectionId: seat.ConnectionId);
     }
 

@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Net.WebSockets;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Channels;
@@ -54,6 +56,23 @@ public sealed class InterviewRoomHubTests
         Assert.Equal([candidateSeat, interviewerSeat], interviewerJoined.Room.Participants);
         Assert.Equal([candidateSeat, interviewerSeat], change.Participants);
         Assert.True(change.Version > candidateJoined.Room.Version);
+    }
+
+    // The relay reads the expiry from the username and checks the HMAC with the same secret.
+    [Fact]
+    public async Task joining_should_hand_out_a_relay_credential_good_until_the_stay_limit()
+    {
+        var room = await NewRoomAsync();
+
+        await using var candidate = await JoinAsync(await IssueTicketAsync(room.Candidate, room.Token));
+        var joined = await candidate.NextAsync<Joined>();
+
+        var expiresAt = (long)(room.StayUntilUtc - DateTime.UnixEpoch).TotalSeconds;
+        Assert.Equal([AtsApiFactory.TurnUrl], joined.Relay.Urls);
+        Assert.Equal($"{expiresAt}:{joined.SessionId:N}", joined.Relay.Username);
+        var signature = HMACSHA1.HashData(
+            Encoding.UTF8.GetBytes(AtsApiFactory.TurnSecret), Encoding.UTF8.GetBytes(joined.Relay.Username));
+        Assert.Equal(Convert.ToBase64String(signature), joined.Relay.Credential);
     }
 
     [Fact]
@@ -326,7 +345,8 @@ public sealed class InterviewRoomHubTests
         var (candidate, accountId) = await _factory.CreateCandidateClientAsync();
         var (interviewer, interviewerId) = await _factory.CreateCompanyClientAsync(Roles.HiringManager, tenantId);
         var interview = await ScheduleAsync(_factory, tenantId, accountId, [interviewerId], StartingInFiveMinutes());
-        return new Room(interview.RoomToken!, interview.Id, tenantId, candidate, interviewer, interviewerId);
+        return new Room(
+            interview.RoomToken!, interview.Id, tenantId, candidate, interviewer, interviewerId, interview.RoomStayUntilUtc);
     }
 
     // Both in, with the candidate's news of the interviewer already read, so each side's next message is new.
@@ -386,9 +406,10 @@ public sealed class InterviewRoomHubTests
     }
 
     private sealed record Room(
-        string Token, Guid InterviewId, Guid TenantId, HttpClient Candidate, HttpClient Interviewer, Guid InterviewerId);
+        string Token, Guid InterviewId, Guid TenantId, HttpClient Candidate, HttpClient Interviewer, Guid InterviewerId,
+        DateTime StayUntilUtc);
 
-    private sealed record Joined(Guid SessionId, RoomParticipants Room);
+    private sealed record Joined(Guid SessionId, RoomParticipants Room, InterviewRoomRelayCredential Relay);
 
     private sealed record Relayed(Guid FromSessionId, object Message);
 
@@ -412,8 +433,9 @@ public sealed class InterviewRoomHubTests
         public CallClient(HubConnection connection)
         {
             Connection = connection;
-            connection.On<Guid, RoomParticipants>(
-                nameof(IInterviewRoomClient.Joined), (sessionId, room) => Receive(new Joined(sessionId, room)));
+            connection.On<Guid, RoomParticipants, InterviewRoomRelayCredential>(
+                nameof(IInterviewRoomClient.Joined),
+                (sessionId, room, relay) => Receive(new Joined(sessionId, room, relay)));
             connection.On<RoomParticipants>(nameof(IInterviewRoomClient.ParticipantsChanged), room => Receive(room));
             connection.On<Guid, SessionDescription>(
                 nameof(IInterviewRoomClient.DescriptionReceived), (from, description) => Receive(new Relayed(from, description)));

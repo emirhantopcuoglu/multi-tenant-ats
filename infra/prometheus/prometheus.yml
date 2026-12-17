@@ -11,3 +11,8 @@ scrape_configs:
       # The first is `dotnet run`, the second the compose api service; one of them is always down.
       - targets: ["host.docker.internal:9464", "api:9464"]
     metrics_path: /metrics
+
+  # Active relays, packets and failed sign-ins.
+  - job_name: coturn
+    static_configs:
+      - targets: ["coturn:9641"]

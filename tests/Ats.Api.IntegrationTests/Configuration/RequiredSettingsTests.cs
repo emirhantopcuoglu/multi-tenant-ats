@@ -39,6 +39,9 @@ public sealed class RequiredSettingsTests
     [InlineData("RabbitMq:Password", "")]
     [InlineData("InterviewRoom:BaseUrl", "/interview-room")]
     [InlineData("InterviewRoom:BaseUrl", "file:///interview-room")]
+    [InlineData("Turn:Secret", "")]
+    [InlineData("Turn:Secret", "shorter-than-32-bytes")]
+    [InlineData("Turn:Urls:0", "")]
     public void the_api_should_refuse_to_start_when_a_required_setting_is_missing_or_invalid(string key, string value)
     {
         using var factory = _factory.WithWebHostBuilder(builder => builder.UseSetting(key, value));
@@ -47,6 +50,18 @@ public sealed class RequiredSettingsTests
 
         Assert.NotNull(error);
         Assert.Contains(key, error.ToString());
+    }
+
+    // A wrong scheme would only show when the first call can't connect.
+    [Fact]
+    public void the_api_should_refuse_to_start_with_a_relay_url_that_is_not_turn()
+    {
+        using var factory = _factory.WithWebHostBuilder(builder => builder.UseSetting("Turn:Urls:0", "https://turn.test"));
+
+        var error = Record.Exception(() => factory.CreateClient());
+
+        Assert.NotNull(error);
+        Assert.Contains("Turn:Urls", error.ToString());
     }
 
     [Fact]
