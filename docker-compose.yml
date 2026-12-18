@@ -124,7 +124,7 @@ services:
 
   # Catches every mail the app sends; the inbox is at http://localhost:8025.
   mailpit:
-    image: axllent/mailpit:v1.34.0
+    image: axllent/mailpit:v1.35.1
     container_name: ats-mailpit
     ports:
       - "1025:1025"  # SMTP
@@ -204,7 +204,7 @@ services:
   # they are dropped after 14 days. A policy, unlike a queue argument, also applies to queues that
   # already exist, and setting it again on every start is harmless.
   rabbitmq-policies:
-    image: curlimages/curl:8.23.0
+    image: curlimages/curl:8.24.0
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -259,7 +259,7 @@ services:
       - "4318:4318"    # OTLP HTTP
 
   seq:
-    image: datalust/seq:2026.1.17526
+    image: datalust/seq:2026.2.17886
     container_name: ats-seq
     environment:
       # No authentication — dev-only convenience. Set SEQ_FIRSTRUN_ADMINPASSWORDHASH and remove
@@ -273,7 +273,7 @@ services:
       - ats-seq-data:/data
 
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     container_name: ats-prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
@@ -291,7 +291,7 @@ services:
       - "host.docker.internal:host-gateway"
 
   grafana:
-    image: grafana/grafana:13.3.2
+    image: grafana/grafana:13.4.0
     container_name: ats-grafana
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin
