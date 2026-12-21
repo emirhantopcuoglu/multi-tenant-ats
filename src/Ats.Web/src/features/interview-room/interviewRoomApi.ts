@@ -13,10 +13,25 @@ export interface InterviewRoomInfo {
   opensAtUtc: string;
 }
 
+/* Matches WebRTC's RTCIceServer. */
+export interface RelayCredential {
+  urls: string[];
+  username: string;
+  credential: string;
+}
+
 /* The backend checks the caller is a participant; this either succeeds or fails with 401/404. */
 export async function getInterviewRoom(roomToken: string): Promise<InterviewRoomInfo> {
   const { data } = await apiClient.get<InterviewRoomInfo>(
     `/api/v1/interview-room/${encodeURIComponent(roomToken)}`,
+  );
+  return data;
+}
+
+/* A relay sign-in that lasts one minute, only for the lobby's connection test. */
+export async function getNetworkCheckRelay(roomToken: string): Promise<RelayCredential> {
+  const { data } = await apiClient.post<RelayCredential>(
+    `/api/v1/interview-room/${encodeURIComponent(roomToken)}/network-check`,
   );
   return data;
 }

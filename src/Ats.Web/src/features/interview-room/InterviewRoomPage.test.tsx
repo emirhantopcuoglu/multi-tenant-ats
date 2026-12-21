@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { InterviewRoomInfo, InterviewRoomState } from './interviewRoomApi';
 import { InterviewRoomPage } from './InterviewRoomPage';
 
-/* i18next is stubbed; `t` returns the key. The header widgets and the device test have their own tests. */
+/* i18next is stubbed; `t` returns the key. The header widgets and the lobby checks have their own tests. */
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
@@ -14,6 +14,7 @@ vi.mock('@/app/auth/auth-context', () => ({ useAuth: () => ({ isAuthenticated: t
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }));
 vi.mock('@/components/LanguageSwitcher', () => ({ LanguageSwitcher: () => null }));
 vi.mock('./lobby/DeviceTest', () => ({ DeviceTest: () => <p>device test</p> }));
+vi.mock('./lobby/NetworkTest', () => ({ NetworkTest: () => <p>network test</p> }));
 const room = vi.hoisted(() => ({ state: 'Open' as InterviewRoomState }));
 vi.mock('./interviewRoomApi', () => ({
   getInterviewRoom: async (): Promise<InterviewRoomInfo> => ({
@@ -41,16 +42,18 @@ function renderRoom(state: InterviewRoomState) {
 }
 
 describe('InterviewRoomPage', () => {
-  it.each<InterviewRoomState>(['TooEarly', 'Open'])('should offer the device test when the room is %s', async (state) => {
+  it.each<InterviewRoomState>(['TooEarly', 'Open'])('should offer the lobby checks when the room is %s', async (state) => {
     renderRoom(state);
 
     expect(await screen.findByText('device test')).toBeInTheDocument();
+    expect(screen.getByText('network test')).toBeInTheDocument();
   });
 
-  it.each<InterviewRoomState>(['Ended', 'Unavailable'])('should not offer it when the room is %s', async (state) => {
+  it.each<InterviewRoomState>(['Ended', 'Unavailable'])('should not offer them when the room is %s', async (state) => {
     renderRoom(state);
 
     expect(await screen.findByText(`interviewRoom.state.${state}`)).toBeInTheDocument();
     expect(screen.queryByText('device test')).toBeNull();
+    expect(screen.queryByText('network test')).toBeNull();
   });
 });

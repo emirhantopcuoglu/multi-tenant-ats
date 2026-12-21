@@ -973,6 +973,21 @@
         "inUse": "{{device}} may be open in another app. Close that app and try again.",
         "unknown": "{{device}} couldn't be started."
       }
+    },
+    "network": {
+      "title": "Connection test",
+      "intro": "Checks that you can reach the call server and measures the delay. It takes a few seconds.",
+      "start": "Test your connection",
+      "checking": "Testing…",
+      "again": "Test again",
+      "failed": "The test could not start. Reload the page and try again.",
+      "unsupported": "This browser does not support video calls. Use a recent version of Chrome, Edge, Firefox or Safari.",
+      "result": {
+        "good": "Your connection is good. Delay: {{ms}} ms.",
+        "slow": "You are connected, but slowly ({{ms}} ms). Video may stutter; if you can, use a cable or move closer to the router.",
+        "tcpOnly": "You are connected, but your network blocks the fast path (UDP), so the call will use the slower one (TCP). Delay: {{ms}} ms. On a company network, ask IT to open UDP port 3478.",
+        "blocked": "The call server could not be reached. Try another network, such as your phone's hotspot. On a company network, ask IT to open port 3478."
+      }
     }
   },
   "candidateSettings": {
