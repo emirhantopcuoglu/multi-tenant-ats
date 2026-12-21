@@ -66,9 +66,9 @@
 
   "interview.dateFormat": "dddd, MMMM d, yyyy 'at' h:mm tt 'UTC'",
 
-  "interview.joinLine": "<p>Join the interview room here when it opens: <a href=\"{0}\">{0}</a></p>",
-  "interview.joinLineUnchanged": "<p>Your interview room link is unchanged: <a href=\"{0}\">{0}</a></p>",
-  "interview.joinLineNow": "<p>The interview room is open — join here: <a href=\"{0}\">{0}</a></p>",
+  "interview.joinLine": "<p>When the room opens, you can join from My interviews: <a href=\"{0}\">{0}</a></p>",
+  "interview.joinLineUnchanged": "<p>You still join from My interviews: <a href=\"{0}\">{0}</a></p>",
+  "interview.joinLineNow": "<p>The interview room is open. You can join from My interviews: <a href=\"{0}\">{0}</a></p>",
 
   "interview.phoneLine.scheduled": "<p>This is a phone interview — the interviewer will call you at the scheduled time.</p>",
   "interview.phoneLine.rescheduled": "<p>This is a phone interview — the interviewer will call you at the new time.</p>",

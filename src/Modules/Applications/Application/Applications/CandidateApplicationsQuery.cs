@@ -109,10 +109,17 @@ public sealed record CandidateTimelineEntryDto(string Type, string? StageName, D
 // DayCount is the number of days with at least one download or view.
 public sealed record CandidateInterestDto(int DayCount, DateTime LastAtUtc);
 
-// Its own record so a Shared.Contracts type isn't exposed directly. RoomToken is null for phone screens.
+// Its own record so a Shared.Contracts type isn't exposed directly. Room is null for phone screens.
 public sealed record CandidateInterviewDto(
     Guid Id, string Type, DateTime ScheduledAtUtc, int DurationMinutes, string Status,
-    string? RoomToken);
+    CandidateInterviewRoomWindowDto? Room);
+
+// When new joins are allowed, so the page can count down to it.
+public sealed record CandidateInterviewRoomWindowDto(string Token, DateTime OpensAtUtc, DateTime ClosesAtUtc)
+{
+    public static CandidateInterviewRoomWindowDto? From(CandidateInterviewRoomWindow? room) =>
+        room is null ? null : new CandidateInterviewRoomWindowDto(room.Token, room.OpensAtUtc, room.ClosesAtUtc);
+}
 
 public sealed record CandidateApplicationDetailDto(
     Guid Id,
@@ -203,7 +210,8 @@ public sealed class GetCandidateApplicationDetailHandler
         var interviews = await _interviews.GetForApplicationAsync(application.TenantId, application.Id, ct);
         var interviewDtos = interviews
             .Select(i => new CandidateInterviewDto(
-                i.Id, i.Type, i.ScheduledAtUtc, i.DurationMinutes, i.Status, i.RoomToken))
+                i.Id, i.Type, i.ScheduledAtUtc, i.DurationMinutes, i.Status,
+                CandidateInterviewRoomWindowDto.From(i.Room)))
             .ToList();
 
         return Result.Success(new CandidateApplicationDetailDto(
@@ -339,7 +347,7 @@ public sealed record CandidateInterviewSummaryDto(
     DateTime ScheduledAtUtc,
     int DurationMinutes,
     string Status,
-    string? RoomToken);
+    CandidateInterviewRoomWindowDto? Room);
 
 public sealed record ListCandidateInterviewsQuery(Guid CandidateAccountId, int Page = 1, int PageSize = 20)
     : IQuery<PagedResult<CandidateInterviewSummaryDto>>;
@@ -399,7 +407,7 @@ public sealed class ListCandidateInterviewsHandler
                 companies.TryGetValue(application.TenantId, out var company);
                 return new CandidateInterviewSummaryDto(
                     i.Id, i.ApplicationId, job?.Title ?? string.Empty, company?.CompanyName ?? string.Empty,
-                    i.Type, i.ScheduledAtUtc, i.DurationMinutes, i.Status, i.RoomToken);
+                    i.Type, i.ScheduledAtUtc, i.DurationMinutes, i.Status, CandidateInterviewRoomWindowDto.From(i.Room));
             })
             .OrderByDescending(i => i.ScheduledAtUtc)
             .ThenBy(i => i.Id)

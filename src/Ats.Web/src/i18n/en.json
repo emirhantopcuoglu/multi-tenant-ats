@@ -559,8 +559,7 @@
       "complete": "Mark completed",
       "noShow": "No-show",
       "cancel": "Cancel",
-      "reassign": "Change interviewers",
-      "joinRoom": "Join room"
+      "reassign": "Change interviewers"
     },
     "detail": {
       "back": "Back to interviews",
@@ -764,9 +763,7 @@
     "interviews": {
       "title": "My interviews",
       "subtitle": "Every interview scheduled across your applications.",
-      "empty": "You don't have any interviews scheduled yet.",
-      "openRoom": "Open room",
-      "phone": "Phone interview"
+      "empty": "You don't have any interviews scheduled yet."
     },
     "col": {
       "position": "Position",
@@ -941,6 +938,13 @@
       "Open": "Open",
       "Ended": "Ended",
       "Unavailable": "Unavailable"
+    },
+    "entry": {
+      "join": "Join room",
+      "opensIn": "Room opens {{when}}",
+      "opensAt": "Room opens at {{time}}",
+      "closed": "Room closed",
+      "phone": "Phone interview"
     }
   },
   "candidateSettings": {

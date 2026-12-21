@@ -8,6 +8,7 @@ import { isConcurrencyConflict, toApiError } from '@/lib/problemDetails';
 import { fullName, useUserLookup } from '@/features/users/useUsers';
 import { getApplication } from '@/features/applications/applicationsApi';
 import { applicationDetailKey } from '@/features/applications/useApplicationDetail';
+import { RoomEntryAction } from '@/features/interview-room/RoomEntryAction';
 import { InterviewStatusBadge } from './components/InterviewStatusBadge';
 import type {
   CancelInterviewRequest,
@@ -100,10 +101,9 @@ function InterviewDetailView({ id }: { id: string }) {
   const isAssignedInterviewer = user ? interview.interviewerUserIds.includes(user.id) : false;
   const canSubmitFeedback = isAssignedInterviewer && interview.canReceiveFeedback;
 
-  // Panel members only, not canManage: the join endpoint returns 404 for anyone else. The time window
-  // isn't checked here; the room page shows "too early" and "ended" itself.
-  const canJoinRoom =
-    isAssignedInterviewer && interview.roomToken !== null && interview.status === 'Scheduled';
+  // Panel members only, not canManage: the room endpoints return 404 for anyone else.
+  const showsRoomEntry =
+    isAssignedInterviewer && interview.room !== null && interview.status === 'Scheduled';
 
   const interviewerNames = interview.interviewerUserIds
     .map((interviewerId) => {
@@ -195,14 +195,10 @@ function InterviewDetailView({ id }: { id: string }) {
           </div>
         </div>
 
-        {(canJoinRoom || (canManage && hasAnyAction)) && (
-          <div className="flex flex-wrap justify-end gap-2">
+        {(showsRoomEntry || (canManage && hasAnyAction)) && (
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {/* The only primary button: joining is what the interviewer came for. */}
-            {canJoinRoom && (
-              <Button onClick={() => navigate(`/interview-room/${interview.roomToken}`)}>
-                {t('interviews.action.joinRoom')}
-              </Button>
-            )}
+            {showsRoomEntry && <RoomEntryAction room={interview.room} status={interview.status} />}
             {canManage && interview.canReschedule && (
               <Button variant="secondary" onClick={() => setRescheduleOpen(true)} disabled={busy}>
                 {t('interviews.action.reschedule')}

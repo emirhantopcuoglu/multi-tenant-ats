@@ -64,11 +64,13 @@ public sealed class ListCandidateInterviewsTests
         var scheduledAt = DateTime.UtcNow.AddDays(2);
         var interviews = new List<CandidateInterviewInfo>
         {
-            new(Guid.NewGuid(), applicationA.Id, "Technical", scheduledAt, 60, "Scheduled", "token-a"),
-            new(Guid.NewGuid(), applicationB.Id, "Final", scheduledAt.AddDays(1), 30, "Scheduled", "token-b"),
+            new(Guid.NewGuid(), applicationA.Id, "Technical", scheduledAt, 60, "Scheduled", RoomFor("token-a", scheduledAt)),
+            new(Guid.NewGuid(), applicationB.Id, "Final", scheduledAt.AddDays(1), 30, "Scheduled",
+                RoomFor("token-b", scheduledAt.AddDays(1))),
             // Another candidate's application. The fake returns it anyway, to prove the filtering happens
             // before the interview lookup.
-            new(Guid.NewGuid(), applicationOther.Id, "PhoneScreen", scheduledAt, 30, "Scheduled", "token-other"),
+            new(Guid.NewGuid(), applicationOther.Id, "PhoneScreen", scheduledAt, 30, "Scheduled",
+                RoomFor("token-other", scheduledAt)),
         };
 
         // Act
@@ -85,8 +87,8 @@ public sealed class ListCandidateInterviewsTests
         var items = result.Value.Items;
         Assert.Equal(2, items.Count);
         Assert.DoesNotContain(items, i => i.ApplicationId == applicationOther.Id);
-        Assert.Contains(items, i => i.ApplicationId == applicationA.Id && i.RoomToken == "token-a");
-        Assert.Contains(items, i => i.ApplicationId == applicationB.Id && i.RoomToken == "token-b");
+        Assert.Contains(items, i => i.ApplicationId == applicationA.Id && i.Room?.Token == "token-a");
+        Assert.Contains(items, i => i.ApplicationId == applicationB.Id && i.Room?.Token == "token-b");
         // Newest scheduled time first.
         Assert.Equal(applicationB.Id, items[0].ApplicationId);
     }
@@ -142,6 +144,9 @@ public sealed class ListCandidateInterviewsTests
         Assert.Equal([10, 10, 5], pages.Select(p => p.Items.Count));
         Assert.Equal(25, pages.SelectMany(p => p.Items).Select(i => i.Id).Distinct().Count());
     }
+
+    private static CandidateInterviewRoomWindow RoomFor(string token, DateTime scheduledAt) =>
+        new(token, scheduledAt.AddMinutes(-10), scheduledAt.AddMinutes(75));
 
     private ApplicationsDbContext NewDb(FixedTenant tenant) =>
         new(PostgresContainerFixture.BuildApplicationsOptions(_fixture.ConnectionString, tenant), tenant);

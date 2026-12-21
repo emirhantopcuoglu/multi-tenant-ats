@@ -195,7 +195,7 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         ["CandidateEmailChange:ConfirmBaseUrl"] = $"{SpaOrigin}/candidate/confirm-email",
         ["CandidatePasswordReset:ResetBaseUrl"] = $"{SpaOrigin}/candidate/reset-password",
         ["CandidateEmailVerification:ConfirmBaseUrl"] = $"{SpaOrigin}/candidate/verify-email",
-        ["InterviewRoom:BaseUrl"] = $"{SpaOrigin}/interview-room",
+        ["InterviewEmail:CandidateInterviewsUrl"] = $"{SpaOrigin}/candidate/interviews",
         ["Turn:Secret"] = TurnSecret,
         ["Turn:Urls:0"] = TurnUrl,
         // The authorization sweeps send one request per endpoint as the same user; no test here is

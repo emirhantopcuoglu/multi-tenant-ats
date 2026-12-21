@@ -38,7 +38,7 @@ x-api-environment: &api-environment
   CandidatePasswordReset__ResetBaseUrl: ${WEB_URL:-http://localhost:8080}/candidate/reset-password
   CandidateEmailVerification__ConfirmBaseUrl: ${WEB_URL:-http://localhost:8080}/candidate/verify-email
   EmailConfirmation__ConfirmBaseUrl: ${WEB_URL:-http://localhost:8080}/confirm-email
-  InterviewRoom__BaseUrl: ${WEB_URL:-http://localhost:8080}/interview-room
+  InterviewEmail__CandidateInterviewsUrl: ${WEB_URL:-http://localhost:8080}/candidate/interviews
   Turn__Secret: *turn-secret
   Turn__Urls__0: turn:localhost:3478?transport=udp
   Turn__Urls__1: turn:localhost:3478?transport=tcp

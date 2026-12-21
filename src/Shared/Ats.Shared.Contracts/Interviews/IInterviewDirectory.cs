@@ -16,7 +16,7 @@ public interface IInterviewDirectory
         IReadOnlyCollection<Guid> applicationIds, CancellationToken cancellationToken = default);
 }
 
-// Candidate-safe by shape: no interviewer ids or recruiter notes. RoomToken is null for phone screens.
+// Candidate-safe by shape: no interviewer ids or recruiter notes. Room is null for phone screens.
 public sealed record CandidateInterviewInfo(
     Guid Id,
     Guid ApplicationId,
@@ -24,4 +24,7 @@ public sealed record CandidateInterviewInfo(
     DateTime ScheduledAtUtc,
     int DurationMinutes,
     string Status,
-    string? RoomToken);
+    CandidateInterviewRoomWindow? Room);
+
+// When new joins are allowed, so a page can count down without knowing the Interviews rules.
+public sealed record CandidateInterviewRoomWindow(string Token, DateTime OpensAtUtc, DateTime ClosesAtUtc);

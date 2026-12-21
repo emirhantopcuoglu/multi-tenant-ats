@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Badge, Card, EmptyState, Pagination, Skeleton } from '@/components/ui';
 import { interviewStatusTone } from '@/lib/statusColors';
 import { PublicLayout } from '@/features/public/components/PublicLayout';
-import { InterviewRoomLink } from '../components/InterviewRoomLink';
+import { RoomEntryAction } from '@/features/interview-room/RoomEntryAction';
 import { useCandidateInterviews } from '../useCandidateInterviews';
 
 const PAGE_SIZE = 10;
@@ -77,14 +77,11 @@ export function CandidateInterviewsPage() {
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-3">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                       <Badge tone={interviewStatusTone[interview.status]} dot>
                         {t(`status.${interview.status}`)}
                       </Badge>
-                      <InterviewRoomLink
-                        roomToken={interview.roomToken}
-                        status={interview.status}
-                      />
+                      <RoomEntryAction room={interview.room} status={interview.status} />
                     </div>
                   </Card>
                 </li>

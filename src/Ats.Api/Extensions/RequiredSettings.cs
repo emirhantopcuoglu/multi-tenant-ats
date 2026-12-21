@@ -44,7 +44,7 @@ public static class RequiredSettings
         Key(CandidateEmailChangeOptions.SectionName, nameof(CandidateEmailChangeOptions.ConfirmBaseUrl)),
         Key(CandidatePasswordResetOptions.SectionName, nameof(CandidatePasswordResetOptions.ResetBaseUrl)),
         Key(CandidateEmailVerificationOptions.SectionName, nameof(CandidateEmailVerificationOptions.ConfirmBaseUrl)),
-        Key(InterviewRoomOptions.SectionName, nameof(InterviewRoomOptions.BaseUrl))
+        Key(InterviewEmailOptions.SectionName, nameof(InterviewEmailOptions.CandidateInterviewsUrl))
     ];
 
     public static void EnsureRequiredSettings(this IConfiguration configuration)
@@ -61,7 +61,7 @@ public static class RequiredSettings
             throw new InvalidOperationException($"Settings are not configured: {string.Join("; ", problems)}.");
     }
 
-    // The scheme check matters on Linux, where "/interview-room" parses as an absolute file:// URI.
+    // The scheme check matters on Linux, where "/candidate/interviews" parses as an absolute file:// URI.
     private static bool IsHttpUrl(string? value) =>
         Uri.TryCreate(value, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
