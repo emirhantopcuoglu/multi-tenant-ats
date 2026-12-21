@@ -73,6 +73,17 @@ describe('connectToRoom', () => {
     expect(hub.connection.start).toHaveBeenCalled();
   });
 
+  it('should ask for the seat it held when coming back', async () => {
+    vi.mocked(issueRoomTicket).mockResolvedValue('ticket-1');
+
+    await connectToRoom('room-1', recordingEvents(), new AbortController().signal, 'session-1');
+
+    expect(hub.withUrl).toHaveBeenCalledWith(
+      'http://localhost:5236/hubs/interview-room?ticket=ticket-1&resume=session-1',
+      expect.anything(),
+    );
+  });
+
   it('should not connect when the call was left while the ticket was on its way', async () => {
     // Arrange
     let handOverTicket!: (ticket: string) => void;
@@ -109,7 +120,7 @@ describe('connectToRoom', () => {
     expect(events.closed).toHaveBeenCalledWith('interview.room_full');
   });
 
-  it('should renew with a fresh ticket and address signals to one session', async () => {
+  it('should renew with a fresh ticket and call each hub method by its name', async () => {
     // Arrange
     vi.mocked(issueRoomTicket).mockResolvedValueOnce('ticket-1').mockResolvedValueOnce('ticket-2');
     const room = await connectToRoom('room-1', recordingEvents(), new AbortController().signal);
@@ -120,10 +131,12 @@ describe('connectToRoom', () => {
     await room.renewAccess();
     await room.sendDescription('session-2', offer);
     await room.sendIceCandidate('session-2', candidate);
+    await room.leave();
 
     // Assert
     expect(hub.connection.invoke).toHaveBeenCalledWith('RenewAccess', 'ticket-2');
     expect(hub.connection.invoke).toHaveBeenCalledWith('SendDescription', 'session-2', offer);
     expect(hub.connection.invoke).toHaveBeenCalledWith('SendIceCandidate', 'session-2', candidate);
+    expect(hub.connection.invoke).toHaveBeenCalledWith('Leave');
   });
 });

@@ -1,36 +1,54 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CallSession, RENEW_INTERVAL_MS, RENEW_RETRY_MS, type CallState } from './callSession';
+import { CallSession, RECONNECT_DELAYS_MS, RENEW_INTERVAL_MS, RENEW_RETRY_MS, type CallState } from './callSession';
 import type { PeerLink, PeerLinkOptions } from './peerLink';
 import type { RoomHub, RoomHubEvents, RoomParticipant } from './roomHub';
 
 const relay = { urls: ['turn:turn.test:3478'], username: 'u', credential: 'c' };
-const me: RoomParticipant = { sessionId: 'session-b', role: 'Candidate' };
-const interviewer: RoomParticipant = { sessionId: 'session-a', role: 'Interviewer' };
-const otherInterviewer: RoomParticipant = { sessionId: 'session-c', role: 'Interviewer' };
+const me: RoomParticipant = { sessionId: 'session-b', role: 'Candidate', isConnected: true };
+const interviewer: RoomParticipant = { sessionId: 'session-a', role: 'Interviewer', isConnected: true };
+const otherInterviewer: RoomParticipant = { sessionId: 'session-c', role: 'Interviewer', isConnected: true };
 const offer = { type: 'offer' as const, sdp: 'sdp' };
 
 interface FakeLink extends PeerLink {
   options: PeerLinkOptions;
 }
 
-function setUp(connect?: () => Promise<RoomHub>) {
-  const hub = {
+function fakeHub() {
+  return {
     sendDescription: vi.fn(async () => undefined),
     sendIceCandidate: vi.fn(async () => undefined),
     renewAccess: vi.fn(async () => true),
+    leave: vi.fn(async () => undefined),
     stop: vi.fn(async () => undefined),
   };
+}
+
+function refusedWith(code: string) {
+  return new AxiosError('Conflict', '409', undefined, undefined, {
+    status: 409,
+    statusText: 'Conflict',
+    data: { code },
+    headers: {},
+    config: { headers: new AxiosHeaders() },
+  });
+}
+
+// connect gets the attempt number, counting from 1.
+function setUp(connect?: (attempt: number) => Promise<RoomHub>) {
+  const hub = fakeHub();
   const links: FakeLink[] = [];
   const states: CallState[] = [];
+  const resumes: (string | null)[] = [];
   let events!: RoomHubEvents;
   let connectSignal!: AbortSignal;
   const session = new CallSession(
     {
-      connect: (received, signal) => {
+      connect: (received, signal, resumeSessionId) => {
         events = received;
         connectSignal = signal;
-        return connect ? connect() : Promise.resolve(hub);
+        resumes.push(resumeSessionId);
+        return connect ? connect(resumes.length) : Promise.resolve(hub);
       },
       createLink: (options) => {
         const link: FakeLink = {
@@ -50,7 +68,7 @@ function setUp(connect?: () => Promise<RoomHub>) {
   const join = (participants: RoomParticipant[], version = 1) =>
     events.joined(me.sessionId, { version, participants }, relay);
   return {
-    session, hub, links, states, join,
+    session, hub, links, states, resumes, join,
     events: () => events,
     connectSignal: () => connectSignal,
     last: () => states.at(-1)!,
@@ -103,7 +121,7 @@ describe('CallSession', () => {
     expect(call.links[0].close).toHaveBeenCalled();
     expect(call.links).toHaveLength(1);
     expect(call.links[0].acceptDescription).not.toHaveBeenCalled();
-    expect(call.last()).toEqual({ status: 'joined', peers: [] });
+    expect(call.last()).toEqual({ status: 'joined', peers: [], isReconnecting: false });
   });
 
   it('should take a message from someone the list does not show yet', async () => {
@@ -177,14 +195,7 @@ describe('CallSession', () => {
   });
 
   it('should say why the ticket was refused', async () => {
-    const refused = new AxiosError('Conflict', '409', undefined, undefined, {
-      status: 409,
-      statusText: 'Conflict',
-      data: { code: 'interview.room_not_open' },
-      headers: {},
-      config: { headers: new AxiosHeaders() },
-    });
-    const call = setUp(() => Promise.reject(refused));
+    const call = setUp(() => Promise.reject(refusedWith('interview.room_not_open')));
 
     await call.session.start();
 
@@ -201,8 +212,44 @@ describe('CallSession', () => {
     await starting;
 
     expect(call.connectSignal().aborted).toBe(true);
-    expect(call.hub.stop).toHaveBeenCalled();
+    // It took the seat on opening, so it gives it up before closing.
+    await vi.waitFor(() => expect(call.hub.stop).toHaveBeenCalled());
+    expect(call.hub.leave).toHaveBeenCalled();
     expect(call.last()).toEqual({ status: 'ended', reason: 'left' });
+  });
+
+  it('should tell the server when leaving on purpose, so the seat is freed at once', async () => {
+    const call = setUp();
+    await call.session.start();
+    call.join([me, interviewer]);
+
+    call.session.leave();
+
+    await vi.waitFor(() => expect(call.hub.stop).toHaveBeenCalled());
+    expect(call.hub.leave).toHaveBeenCalled();
+    expect(call.hub.leave.mock.invocationCallOrder[0]).toBeLessThan(call.hub.stop.mock.invocationCallOrder[0]);
+  });
+
+  it('should not claim to leave when the server ended the call', async () => {
+    const call = setUp();
+    await call.session.start();
+    call.join([me, interviewer]);
+
+    call.events().closed('interview.room_full');
+
+    await vi.waitFor(() => expect(call.hub.stop).toHaveBeenCalled());
+    expect(call.hub.leave).not.toHaveBeenCalled();
+  });
+
+  it('should keep the link of someone whose seat the server is holding', async () => {
+    const call = setUp();
+    await call.session.start();
+    call.join([me, interviewer]);
+
+    call.events().participantsChanged({ version: 2, participants: [me, { ...interviewer, isConnected: false }] });
+
+    expect(call.links[0].close).not.toHaveBeenCalled();
+    expect(call.last()).toMatchObject({ peers: [{ sessionId: interviewer.sessionId, isConnected: false }] });
   });
 
   it('should keep the first reason a call ended', async () => {
@@ -215,5 +262,140 @@ describe('CallSession', () => {
     call.events().closed(null);
 
     expect(call.states.filter((state) => state.status === 'ended')).toEqual([{ status: 'ended', reason: 'left' }]);
+  });
+
+  describe('when the connection to the server drops', () => {
+    it('should keep the links and come back with the same session', async () => {
+      const call = setUp();
+      await call.session.start();
+      call.join([me, interviewer]);
+
+      call.events().closed(null);
+      expect(call.last()).toMatchObject({ status: 'joined', isReconnecting: true });
+      await vi.advanceTimersByTimeAsync(0);
+      call.join([me, interviewer], 2);
+
+      expect(call.resumes).toEqual([null, me.sessionId]);
+      expect(call.links).toHaveLength(1);
+      expect(call.links[0].close).not.toHaveBeenCalled();
+      expect(call.last()).toMatchObject({ status: 'joined', isReconnecting: false });
+    });
+
+    it('should send what the links say meanwhile over the new connection', async () => {
+      const hubs = [fakeHub(), fakeHub()];
+      const call = setUp((attempt) => Promise.resolve(hubs[attempt - 1]));
+      await call.session.start();
+      call.join([me, interviewer]);
+
+      call.events().closed(null);
+      call.links[0].options.sendDescription(offer);
+      await vi.advanceTimersByTimeAsync(0);
+
+      await vi.waitFor(() => expect(hubs[1].sendDescription).toHaveBeenCalledWith(interviewer.sessionId, offer));
+      expect(hubs[0].sendDescription).not.toHaveBeenCalled();
+    });
+
+    it('should start every link again when it comes back with a new session', async () => {
+      const call = setUp();
+      await call.session.start();
+      call.join([me, interviewer], 5);
+
+      call.events().closed(null);
+      await vi.advanceTimersByTimeAsync(0);
+      // A restarted server counts its list versions from the start again.
+      const newMe = { ...me, sessionId: 'session-d' };
+      call.events().joined(newMe.sessionId, { version: 1, participants: [newMe, interviewer] }, relay);
+
+      expect(call.links[0].close).toHaveBeenCalled();
+      expect(call.links).toHaveLength(2);
+      expect(call.links[1].options.isPolite).toBe(false);
+    });
+
+    it('should ignore a late close from the connection it replaced', async () => {
+      const call = setUp();
+      await call.session.start();
+      call.join([me, interviewer]);
+      const dropped = call.events();
+
+      dropped.closed(null);
+      await vi.advanceTimersByTimeAsync(0);
+      call.join([me, interviewer], 2);
+      dropped.closed(null);
+
+      expect(call.last()).toMatchObject({ status: 'joined', isReconnecting: false });
+      expect(call.resumes).toHaveLength(2);
+    });
+
+    it('should give up once the held seat can no longer be waiting', async () => {
+      const firstHub = fakeHub();
+      const call = setUp((attempt) => (attempt === 1 ? Promise.resolve(firstHub) : Promise.reject(new Error('offline'))));
+      await call.session.start();
+      call.join([me, interviewer]);
+
+      call.events().closed(null);
+      const allTheWaiting = RECONNECT_DELAYS_MS.reduce((total, delay) => total + delay, 0);
+      await vi.advanceTimersByTimeAsync(allTheWaiting - 1);
+      expect(call.last()).toMatchObject({ status: 'joined', isReconnecting: true });
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(call.resumes).toHaveLength(1 + RECONNECT_DELAYS_MS.length);
+      expect(call.last()).toEqual({ status: 'ended', reason: 'lost' });
+      expect(call.links[0].close).toHaveBeenCalled();
+    });
+
+    it('should get all its tries back each time it returns', async () => {
+      const call = setUp();
+      await call.session.start();
+      call.join([me, interviewer]);
+
+      for (let drop = 1; drop <= RECONNECT_DELAYS_MS.length + 1; drop++) {
+        call.events().closed(null);
+        await vi.advanceTimersByTimeAsync(Math.max(...RECONNECT_DELAYS_MS));
+        call.join([me, interviewer], drop + 1);
+      }
+
+      expect(call.last()).toMatchObject({ status: 'joined', isReconnecting: false });
+    });
+
+    it('should keep a single renewal going across a return', async () => {
+      const call = setUp();
+      await call.session.start();
+      call.join([me, interviewer]);
+
+      call.events().closed(null);
+      await vi.advanceTimersByTimeAsync(0);
+      call.join([me, interviewer], 2);
+      await vi.advanceTimersByTimeAsync(RENEW_INTERVAL_MS);
+
+      expect(call.hub.renewAccess).toHaveBeenCalledOnce();
+    });
+
+    it('should stop trying when the server refuses the return', async () => {
+      const firstHub = fakeHub();
+      const call = setUp((attempt) =>
+        attempt === 1 ? Promise.resolve(firstHub) : Promise.reject(refusedWith('interview.room_not_open')),
+      );
+      await call.session.start();
+      call.join([me, interviewer]);
+
+      call.events().closed(null);
+      await vi.advanceTimersByTimeAsync(RECONNECT_DELAYS_MS[1]);
+
+      expect(call.resumes).toHaveLength(2);
+      expect(call.last()).toEqual({ status: 'ended', reason: 'notOpen' });
+    });
+
+    it('should not retry for ever when each new connection drops again at once', async () => {
+      const call = setUp();
+      await call.session.start();
+      call.join([me, interviewer]);
+
+      for (let drop = 0; drop <= RECONNECT_DELAYS_MS.length; drop++) {
+        call.events().closed(null);
+        await vi.advanceTimersByTimeAsync(Math.max(...RECONNECT_DELAYS_MS));
+      }
+
+      expect(call.last()).toEqual({ status: 'ended', reason: 'lost' });
+    });
   });
 });

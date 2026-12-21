@@ -6,6 +6,8 @@ export type RoomRole = 'Candidate' | 'Interviewer';
 export interface RoomParticipant {
   sessionId: string;
   role: RoomRole;
+  // False while the server holds the seat for someone whose connection dropped.
+  isConnected: boolean;
 }
 
 /* Everyone in the room, the receiver included. A list with a lower version than one already seen is old. */
@@ -38,6 +40,7 @@ export interface RoomHub {
   sendDescription(toSessionId: string, description: SignalDescription): Promise<void>;
   sendIceCandidate(toSessionId: string, candidate: SignalCandidate): Promise<void>;
   renewAccess(): Promise<boolean>;
+  leave(): Promise<void>;
   stop(): Promise<void>;
 }
 
@@ -46,12 +49,13 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
 /* The ticket rides in the query string, since a browser can't set headers on a WebSocket. Plain ws:// is
    refused beyond this machine, so the ticket never crosses a network unencrypted. */
-export function hubUrl(apiBaseUrl: string, ticket: string): string {
+export function hubUrl(apiBaseUrl: string, ticket: string, resumeSessionId: string | null = null): string {
   const url = new URL(HUB_PATH, apiBaseUrl);
   if (url.protocol !== 'https:' && !LOCAL_HOSTS.includes(url.hostname)) {
     throw new Error(`The call needs HTTPS, but the API is at ${url.origin}.`);
   }
   url.searchParams.set('ticket', ticket);
+  if (resumeSessionId !== null) url.searchParams.set('resume', resumeSessionId);
   return url.href;
 }
 
@@ -60,13 +64,19 @@ export function closeReasonCode(error: Error | undefined): string | null {
   return error?.message.match(/interview\.[a-z_]+/)?.[0] ?? null;
 }
 
-/* Rejects with an AbortError, without connecting, if `signal` fires while the ticket is on its way. */
-export async function connectToRoom(roomToken: string, events: RoomHubEvents, signal: AbortSignal): Promise<RoomHub> {
+/* Rejects with an AbortError, without connecting, if `signal` fires while the ticket is on its way.
+   Naming the session this browser had keeps it, if the server still holds its seat. */
+export async function connectToRoom(
+  roomToken: string,
+  events: RoomHubEvents,
+  signal: AbortSignal,
+  resumeSessionId: string | null = null,
+): Promise<RoomHub> {
   const ticket = await issueRoomTicket(roomToken);
   signal.throwIfAborted();
   const connection = new HubConnectionBuilder()
     // WebSockets straight away: negotiation would be a second request, and the ticket is good for one.
-    .withUrl(hubUrl(import.meta.env.VITE_API_BASE_URL, ticket), {
+    .withUrl(hubUrl(import.meta.env.VITE_API_BASE_URL, ticket, resumeSessionId), {
       skipNegotiation: true,
       transport: HttpTransportType.WebSockets,
     })
@@ -82,6 +92,7 @@ export async function connectToRoom(roomToken: string, events: RoomHubEvents, si
     sendDescription: (toSessionId, description) => connection.invoke('SendDescription', toSessionId, description),
     sendIceCandidate: (toSessionId, candidate) => connection.invoke('SendIceCandidate', toSessionId, candidate),
     renewAccess: async () => connection.invoke<boolean>('RenewAccess', await issueRoomTicket(roomToken)),
+    leave: () => connection.invoke('Leave'),
     stop: () => connection.stop(),
   };
 }

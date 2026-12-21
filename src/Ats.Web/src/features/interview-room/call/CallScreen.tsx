@@ -29,6 +29,7 @@ export function CallScreen({ roomToken, media, onLeave, onRejoin }: CallScreenPr
   }
 
   const peers = call.state.status === 'joined' ? call.state.peers : [];
+  const isReconnecting = call.state.status === 'joined' && call.state.isReconnecting;
   const note =
     call.state.status === 'connecting'
       ? t('interviewRoom.call.connecting')
@@ -39,6 +40,14 @@ export function CallScreen({ roomToken, media, onLeave, onRejoin }: CallScreenPr
   return (
     <div className="flex h-dvh flex-col bg-black text-white">
       <main className="relative flex min-h-0 flex-1 p-3">
+        {isReconnecting && (
+          <p
+            role="status"
+            className="absolute inset-x-3 top-3 z-10 rounded-lg bg-warning-bg px-3 py-2 text-center text-sm text-warning"
+          >
+            {t('interviewRoom.call.reconnecting')}
+          </p>
+        )}
         {note !== null && <p className="m-auto text-sm text-white/70">{note}</p>}
         {peers.length > 0 && (
           <div className={cn('grid min-h-0 flex-1 gap-3', peers.length > 1 && 'sm:grid-cols-2')}>
@@ -56,7 +65,8 @@ export function CallScreen({ roomToken, media, onLeave, onRejoin }: CallScreenPr
 
 function RemoteTile({ peer }: { peer: CallPeer }) {
   const { t } = useTranslation();
-  const isConnected = peer.connectionState === 'connected';
+  // Dropped is about their connection to the server: their picture may still be coming through.
+  const isConnecting = peer.isConnected && peer.connectionState !== 'connected';
   return (
     <section
       aria-label={t(`interviewRoom.call.role.${peer.role}`)}
@@ -64,9 +74,14 @@ function RemoteTile({ peer }: { peer: CallPeer }) {
     >
       {/* Not muted: this element also plays the other person's voice. */}
       <StreamVideo stream={peer.stream} className="h-full w-full object-contain" />
-      {!isConnected && (
+      {isConnecting && (
         <p className="absolute inset-0 flex items-center justify-center text-sm text-white/70">
           {t('interviewRoom.call.peerConnecting')}
+        </p>
+      )}
+      {!peer.isConnected && (
+        <p className="absolute inset-x-2 top-2 rounded-md bg-black/70 px-2 py-1 text-center text-xs">
+          {t('interviewRoom.call.peerDropped')}
         </p>
       )}
       <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs">

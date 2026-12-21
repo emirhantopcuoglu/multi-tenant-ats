@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPeerLink, type PeerLinkOptions } from './peerLink';
+import { createPeerLink, ICE_RESTART_DELAY_MS, type PeerLinkOptions } from './peerLink';
 
 /* Only what the link touches. Descriptions move signalingState the way a browser does. */
 class FakeTransceiver {
@@ -19,13 +19,15 @@ class FakePeerConnection {
   readonly transceivers: FakeTransceiver[] = [];
   readonly addIceCandidate = vi.fn(async () => undefined);
   readonly close = vi.fn();
+  readonly restartIce = vi.fn();
   signalingState: RTCSignalingState = 'stable';
+  connectionState: RTCPeerConnectionState = 'new';
   localDescription: { type: string; sdp: string } | null = null;
   remoteDescription: { type: string; sdp: string } | null = null;
   onnegotiationneeded: (() => Promise<void>) | null = null;
   onicecandidate: unknown = null;
   ontrack: unknown = null;
-  onconnectionstatechange: unknown = null;
+  onconnectionstatechange: (() => void) | null = null;
 
   constructor(config: RTCConfiguration) {
     this.config = config;
@@ -38,6 +40,11 @@ class FakePeerConnection {
 
   getTransceivers() {
     return this.transceivers;
+  }
+
+  becomes(state: RTCPeerConnectionState) {
+    this.connectionState = state;
+    this.onconnectionstatechange?.();
   }
 
   async setLocalDescription() {
@@ -142,5 +149,60 @@ describe('createPeerLink', () => {
     expect(video.sender.replaceTrack).toHaveBeenLastCalledWith(null);
     expect(audio.sender.replaceTrack).not.toHaveBeenCalled();
     expect(FakePeerConnection.last.localDescription).toBeNull();
+  });
+
+  describe('when the path to the other side is lost', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it('should look for a new path at once on the impolite side when the old one failed', () => {
+      createPeerLink(options(false));
+
+      FakePeerConnection.last.becomes('failed');
+
+      expect(FakePeerConnection.last.restartIce).toHaveBeenCalledOnce();
+    });
+
+    it('should give a drop a moment to come back by itself first', () => {
+      createPeerLink(options(false));
+
+      FakePeerConnection.last.becomes('disconnected');
+      vi.advanceTimersByTime(ICE_RESTART_DELAY_MS - 1);
+      expect(FakePeerConnection.last.restartIce).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+
+      expect(FakePeerConnection.last.restartIce).toHaveBeenCalledOnce();
+    });
+
+    it('should not look for a new path when the drop came back by itself', () => {
+      createPeerLink(options(false));
+
+      FakePeerConnection.last.becomes('disconnected');
+      FakePeerConnection.last.becomes('connected');
+      vi.advanceTimersByTime(ICE_RESTART_DELAY_MS);
+
+      expect(FakePeerConnection.last.restartIce).not.toHaveBeenCalled();
+    });
+
+    it('should leave it to the impolite side, so the two never restart over each other', () => {
+      const polite = options(true);
+      createPeerLink(polite);
+
+      FakePeerConnection.last.becomes('failed');
+      vi.advanceTimersByTime(ICE_RESTART_DELAY_MS);
+
+      expect(FakePeerConnection.last.restartIce).not.toHaveBeenCalled();
+      expect(polite.onConnectionStateChange).toHaveBeenCalledWith('failed');
+    });
+
+    it('should not look for a path after the link was closed', () => {
+      const link = createPeerLink(options(false));
+
+      FakePeerConnection.last.becomes('disconnected');
+      link.close();
+      vi.advanceTimersByTime(ICE_RESTART_DELAY_MS);
+
+      expect(FakePeerConnection.last.restartIce).not.toHaveBeenCalled();
+    });
   });
 });

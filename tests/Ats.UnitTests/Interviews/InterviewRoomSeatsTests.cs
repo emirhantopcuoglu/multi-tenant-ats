@@ -106,26 +106,136 @@ public sealed class InterviewRoomSeatsTests
     }
 
     [Fact]
-    public void should_not_let_a_connection_that_was_taken_over_free_its_successors_seat()
+    public void should_not_let_a_connection_that_was_taken_over_touch_its_successors_seat()
     {
         var caller = Candidate();
         Take(caller, "old-tab", Open);
         Take(caller, "new-tab", Open);
 
-        Assert.Null(_seats.Release("old-tab"));
-        Assert.NotNull(_seats.SeatOf("new-tab"));
+        Assert.Null(_seats.Drop("old-tab", NowUtc));
+        Assert.Null(_seats.Leave("old-tab"));
+        Assert.True(_seats.SeatOf("new-tab")!.IsConnected);
     }
 
     [Fact]
-    public void should_free_the_seat_when_its_connection_closes()
+    public void should_free_the_seat_at_once_when_its_holder_leaves()
     {
         Take(Candidate(), "conn-1", Open);
         var interviewer = Take(Interviewer(), "conn-2", Open).Value.Seat;
 
-        var roster = _seats.Release("conn-1");
+        var roster = _seats.Leave("conn-1");
 
         Assert.Equal(interviewer, Assert.Single(roster!.Seats));
         Assert.True(Take(Candidate(), "conn-3", Open).IsSuccess);
+    }
+
+    [Fact]
+    public void should_hold_the_seat_of_a_connection_that_dropped()
+    {
+        var dropped = Take(Candidate(), "conn-1", Open).Value.Seat;
+
+        var roster = _seats.Drop("conn-1", NowUtc);
+
+        var held = Assert.Single(roster!.Seats);
+        Assert.Equal(dropped.SessionId, held.SessionId);
+        Assert.False(held.IsConnected);
+        Assert.Null(_seats.SeatOf("conn-1"));
+        Assert.Equal(InterviewErrors.RoomFull, Take(Candidate(), "conn-2", Open).Error);
+    }
+
+    [Fact]
+    public void should_give_a_held_seat_back_with_its_session_to_its_holder()
+    {
+        var caller = Candidate();
+        var first = Take(caller, "conn-1", Open).Value.Seat;
+        _seats.Drop("conn-1", NowUtc);
+
+        var back = Take(caller, "conn-2", Open, resumeSessionId: first.SessionId).Value;
+
+        Assert.Equal(first.SessionId, back.Seat.SessionId);
+        Assert.Null(back.Replaced);
+        Assert.True(Assert.Single(back.Roster.Seats).IsConnected);
+    }
+
+    [Fact]
+    public void should_start_a_new_session_for_a_return_that_does_not_name_the_held_one()
+    {
+        // A reload: the page lost its links, so the others must start theirs again too.
+        var caller = Candidate();
+        var first = Take(caller, "conn-1", Open).Value.Seat;
+        _seats.Drop("conn-1", NowUtc);
+
+        var back = Take(caller, "conn-2", Open).Value;
+
+        Assert.NotEqual(first.SessionId, back.Seat.SessionId);
+        Assert.Single(back.Roster.Seats);
+    }
+
+    [Fact]
+    public void should_resume_over_a_connection_the_server_has_not_seen_drop_yet()
+    {
+        var caller = Interviewer();
+        var first = Take(caller, "conn-1", Open).Value.Seat;
+
+        var back = Take(caller, "conn-2", Open, resumeSessionId: first.SessionId).Value;
+
+        Assert.Equal(first.SessionId, back.Seat.SessionId);
+        Assert.Equal(first, back.Replaced);
+        Assert.Null(_seats.SeatOf("conn-1"));
+    }
+
+    [Fact]
+    public void should_never_hand_someone_else_their_held_session()
+    {
+        var candidate = Candidate();
+        Take(candidate, "candidate", Open);
+        var interviewer = Take(Interviewer(), "interviewer", Open).Value.Seat;
+        _seats.Drop("interviewer", NowUtc);
+
+        var taken = Take(candidate, "candidate-again", Open, resumeSessionId: interviewer.SessionId).Value;
+
+        Assert.NotEqual(interviewer.SessionId, taken.Seat.SessionId);
+        Assert.False(_seats.FindInRoom(InterviewId, interviewer.SessionId)!.IsConnected);
+    }
+
+    [Fact]
+    public void should_let_someone_who_dropped_back_in_after_joining_ends()
+    {
+        var caller = Candidate();
+        Take(caller, "conn-1", Open);
+        _seats.Drop("conn-1", NowUtc);
+
+        Assert.True(Take(caller, "conn-2", Overrun).IsSuccess);
+    }
+
+    [Fact]
+    public void should_free_a_held_seat_once_its_hold_runs_out()
+    {
+        Take(Candidate(), "conn-1", Open);
+        var interviewer = Take(Interviewer(), "conn-2", Open).Value.Seat;
+        _seats.Drop("conn-1", NowUtc);
+
+        Assert.Empty(_seats.ExpireHolds(NowUtc + InterviewRoomSeats.HoldAfterDrop - TimeSpan.FromTicks(1)));
+        var roster = Assert.Single(_seats.ExpireHolds(NowUtc + InterviewRoomSeats.HoldAfterDrop));
+
+        Assert.Equal(interviewer, Assert.Single(roster.Seats));
+        Assert.True(Take(Candidate(), "conn-3", Open).IsSuccess);
+    }
+
+    [Fact]
+    public void should_keep_the_order_of_the_room_as_seats_change()
+    {
+        var candidate = Candidate();
+        var first = Take(candidate, "candidate", Open).Value.Seat;
+        Take(Interviewer(), "interviewer-1", Open);
+        Take(Interviewer(), "interviewer-2", Open);
+
+        _seats.Drop("candidate", NowUtc);
+        _seats.Renew("interviewer-1", NowUtc.AddMinutes(15));
+        var roster = Take(candidate, "candidate-again", Open, resumeSessionId: first.SessionId).Value.Roster;
+
+        Assert.Equal(
+            ["candidate-again", "interviewer-1", "interviewer-2"], roster.Seats.Select(seat => seat.ConnectionId));
     }
 
     [Fact]
@@ -133,9 +243,10 @@ public sealed class InterviewRoomSeatsTests
     {
         var joined = Take(Candidate(), "conn-1", Open).Value.Roster.Version;
         var secondJoined = Take(Interviewer(), "conn-2", Open).Value.Roster.Version;
-        var left = _seats.Release("conn-1")!.Version;
+        var dropped = _seats.Drop("conn-1", NowUtc)!.Version;
+        var left = _seats.Leave("conn-2")!.Version;
 
-        Assert.True(joined < secondJoined && secondJoined < left);
+        Assert.True(joined < secondJoined && secondJoined < dropped && dropped < left);
     }
 
     [Fact]
@@ -145,7 +256,7 @@ public sealed class InterviewRoomSeatsTests
 
         Assert.Equal(InterviewErrors.RoomFull, _seats.CanTake(InterviewId, Candidate(), Open).Error);
         Assert.True(_seats.CanTake(InterviewId, Interviewer(), Open).IsSuccess);
-        Assert.Empty(_seats.Release("conn-1")!.Seats);
+        Assert.Empty(_seats.Leave("conn-1")!.Seats);
     }
 
     [Fact]
@@ -183,10 +294,10 @@ public sealed class InterviewRoomSeatsTests
 
     private Result<InterviewRoomSeatTaken> Take(
         InterviewRoomCaller caller, string connectionId, InterviewRoomDecision decision,
-        DateTime? accessExpiresAtUtc = null, Action? abort = null) =>
+        DateTime? accessExpiresAtUtc = null, Action? abort = null, Guid? resumeSessionId = null) =>
         _seats.TryTake(
             InterviewId, caller, connectionId, abort ?? (() => { }), decision,
-            accessExpiresAtUtc ?? NowUtc.AddMinutes(15));
+            accessExpiresAtUtc ?? NowUtc.AddMinutes(15), resumeSessionId);
 
     private static InterviewRoomCaller Candidate() => new(InterviewRoomRole.Candidate, Guid.NewGuid(), TenantId: null);
 

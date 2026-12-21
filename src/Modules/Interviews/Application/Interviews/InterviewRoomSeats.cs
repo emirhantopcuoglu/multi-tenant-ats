@@ -3,14 +3,19 @@ using Ats.Shared.Kernel;
 
 namespace Ats.Modules.Interviews.Application.Interviews;
 
-// One per call connection. SessionId is what the others see; Abort closes the connection.
+// One per participant. SessionId is what the others see; Abort closes the connection. A seat whose
+// connection dropped has no ConnectionId and is kept until HeldUntilUtc, so its holder can come back.
 public sealed record InterviewRoomSeat(
     Guid SessionId,
     Guid InterviewId,
     InterviewRoomCaller Caller,
-    string ConnectionId,
+    string? ConnectionId,
     Action Abort,
-    DateTime AccessExpiresAtUtc);
+    DateTime AccessExpiresAtUtc,
+    DateTime? HeldUntilUtc = null)
+{
+    public bool IsConnected => ConnectionId is not null;
+}
 
 // Everyone in one room. Version only goes up, so a client that gets an older list after a newer one
 // can tell and skip it.
@@ -23,6 +28,9 @@ public sealed record InterviewRoomSeatTaken(
 // Who is in which call. In memory, so the API runs as one instance; a second would need this in Redis.
 public sealed class InterviewRoomSeats
 {
+    // Long enough for a reload or a network switch; the seat counts as taken while it is held.
+    public static readonly TimeSpan HoldAfterDrop = TimeSpan.FromSeconds(30);
+
     private readonly object _gate = new();
     private readonly Dictionary<Guid, List<InterviewRoomSeat>> _seatsByInterview = new();
     private readonly Dictionary<string, InterviewRoomSeat> _seatsByConnection = new();
@@ -35,9 +43,11 @@ public sealed class InterviewRoomSeats
             return Admit(interviewId, caller, decision, out _);
     }
 
+    // Naming the session of the caller's own seat resumes it, so the others' links to that session carry
+    // on; anything else starts a new session.
     public Result<InterviewRoomSeatTaken> TryTake(
         Guid interviewId, InterviewRoomCaller caller, string connectionId, Action abort,
-        InterviewRoomDecision decision, DateTime accessExpiresAtUtc)
+        InterviewRoomDecision decision, DateTime accessExpiresAtUtc, Guid? resumeSessionId = null)
     {
         lock (_gate)
         {
@@ -45,18 +55,22 @@ public sealed class InterviewRoomSeats
             if (admission.IsFailure)
                 return Result.Failure<InterviewRoomSeatTaken>(admission.Error);
 
-            if (current is not null)
-                Remove(current);
+            var sessionId = current is not null && current.SessionId == resumeSessionId
+                ? current.SessionId
+                : Guid.NewGuid();
+            var seat = new InterviewRoomSeat(sessionId, interviewId, caller, connectionId, abort, accessExpiresAtUtc);
+            if (current is null)
+                Add(seat);
+            else
+                Replace(current, seat);
 
-            var seat = new InterviewRoomSeat(
-                Guid.NewGuid(), interviewId, caller, connectionId, abort, accessExpiresAtUtc);
-            Add(seat);
-            return Result.Success(new InterviewRoomSeatTaken(seat, current, RosterOf(interviewId)));
+            var replaced = current is { IsConnected: true } ? current : null;
+            return Result.Success(new InterviewRoomSeatTaken(seat, replaced, RosterOf(interviewId)));
         }
     }
 
-    // By connection, so a connection that was taken over can't free its successor's seat as it closes.
-    public InterviewRoomRoster? Release(string connectionId)
+    // On purpose, so the seat is free at once.
+    public InterviewRoomRoster? Leave(string connectionId)
     {
         lock (_gate)
         {
@@ -65,6 +79,36 @@ public sealed class InterviewRoomSeats
 
             Remove(seat);
             return RosterOf(seat.InterviewId);
+        }
+    }
+
+    // By connection, so a connection that was taken over or has left can't touch the seat afterwards.
+    public InterviewRoomRoster? Drop(string connectionId, DateTime nowUtc)
+    {
+        lock (_gate)
+        {
+            if (!_seatsByConnection.TryGetValue(connectionId, out var seat))
+                return null;
+
+            var held = seat with { ConnectionId = null, Abort = static () => { }, HeldUntilUtc = nowUtc + HoldAfterDrop };
+            Replace(seat, held);
+            return RosterOf(seat.InterviewId);
+        }
+    }
+
+    // The rooms that lost someone, each with its new list.
+    public IReadOnlyList<InterviewRoomRoster> ExpireHolds(DateTime nowUtc)
+    {
+        lock (_gate)
+        {
+            var expired = _seatsByInterview.Values
+                .SelectMany(seats => seats)
+                .Where(seat => seat.HeldUntilUtc <= nowUtc)
+                .ToList();
+            foreach (var seat in expired)
+                Remove(seat);
+
+            return expired.Select(seat => seat.InterviewId).Distinct().Select(RosterOf).ToList();
         }
     }
 
@@ -87,25 +131,25 @@ public sealed class InterviewRoomSeats
             if (!_seatsByConnection.TryGetValue(connectionId, out var seat))
                 return false;
 
-            Remove(seat);
-            Add(seat with { AccessExpiresAtUtc = accessExpiresAtUtc });
+            Replace(seat, seat with { AccessExpiresAtUtc = accessExpiresAtUtc });
             return true;
         }
     }
 
-    // The seats stay until their connections report closed, and Release takes them then.
+    // The seats stay until their connections report closed, and Drop holds them then.
     public void CloseExpired(DateTime nowUtc)
     {
         List<InterviewRoomSeat> expired;
         lock (_gate)
             expired = _seatsByConnection.Values.Where(seat => seat.AccessExpiresAtUtc < nowUtc).ToList();
 
-        // Outside the lock: closing a connection runs SignalR code that comes back here to release the seat.
+        // Outside the lock: closing a connection runs SignalR code that comes back here to drop the seat.
         foreach (var seat in expired)
             seat.Abort();
     }
 
-    // Someone already in only needs to be allowed to stay; a newcomer needs the room open and a free seat.
+    // Someone already in, connected or held, only needs to be allowed to stay; a newcomer needs the room
+    // open and a free seat.
     private Result Admit(
         Guid interviewId, InterviewRoomCaller caller, InterviewRoomDecision decision, out InterviewRoomSeat? current)
     {
@@ -132,18 +176,39 @@ public sealed class InterviewRoomSeats
 
     private void Add(InterviewRoomSeat seat)
     {
-        _seatsByConnection[seat.ConnectionId] = seat;
+        IndexConnection(seat);
         if (!_seatsByInterview.TryGetValue(seat.InterviewId, out var seats))
             _seatsByInterview[seat.InterviewId] = seats = [];
         seats.Add(seat);
     }
 
+    // In place, so the room's order doesn't change and the tiles on screen don't swap.
+    private void Replace(InterviewRoomSeat current, InterviewRoomSeat updated)
+    {
+        UnindexConnection(current);
+        IndexConnection(updated);
+        var seats = _seatsByInterview[current.InterviewId];
+        seats[seats.IndexOf(current)] = updated;
+    }
+
     private void Remove(InterviewRoomSeat seat)
     {
-        _seatsByConnection.Remove(seat.ConnectionId);
+        UnindexConnection(seat);
         var seats = _seatsByInterview[seat.InterviewId];
         seats.Remove(seat);
         if (seats.Count == 0)
             _seatsByInterview.Remove(seat.InterviewId);
+    }
+
+    private void IndexConnection(InterviewRoomSeat seat)
+    {
+        if (seat.ConnectionId is not null)
+            _seatsByConnection[seat.ConnectionId] = seat;
+    }
+
+    private void UnindexConnection(InterviewRoomSeat seat)
+    {
+        if (seat.ConnectionId is not null)
+            _seatsByConnection.Remove(seat.ConnectionId);
     }
 }

@@ -1,14 +1,14 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it, vi } from 'vitest';
-import { callEndOf, errorCodeOf } from './callEnd';
+import { callEndOf, errorCodeOf, isWorthRetrying } from './callEnd';
 import { ignoresOffer } from './peerLink';
 import { closeReasonCode, hubUrl } from './roomHub';
 import { applyRoster, EMPTY_ROSTER, isPolite, othersIn } from './roster';
 
 vi.mock('../interviewRoomApi', () => ({ issueRoomTicket: vi.fn() }));
 
-const candidate = { sessionId: 'b-candidate', role: 'Candidate' as const };
-const interviewer = { sessionId: 'a-interviewer', role: 'Interviewer' as const };
+const candidate = { sessionId: 'b-candidate', role: 'Candidate' as const, isConnected: true };
+const interviewer = { sessionId: 'a-interviewer', role: 'Interviewer' as const, isConnected: true };
 
 describe('applyRoster', () => {
   it('should ignore a list older than the one it has', () => {
@@ -62,6 +62,12 @@ describe('hubUrl', () => {
     expect(hubUrl('http://localhost:5236', 't')).toBe('http://localhost:5236/hubs/interview-room?ticket=t');
     expect(() => hubUrl('http://api.ats.example.test', 't')).toThrow(/HTTPS/);
   });
+
+  it('should name the session it comes back to', () => {
+    expect(hubUrl('http://localhost:5236', 't', 'session-1')).toBe(
+      'http://localhost:5236/hubs/interview-room?ticket=t&resume=session-1',
+    );
+  });
 });
 
 describe('how a call ends', () => {
@@ -81,6 +87,13 @@ describe('how a call ends', () => {
     });
 
     expect(callEndOf(errorCodeOf(error))).toBe('notOpen');
+  });
+
+  it('should try again only when it may be a passing failure', () => {
+    expect(isWorthRetrying(null)).toBe(true);
+    expect(isWorthRetrying('interview.room_ticket_unavailable')).toBe(true);
+    expect(isWorthRetrying('interview.room_full')).toBe(false);
+    expect(isWorthRetrying('interview.room_not_open')).toBe(false);
   });
 
   it('should call anything else a lost connection', () => {

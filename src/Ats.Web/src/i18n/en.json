@@ -994,6 +994,8 @@
       "connecting": "Connecting to the call…",
       "waiting": "Waiting for the others to join…",
       "peerConnecting": "Connecting…",
+      "peerDropped": "Their connection dropped. Waiting for them…",
+      "reconnecting": "Your connection dropped. Reconnecting…",
       "you": "You",
       "leave": "Leave the call",
       "rejoin": "Join again",

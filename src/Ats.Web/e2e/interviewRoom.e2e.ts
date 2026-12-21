@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Locator, type Page, type WebSocketRoute } from '@playwright/test';
 import { bookOpenInterview, type Account } from './interviewRoom';
 
 // Chromium's built-in fake camera and microphone, allowed without a prompt.
@@ -18,12 +18,15 @@ async function signedInPage(browser: Browser, baseURL: string, loginPath: string
 // The e2e code is type-checked without the DOM library; this is the part of a <video> it reads.
 interface PlayingVideo {
   videoWidth: number;
-  srcObject: { getAudioTracks(): unknown[] };
+  currentTime: number;
+  srcObject: { getAudioTracks(): unknown[]; isFromBeforeTheDrop?: boolean };
 }
+
+const videoIn = (tile: Locator) => tile.locator('video');
 
 /* Frames from the other side are playing, with their voice on the same stream. */
 async function expectLiveMedia(tile: Locator) {
-  const video = tile.locator('video');
+  const video = videoIn(tile);
   await expect(tile.getByText('Connecting…')).toBeHidden({ timeout: 20_000 });
   await expect
     .poll(() => video.evaluate((element) => (element as unknown as PlayingVideo).videoWidth), { timeout: 20_000 })
@@ -56,4 +59,50 @@ test('a candidate and an interviewer see and hear each other through the relay',
 
   await interviewer.getByRole('button', { name: 'Leave the call' }).click();
   await expect(candidate.getByText('Waiting for the others to join…')).toBeVisible();
+});
+
+test("the call carries on while one side's connection to the server comes back", async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const booked = await bookOpenInterview(request, baseURL!);
+  const candidate = await signedInPage(browser, baseURL!, '/candidate/login', booked.candidate);
+  // Passes the candidate's connection to the server through, so the test can cut it. Media does not go this way.
+  const connections: WebSocketRoute[] = [];
+  await candidate.routeWebSocket(/\/hubs\/interview-room/, (connection) => {
+    connection.connectToServer();
+    connections.push(connection);
+  });
+  await candidate.goto(`/interview-room/${booked.roomToken}`);
+  await candidate.getByRole('button', { name: 'Join the call' }).click();
+  const interviewer = await signedInPage(browser, baseURL!, '/login', booked.interviewer);
+  await interviewer.goto(`/interview-room/${booked.roomToken}`);
+  await interviewer.getByRole('button', { name: 'Join the call' }).click();
+  const interviewerTile = candidate.getByRole('region', { name: 'Interviewer' });
+  const candidateTile = interviewer.getByRole('region', { name: 'Candidate' });
+  await expectLiveMedia(interviewerTile);
+  await expectLiveMedia(candidateTile);
+  for (const tile of [interviewerTile, candidateTile]) {
+    await videoIn(tile).evaluate((element) => ((element as unknown as PlayingVideo).srcObject.isFromBeforeTheDrop = true));
+  }
+
+  // Tickets fail for a while, so coming back takes a few tries.
+  await candidate.route('**/interview-room/*/ticket', (route) => route.abort());
+  await connections[0].close();
+
+  await expect(candidate.getByText('Your connection dropped. Reconnecting…')).toBeVisible();
+  await expect(candidateTile.getByText('Their connection dropped. Waiting for them…')).toBeVisible();
+  const playedSoFar = await videoIn(candidateTile).evaluate((element) => (element as unknown as PlayingVideo).currentTime);
+  await expect
+    .poll(() => videoIn(candidateTile).evaluate((element) => (element as unknown as PlayingVideo).currentTime))
+    .toBeGreaterThan(playedSoFar);
+
+  await candidate.unroute('**/interview-room/*/ticket');
+  await expect(candidate.getByText('Your connection dropped. Reconnecting…')).toBeHidden({ timeout: 20_000 });
+  await expect(candidateTile.getByText('Their connection dropped. Waiting for them…')).toBeHidden();
+  // The same streams: the same session came back and no link was opened again.
+  for (const tile of [interviewerTile, candidateTile]) {
+    const isSameStream = await videoIn(tile).evaluate(
+      (element) => (element as unknown as PlayingVideo).srcObject.isFromBeforeTheDrop === true,
+    );
+    expect(isSameStream).toBe(true);
+  }
 });
