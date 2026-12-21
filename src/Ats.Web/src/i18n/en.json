@@ -944,7 +944,35 @@
       "opensIn": "Room opens {{when}}",
       "opensAt": "Room opens at {{time}}",
       "closed": "Room closed",
-      "phone": "Phone interview"
+      "phone": "Phone interview",
+      "testDevices": "Test your devices"
+    },
+    "lobby": {
+      "title": "Device check",
+      "intro": "Try your camera, microphone and speaker before the interview. This check doesn't connect to the server; nobody sees or hears you.",
+      "start": "Test camera and microphone",
+      "starting": "Starting the camera…",
+      "retry": "Try again",
+      "camera": "Camera",
+      "microphone": "Microphone",
+      "speaker": "Speaker",
+      "cameraOff": "Camera off",
+      "cameraTurnOn": "Turn camera on",
+      "cameraTurnOff": "Turn camera off",
+      "micTurnOn": "Turn microphone on",
+      "micTurnOff": "Turn microphone off",
+      "micLevel": "Microphone level",
+      "micHint": "The bar should move when you speak.",
+      "playTone": "Play test sound",
+      "toneFailed": "Couldn't play the sound.",
+      "unnamedDevice": "Device {{number}}",
+      "unsupported": "This browser can't reach a camera or microphone. Use a current Chrome, Edge, Firefox or Safari.",
+      "error": {
+        "denied": "{{device}} access was blocked. Allow it from the camera icon in the address bar and try again.",
+        "notFound": "{{device}} not found.",
+        "inUse": "{{device}} may be open in another app. Close that app and try again.",
+        "unknown": "{{device}} couldn't be started."
+      }
     }
   },
   "candidateSettings": {

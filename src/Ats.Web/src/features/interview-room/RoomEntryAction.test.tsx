@@ -57,6 +57,15 @@ describe('RoomEntryAction', () => {
     renderEntry();
 
     expect(screen.getByText('interviewRoom.entry.opensAt')).toBeInTheDocument();
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'interviewRoom.entry.join' })).toBeNull();
+  });
+
+  it('should let the user test their devices in the lobby before the room opens', () => {
+    vi.setSystemTime(Date.parse(room.opensAtUtc) - 2 * 60 * 60_000);
+    renderEntry();
+
+    fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.entry.testDevices' }));
+
+    expect(screen.getByText('room page')).toBeInTheDocument();
   });
 });

@@ -11,8 +11,8 @@ const IDLE_TICK_MS = 30 * MS_PER_SECOND;
 export type RoomEntry =
   | { kind: 'phone' }
   | { kind: 'closed' }
-  | { kind: 'later'; opensAtUtc: string }
-  | { kind: 'soon'; msUntilOpen: number }
+  | { kind: 'later'; opensAtUtc: string; token: string }
+  | { kind: 'soon'; msUntilOpen: number; token: string }
   | { kind: 'open'; token: string };
 
 /* Boundaries match the server: open from opensAt to closesAt, both included. The server still
@@ -31,8 +31,8 @@ export function roomEntryState(
 
   const msUntilOpen = opensAtMs - nowMs;
   return msUntilOpen > COUNTDOWN_WINDOW_MS
-    ? { kind: 'later', opensAtUtc: room.opensAtUtc }
-    : { kind: 'soon', msUntilOpen };
+    ? { kind: 'later', opensAtUtc: room.opensAtUtc, token: room.token }
+    : { kind: 'soon', msUntilOpen, token: room.token };
 }
 
 /* Null when the clock can no longer change what is shown. */
