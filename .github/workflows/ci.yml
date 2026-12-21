@@ -127,6 +127,7 @@ jobs:
         env:
           PER_IP_PERMIT_LIMIT: 1000
           SESSION_REFRESH_PERMIT_LIMIT: 1000
+          INTERVIEW_MINIMUM_LEAD_MINUTES: 0
         run: docker compose --profile app up -d --build api web coturn
 
       - name: Wait for /health/ready

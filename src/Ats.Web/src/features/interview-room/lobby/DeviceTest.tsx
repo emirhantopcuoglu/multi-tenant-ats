@@ -4,13 +4,13 @@ import { Button, Card, Field, Select } from '@/components/ui';
 import { devicesOfKind, pickDeviceId, type MediaKind } from './deviceChoice';
 import { canUseMediaDevices, type MediaErrorKind } from './mediaErrors';
 import { canChooseSpeaker, playTestTone } from './speakerTest';
-import { useLocalMedia, type LocalMedia } from './useLocalMedia';
+import type { LocalMedia } from './useLocalMedia';
 import { useMicLevel } from './useMicLevel';
 
-/* Runs only in the browser: no ticket, no server connection, nothing leaves the page. */
-export function DeviceTest() {
+/* Runs only in the browser: no ticket, no server connection, nothing leaves the page. The page owns
+   the media, so the call goes on with the devices chosen here. */
+export function DeviceTest({ media }: { media: LocalMedia }) {
   const { t } = useTranslation();
-  const media = useLocalMedia();
 
   return (
     <Card className="w-full space-y-4">

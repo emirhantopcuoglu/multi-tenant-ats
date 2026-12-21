@@ -121,7 +121,7 @@ public class InterviewLifecycleTests
     {
         // Nominally in the future, but too soon to be real: the invitation would arrive after the
         // candidate was meant to join.
-        var tooSoon = Now.AddMinutes(Interview.MinimumLeadMinutes - 1);
+        var tooSoon = Now.AddMinutes(Interview.DefaultMinimumLeadMinutes - 1);
 
         var act = () => Interview.Schedule(
             Guid.NewGuid(), InterviewType.Technical, tooSoon, 30, OneInterviewer, Now);
@@ -130,9 +130,20 @@ public class InterviewLifecycleTests
     }
 
     [Fact]
+    public void Schedule_should_accept_a_slot_inside_the_default_lead_when_the_lead_is_lowered()
+    {
+        var soon = Now.AddMinutes(1);
+
+        var interview = Interview.Schedule(
+            Guid.NewGuid(), InterviewType.Technical, soon, 30, OneInterviewer, Now, minimumLeadMinutes: 0);
+
+        Assert.Equal(soon, interview.ScheduledAtUtc);
+    }
+
+    [Fact]
     public void Schedule_should_accept_a_slot_exactly_at_the_minimum_lead_time()
     {
-        var earliest = Now.AddMinutes(Interview.MinimumLeadMinutes);
+        var earliest = Now.AddMinutes(Interview.DefaultMinimumLeadMinutes);
 
         var interview = Interview.Schedule(
             Guid.NewGuid(), InterviewType.Technical, earliest, 30, OneInterviewer, Now);

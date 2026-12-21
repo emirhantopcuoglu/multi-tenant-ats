@@ -1,4 +1,4 @@
-/* Shared by the interview forms. MINIMUM_LEAD_MINUTES mirrors Interview.MinimumLeadMinutes and
+/* Shared by the interview forms. MINIMUM_LEAD_MINUTES mirrors Interview.DefaultMinimumLeadMinutes and
    MAX_INTERVIEWERS mirrors Interview.MaxInterviewers; change both sides together. The backend still
    checks them. */
 export const MINIMUM_LEAD_MINUTES = 15;

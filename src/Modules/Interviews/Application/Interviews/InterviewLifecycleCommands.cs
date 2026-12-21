@@ -5,6 +5,7 @@ using Ats.Shared.Kernel;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Ats.Modules.Interviews.Application.Interviews;
 
@@ -14,13 +15,13 @@ public sealed record RescheduleInterviewCommand(
 
 public sealed class RescheduleInterviewValidator : AbstractValidator<RescheduleInterviewCommand>
 {
-    public RescheduleInterviewValidator()
+    public RescheduleInterviewValidator(IOptions<InterviewSchedulingOptions> options)
     {
+        var minimumLeadMinutes = options.Value.MinimumLeadMinutes;
         RuleFor(x => x.InterviewId).NotEmpty();
         RuleFor(x => x.ScheduledAtUtc)
-            .GreaterThanOrEqualTo(_ => DateTime.UtcNow.AddMinutes(Interview.MinimumLeadMinutes))
-            .WithMessage(
-                $"The interview must be scheduled at least {Interview.MinimumLeadMinutes} minutes ahead.");
+            .GreaterThanOrEqualTo(_ => DateTime.UtcNow.AddMinutes(minimumLeadMinutes))
+            .WithMessage($"The interview must be scheduled at least {minimumLeadMinutes} minutes ahead.");
         RuleFor(x => x.DurationMinutes)
             .Must(Interview.AllowedDurationMinutes.Contains)
             .WithMessage("Duration must be one of the allowed presets.");
@@ -33,17 +34,20 @@ public sealed class RescheduleInterviewHandler : ICommandHandler<RescheduleInter
     private readonly IApplicationDirectory _applications;
     private readonly IPublisher _publisher;
     private readonly ICurrentTenant _currentTenant;
+    private readonly InterviewSchedulingOptions _scheduling;
 
     public RescheduleInterviewHandler(
         IInterviewsDbContext db,
         IApplicationDirectory applications,
         IPublisher publisher,
-        ICurrentTenant currentTenant)
+        ICurrentTenant currentTenant,
+        IOptions<InterviewSchedulingOptions> scheduling)
     {
         _db = db;
         _applications = applications;
         _publisher = publisher;
         _currentTenant = currentTenant;
+        _scheduling = scheduling.Value;
     }
 
     public async Task<Result<bool>> Handle(RescheduleInterviewCommand command, CancellationToken ct)
@@ -70,7 +74,8 @@ public sealed class RescheduleInterviewHandler : ICommandHandler<RescheduleInter
 
         try
         {
-            interview.Reschedule(command.ScheduledAtUtc, command.DurationMinutes, DateTime.UtcNow);
+            interview.Reschedule(
+                command.ScheduledAtUtc, command.DurationMinutes, DateTime.UtcNow, _scheduling.MinimumLeadMinutes);
         }
         catch (InvalidOperationException ex)
         {

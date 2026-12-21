@@ -4,6 +4,7 @@ using Ats.Modules.Interviews.Application.Interviews;
 using Ats.Modules.Interviews.Domain;
 using Ats.Modules.Interviews.Infrastructure;
 using Ats.Shared.Contracts.Applications;
+using Microsoft.Extensions.Options;
 
 namespace Ats.IntegrationTests.Interviews;
 
@@ -133,7 +134,8 @@ public sealed class InterviewConflictTests
         directory ??= new FakeApplicationDirectory(ActiveApplication(appId, Guid.NewGuid()));
 
         await using var db = NewDb(tenant);
-        var handler = new ScheduleInterviewHandler(db, directory, new CapturingPublisher(), tenant);
+        var handler = new ScheduleInterviewHandler(
+            db, directory, new CapturingPublisher(), tenant, Options.Create(new InterviewSchedulingOptions()));
         return await handler.Handle(
             new ScheduleInterviewCommand(appId, InterviewType.Technical, start, durationMinutes, interviewers, null),
             CancellationToken.None);

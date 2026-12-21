@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -8,8 +8,14 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useAuth } from '@/app/auth/auth-context';
 import { getInterviewRoom, type InterviewRoomState } from './interviewRoomApi';
+import { CallScreen } from './call/CallScreen';
 import { DeviceTest } from './lobby/DeviceTest';
 import { NetworkTest } from './lobby/NetworkTest';
+import { canUseMediaDevices } from './lobby/mediaErrors';
+import { useLocalMedia } from './lobby/useLocalMedia';
+
+// While the room is still closed, so the join button shows up when it opens.
+const TOO_EARLY_REFRESH_MS = 30_000;
 
 const STATE_TONE: Record<InterviewRoomState, 'success' | 'warning' | 'neutral'> = {
   Open: 'success',
@@ -51,7 +57,11 @@ export function InterviewRoomPage() {
     queryFn: () => getInterviewRoom(roomToken!),
     enabled: Boolean(roomToken) && isAuthenticated,
     retry: false,
+    refetchInterval: (current) => (current.state.data?.state === 'TooEarly' ? TOO_EARLY_REFRESH_MS : false),
   });
+  const media = useLocalMedia();
+  // Each join attempt is a new call; the key makes a rejoin start from scratch.
+  const [callAttempt, setCallAttempt] = useState<number | null>(null);
 
   const dateFormatter = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' });
 
@@ -116,6 +126,24 @@ export function InterviewRoomPage() {
 
   const room = query.data!;
 
+  if (callAttempt !== null) {
+    return (
+      <CallScreen
+        key={callAttempt}
+        roomToken={roomToken!}
+        media={media}
+        onLeave={() => setCallAttempt(null)}
+        onRejoin={() => setCallAttempt(callAttempt + 1)}
+      />
+    );
+  }
+
+  // Without camera access the call still works for listening and watching.
+  const join = async () => {
+    if (media.status === 'idle' && canUseMediaDevices()) await media.start();
+    setCallAttempt(0);
+  };
+
   return (
     <RoomShell>
       <Card className="w-full space-y-4 text-center">
@@ -129,7 +157,12 @@ export function InterviewRoomPage() {
         </div>
 
         {room.state === 'Open' ? (
-          <p className="text-sm text-text-muted">{t('interviewRoom.openBody')}</p>
+          <>
+            <p className="text-sm text-text-muted">{t('interviewRoom.openBody')}</p>
+            <Button className="w-full sm:w-auto" onClick={() => void join()}>
+              {t('interviewRoom.join')}
+            </Button>
+          </>
         ) : room.state === 'TooEarly' ? (
           <p className="text-sm text-text-muted">
             {t('interviewRoom.tooEarlyBody', { time: dateFormatter.format(new Date(room.opensAtUtc)) })}
@@ -142,7 +175,7 @@ export function InterviewRoomPage() {
       </Card>
       {(room.state === 'TooEarly' || room.state === 'Open') && (
         <>
-          <DeviceTest />
+          <DeviceTest media={media} />
           <NetworkTest roomToken={roomToken!} />
         </>
       )}

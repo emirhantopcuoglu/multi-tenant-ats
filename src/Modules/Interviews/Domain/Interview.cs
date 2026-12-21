@@ -15,8 +15,9 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
     // The second reminder has no constant: it is due when the room opens.
     public const int DayBeforeReminderLeadHours = 24;
 
-    // Longer than RoomOpenLeadMinutes, so a new interview's room is never already open.
-    public const int MinimumLeadMinutes = 15;
+    // Longer than RoomOpenLeadMinutes, so a new interview's room isn't open yet. The end-to-end tests
+    // set 0 to get a room that opens at once; a reminder that is already due is then skipped.
+    public const int DefaultMinimumLeadMinutes = 15;
 
     // The web form mirrors this list.
     public static readonly IReadOnlyList<int> AllowedDurationMinutes = [10, 15, 20, 30, 45, 60];
@@ -84,13 +85,14 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
     // nowUtc is a parameter so the time rules can be unit tested.
     public static Interview Schedule(
         Guid applicationId, InterviewType type, DateTime scheduledAtUtc, int durationMinutes,
-        IReadOnlyCollection<Guid> interviewerUserIds, DateTime nowUtc, string? notes = null)
+        IReadOnlyCollection<Guid> interviewerUserIds, DateTime nowUtc, string? notes = null,
+        int minimumLeadMinutes = DefaultMinimumLeadMinutes)
     {
         if (applicationId == Guid.Empty)
             throw new ArgumentException("ApplicationId is required.", nameof(applicationId));
 
         EnsureValidPanel(interviewerUserIds);
-        EnsureSlotIsBookable(scheduledAtUtc, durationMinutes, nowUtc, nameof(scheduledAtUtc));
+        EnsureSlotIsBookable(scheduledAtUtc, durationMinutes, nowUtc, minimumLeadMinutes, nameof(scheduledAtUtc));
 
         return new Interview(
             Guid.NewGuid(), applicationId, type, scheduledAtUtc, durationMinutes,
@@ -98,10 +100,13 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
     }
 
     // Only before the start time. After that, mark it no-show and book a new one.
-    public void Reschedule(DateTime newScheduledAtUtc, int newDurationMinutes, DateTime nowUtc)
+    public void Reschedule(
+        DateTime newScheduledAtUtc, int newDurationMinutes, DateTime nowUtc,
+        int minimumLeadMinutes = DefaultMinimumLeadMinutes)
     {
         EnsurePending("rescheduled", nowUtc);
-        EnsureSlotIsBookable(newScheduledAtUtc, newDurationMinutes, nowUtc, nameof(newScheduledAtUtc));
+        EnsureSlotIsBookable(
+            newScheduledAtUtc, newDurationMinutes, nowUtc, minimumLeadMinutes, nameof(newScheduledAtUtc));
 
         ScheduledAtUtc = newScheduledAtUtc;
         DurationMinutes = newDurationMinutes;
@@ -237,11 +242,12 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
         Status == InterviewStatus.Completed || IsAwaitingOutcome(nowUtc);
 
     private static void EnsureSlotIsBookable(
-        DateTime scheduledAtUtc, int durationMinutes, DateTime nowUtc, string timeParameterName)
+        DateTime scheduledAtUtc, int durationMinutes, DateTime nowUtc, int minimumLeadMinutes,
+        string timeParameterName)
     {
-        if (scheduledAtUtc < nowUtc.AddMinutes(MinimumLeadMinutes))
+        if (scheduledAtUtc < nowUtc.AddMinutes(minimumLeadMinutes))
             throw new ArgumentException(
-                $"An interview must be scheduled at least {MinimumLeadMinutes} minutes ahead.",
+                $"An interview must be scheduled at least {minimumLeadMinutes} minutes ahead.",
                 timeParameterName);
         if (!AllowedDurationMinutes.Contains(durationMinutes))
             throw new ArgumentException(

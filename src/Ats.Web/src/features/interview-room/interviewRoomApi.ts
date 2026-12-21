@@ -35,3 +35,11 @@ export async function getNetworkCheckRelay(roomToken: string): Promise<RelayCred
   );
   return data;
 }
+
+/* Opens one call connection, so a new one is asked for every attempt and every access renewal. */
+export async function issueRoomTicket(roomToken: string): Promise<string> {
+  const { data } = await apiClient.post<{ ticket: string }>(
+    `/api/v1/interview-room/${encodeURIComponent(roomToken)}/ticket`,
+  );
+  return data.ticket;
+}
