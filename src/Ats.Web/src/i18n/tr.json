@@ -973,6 +973,21 @@
         "inUse": "{{device}} başka bir uygulamada açık olabilir. O uygulamayı kapatıp tekrar dene.",
         "unknown": "{{device}} açılamadı."
       }
+    },
+    "network": {
+      "title": "Bağlantı testi",
+      "intro": "Görüşme sunucusuna ulaşıp ulaşamadığını ve gecikmeyi ölçer. Birkaç saniye sürer.",
+      "start": "Bağlantıyı test et",
+      "checking": "Test ediliyor…",
+      "again": "Tekrar test et",
+      "failed": "Test başlatılamadı. Sayfayı yenileyip tekrar dene.",
+      "unsupported": "Bu tarayıcı görüntülü görüşmeyi desteklemiyor. Chrome, Edge, Firefox ya da Safari'nin güncel sürümünü kullan.",
+      "result": {
+        "good": "Bağlantın iyi. Gecikme: {{ms}} ms.",
+        "slow": "Bağlantı var ama yavaş ({{ms}} ms). Görüntü takılabilir; mümkünse kabloya ya da modeme yakın bir yere geç.",
+        "tcpOnly": "Bağlantı var, ama ağın hızlı yolu (UDP) kapalı; görüşme daha yavaş yoldan (TCP) yapılacak. Gecikme: {{ms}} ms. Kurum ağındaysan BT ekibinden 3478 UDP portunu açmasını isteyebilirsin.",
+        "blocked": "Görüşme sunucusuna ulaşılamadı. Başka bir ağ dene, örneğin telefonunun internet paylaşımı. Kurum ağındaysan BT ekibinden 3478 portunu açmasını iste."
+      }
     }
   },
   "candidateSettings": {

@@ -42,6 +42,13 @@ public sealed class InterviewRoomController : ControllerBase
         return result.IsSuccess ? Ok(result.Value) : MapFailure(result.Error);
     }
 
+    [HttpPost("{roomToken}/network-check")]
+    public async Task<IActionResult> IssueNetworkCheck(string roomToken)
+    {
+        var result = await _sender.Send(new IssueInterviewRoomNetworkCheckCommand(roomToken, CurrentCaller()));
+        return result.IsSuccess ? Ok(result.Value) : MapFailure(result.Error);
+    }
+
     private InterviewRoomCaller CurrentCaller()
     {
         var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
