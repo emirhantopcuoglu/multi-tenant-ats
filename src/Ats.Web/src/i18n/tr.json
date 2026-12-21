@@ -929,7 +929,8 @@
     "notFoundBody": "Bu link geçersiz veya bu mülakata erişimin yok.",
     "errorTitle": "Bir şeyler ters gitti",
     "errorBody": "Mülakat odası yüklenemedi. Lütfen tekrar dene.",
-    "openBody": "Oda açık. Canlı görüntü henüz aktif değil — yakında kullanıma açılacak.",
+    "openBody": "Oda açık. Hazır olduğunda görüşmeye katılabilirsin.",
+    "join": "Görüşmeye katıl",
     "tooEarlyBody": "Oda {{time}} tarihinde açılacak.",
     "endedBody": "Bu mülakat sona erdi.",
     "unavailableBody": "Bu mülakat artık planlı değil.",
@@ -987,6 +988,27 @@
         "slow": "Bağlantı var ama yavaş ({{ms}} ms). Görüntü takılabilir; mümkünse kabloya ya da modeme yakın bir yere geç.",
         "tcpOnly": "Bağlantı var, ama ağın hızlı yolu (UDP) kapalı; görüşme daha yavaş yoldan (TCP) yapılacak. Gecikme: {{ms}} ms. Kurum ağındaysan BT ekibinden 3478 UDP portunu açmasını isteyebilirsin.",
         "blocked": "Görüşme sunucusuna ulaşılamadı. Başka bir ağ dene, örneğin telefonunun internet paylaşımı. Kurum ağındaysan BT ekibinden 3478 portunu açmasını iste."
+      }
+    },
+    "call": {
+      "connecting": "Görüşmeye bağlanılıyor…",
+      "waiting": "Diğer katılımcılar bekleniyor…",
+      "peerConnecting": "Bağlanıyor…",
+      "you": "Sen",
+      "leave": "Görüşmeden ayrıl",
+      "rejoin": "Tekrar katıl",
+      "backToLobby": "Lobiye dön",
+      "role": {
+        "Candidate": "Aday",
+        "Interviewer": "Görüşmeci"
+      },
+      "ended": {
+        "left": "Görüşmeden ayrıldın.",
+        "full": "Oda dolu. Aynı anda en fazla bir aday ve üç görüşmeci olabilir.",
+        "notOpen": "Oda şu an açık değil.",
+        "notFound": "Bu görüşmeye katılamazsın.",
+        "unavailable": "Şu an görüşmeye bağlanılamıyor. Biraz sonra tekrar dene.",
+        "lost": "Görüşmeyle bağlantın koptu."
       }
     }
   },

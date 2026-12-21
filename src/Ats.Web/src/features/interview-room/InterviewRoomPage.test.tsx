@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InterviewRoomInfo, InterviewRoomState } from './interviewRoomApi';
 import { InterviewRoomPage } from './InterviewRoomPage';
 
@@ -15,6 +15,11 @@ vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }));
 vi.mock('@/components/LanguageSwitcher', () => ({ LanguageSwitcher: () => null }));
 vi.mock('./lobby/DeviceTest', () => ({ DeviceTest: () => <p>device test</p> }));
 vi.mock('./lobby/NetworkTest', () => ({ NetworkTest: () => <p>network test</p> }));
+vi.mock('./call/CallScreen', () => ({ CallScreen: () => <p>call screen</p> }));
+const devices = vi.hoisted(() => ({ isUsable: true }));
+vi.mock('./lobby/mediaErrors', () => ({ canUseMediaDevices: () => devices.isUsable }));
+const media = vi.hoisted(() => ({ status: 'idle', start: vi.fn(async () => undefined), tracks: { audio: null, video: null } }));
+vi.mock('./lobby/useLocalMedia', () => ({ useLocalMedia: () => media }));
 const room = vi.hoisted(() => ({ state: 'Open' as InterviewRoomState }));
 vi.mock('./interviewRoomApi', () => ({
   getInterviewRoom: async (): Promise<InterviewRoomInfo> => ({
@@ -42,6 +47,11 @@ function renderRoom(state: InterviewRoomState) {
 }
 
 describe('InterviewRoomPage', () => {
+  beforeEach(() => {
+    devices.isUsable = true;
+    media.start.mockClear();
+  });
+
   it.each<InterviewRoomState>(['TooEarly', 'Open'])('should offer the lobby checks when the room is %s', async (state) => {
     renderRoom(state);
 
@@ -55,5 +65,31 @@ describe('InterviewRoomPage', () => {
     expect(await screen.findByText(`interviewRoom.state.${state}`)).toBeInTheDocument();
     expect(screen.queryByText('device test')).toBeNull();
     expect(screen.queryByText('network test')).toBeNull();
+  });
+
+  it('should offer to join only once the room is open', async () => {
+    renderRoom('TooEarly');
+
+    expect(await screen.findByText('device test')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'interviewRoom.join' })).toBeNull();
+  });
+
+  it('should open the devices before joining the call', async () => {
+    renderRoom('Open');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
+
+    expect(await screen.findByText('call screen')).toBeInTheDocument();
+    expect(media.start).toHaveBeenCalled();
+  });
+
+  it('should join without devices where the browser has no camera access', async () => {
+    devices.isUsable = false;
+    renderRoom('Open');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
+
+    expect(await screen.findByText('call screen')).toBeInTheDocument();
+    expect(media.start).not.toHaveBeenCalled();
   });
 });

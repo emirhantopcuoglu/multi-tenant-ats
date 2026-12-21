@@ -42,6 +42,7 @@ public sealed class RequiredSettingsTests
     [InlineData("Turn:Secret", "")]
     [InlineData("Turn:Secret", "shorter-than-32-bytes")]
     [InlineData("Turn:Urls:0", "")]
+    [InlineData("InterviewScheduling:MinimumLeadMinutes", "-1")]
     public void the_api_should_refuse_to_start_when_a_required_setting_is_missing_or_invalid(string key, string value)
     {
         using var factory = _factory.WithWebHostBuilder(builder => builder.UseSetting(key, value));

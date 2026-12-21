@@ -1,0 +1,21 @@
+import { AxiosError } from 'axios';
+
+export type CallEnd = 'left' | 'full' | 'notOpen' | 'notFound' | 'unavailable' | 'lost';
+
+const END_BY_CODE: Record<string, CallEnd> = {
+  'interview.room_full': 'full',
+  'interview.room_not_open': 'notOpen',
+  'interview.not_found': 'notFound',
+  'interview.room_ticket_unavailable': 'unavailable',
+};
+
+/* A refused ticket carries its code in the response body, a refused connection in the close message.
+   Anything without a known code is a dropped connection. */
+export function callEndOf(errorCode: string | null): CallEnd {
+  return (errorCode !== null && END_BY_CODE[errorCode]) || 'lost';
+}
+
+export function errorCodeOf(error: unknown): string | null {
+  if (error instanceof AxiosError) return (error.response?.data as { code?: string } | undefined)?.code ?? null;
+  return null;
+}

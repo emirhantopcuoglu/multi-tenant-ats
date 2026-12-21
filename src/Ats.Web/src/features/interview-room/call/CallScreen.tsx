@@ -1,0 +1,184 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react';
+import { Button, Card } from '@/components/ui';
+import { cn, focusRing } from '@/lib/cn';
+import type { MediaKind } from '../lobby/deviceChoice';
+import type { LocalMedia } from '../lobby/useLocalMedia';
+import type { CallEnd } from './callEnd';
+import type { CallPeer } from './callSession';
+import { useCall } from './useCall';
+
+interface CallScreenProps {
+  roomToken: string;
+  media: LocalMedia;
+  onLeave(): void;
+  onRejoin(): void;
+}
+
+export function CallScreen({ roomToken, media, onLeave, onRejoin }: CallScreenProps) {
+  const { t } = useTranslation();
+  const call = useCall(roomToken, media.tracks);
+  const leave = () => {
+    call.leave();
+    onLeave();
+  };
+
+  if (call.state.status === 'ended') {
+    return <CallEnded reason={call.state.reason} onRejoin={onRejoin} onLeave={onLeave} />;
+  }
+
+  const peers = call.state.status === 'joined' ? call.state.peers : [];
+  const note =
+    call.state.status === 'connecting'
+      ? t('interviewRoom.call.connecting')
+      : peers.length === 0
+        ? t('interviewRoom.call.waiting')
+        : null;
+
+  return (
+    <div className="flex h-dvh flex-col bg-black text-white">
+      <main className="relative flex min-h-0 flex-1 p-3">
+        {note !== null && <p className="m-auto text-sm text-white/70">{note}</p>}
+        {peers.length > 0 && (
+          <div className={cn('grid min-h-0 flex-1 gap-3', peers.length > 1 && 'sm:grid-cols-2')}>
+            {peers.map((peer) => (
+              <RemoteTile key={peer.sessionId} peer={peer} />
+            ))}
+          </div>
+        )}
+        <SelfView track={media.tracks.video} />
+      </main>
+      <CallControls media={media} onLeave={leave} />
+    </div>
+  );
+}
+
+function RemoteTile({ peer }: { peer: CallPeer }) {
+  const { t } = useTranslation();
+  const isConnected = peer.connectionState === 'connected';
+  return (
+    <section
+      aria-label={t(`interviewRoom.call.role.${peer.role}`)}
+      className="relative min-h-0 overflow-hidden rounded-xl bg-neutral-900"
+    >
+      {/* Not muted: this element also plays the other person's voice. */}
+      <StreamVideo stream={peer.stream} className="h-full w-full object-contain" />
+      {!isConnected && (
+        <p className="absolute inset-0 flex items-center justify-center text-sm text-white/70">
+          {t('interviewRoom.call.peerConnecting')}
+        </p>
+      )}
+      <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs">
+        {t(`interviewRoom.call.role.${peer.role}`)}
+      </span>
+    </section>
+  );
+}
+
+function SelfView({ track }: { track: MediaStreamTrack | null }) {
+  const { t } = useTranslation();
+  return (
+    <div className="absolute right-5 bottom-5 aspect-video w-28 overflow-hidden rounded-lg border border-white/20 bg-neutral-800 sm:w-48">
+      {track ? (
+        <TrackVideo track={track} />
+      ) : (
+        <p className="flex h-full items-center justify-center text-xs text-white/70">
+          {t('interviewRoom.lobby.cameraOff')}
+        </p>
+      )}
+      <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 text-[11px]">
+        {t('interviewRoom.call.you')}
+      </span>
+    </div>
+  );
+}
+
+function TrackVideo({ track }: { track: MediaStreamTrack }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.srcObject = new MediaStream([track]);
+  }, [track]);
+  // Mirrored, as people expect to see themselves; the others see it the right way round.
+  return <video ref={videoRef} autoPlay muted playsInline className="h-full w-full -scale-x-100 object-cover" />;
+}
+
+function StreamVideo({ stream, className }: { stream: MediaStream | null; className: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.srcObject = stream;
+  }, [stream]);
+  return <video ref={videoRef} autoPlay playsInline className={className} />;
+}
+
+function CallControls({ media, onLeave }: { media: LocalMedia; onLeave(): void }) {
+  const { t } = useTranslation();
+  const toggle = (kind: MediaKind) => void media.setEnabled(kind, media.tracks[kind] === null);
+  const isMicOn = media.tracks.audio !== null;
+  const isCameraOn = media.tracks.video !== null;
+
+  return (
+    <footer className="flex justify-center gap-3 p-4">
+      <ControlButton
+        label={t(isMicOn ? 'interviewRoom.lobby.micTurnOff' : 'interviewRoom.lobby.micTurnOn')}
+        isOff={!isMicOn}
+        onClick={() => toggle('audio')}
+      >
+        {isMicOn ? <Mic size={20} /> : <MicOff size={20} />}
+      </ControlButton>
+      <ControlButton
+        label={t(isCameraOn ? 'interviewRoom.lobby.cameraTurnOff' : 'interviewRoom.lobby.cameraTurnOn')}
+        isOff={!isCameraOn}
+        onClick={() => toggle('video')}
+      >
+        {isCameraOn ? <Video size={20} /> : <VideoOff size={20} />}
+      </ControlButton>
+      <ControlButton label={t('interviewRoom.call.leave')} isDanger onClick={onLeave}>
+        <PhoneOff size={20} />
+      </ControlButton>
+    </footer>
+  );
+}
+
+interface ControlButtonProps {
+  label: string;
+  isOff?: boolean;
+  isDanger?: boolean;
+  onClick(): void;
+  children: ReactNode;
+}
+
+function ControlButton({ label, isOff = false, isDanger = false, onClick, children }: ControlButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className={cn(
+        'inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors',
+        isDanger ? 'bg-danger text-white hover:opacity-90' : isOff ? 'bg-white text-black' : 'bg-white/15 hover:bg-white/25',
+        focusRing,
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function CallEnded({ reason, onRejoin, onLeave }: { reason: CallEnd; onRejoin(): void; onLeave(): void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-bg px-4 text-text">
+      <Card className="w-full max-w-md space-y-4 text-center">
+        <p className="text-sm">{t(`interviewRoom.call.ended.${reason}`)}</p>
+        <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+          <Button onClick={onRejoin}>{t('interviewRoom.call.rejoin')}</Button>
+          <Button variant="secondary" onClick={onLeave}>
+            {t('interviewRoom.call.backToLobby')}
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+}

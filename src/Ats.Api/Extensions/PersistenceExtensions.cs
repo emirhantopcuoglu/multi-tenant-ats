@@ -82,6 +82,12 @@ public static class PersistenceExtensions
 
         builder.Services.AddScoped<IInterviewsDbContext>(sp => sp.GetRequiredService<InterviewsDbContext>());
         builder.Services.AddInterviewsApplication();
+        builder.Services.AddOptions<InterviewSchedulingOptions>()
+            .Bind(builder.Configuration.GetSection(InterviewSchedulingOptions.SectionName))
+            .Validate(
+                options => options.MinimumLeadMinutes >= 0,
+                "InterviewScheduling:MinimumLeadMinutes must not be negative.")
+            .ValidateOnStart();
         builder.Services.AddSingleton<IInterviewRoomTicketStore, RedisInterviewRoomTicketStore>();
 
         // No tenant or audit interceptors: nothing here is ITenantScoped or IAuditable.

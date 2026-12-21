@@ -929,7 +929,8 @@
     "notFoundBody": "This link is invalid, or you don't have access to this interview.",
     "errorTitle": "Something went wrong",
     "errorBody": "Couldn't load this interview room. Please try again.",
-    "openBody": "The room is open. Live video isn't available yet — check back soon.",
+    "openBody": "The room is open. Join the call when you're ready.",
+    "join": "Join the call",
     "tooEarlyBody": "The room opens at {{time}}.",
     "endedBody": "This interview has already ended.",
     "unavailableBody": "This interview is no longer scheduled.",
@@ -987,6 +988,27 @@
         "slow": "You are connected, but slowly ({{ms}} ms). Video may stutter; if you can, use a cable or move closer to the router.",
         "tcpOnly": "You are connected, but your network blocks the fast path (UDP), so the call will use the slower one (TCP). Delay: {{ms}} ms. On a company network, ask IT to open UDP port 3478.",
         "blocked": "The call server could not be reached. Try another network, such as your phone's hotspot. On a company network, ask IT to open port 3478."
+      }
+    },
+    "call": {
+      "connecting": "Connecting to the call…",
+      "waiting": "Waiting for the others to join…",
+      "peerConnecting": "Connecting…",
+      "you": "You",
+      "leave": "Leave the call",
+      "rejoin": "Join again",
+      "backToLobby": "Back to the lobby",
+      "role": {
+        "Candidate": "Candidate",
+        "Interviewer": "Interviewer"
+      },
+      "ended": {
+        "left": "You left the call.",
+        "full": "The room is full: at most one candidate and three interviewers at a time.",
+        "notOpen": "The room isn't open right now.",
+        "notFound": "You can't join this call.",
+        "unavailable": "The call can't be reached right now. Try again shortly.",
+        "lost": "You lost the connection to the call."
       }
     }
   },

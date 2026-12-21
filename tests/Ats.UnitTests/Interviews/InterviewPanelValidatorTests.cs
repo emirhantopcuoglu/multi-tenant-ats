@@ -1,5 +1,6 @@
 using Ats.Modules.Interviews.Application.Interviews;
 using Ats.Modules.Interviews.Domain;
+using Microsoft.Extensions.Options;
 
 namespace Ats.UnitTests.Interviews;
 
@@ -8,7 +9,7 @@ public class InterviewPanelValidatorTests
     [Fact]
     public void ScheduleInterview_rejects_a_panel_over_the_limit()
     {
-        var result = new ScheduleInterviewValidator().Validate(
+        var result = new ScheduleInterviewValidator(Options.Create(new InterviewSchedulingOptions())).Validate(
             ScheduleCommand(Panel(Interview.MaxInterviewers + 1)));
 
         Assert.False(result.IsValid);
@@ -19,7 +20,7 @@ public class InterviewPanelValidatorTests
     [Fact]
     public void ScheduleInterview_accepts_a_full_panel()
     {
-        var result = new ScheduleInterviewValidator().Validate(
+        var result = new ScheduleInterviewValidator(Options.Create(new InterviewSchedulingOptions())).Validate(
             ScheduleCommand(Panel(Interview.MaxInterviewers)));
 
         Assert.True(result.IsValid);

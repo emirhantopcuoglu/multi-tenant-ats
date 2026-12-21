@@ -6,6 +6,7 @@ using Ats.Modules.Interviews.Domain;
 using Ats.Modules.Interviews.Infrastructure;
 using Ats.Shared.Contracts.Applications;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Ats.IntegrationTests.Interviews;
 
@@ -13,6 +14,9 @@ namespace Ats.IntegrationTests.Interviews;
 public sealed class ScheduleInterviewPublishTests
 {
     private readonly PostgresContainerFixture _fixture;
+
+    private static readonly IOptions<InterviewSchedulingOptions> DefaultScheduling =
+        Options.Create(new InterviewSchedulingOptions());
 
     public ScheduleInterviewPublishTests(PostgresContainerFixture fixture)
     {
@@ -37,7 +41,7 @@ public sealed class ScheduleInterviewPublishTests
 
         // Act
         await using var db = NewDb(tenant);
-        var handler = new ScheduleInterviewHandler(db, directory, publisher, tenant);
+        var handler = new ScheduleInterviewHandler(db, directory, publisher, tenant, DefaultScheduling);
         var result = await handler.Handle(
             new ScheduleInterviewCommand(
                 applicationId, InterviewType.Technical, scheduledAt, DurationMinutes: 60,
@@ -79,7 +83,7 @@ public sealed class ScheduleInterviewPublishTests
 
         // Act
         await using var db = NewDb(tenant);
-        var handler = new ScheduleInterviewHandler(db, directory, publisher, tenant);
+        var handler = new ScheduleInterviewHandler(db, directory, publisher, tenant, DefaultScheduling);
         var result = await handler.Handle(
             new ScheduleInterviewCommand(
                 applicationId, InterviewType.PhoneScreen, DateTime.UtcNow.AddDays(1), 30,

@@ -3,11 +3,17 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { installFakeMediaDevices, removeFakeMediaDevices } from '@/test/fakeMediaDevices';
 import { DeviceTest } from './DeviceTest';
+import { useLocalMedia } from './useLocalMedia';
 
 /* i18next is stubbed; `t` returns the key. */
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
+
+/* The page owns the media in the app; this stands in for it. */
+function Lobby() {
+  return <DeviceTest media={useLocalMedia()} />;
+}
 
 describe('DeviceTest', () => {
   beforeAll(() => {
@@ -23,7 +29,7 @@ describe('DeviceTest', () => {
   it('should wait for the user before opening the camera', () => {
     const devices = installFakeMediaDevices();
 
-    render(<DeviceTest />);
+    render(<Lobby />);
 
     expect(screen.getByRole('button', { name: 'interviewRoom.lobby.start' })).toBeInTheDocument();
     expect(devices.getUserMedia).not.toHaveBeenCalled();
@@ -31,7 +37,7 @@ describe('DeviceTest', () => {
 
   it('should show the preview and the device lists once started', async () => {
     installFakeMediaDevices();
-    const { container } = render(<DeviceTest />);
+    const { container } = render(<Lobby />);
 
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.lobby.start' }));
 
@@ -42,7 +48,7 @@ describe('DeviceTest', () => {
 
   it('should explain a refusal and offer to try again', async () => {
     installFakeMediaDevices({ video: 'NotAllowedError', audio: 'NotAllowedError' });
-    render(<DeviceTest />);
+    render(<Lobby />);
 
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.lobby.start' }));
 
@@ -52,7 +58,7 @@ describe('DeviceTest', () => {
 
   it('should turn the preview off with the camera', async () => {
     installFakeMediaDevices();
-    const { container } = render(<DeviceTest />);
+    const { container } = render(<Lobby />);
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.lobby.start' }));
 
     fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.lobby.cameraTurnOff' }));
@@ -64,7 +70,7 @@ describe('DeviceTest', () => {
   it('should say so when the browser has no camera access at all', () => {
     removeFakeMediaDevices();
 
-    render(<DeviceTest />);
+    render(<Lobby />);
 
     expect(screen.getByText('interviewRoom.lobby.unsupported')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'interviewRoom.lobby.start' })).toBeNull();
