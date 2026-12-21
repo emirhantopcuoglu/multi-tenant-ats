@@ -994,6 +994,8 @@
       "connecting": "Görüşmeye bağlanılıyor…",
       "waiting": "Diğer katılımcılar bekleniyor…",
       "peerConnecting": "Bağlanıyor…",
+      "peerDropped": "Bağlantısı koptu, bekleniyor…",
+      "reconnecting": "Bağlantın koptu, yeniden bağlanılıyor…",
       "you": "Sen",
       "leave": "Görüşmeden ayrıl",
       "rejoin": "Tekrar katıl",

@@ -2,6 +2,7 @@ using Ats.Modules.Interviews.Api.Authorization;
 using Ats.Modules.Interviews.Application;
 using Ats.Modules.Interviews.Application.Interviews;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;
 
 namespace Ats.Modules.Interviews.Api;
@@ -11,6 +12,9 @@ namespace Ats.Modules.Interviews.Api;
 [Authorize(AuthenticationSchemes = InterviewRoomTicketAuthenticationHandler.SchemeName)]
 public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
 {
+    // The session a browser had before its connection dropped, so it can carry on with it.
+    public const string ResumeQueryKey = "resume";
+
     private const string InvalidMessageCode = "interview.room_message_invalid";
 
     private readonly InterviewRoomAccessLoader _loader;
@@ -40,7 +44,8 @@ public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
         var taken = _seats.TryTake(
             facts.Interview.Id, ticket.Caller, Context.ConnectionId, Context.Abort,
             InterviewRoomAccess.Evaluate(ticket.Caller, facts, nowUtc),
-            InterviewRoomAccess.AccessExpiresAtUtc(facts.Interview, nowUtc));
+            InterviewRoomAccess.AccessExpiresAtUtc(facts.Interview, nowUtc),
+            ResumeSessionOf(Context.GetHttpContext()));
         if (taken.IsFailure)
             throw new HubException(taken.Error.Code);
 
@@ -49,8 +54,16 @@ public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
         replaced?.Abort();
         // Past the stay limit the relay refuses its next refresh, so the call ends even if a browser stays.
         var relay = _relay.Issue(seat.SessionId, facts.Interview.RoomStayUntilUtc);
-        await Clients.Caller.Joined(seat.SessionId, ToParticipants(roster), relay);
-        await NotifyAsync(roster, exceptConnectionId: seat.ConnectionId);
+        await Clients.Caller.Joined(seat.SessionId, InterviewRoomBroadcast.ToParticipants(roster), relay);
+        await InterviewRoomBroadcast.ParticipantsChangedAsync(Clients, roster, exceptConnectionId: seat.ConnectionId);
+    }
+
+    // On purpose, so the seat is free at once; a connection that just closes keeps it for a while.
+    public async Task Leave()
+    {
+        var roster = _seats.Leave(Context.ConnectionId);
+        if (roster is not null)
+            await InterviewRoomBroadcast.ParticipantsChangedAsync(Clients, roster);
     }
 
     // A ticket that isn't valid for this connection only leaves the access as it was; a failed check
@@ -92,33 +105,28 @@ public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
         return RelayAsync(toSessionId, (peer, fromSessionId) => peer.IceCandidateReceived(fromSessionId, candidate));
     }
 
+    // A reload, a closed tab and a lost network all look the same here, so the seat is held for a return.
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        var roster = _seats.Release(Context.ConnectionId);
+        var roster = _seats.Drop(Context.ConnectionId, DateTime.UtcNow);
         if (roster is not null)
-            await NotifyAsync(roster);
+            await InterviewRoomBroadcast.ParticipantsChangedAsync(Clients, roster);
     }
 
-    // The sender is set here, never read from the message. A target that has left gets nothing: the
-    // sender may not have heard yet.
+    // The sender is set here, never read from the message. A target that has left or dropped gets
+    // nothing: the sender may not have heard yet.
     private Task RelayAsync(Guid toSessionId, Func<IInterviewRoomClient, Guid, Task> send)
     {
         var sender = _seats.SeatOf(Context.ConnectionId);
-        var target = sender is null ? null : _seats.FindInRoom(sender.InterviewId, toSessionId);
-        return sender is null || target is null || target.ConnectionId == sender.ConnectionId
+        if (sender is null)
+            return Task.CompletedTask;
+
+        var target = _seats.FindInRoom(sender.InterviewId, toSessionId);
+        return target?.ConnectionId is null || target.ConnectionId == sender.ConnectionId
             ? Task.CompletedTask
             : send(Clients.Client(target.ConnectionId), sender.SessionId);
     }
 
-    private Task NotifyAsync(InterviewRoomRoster roster, string? exceptConnectionId = null)
-    {
-        var connectionIds = roster.Seats
-            .Select(seat => seat.ConnectionId)
-            .Where(connectionId => connectionId != exceptConnectionId)
-            .ToList();
-        return Clients.Clients(connectionIds).ParticipantsChanged(ToParticipants(roster));
-    }
-
-    private static RoomParticipants ToParticipants(InterviewRoomRoster roster) =>
-        new(roster.Version, roster.Seats.Select(seat => new RoomParticipant(seat.SessionId, seat.Caller.Role)).ToList());
+    private static Guid? ResumeSessionOf(HttpContext? httpContext) =>
+        Guid.TryParse(httpContext?.Request.Query[ResumeQueryKey], out var sessionId) ? sessionId : null;
 }

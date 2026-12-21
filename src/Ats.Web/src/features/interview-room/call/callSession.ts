@@ -1,6 +1,6 @@
 import type { RelayCredential } from '../interviewRoomApi';
 import type { MediaKind } from '../lobby/deviceChoice';
-import { callEndOf, errorCodeOf, type CallEnd } from './callEnd';
+import { callEndOf, errorCodeOf, isWorthRetrying, type CallEnd } from './callEnd';
 import type { PeerLink, PeerLinkOptions } from './peerLink';
 import type { RoomHub, RoomHubEvents, RoomParticipants, RoomRole } from './roomHub';
 import { applyRoster, EMPTY_ROSTER, isPolite, othersIn, type Roster } from './roster';
@@ -8,17 +8,19 @@ import { applyRoster, EMPTY_ROSTER, isPolite, othersIn, type Roster } from './ro
 export interface CallPeer {
   sessionId: string;
   role: RoomRole;
+  // False while their connection to the server is down; their media may still be coming through.
+  isConnected: boolean;
   stream: MediaStream | null;
   connectionState: RTCPeerConnectionState;
 }
 
 export type CallState =
   | { status: 'connecting' }
-  | { status: 'joined'; peers: CallPeer[] }
+  | { status: 'joined'; peers: CallPeer[]; isReconnecting: boolean }
   | { status: 'ended'; reason: CallEnd };
 
 export interface CallSessionDeps {
-  connect(events: RoomHubEvents, signal: AbortSignal): Promise<RoomHub>;
+  connect(events: RoomHubEvents, signal: AbortSignal, resumeSessionId: string | null): Promise<RoomHub>;
   createLink(options: PeerLinkOptions): PeerLink;
   onChange(state: CallState): void;
 }
@@ -28,9 +30,14 @@ type LocalTracks = Record<MediaKind, MediaStreamTrack | null>;
 // The server closes a connection 15 minutes after its last renewal, so one late renewal is survivable.
 export const RENEW_INTERVAL_MS = 10 * 60_000;
 export const RENEW_RETRY_MS = 60_000;
+// About as long as the server holds a dropped seat; a return after that is a new join.
+export const RECONNECT_DELAYS_MS = [0, 1_000, 2_000, 4_000, 8_000, 15_000];
+
+const wait = (delayMs: number) => new Promise<void>((resolve) => setTimeout(resolve, delayMs));
 
 /* One attempt at being in the call: the signaling connection plus one link per other participant.
-   Once it ends, it stays ended; rejoining starts a new one. */
+   A dropped signaling connection is opened again without touching the links; once the call ends, it
+   stays ended, and rejoining starts a new one. */
 export class CallSession {
   private readonly deps: CallSessionDeps;
   private readonly localTracks: LocalTracks;
@@ -43,6 +50,10 @@ export class CallSession {
   private relay: RelayCredential | null = null;
   private roster: Roster = EMPTY_ROSTER;
   private renewTimer: ReturnType<typeof setTimeout> | undefined;
+  private connectAttempt = 0;
+  // Since the last Joined, so a connection that opens and drops again can't retry for ever.
+  private reconnectAttempts = 0;
+  private isReconnecting = false;
   private hasEnded = false;
 
   constructor(deps: CallSessionDeps, localTracks: LocalTracks) {
@@ -52,7 +63,7 @@ export class CallSession {
 
   async start() {
     this.deps.onChange({ status: 'connecting' });
-    this.hub = this.deps.connect(this.events, this.abort.signal);
+    this.hub = this.connect();
     try {
       await this.hub;
     } catch (error) {
@@ -69,24 +80,83 @@ export class CallSession {
     for (const link of this.links.values()) void link.setLocalTrack(kind, track);
   }
 
-  private readonly events: RoomHubEvents = {
-    joined: (sessionId, room, relay) => {
-      this.ownSessionId = sessionId;
-      this.relay = relay;
-      this.updateRoster(room);
-      this.scheduleRenewal(RENEW_INTERVAL_MS);
-    },
-    participantsChanged: (room) => this.updateRoster(room),
-    descriptionReceived: (fromSessionId, description) => {
-      this.linkFor(fromSessionId)
-        ?.acceptDescription(description)
-        .catch((error) => console.error(`Interview room: a description from ${fromSessionId} failed`, error));
-    },
-    iceCandidateReceived: (fromSessionId, candidate) => {
-      void this.linkFor(fromSessionId)?.acceptCandidate(candidate);
-    },
-    closed: (errorCode) => this.end(callEndOf(errorCode)),
-  };
+  // Each connection gets its own handlers, so a late close from one that was replaced changes nothing.
+  private connect(): Promise<RoomHub> {
+    const attempt = ++this.connectAttempt;
+    const isCurrent = () => attempt === this.connectAttempt && !this.hasEnded;
+    return this.deps.connect(this.eventsFor(isCurrent), this.abort.signal, this.ownSessionId);
+  }
+
+  private eventsFor(isCurrent: () => boolean): RoomHubEvents {
+    return {
+      joined: (sessionId, room, relay) => {
+        if (isCurrent()) this.onJoined(sessionId, room, relay);
+      },
+      participantsChanged: (room) => {
+        if (isCurrent()) this.updateRoster(room);
+      },
+      descriptionReceived: (fromSessionId, description) => {
+        if (!isCurrent()) return;
+        this.linkFor(fromSessionId)
+          ?.acceptDescription(description)
+          .catch((error) => console.error(`Interview room: a description from ${fromSessionId} failed`, error));
+      },
+      iceCandidateReceived: (fromSessionId, candidate) => {
+        if (isCurrent()) void this.linkFor(fromSessionId)?.acceptCandidate(candidate);
+      },
+      closed: (errorCode) => {
+        if (!isCurrent()) return;
+        if (errorCode === null && this.ownSessionId !== null) this.reconnect();
+        else this.end(callEndOf(errorCode));
+      },
+    };
+  }
+
+  private onJoined(sessionId: string, room: RoomParticipants, relay: RelayCredential) {
+    // The seat was given up meanwhile, so this is a new session and every link starts again.
+    if (this.ownSessionId !== null && sessionId !== this.ownSessionId) this.startOver();
+    this.ownSessionId = sessionId;
+    this.relay = relay;
+    this.isReconnecting = false;
+    this.reconnectAttempts = 0;
+    this.updateRoster(room);
+    this.scheduleRenewal(RENEW_INTERVAL_MS);
+  }
+
+  // Only the connection to the server dropped: the links and their media carry on while it comes back,
+  // and what they send meanwhile waits for the new connection.
+  private reconnect() {
+    this.isReconnecting = true;
+    clearTimeout(this.renewTimer);
+    this.publish();
+    this.hub = this.connectAgain();
+    // A last failure has already ended the call.
+    this.hub.catch(() => undefined);
+  }
+
+  private async connectAgain(): Promise<RoomHub> {
+    while (this.reconnectAttempts < RECONNECT_DELAYS_MS.length) {
+      await wait(RECONNECT_DELAYS_MS[this.reconnectAttempts++]);
+      if (this.hasEnded) break;
+      try {
+        return await this.connect();
+      } catch (error) {
+        const code = errorCodeOf(error);
+        if (!isWorthRetrying(code)) {
+          this.end(callEndOf(code));
+          throw error;
+        }
+      }
+    }
+    this.end('lost');
+    throw new Error('The connection to the call could not be restored.');
+  }
+
+  // A new session after an old list was kept: the server may have restarted and counts versions anew.
+  private startOver() {
+    for (const sessionId of [...this.links.keys()]) this.closeLink(sessionId);
+    this.roster = EMPTY_ROSTER;
+  }
 
   private updateRoster(room: RoomParticipants) {
     this.roster = applyRoster(this.roster, room);
@@ -137,12 +207,13 @@ export class CallSession {
 
   private publish() {
     if (this.ownSessionId === null || this.hasEnded) return;
-    const peers = othersIn(this.roster, this.ownSessionId).map(({ sessionId, role }) => ({
+    const peers = othersIn(this.roster, this.ownSessionId).map(({ sessionId, role, isConnected }) => ({
       sessionId,
       role,
+      isConnected,
       ...(this.media.get(sessionId) ?? { stream: null, connectionState: 'new' as const }),
     }));
-    this.deps.onChange({ status: 'joined', peers });
+    this.deps.onChange({ status: 'joined', peers, isReconnecting: this.isReconnecting });
   }
 
   // A refused renewal closes the connection from the server side; a failed request is tried again soon.
@@ -159,8 +230,16 @@ export class CallSession {
     this.abort.abort();
     clearTimeout(this.renewTimer);
     for (const sessionId of [...this.links.keys()]) this.closeLink(sessionId);
-    // Also closes a connection that opens after leaving. A failed connect was handled in start().
-    void this.hub?.then((hub) => hub.stop()).catch(() => undefined);
+    // Also closes a connection that opens after leaving. A failed connect was handled where it failed.
+    void this.hub?.then((hub) => this.close(hub, reason)).catch(() => undefined);
     this.deps.onChange({ status: 'ended', reason });
+  }
+
+  // Leaving says so first, so the server frees the seat now instead of holding it for a return.
+  private async close(hub: RoomHub, reason: CallEnd) {
+    if (reason === 'left') {
+      await hub.leave().catch((error) => console.warn('Interview room: the server did not hear the leave', error));
+    }
+    await hub.stop();
   }
 }

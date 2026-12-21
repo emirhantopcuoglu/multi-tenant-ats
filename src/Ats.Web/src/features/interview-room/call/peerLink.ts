@@ -19,6 +19,8 @@ export interface PeerLink {
 }
 
 const KINDS: MediaKind[] = ['audio', 'video'];
+// A short drop often comes back by itself, so a disconnected link gets a moment before a new path.
+export const ICE_RESTART_DELAY_MS = 3_000;
 
 /* The polite side gives way to a crossing offer; the impolite side ignores it and keeps its own. */
 export function ignoresOffer(
@@ -33,7 +35,8 @@ export function ignoresOffer(
 
 /* One connection to one other participant, through the relay only. The impolite side opens it with an
    audio and a video slot, so a new pair needs no settling; offers that cross later are settled by
-   ignoresOffer. Turning a device off or switching it swaps the track and needs no new offer. */
+   ignoresOffer. Turning a device off or switching it swaps the track and needs no new offer. When the
+   path is lost (another network, a relay hiccup), the impolite side asks for a new one. */
 export function createPeerLink(options: PeerLinkOptions): PeerLink {
   const connection = new RTCPeerConnection({ iceServers: options.iceServers, iceTransportPolicy: 'relay' });
   const localTracks = { ...options.localTracks };
@@ -41,6 +44,7 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
   const pendingCandidates: SignalCandidate[] = [];
   let isMakingOffer = false;
   let isIgnoringOffer = false;
+  let restartTimer: ReturnType<typeof setTimeout> | undefined;
 
   connection.onnegotiationneeded = async () => {
     isMakingOffer = true;
@@ -59,7 +63,14 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
     remoteTracks.push(track);
     options.onRemoteStream(new MediaStream(remoteTracks));
   };
-  connection.onconnectionstatechange = () => options.onConnectionStateChange(connection.connectionState);
+  connection.onconnectionstatechange = () => {
+    const state = connection.connectionState;
+    options.onConnectionStateChange(state);
+    if (options.isPolite) return;
+    clearTimeout(restartTimer);
+    if (state === 'failed') connection.restartIce();
+    if (state === 'disconnected') restartTimer = setTimeout(() => connection.restartIce(), ICE_RESTART_DELAY_MS);
+  };
 
   async function sendLocalTracks() {
     for (const transceiver of connection.getTransceivers()) {
@@ -106,7 +117,10 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
         }
       }
     },
-    close: () => connection.close(),
+    close: () => {
+      clearTimeout(restartTimer);
+      connection.close();
+    },
   };
 }
 

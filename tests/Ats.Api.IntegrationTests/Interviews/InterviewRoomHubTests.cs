@@ -50,8 +50,9 @@ public sealed class InterviewRoomHubTests
         var interviewerJoined = await interviewer.NextAsync<Joined>();
         var change = await candidate.NextAsync<RoomParticipants>();
 
-        var candidateSeat = new RoomParticipant(candidateJoined.SessionId, InterviewRoomRole.Candidate);
-        var interviewerSeat = new RoomParticipant(interviewerJoined.SessionId, InterviewRoomRole.Interviewer);
+        var candidateSeat = new RoomParticipant(candidateJoined.SessionId, InterviewRoomRole.Candidate, IsConnected: true);
+        var interviewerSeat = new RoomParticipant(
+            interviewerJoined.SessionId, InterviewRoomRole.Interviewer, IsConnected: true);
         Assert.Equal([candidateSeat], candidateJoined.Room.Participants);
         Assert.Equal([candidateSeat, interviewerSeat], interviewerJoined.Room.Participants);
         Assert.Equal([candidateSeat, interviewerSeat], change.Participants);
@@ -141,8 +142,8 @@ public sealed class InterviewRoomHubTests
         await call.Candidate.Closed.WaitAsync(WaitLimit);
         var change = await call.Interviewer.NextAsync<RoomParticipants>();
         Assert.Equal(
-            [new RoomParticipant(call.InterviewerSession, InterviewRoomRole.Interviewer),
-             new RoomParticipant(newSession, InterviewRoomRole.Candidate)],
+            [new RoomParticipant(newSession, InterviewRoomRole.Candidate, IsConnected: true),
+             new RoomParticipant(call.InterviewerSession, InterviewRoomRole.Interviewer, IsConnected: true)],
             change.Participants);
 
         // The old tab's session is gone, so a late message for it reaches nobody.
@@ -153,7 +154,20 @@ public sealed class InterviewRoomHubTests
     }
 
     [Fact]
-    public async Task leaving_should_tell_the_others()
+    public async Task leaving_should_free_the_seat_at_once_and_tell_the_others()
+    {
+        await using var call = await JoinBothAsync(await NewRoomAsync());
+
+        await call.Candidate.Connection.InvokeAsync(nameof(InterviewRoomHub.Leave));
+
+        var change = await call.Interviewer.NextAsync<RoomParticipants>();
+        Assert.Equal(
+            [new RoomParticipant(call.InterviewerSession, InterviewRoomRole.Interviewer, IsConnected: true)],
+            change.Participants);
+    }
+
+    [Fact]
+    public async Task a_connection_that_just_closes_should_keep_its_seat_for_a_return()
     {
         await using var call = await JoinBothAsync(await NewRoomAsync());
 
@@ -161,7 +175,49 @@ public sealed class InterviewRoomHubTests
 
         var change = await call.Interviewer.NextAsync<RoomParticipants>();
         Assert.Equal(
-            [new RoomParticipant(call.InterviewerSession, InterviewRoomRole.Interviewer)], change.Participants);
+            [new RoomParticipant(call.CandidateSession, InterviewRoomRole.Candidate, IsConnected: false),
+             new RoomParticipant(call.InterviewerSession, InterviewRoomRole.Interviewer, IsConnected: true)],
+            change.Participants);
+    }
+
+    [Fact]
+    public async Task coming_back_with_the_held_session_should_carry_on_with_it()
+    {
+        // Arrange: the candidate dropped, and a message was sent their way while they were gone
+        var room = await NewRoomAsync();
+        await using var call = await JoinBothAsync(room);
+        await call.Candidate.Connection.StopAsync();
+        await call.Interviewer.NextAsync<RoomParticipants>();
+        await call.Interviewer.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendDescription), call.CandidateSession, Offer);
+
+        // Act
+        await using var back = await JoinAsync(await IssueTicketAsync(room.Candidate, room.Token), call.CandidateSession);
+
+        // Assert: the same session, shown as connected again, and only what is sent from now on arrives
+        Assert.Equal(call.CandidateSession, (await back.NextAsync<Joined>()).SessionId);
+        var change = await call.Interviewer.NextAsync<RoomParticipants>();
+        Assert.Contains(
+            new RoomParticipant(call.CandidateSession, InterviewRoomRole.Candidate, IsConnected: true), change.Participants);
+        await call.Interviewer.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendDescription), call.CandidateSession, Answer);
+        Assert.Equal(new Relayed(call.InterviewerSession, Answer), await back.NextAsync<Relayed>());
+    }
+
+    [Fact]
+    public async Task a_held_seat_should_be_freed_and_announced_once_the_hold_runs_out()
+    {
+        await using var call = await JoinBothAsync(await NewRoomAsync());
+        await call.Candidate.Connection.StopAsync();
+        await call.Interviewer.NextAsync<RoomParticipants>();
+
+        var sweeper = Assert.Single(_factory.Services.GetServices<IHostedService>().OfType<InterviewRoomAccessSweeper>());
+        await sweeper.SweepAsync(DateTime.UtcNow + InterviewRoomSeats.HoldAfterDrop + TimeSpan.FromSeconds(1));
+
+        var change = await call.Interviewer.NextAsync<RoomParticipants>();
+        Assert.Equal(
+            [new RoomParticipant(call.InterviewerSession, InterviewRoomRole.Interviewer, IsConnected: true)],
+            change.Participants);
     }
 
     [Fact]
@@ -360,12 +416,15 @@ public sealed class InterviewRoomHubTests
         return new Call(candidate, candidateSession, interviewer, interviewerSession);
     }
 
-    private Task<CallClient> JoinAsync(string ticket) => JoinAsync(ticket, _factory.Server, LocalBaseAddress);
+    private Task<CallClient> JoinAsync(string ticket, Guid? resumeSessionId = null) =>
+        JoinAsync(ticket, _factory.Server, LocalBaseAddress, resumeSessionId);
 
-    private static async Task<CallClient> JoinAsync(string ticket, TestServer server, string baseAddress)
+    private static async Task<CallClient> JoinAsync(
+        string ticket, TestServer server, string baseAddress, Guid? resumeSessionId = null)
     {
+        var resume = resumeSessionId is null ? "" : $"&{InterviewRoomHub.ResumeQueryKey}={resumeSessionId}";
         var connection = new HubConnectionBuilder()
-            .WithUrl(HubUrl(baseAddress, ticket), options =>
+            .WithUrl(HubUrl(baseAddress, ticket) + resume, options =>
             {
                 // What the web client does: straight to the WebSocket, with no negotiate request first.
                 options.SkipNegotiation = true;

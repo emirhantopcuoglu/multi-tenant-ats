@@ -13,7 +13,7 @@ export function useCall(roomToken: string, tracks: LocalMedia['tracks']) {
   useEffect(() => {
     const session = new CallSession(
       {
-        connect: (events, signal) => connectToRoom(roomToken, events, signal),
+        connect: (events, signal, resumeSessionId) => connectToRoom(roomToken, events, signal, resumeSessionId),
         createLink: createPeerLink,
         onChange: setState,
       },
