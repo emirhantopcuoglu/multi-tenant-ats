@@ -1,0 +1,56 @@
+// @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import type { InterviewRoomInfo, InterviewRoomState } from './interviewRoomApi';
+import { InterviewRoomPage } from './InterviewRoomPage';
+
+/* i18next is stubbed; `t` returns the key. The header widgets and the device test have their own tests. */
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
+}));
+vi.mock('@/app/auth/auth-context', () => ({ useAuth: () => ({ isAuthenticated: true, isLoading: false }) }));
+vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }));
+vi.mock('@/components/LanguageSwitcher', () => ({ LanguageSwitcher: () => null }));
+vi.mock('./lobby/DeviceTest', () => ({ DeviceTest: () => <p>device test</p> }));
+const room = vi.hoisted(() => ({ state: 'Open' as InterviewRoomState }));
+vi.mock('./interviewRoomApi', () => ({
+  getInterviewRoom: async (): Promise<InterviewRoomInfo> => ({
+    interviewId: 'interview-1',
+    jobTitle: 'Backend Engineer',
+    type: 'Technical',
+    scheduledAtUtc: '2026-12-22T10:00:00Z',
+    durationMinutes: 60,
+    state: room.state,
+    opensAtUtc: '2026-12-22T09:50:00Z',
+  }),
+}));
+
+function renderRoom(state: InterviewRoomState) {
+  room.state = state;
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/interview-room/room-token']}>
+        <Routes>
+          <Route path="/interview-room/:roomToken" element={<InterviewRoomPage />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe('InterviewRoomPage', () => {
+  it.each<InterviewRoomState>(['TooEarly', 'Open'])('should offer the device test when the room is %s', async (state) => {
+    renderRoom(state);
+
+    expect(await screen.findByText('device test')).toBeInTheDocument();
+  });
+
+  it.each<InterviewRoomState>(['Ended', 'Unavailable'])('should not offer it when the room is %s', async (state) => {
+    renderRoom(state);
+
+    expect(await screen.findByText(`interviewRoom.state.${state}`)).toBeInTheDocument();
+    expect(screen.queryByText('device test')).toBeNull();
+  });
+});

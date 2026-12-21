@@ -944,7 +944,35 @@
       "opensIn": "Oda {{when}} açılacak",
       "opensAt": "Oda {{time}} tarihinde açılacak",
       "closed": "Oda kapandı",
-      "phone": "Telefon görüşmesi"
+      "phone": "Telefon görüşmesi",
+      "testDevices": "Cihazını test et"
+    },
+    "lobby": {
+      "title": "Cihaz testi",
+      "intro": "Görüşmeden önce kameranı, mikrofonunu ve hoparlörünü dene. Bu test sunucuya bağlanmaz; görüntün ve sesin kimseye gitmez.",
+      "start": "Kamerayı ve mikrofonu dene",
+      "starting": "Kamera açılıyor…",
+      "retry": "Tekrar dene",
+      "camera": "Kamera",
+      "microphone": "Mikrofon",
+      "speaker": "Hoparlör",
+      "cameraOff": "Kamera kapalı",
+      "cameraTurnOn": "Kamerayı aç",
+      "cameraTurnOff": "Kamerayı kapat",
+      "micTurnOn": "Mikrofonu aç",
+      "micTurnOff": "Mikrofonu kapat",
+      "micLevel": "Mikrofon seviyesi",
+      "micHint": "Konuştuğunda çubuk hareket etmeli.",
+      "playTone": "Sesi dene",
+      "toneFailed": "Ses çalınamadı.",
+      "unnamedDevice": "Cihaz {{number}}",
+      "unsupported": "Bu tarayıcı kameraya ve mikrofona erişemiyor. Güncel bir Chrome, Edge, Firefox ya da Safari kullan.",
+      "error": {
+        "denied": "{{device}} için izin verilmedi. Adres çubuğundaki kamera simgesinden izin verip tekrar dene.",
+        "notFound": "{{device}} bulunamadı.",
+        "inUse": "{{device}} başka bir uygulamada açık olabilir. O uygulamayı kapatıp tekrar dene.",
+        "unknown": "{{device}} açılamadı."
+      }
     }
   },
   "candidateSettings": {

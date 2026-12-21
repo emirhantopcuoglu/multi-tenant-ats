@@ -31,10 +31,11 @@ describe('roomEntryState', () => {
   });
 
   it('should count down from one hour before the opening time', () => {
-    expect(roomEntryState(room, 'Scheduled', opensAtMs - 1)).toEqual({ kind: 'soon', msUntilOpen: 1 });
+    expect(roomEntryState(room, 'Scheduled', opensAtMs - 1)).toEqual({ kind: 'soon', msUntilOpen: 1, token: 'room-token' });
     expect(roomEntryState(room, 'Scheduled', opensAtMs - COUNTDOWN_WINDOW_MS)).toEqual({
       kind: 'soon',
       msUntilOpen: COUNTDOWN_WINDOW_MS,
+      token: 'room-token',
     });
   });
 
@@ -42,14 +43,15 @@ describe('roomEntryState', () => {
     expect(roomEntryState(room, 'Scheduled', opensAtMs - COUNTDOWN_WINDOW_MS - 1)).toEqual({
       kind: 'later',
       opensAtUtc: room.opensAtUtc,
+      token: 'room-token',
     });
   });
 });
 
 describe('refreshDelayMs', () => {
   it('should tick every second only while counting down', () => {
-    expect(refreshDelayMs({ kind: 'soon', msUntilOpen: 5_000 })).toBe(1_000);
-    expect(refreshDelayMs({ kind: 'later', opensAtUtc: room.opensAtUtc })).toBe(30_000);
+    expect(refreshDelayMs({ kind: 'soon', msUntilOpen: 5_000, token: 'room-token' })).toBe(1_000);
+    expect(refreshDelayMs({ kind: 'later', opensAtUtc: room.opensAtUtc, token: 'room-token' })).toBe(30_000);
     expect(refreshDelayMs({ kind: 'open', token: 'room-token' })).toBe(30_000);
   });
 

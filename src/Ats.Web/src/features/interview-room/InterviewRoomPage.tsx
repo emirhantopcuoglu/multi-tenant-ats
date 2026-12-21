@@ -8,6 +8,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useAuth } from '@/app/auth/auth-context';
 import { getInterviewRoom, type InterviewRoomState } from './interviewRoomApi';
+import { DeviceTest } from './lobby/DeviceTest';
 
 const STATE_TONE: Record<InterviewRoomState, 'success' | 'warning' | 'neutral'> = {
   Open: 'success',
@@ -27,15 +28,16 @@ function RoomShell({ children }: { children: ReactNode }) {
           <ThemeToggle />
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-lg flex-1 items-center justify-center px-6 py-10">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 px-4 py-10 sm:px-6">
         {children}
       </main>
     </div>
   );
 }
 
-/* The room link target. There's no video yet: it resolves the token and shows why the room isn't
-   open. Works for a candidate or company session; anyone else is asked to sign in and comes back here. */
+/* The room link target and lobby: it resolves the token, says whether the room is open and, unless the
+   interview is over, offers a device check. Works for a candidate or company session; anyone else is
+   asked to sign in and comes back here. */
 export function InterviewRoomPage() {
   const { t, i18n } = useTranslation();
   const { roomToken } = useParams<{ roomToken: string }>();
@@ -137,6 +139,7 @@ export function InterviewRoomPage() {
           <p className="text-sm text-text-muted">{t('interviewRoom.unavailableBody')}</p>
         )}
       </Card>
+      {(room.state === 'TooEarly' || room.state === 'Open') && <DeviceTest />}
     </RoomShell>
   );
 }
