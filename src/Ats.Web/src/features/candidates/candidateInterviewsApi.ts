@@ -1,6 +1,7 @@
 import { apiClient } from '@/lib/apiClient';
 import type { PagedResult } from '@/types/pagination';
 import type { InterviewStatus, InterviewType } from '@/types/enums';
+import type { InterviewRoomWindow } from '@/types/interview';
 
 export interface CandidateInterviewSummary {
   id: string;
@@ -11,7 +12,7 @@ export interface CandidateInterviewSummary {
   scheduledAtUtc: string;
   durationMinutes: number;
   status: InterviewStatus;
-  roomToken: string | null;
+  room: InterviewRoomWindow | null;
 }
 
 export async function listCandidateInterviews(

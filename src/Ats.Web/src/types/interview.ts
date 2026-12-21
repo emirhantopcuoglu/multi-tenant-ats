@@ -1,5 +1,13 @@
 import type { FeedbackRecommendation, InterviewStatus, InterviewType } from './enums';
 
+/* When new joins are allowed, computed by the server so the client doesn't copy its rules. Null for
+   phone screens. */
+export interface InterviewRoomWindow {
+  token: string;
+  opensAtUtc: string;
+  closesAtUtc: string;
+}
+
 /* Interviewer ids are resolved to names on the client through /users. */
 export interface InterviewListItem {
   id: string;
@@ -12,6 +20,7 @@ export interface InterviewListItem {
   interviewerUserIds: string[];
   /* Still Scheduled, but the slot passed with no outcome. */
   isAwaitingOutcome: boolean;
+  room: InterviewRoomWindow | null;
 }
 
 /* No candidate name; the detail page resolves it from applicationId. The can* flags come from the
@@ -25,8 +34,8 @@ export interface InterviewDetail {
   status: InterviewStatus;
   notes: string | null;
   interviewerUserIds: string[];
-  /* Null for phone screens. Only panel members may use it; the join endpoint checks. */
-  roomToken: string | null;
+  /* Only panel members may use it; the room endpoints check. */
+  room: InterviewRoomWindow | null;
   isAwaitingOutcome: boolean;
   canReschedule: boolean;
   canCancel: boolean;

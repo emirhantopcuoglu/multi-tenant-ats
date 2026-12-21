@@ -17,7 +17,7 @@ public sealed class InterviewRescheduledEmailConsumer
     private readonly IEmailTextProvider _emailText;
     private readonly ICandidateAccountReader _candidateAccounts;
     private readonly IIdempotencyGuard _idempotencyGuard;
-    private readonly InterviewRoomOptions _roomOptions;
+    private readonly InterviewEmailOptions _emailOptions;
     private readonly ILogger<InterviewRescheduledEmailConsumer> _logger;
 
     public InterviewRescheduledEmailConsumer(
@@ -25,14 +25,14 @@ public sealed class InterviewRescheduledEmailConsumer
         IEmailTextProvider emailText,
         ICandidateAccountReader candidateAccounts,
         IIdempotencyGuard idempotencyGuard,
-        IOptions<InterviewRoomOptions> roomOptions,
+        IOptions<InterviewEmailOptions> emailOptions,
         ILogger<InterviewRescheduledEmailConsumer> logger)
     {
         _emailSender = emailSender;
         _emailText = emailText;
         _candidateAccounts = candidateAccounts;
         _idempotencyGuard = idempotencyGuard;
-        _roomOptions = roomOptions.Value;
+        _emailOptions = emailOptions.Value;
         _logger = logger;
     }
 
@@ -65,10 +65,10 @@ public sealed class InterviewRescheduledEmailConsumer
         var previous = InterviewEmailFormatting.FormatUtc(message.PreviousScheduledAtUtc, _emailText, language);
         var updated = InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language);
 
-        // The room link doesn't change on reschedule, and the email says so.
-        var joinLine = message.RoomToken is { } roomToken
+        // Joining still goes through My interviews, and the email says so. Phone screens have no room.
+        var joinLine = message.RoomToken is not null
             ? InterviewEmailFormatting.JoinLine(
-                _roomOptions.BaseUrl, roomToken, EmailTextKeys.Interview.JoinLineUnchanged,
+                _emailOptions.CandidateInterviewsUrl, EmailTextKeys.Interview.JoinLineUnchanged,
                 _emailText, language)
             : _emailText.Get(EmailTextKeys.Interview.PhoneLineRescheduled, language);
 

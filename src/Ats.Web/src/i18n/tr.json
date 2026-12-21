@@ -559,8 +559,7 @@
       "complete": "Tamamlandı işaretle",
       "noShow": "Gelmedi",
       "cancel": "İptal et",
-      "reassign": "Görüşmecileri değiştir",
-      "joinRoom": "Odaya katıl"
+      "reassign": "Görüşmecileri değiştir"
     },
     "detail": {
       "back": "Mülakatlara dön",
@@ -764,9 +763,7 @@
     "interviews": {
       "title": "Mülakatlarım",
       "subtitle": "Tüm başvuruların genelinde planlanan mülakatlar.",
-      "empty": "Henüz planlanmış bir mülakatın yok.",
-      "openRoom": "Odayı aç",
-      "phone": "Telefon görüşmesi"
+      "empty": "Henüz planlanmış bir mülakatın yok."
     },
     "col": {
       "position": "Pozisyon",
@@ -941,6 +938,13 @@
       "Open": "Açık",
       "Ended": "Sona erdi",
       "Unavailable": "Kullanılamıyor"
+    },
+    "entry": {
+      "join": "Odaya katıl",
+      "opensIn": "Oda {{when}} açılacak",
+      "opensAt": "Oda {{time}} tarihinde açılacak",
+      "closed": "Oda kapandı",
+      "phone": "Telefon görüşmesi"
     }
   },
   "candidateSettings": {
