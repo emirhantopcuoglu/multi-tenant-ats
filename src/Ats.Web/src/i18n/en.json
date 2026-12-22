@@ -999,6 +999,7 @@
       "you": "You",
       "leave": "Leave the call",
       "rejoin": "Join again",
+      "moveHere": "Move here",
       "backToLobby": "Back to the lobby",
       "role": {
         "Candidate": "Candidate",
@@ -1010,6 +1011,7 @@
         "notOpen": "The room isn't open right now.",
         "notFound": "You can't join this call.",
         "unavailable": "The call can't be reached right now. Try again shortly.",
+        "elsewhere": "You're in this call in another tab or on another device. Moving it here closes it there.",
         "lost": "You lost the connection to the call."
       }
     }

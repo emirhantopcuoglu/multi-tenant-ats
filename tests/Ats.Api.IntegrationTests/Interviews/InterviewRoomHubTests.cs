@@ -131,12 +131,27 @@ public sealed class InterviewRoomHubTests
     }
 
     [Fact]
-    public async Task joining_again_should_move_the_seat_to_the_new_connection()
+    public async Task joining_from_another_tab_should_be_refused_until_the_person_agrees_to_move()
     {
         var room = await NewRoomAsync();
         await using var call = await JoinBothAsync(room);
 
         await using var newTab = await JoinAsync(await IssueTicketAsync(room.Candidate, room.Token));
+
+        Assert.Contains(InterviewErrors.RoomJoinedElsewhere.Code, (await newTab.ClosedWithErrorAsync()).Message);
+        await call.Interviewer.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendDescription), call.CandidateSession, Offer);
+        Assert.Equal(new Relayed(call.InterviewerSession, Offer), await call.Candidate.NextAsync<Relayed>());
+    }
+
+    [Fact]
+    public async Task moving_here_should_close_the_other_tab_and_join_with_a_new_session()
+    {
+        var room = await NewRoomAsync();
+        await using var call = await JoinBothAsync(room);
+
+        await using var newTab = await JoinAsync(
+            await IssueTicketAsync(room.Candidate, room.Token), isMovingHere: true);
         var newSession = (await newTab.NextAsync<Joined>()).SessionId;
 
         await call.Candidate.Closed.WaitAsync(WaitLimit);
@@ -151,6 +166,21 @@ public sealed class InterviewRoomHubTests
             nameof(InterviewRoomHub.SendDescription), call.CandidateSession, Offer);
         await call.Interviewer.Connection.InvokeAsync(nameof(InterviewRoomHub.SendDescription), newSession, Answer);
         Assert.Equal(new Relayed(call.InterviewerSession, Answer), await newTab.NextAsync<Relayed>());
+    }
+
+    [Fact]
+    public async Task the_old_tab_coming_back_after_the_call_moved_should_be_turned_away()
+    {
+        var room = await NewRoomAsync();
+        await using var call = await JoinBothAsync(room);
+        await using var newTab = await JoinAsync(
+            await IssueTicketAsync(room.Candidate, room.Token), isMovingHere: true);
+        await call.Candidate.Closed.WaitAsync(WaitLimit);
+
+        await using var oldTab = await JoinAsync(
+            await IssueTicketAsync(room.Candidate, room.Token), call.CandidateSession);
+
+        Assert.Contains(InterviewErrors.RoomJoinedElsewhere.Code, (await oldTab.ClosedWithErrorAsync()).Message);
     }
 
     [Fact]
@@ -416,15 +446,16 @@ public sealed class InterviewRoomHubTests
         return new Call(candidate, candidateSession, interviewer, interviewerSession);
     }
 
-    private Task<CallClient> JoinAsync(string ticket, Guid? resumeSessionId = null) =>
-        JoinAsync(ticket, _factory.Server, LocalBaseAddress, resumeSessionId);
+    private Task<CallClient> JoinAsync(string ticket, Guid? resumeSessionId = null, bool isMovingHere = false) =>
+        JoinAsync(ticket, _factory.Server, LocalBaseAddress, resumeSessionId, isMovingHere);
 
     private static async Task<CallClient> JoinAsync(
-        string ticket, TestServer server, string baseAddress, Guid? resumeSessionId = null)
+        string ticket, TestServer server, string baseAddress, Guid? resumeSessionId = null, bool isMovingHere = false)
     {
         var resume = resumeSessionId is null ? "" : $"&{InterviewRoomHub.ResumeQueryKey}={resumeSessionId}";
+        var moveHere = isMovingHere ? $"&{InterviewRoomHub.MoveHereQueryKey}=true" : "";
         var connection = new HubConnectionBuilder()
-            .WithUrl(HubUrl(baseAddress, ticket) + resume, options =>
+            .WithUrl(HubUrl(baseAddress, ticket) + resume + moveHere, options =>
             {
                 // What the web client does: straight to the WebSocket, with no negotiate request first.
                 options.SkipNegotiation = true;

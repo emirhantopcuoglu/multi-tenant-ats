@@ -106,3 +106,30 @@ test("the call carries on while one side's connection to the server comes back",
     expect(isSameStream).toBe(true);
   }
 });
+
+test('joining from a second tab asks first, then moves the call there', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const booked = await bookOpenInterview(request, baseURL!);
+  const firstTab = await signedInPage(browser, baseURL!, '/candidate/login', booked.candidate);
+  await firstTab.goto(`/interview-room/${booked.roomToken}`);
+  await firstTab.getByRole('button', { name: 'Join the call' }).click();
+  const interviewer = await signedInPage(browser, baseURL!, '/login', booked.interviewer);
+  await interviewer.goto(`/interview-room/${booked.roomToken}`);
+  await interviewer.getByRole('button', { name: 'Join the call' }).click();
+  await expectLiveMedia(firstTab.getByRole('region', { name: 'Interviewer' }));
+
+  const secondTab = await firstTab.context().newPage();
+  await secondTab.goto(`/interview-room/${booked.roomToken}`);
+  await secondTab.getByRole('button', { name: 'Join the call' }).click();
+  const openElsewhere = "You're in this call in another tab or on another device. Moving it here closes it there.";
+  await expect(secondTab.getByText(openElsewhere)).toBeVisible();
+  // Asking leaves the call where it was.
+  await expect(firstTab.getByRole('region', { name: 'Interviewer' })).toBeVisible();
+
+  await secondTab.getByRole('button', { name: 'Move here' }).click();
+
+  await expectLiveMedia(secondTab.getByRole('region', { name: 'Interviewer' }));
+  await expect(firstTab.getByText(openElsewhere)).toBeVisible();
+  await expect(interviewer.getByRole('region', { name: 'Candidate' })).toHaveCount(1);
+  await expectLiveMedia(interviewer.getByRole('region', { name: 'Candidate' }));
+});

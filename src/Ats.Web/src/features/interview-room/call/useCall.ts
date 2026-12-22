@@ -5,7 +5,7 @@ import { createPeerLink } from './peerLink';
 import { connectToRoom } from './roomHub';
 
 /* One attempt per mount: a new attempt means a new key on the component that uses this. */
-export function useCall(roomToken: string, tracks: LocalMedia['tracks']) {
+export function useCall(roomToken: string, tracks: LocalMedia['tracks'], isMovingHere = false) {
   const [state, setState] = useState<CallState>({ status: 'connecting' });
   const sessionRef = useRef<CallSession | null>(null);
   const initialTracksRef = useRef(tracks);
@@ -13,16 +13,17 @@ export function useCall(roomToken: string, tracks: LocalMedia['tracks']) {
   useEffect(() => {
     const session = new CallSession(
       {
-        connect: (events, signal, resumeSessionId) => connectToRoom(roomToken, events, signal, resumeSessionId),
+        connect: (events, signal, claim) => connectToRoom(roomToken, events, signal, claim),
         createLink: createPeerLink,
         onChange: setState,
       },
       initialTracksRef.current,
+      isMovingHere,
     );
     sessionRef.current = session;
     void session.start();
     return () => session.leave();
-  }, [roomToken]);
+  }, [roomToken, isMovingHere]);
 
   useEffect(() => sessionRef.current?.setLocalTrack('audio', tracks.audio), [tracks.audio]);
   useEffect(() => sessionRef.current?.setLocalTrack('video', tracks.video), [tracks.video]);

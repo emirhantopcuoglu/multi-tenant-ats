@@ -1,12 +1,13 @@
 import { AxiosError } from 'axios';
 
-export type CallEnd = 'left' | 'full' | 'notOpen' | 'notFound' | 'unavailable' | 'lost';
+export type CallEnd = 'left' | 'full' | 'notOpen' | 'notFound' | 'unavailable' | 'elsewhere' | 'lost';
 
 const END_BY_CODE: Record<string, CallEnd> = {
   'interview.room_full': 'full',
   'interview.room_not_open': 'notOpen',
   'interview.not_found': 'notFound',
   'interview.room_ticket_unavailable': 'unavailable',
+  'interview.room_joined_elsewhere': 'elsewhere',
 };
 
 /* A refused ticket carries its code in the response body, a refused connection in the close message.

@@ -12,20 +12,29 @@ import { useCall } from './useCall';
 interface CallScreenProps {
   roomToken: string;
   media: LocalMedia;
+  // The person agreed to close the call in their other tab or device and carry on here.
+  isMovingHere: boolean;
   onLeave(): void;
   onRejoin(): void;
+  onMoveHere(): void;
 }
 
-export function CallScreen({ roomToken, media, onLeave, onRejoin }: CallScreenProps) {
+export function CallScreen({ roomToken, media, isMovingHere, onLeave, onRejoin, onMoveHere }: CallScreenProps) {
   const { t } = useTranslation();
-  const call = useCall(roomToken, media.tracks);
+  const call = useCall(roomToken, media.tracks, isMovingHere);
   const leave = () => {
     call.leave();
     onLeave();
   };
 
   if (call.state.status === 'ended') {
-    return <CallEnded reason={call.state.reason} onRejoin={onRejoin} onLeave={onLeave} />;
+    return (
+      <CallEnded
+        reason={call.state.reason}
+        onRejoin={call.state.reason === 'elsewhere' ? onMoveHere : onRejoin}
+        onLeave={onLeave}
+      />
+    );
   }
 
   const peers = call.state.status === 'joined' ? call.state.peers : [];
@@ -188,7 +197,9 @@ function CallEnded({ reason, onRejoin, onLeave }: { reason: CallEnd; onRejoin():
       <Card className="w-full max-w-md space-y-4 text-center">
         <p className="text-sm">{t(`interviewRoom.call.ended.${reason}`)}</p>
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-          <Button onClick={onRejoin}>{t('interviewRoom.call.rejoin')}</Button>
+          <Button onClick={onRejoin}>
+            {t(reason === 'elsewhere' ? 'interviewRoom.call.moveHere' : 'interviewRoom.call.rejoin')}
+          </Button>
           <Button variant="secondary" onClick={onLeave}>
             {t('interviewRoom.call.backToLobby')}
           </Button>

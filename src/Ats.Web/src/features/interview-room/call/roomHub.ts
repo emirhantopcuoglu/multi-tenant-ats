@@ -36,6 +36,15 @@ export interface RoomHubEvents {
   closed(errorCode: string | null): void;
 }
 
+/* How a connection relates to a seat its caller may already have. */
+export interface SeatClaim {
+  resumeSessionId: string | null;
+  // The person agreed to move the call here from their other tab or device.
+  isMovingHere: boolean;
+}
+
+export const NEW_SEAT: SeatClaim = { resumeSessionId: null, isMovingHere: false };
+
 export interface RoomHub {
   sendDescription(toSessionId: string, description: SignalDescription): Promise<void>;
   sendIceCandidate(toSessionId: string, candidate: SignalCandidate): Promise<void>;
@@ -49,13 +58,14 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
 /* The ticket rides in the query string, since a browser can't set headers on a WebSocket. Plain ws:// is
    refused beyond this machine, so the ticket never crosses a network unencrypted. */
-export function hubUrl(apiBaseUrl: string, ticket: string, resumeSessionId: string | null = null): string {
+export function hubUrl(apiBaseUrl: string, ticket: string, claim: SeatClaim = NEW_SEAT): string {
   const url = new URL(HUB_PATH, apiBaseUrl);
   if (url.protocol !== 'https:' && !LOCAL_HOSTS.includes(url.hostname)) {
     throw new Error(`The call needs HTTPS, but the API is at ${url.origin}.`);
   }
   url.searchParams.set('ticket', ticket);
-  if (resumeSessionId !== null) url.searchParams.set('resume', resumeSessionId);
+  if (claim.resumeSessionId !== null) url.searchParams.set('resume', claim.resumeSessionId);
+  if (claim.isMovingHere) url.searchParams.set('moveHere', 'true');
   return url.href;
 }
 
@@ -70,13 +80,13 @@ export async function connectToRoom(
   roomToken: string,
   events: RoomHubEvents,
   signal: AbortSignal,
-  resumeSessionId: string | null = null,
+  claim: SeatClaim = NEW_SEAT,
 ): Promise<RoomHub> {
   const ticket = await issueRoomTicket(roomToken);
   signal.throwIfAborted();
   const connection = new HubConnectionBuilder()
     // WebSockets straight away: negotiation would be a second request, and the ticket is good for one.
-    .withUrl(hubUrl(import.meta.env.VITE_API_BASE_URL, ticket, resumeSessionId), {
+    .withUrl(hubUrl(import.meta.env.VITE_API_BASE_URL, ticket, claim), {
       skipNegotiation: true,
       transport: HttpTransportType.WebSockets,
     })

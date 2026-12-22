@@ -76,7 +76,10 @@ describe('connectToRoom', () => {
   it('should ask for the seat it held when coming back', async () => {
     vi.mocked(issueRoomTicket).mockResolvedValue('ticket-1');
 
-    await connectToRoom('room-1', recordingEvents(), new AbortController().signal, 'session-1');
+    await connectToRoom('room-1', recordingEvents(), new AbortController().signal, {
+      resumeSessionId: 'session-1',
+      isMovingHere: false,
+    });
 
     expect(hub.withUrl).toHaveBeenCalledWith(
       'http://localhost:5236/hubs/interview-room?ticket=ticket-1&resume=session-1',
