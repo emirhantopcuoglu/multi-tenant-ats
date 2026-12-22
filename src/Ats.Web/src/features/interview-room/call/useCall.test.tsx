@@ -2,15 +2,19 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LocalMedia } from '../lobby/useLocalMedia';
+import type { CallSessionDeps } from './callSession';
+import { connectToRoom, type RoomHubEvents } from './roomHub';
 import { useCall } from './useCall';
 
 const sessions = vi.hoisted(() => {
-  const created: { start: () => Promise<void>; leave: () => void; setLocalTrack: () => void }[] = [];
+  const created: { start: () => Promise<void>; leave: () => void; setLocalTrack: () => void; args: unknown[] }[] = [];
   class FakeCallSession {
     start = vi.fn(async () => undefined);
     leave = vi.fn();
     setLocalTrack = vi.fn();
-    constructor() {
+    args: unknown[];
+    constructor(...args: unknown[]) {
+      this.args = args;
       created.push(this);
     }
   }
@@ -54,5 +58,19 @@ describe('useCall', () => {
     expect(session.setLocalTrack).toHaveBeenCalledWith('audio', microphone);
     expect(session.setLocalTrack).toHaveBeenCalledWith('video', camera);
     expect(sessions.created).toHaveLength(1);
+  });
+
+  it('should hand the move choice to the call and what it claims to the connection', () => {
+    renderHook(() => useCall('room-1', noTracks, true));
+    const [session] = sessions.created;
+    const [deps, , isMovingHere] = session.args as [CallSessionDeps, unknown, boolean];
+    const events = {} as RoomHubEvents;
+    const signal = new AbortController().signal;
+    const claim = { resumeSessionId: null, isMovingHere: true };
+
+    void deps.connect(events, signal, claim);
+
+    expect(isMovingHere).toBe(true);
+    expect(connectToRoom).toHaveBeenCalledWith('room-1', events, signal, claim);
   });
 });

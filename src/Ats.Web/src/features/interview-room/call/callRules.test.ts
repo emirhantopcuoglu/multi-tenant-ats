@@ -64,8 +64,14 @@ describe('hubUrl', () => {
   });
 
   it('should name the session it comes back to', () => {
-    expect(hubUrl('http://localhost:5236', 't', 'session-1')).toBe(
+    expect(hubUrl('http://localhost:5236', 't', { resumeSessionId: 'session-1', isMovingHere: false })).toBe(
       'http://localhost:5236/hubs/interview-room?ticket=t&resume=session-1',
+    );
+  });
+
+  it('should say when the person agreed to move the call here', () => {
+    expect(hubUrl('http://localhost:5236', 't', { resumeSessionId: null, isMovingHere: true })).toBe(
+      'http://localhost:5236/hubs/interview-room?ticket=t&moveHere=true',
     );
   });
 });
@@ -87,6 +93,13 @@ describe('how a call ends', () => {
     });
 
     expect(callEndOf(errorCodeOf(error))).toBe('notOpen');
+  });
+
+  it('should tell a refusal for being in the call elsewhere apart, and not retry it', () => {
+    const error = new Error('Server returned an error on close: HubException: interview.room_joined_elsewhere');
+
+    expect(callEndOf(closeReasonCode(error))).toBe('elsewhere');
+    expect(isWorthRetrying('interview.room_joined_elsewhere')).toBe(false);
   });
 
   it('should try again only when it may be a passing failure', () => {

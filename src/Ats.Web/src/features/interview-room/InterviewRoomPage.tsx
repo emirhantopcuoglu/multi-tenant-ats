@@ -24,6 +24,11 @@ const STATE_TONE: Record<InterviewRoomState, 'success' | 'warning' | 'neutral'> 
   Unavailable: 'neutral',
 };
 
+interface CallAttempt {
+  key: number;
+  isMovingHere: boolean;
+}
+
 function RoomShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   return (
@@ -61,7 +66,7 @@ export function InterviewRoomPage() {
   });
   const media = useLocalMedia();
   // Each join attempt is a new call; the key makes a rejoin start from scratch.
-  const [callAttempt, setCallAttempt] = useState<number | null>(null);
+  const [callAttempt, setCallAttempt] = useState<CallAttempt | null>(null);
 
   const dateFormatter = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' });
 
@@ -129,11 +134,13 @@ export function InterviewRoomPage() {
   if (callAttempt !== null) {
     return (
       <CallScreen
-        key={callAttempt}
+        key={callAttempt.key}
         roomToken={roomToken!}
         media={media}
+        isMovingHere={callAttempt.isMovingHere}
         onLeave={() => setCallAttempt(null)}
-        onRejoin={() => setCallAttempt(callAttempt + 1)}
+        onRejoin={() => setCallAttempt({ key: callAttempt.key + 1, isMovingHere: false })}
+        onMoveHere={() => setCallAttempt({ key: callAttempt.key + 1, isMovingHere: true })}
       />
     );
   }
@@ -141,7 +148,7 @@ export function InterviewRoomPage() {
   // Without camera access the call still works for listening and watching.
   const join = async () => {
     if (media.status === 'idle' && canUseMediaDevices()) await media.start();
-    setCallAttempt(0);
+    setCallAttempt({ key: 0, isMovingHere: false });
   };
 
   return (

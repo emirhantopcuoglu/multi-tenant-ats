@@ -2,7 +2,7 @@ import type { RelayCredential } from '../interviewRoomApi';
 import type { MediaKind } from '../lobby/deviceChoice';
 import { callEndOf, errorCodeOf, isWorthRetrying, type CallEnd } from './callEnd';
 import type { PeerLink, PeerLinkOptions } from './peerLink';
-import type { RoomHub, RoomHubEvents, RoomParticipants, RoomRole } from './roomHub';
+import type { RoomHub, RoomHubEvents, RoomParticipants, RoomRole, SeatClaim } from './roomHub';
 import { applyRoster, EMPTY_ROSTER, isPolite, othersIn, type Roster } from './roster';
 
 export interface CallPeer {
@@ -20,7 +20,7 @@ export type CallState =
   | { status: 'ended'; reason: CallEnd };
 
 export interface CallSessionDeps {
-  connect(events: RoomHubEvents, signal: AbortSignal, resumeSessionId: string | null): Promise<RoomHub>;
+  connect(events: RoomHubEvents, signal: AbortSignal, claim: SeatClaim): Promise<RoomHub>;
   createLink(options: PeerLinkOptions): PeerLink;
   onChange(state: CallState): void;
 }
@@ -41,6 +41,7 @@ const wait = (delayMs: number) => new Promise<void>((resolve) => setTimeout(reso
 export class CallSession {
   private readonly deps: CallSessionDeps;
   private readonly localTracks: LocalTracks;
+  private readonly isMovingHere: boolean;
   private readonly links = new Map<string, PeerLink>();
   private readonly media = new Map<string, Pick<CallPeer, 'stream' | 'connectionState'>>();
   private readonly abort = new AbortController();
@@ -56,9 +57,10 @@ export class CallSession {
   private isReconnecting = false;
   private hasEnded = false;
 
-  constructor(deps: CallSessionDeps, localTracks: LocalTracks) {
+  constructor(deps: CallSessionDeps, localTracks: LocalTracks, isMovingHere = false) {
     this.deps = deps;
     this.localTracks = { ...localTracks };
+    this.isMovingHere = isMovingHere;
   }
 
   async start() {
@@ -81,10 +83,12 @@ export class CallSession {
   }
 
   // Each connection gets its own handlers, so a late close from one that was replaced changes nothing.
+  // Only the first one moves the call here: a return after that must not take it back from another tab.
   private connect(): Promise<RoomHub> {
     const attempt = ++this.connectAttempt;
     const isCurrent = () => attempt === this.connectAttempt && !this.hasEnded;
-    return this.deps.connect(this.eventsFor(isCurrent), this.abort.signal, this.ownSessionId);
+    const claim = { resumeSessionId: this.ownSessionId, isMovingHere: this.isMovingHere && this.ownSessionId === null };
+    return this.deps.connect(this.eventsFor(isCurrent), this.abort.signal, claim);
   }
 
   private eventsFor(isCurrent: () => boolean): RoomHubEvents {

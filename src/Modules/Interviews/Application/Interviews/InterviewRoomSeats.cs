@@ -21,6 +21,10 @@ public sealed record InterviewRoomSeat(
 // can tell and skip it.
 public sealed record InterviewRoomRoster(long Version, IReadOnlyList<InterviewRoomSeat> Seats);
 
+// How a new connection relates to a seat its caller may already have: the session it had, and whether
+// the person agreed to move the call here from their other tab or device.
+public sealed record InterviewRoomSeatClaim(Guid? ResumeSessionId = null, bool IsMovingHere = false);
+
 // Replaced is the same person's previous connection, which has to be closed.
 public sealed record InterviewRoomSeatTaken(
     InterviewRoomSeat Seat, InterviewRoomSeat? Replaced, InterviewRoomRoster Roster);
@@ -44,20 +48,23 @@ public sealed class InterviewRoomSeats
     }
 
     // Naming the session of the caller's own seat resumes it, so the others' links to that session carry
-    // on; anything else starts a new session.
+    // on; anything else starts a new session. A seat still connected elsewhere moves only when asked to.
     public Result<InterviewRoomSeatTaken> TryTake(
         Guid interviewId, InterviewRoomCaller caller, string connectionId, Action abort,
-        InterviewRoomDecision decision, DateTime accessExpiresAtUtc, Guid? resumeSessionId = null)
+        InterviewRoomDecision decision, DateTime accessExpiresAtUtc, InterviewRoomSeatClaim? claim = null)
     {
+        claim ??= new InterviewRoomSeatClaim();
         lock (_gate)
         {
             var admission = Admit(interviewId, caller, decision, out var current);
             if (admission.IsFailure)
                 return Result.Failure<InterviewRoomSeatTaken>(admission.Error);
 
-            var sessionId = current is not null && current.SessionId == resumeSessionId
-                ? current.SessionId
-                : Guid.NewGuid();
+            var isResuming = current is not null && current.SessionId == claim.ResumeSessionId;
+            if (current is { IsConnected: true } && !isResuming && !claim.IsMovingHere)
+                return Result.Failure<InterviewRoomSeatTaken>(InterviewErrors.RoomJoinedElsewhere);
+
+            var sessionId = isResuming ? current!.SessionId : Guid.NewGuid();
             var seat = new InterviewRoomSeat(sessionId, interviewId, caller, connectionId, abort, accessExpiresAtUtc);
             if (current is null)
                 Add(seat);

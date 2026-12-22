@@ -18,8 +18,18 @@ function renderCall(state: CallState, tracks: LocalMedia['tracks'] = { audio: nu
   const media = { tracks, setEnabled: vi.fn() } as unknown as LocalMedia;
   const onLeave = vi.fn();
   const onRejoin = vi.fn();
-  render(<CallScreen roomToken="room-token" media={media} onLeave={onLeave} onRejoin={onRejoin} />);
-  return { media, onLeave, onRejoin };
+  const onMoveHere = vi.fn();
+  render(
+    <CallScreen
+      roomToken="room-token"
+      media={media}
+      isMovingHere={false}
+      onLeave={onLeave}
+      onRejoin={onRejoin}
+      onMoveHere={onMoveHere}
+    />,
+  );
+  return { media, onLeave, onRejoin, onMoveHere };
 }
 
 describe('CallScreen', () => {
@@ -107,5 +117,14 @@ describe('CallScreen', () => {
     expect(screen.getByText('interviewRoom.call.ended.full')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.rejoin' }));
     expect(onRejoin).toHaveBeenCalled();
+  });
+
+  it('should offer to move the call here when it is open in another tab', () => {
+    const { onRejoin, onMoveHere } = renderCall({ status: 'ended', reason: 'elsewhere' });
+
+    expect(screen.getByText('interviewRoom.call.ended.elsewhere')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.moveHere' }));
+    expect(onMoveHere).toHaveBeenCalled();
+    expect(onRejoin).not.toHaveBeenCalled();
   });
 });

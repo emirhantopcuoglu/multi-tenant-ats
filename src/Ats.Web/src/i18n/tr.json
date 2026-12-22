@@ -999,6 +999,7 @@
       "you": "Sen",
       "leave": "Görüşmeden ayrıl",
       "rejoin": "Tekrar katıl",
+      "moveHere": "Buraya taşı",
       "backToLobby": "Lobiye dön",
       "role": {
         "Candidate": "Aday",
@@ -1010,6 +1011,7 @@
         "notOpen": "Oda şu an açık değil.",
         "notFound": "Bu görüşmeye katılamazsın.",
         "unavailable": "Şu an görüşmeye bağlanılamıyor. Biraz sonra tekrar dene.",
+        "elsewhere": "Bu görüşmeye başka bir sekmeden ya da cihazdan bağlısın. Buraya taşırsan oradaki kapanır.",
         "lost": "Görüşmeyle bağlantın koptu."
       }
     }

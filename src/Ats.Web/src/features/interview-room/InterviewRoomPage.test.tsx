@@ -15,7 +15,22 @@ vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }));
 vi.mock('@/components/LanguageSwitcher', () => ({ LanguageSwitcher: () => null }));
 vi.mock('./lobby/DeviceTest', () => ({ DeviceTest: () => <p>device test</p> }));
 vi.mock('./lobby/NetworkTest', () => ({ NetworkTest: () => <p>network test</p> }));
-vi.mock('./call/CallScreen', () => ({ CallScreen: () => <p>call screen</p> }));
+const callScreens = vi.hoisted(() => ({ mounts: 0 }));
+vi.mock('./call/CallScreen', async () => {
+  const { useEffect } = await import('react');
+  return {
+    CallScreen: ({ isMovingHere, onMoveHere }: { isMovingHere: boolean; onMoveHere(): void }) => {
+      useEffect(() => void callScreens.mounts++, []);
+      return (
+        <>
+          <p>call screen</p>
+          <p>{isMovingHere ? 'moving here' : 'joining'}</p>
+          <button onClick={onMoveHere}>move here</button>
+        </>
+      );
+    },
+  };
+});
 const devices = vi.hoisted(() => ({ isUsable: true }));
 vi.mock('./lobby/mediaErrors', () => ({ canUseMediaDevices: () => devices.isUsable }));
 const media = vi.hoisted(() => ({ status: 'idle', start: vi.fn(async () => undefined), tracks: { audio: null, video: null } }));
@@ -50,6 +65,7 @@ describe('InterviewRoomPage', () => {
   beforeEach(() => {
     devices.isUsable = true;
     media.start.mockClear();
+    callScreens.mounts = 0;
   });
 
   it.each<InterviewRoomState>(['TooEarly', 'Open'])('should offer the lobby checks when the room is %s', async (state) => {
@@ -91,5 +107,16 @@ describe('InterviewRoomPage', () => {
 
     expect(await screen.findByText('call screen')).toBeInTheDocument();
     expect(media.start).not.toHaveBeenCalled();
+  });
+
+  it('should start a new call that moves here when the person agrees', async () => {
+    renderRoom('Open');
+    fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
+    expect(await screen.findByText('joining')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'move here' }));
+
+    expect(await screen.findByText('moving here')).toBeInTheDocument();
+    expect(callScreens.mounts).toBe(2);
   });
 });

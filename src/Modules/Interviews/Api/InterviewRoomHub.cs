@@ -14,6 +14,8 @@ public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
 {
     // The session a browser had before its connection dropped, so it can carry on with it.
     public const string ResumeQueryKey = "resume";
+    // Set once the person agreed to move the call here from their other tab or device.
+    public const string MoveHereQueryKey = "moveHere";
 
     private const string InvalidMessageCode = "interview.room_message_invalid";
 
@@ -45,12 +47,12 @@ public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
             facts.Interview.Id, ticket.Caller, Context.ConnectionId, Context.Abort,
             InterviewRoomAccess.Evaluate(ticket.Caller, facts, nowUtc),
             InterviewRoomAccess.AccessExpiresAtUtc(facts.Interview, nowUtc),
-            ResumeSessionOf(Context.GetHttpContext()));
+            ClaimOf(Context.GetHttpContext()));
         if (taken.IsFailure)
             throw new HubException(taken.Error.Code);
 
         var (seat, replaced, roster) = taken.Value;
-        // The same person in another tab or on another device: the newest connection wins.
+        // Their other tab or device, which they agreed to leave, or a dead connection of this one.
         replaced?.Abort();
         // Past the stay limit the relay refuses its next refresh, so the call ends even if a browser stays.
         var relay = _relay.Issue(seat.SessionId, facts.Interview.RoomStayUntilUtc);
@@ -127,6 +129,11 @@ public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
             : send(Clients.Client(target.ConnectionId), sender.SessionId);
     }
 
-    private static Guid? ResumeSessionOf(HttpContext? httpContext) =>
-        Guid.TryParse(httpContext?.Request.Query[ResumeQueryKey], out var sessionId) ? sessionId : null;
+    private static InterviewRoomSeatClaim ClaimOf(HttpContext? httpContext)
+    {
+        var query = httpContext?.Request.Query;
+        return new InterviewRoomSeatClaim(
+            Guid.TryParse(query?[ResumeQueryKey], out var sessionId) ? sessionId : null,
+            bool.TryParse(query?[MoveHereQueryKey], out var isMovingHere) && isMovingHere);
+    }
 }

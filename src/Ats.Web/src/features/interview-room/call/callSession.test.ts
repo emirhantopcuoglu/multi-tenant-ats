@@ -2,7 +2,7 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CallSession, RECONNECT_DELAYS_MS, RENEW_INTERVAL_MS, RENEW_RETRY_MS, type CallState } from './callSession';
 import type { PeerLink, PeerLinkOptions } from './peerLink';
-import type { RoomHub, RoomHubEvents, RoomParticipant } from './roomHub';
+import type { RoomHub, RoomHubEvents, RoomParticipant, SeatClaim } from './roomHub';
 
 const relay = { urls: ['turn:turn.test:3478'], username: 'u', credential: 'c' };
 const me: RoomParticipant = { sessionId: 'session-b', role: 'Candidate', isConnected: true };
@@ -35,19 +35,21 @@ function refusedWith(code: string) {
 }
 
 // connect gets the attempt number, counting from 1.
-function setUp(connect?: (attempt: number) => Promise<RoomHub>) {
+function setUp(connect?: (attempt: number) => Promise<RoomHub>, isMovingHere = false) {
   const hub = fakeHub();
   const links: FakeLink[] = [];
   const states: CallState[] = [];
+  const claims: SeatClaim[] = [];
   const resumes: (string | null)[] = [];
   let events!: RoomHubEvents;
   let connectSignal!: AbortSignal;
   const session = new CallSession(
     {
-      connect: (received, signal, resumeSessionId) => {
+      connect: (received, signal, claim) => {
         events = received;
         connectSignal = signal;
-        resumes.push(resumeSessionId);
+        claims.push(claim);
+        resumes.push(claim.resumeSessionId);
         return connect ? connect(resumes.length) : Promise.resolve(hub);
       },
       createLink: (options) => {
@@ -64,11 +66,12 @@ function setUp(connect?: (attempt: number) => Promise<RoomHub>) {
       onChange: (state) => states.push(state),
     },
     { audio: null, video: null },
+    isMovingHere,
   );
   const join = (participants: RoomParticipant[], version = 1) =>
     events.joined(me.sessionId, { version, participants }, relay);
   return {
-    session, hub, links, states, resumes, join,
+    session, hub, links, states, claims, resumes, join,
     events: () => events,
     connectSignal: () => connectSignal,
     last: () => states.at(-1)!,
@@ -239,6 +242,29 @@ describe('CallSession', () => {
 
     await vi.waitFor(() => expect(call.hub.stop).toHaveBeenCalled());
     expect(call.hub.leave).not.toHaveBeenCalled();
+  });
+
+  it('should move the call here only on its first connection', async () => {
+    const call = setUp(undefined, true);
+    await call.session.start();
+    call.join([me, interviewer]);
+
+    call.events().closed(null);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(call.claims).toEqual([
+      { resumeSessionId: null, isMovingHere: true },
+      { resumeSessionId: me.sessionId, isMovingHere: false },
+    ]);
+  });
+
+  it('should stop when the call is open in another tab, so the person can choose to move it', async () => {
+    const call = setUp();
+    await call.session.start();
+
+    call.events().closed('interview.room_joined_elsewhere');
+
+    expect(call.last()).toEqual({ status: 'ended', reason: 'elsewhere' });
   });
 
   it('should keep the link of someone whose seat the server is holding', async () => {

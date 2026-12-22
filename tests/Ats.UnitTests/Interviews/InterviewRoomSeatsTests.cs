@@ -73,12 +73,23 @@ public sealed class InterviewRoomSeatsTests
     }
 
     [Fact]
-    public void should_hand_the_seat_to_the_same_persons_newer_connection()
+    public void should_not_hand_a_connected_seat_to_another_tab_before_the_person_agrees()
     {
         var caller = Interviewer();
         var first = Take(caller, "old-tab", Open).Value.Seat;
 
-        var taken = Take(caller, "new-tab", Open).Value;
+        Assert.Equal(InterviewErrors.RoomJoinedElsewhere, Take(caller, "new-tab", Open).Error);
+        Assert.Equal(first, _seats.SeatOf("old-tab"));
+        Assert.Null(_seats.SeatOf("new-tab"));
+    }
+
+    [Fact]
+    public void should_move_the_seat_to_another_tab_once_the_person_agrees()
+    {
+        var caller = Interviewer();
+        var first = Take(caller, "old-tab", Open).Value.Seat;
+
+        var taken = Take(caller, "new-tab", Open, isMovingHere: true).Value;
 
         Assert.Equal(first, taken.Replaced);
         Assert.NotEqual(first.SessionId, taken.Seat.SessionId);
@@ -87,12 +98,25 @@ public sealed class InterviewRoomSeatsTests
     }
 
     [Fact]
+    public void should_turn_away_the_old_tab_coming_back_after_the_call_moved()
+    {
+        var caller = Candidate();
+        var first = Take(caller, "old-tab", Open).Value.Seat;
+        var moved = Take(caller, "new-tab", Open, isMovingHere: true).Value.Seat;
+
+        var back = Take(caller, "old-tab-again", Open, resumeSessionId: first.SessionId);
+
+        Assert.Equal(InterviewErrors.RoomJoinedElsewhere, back.Error);
+        Assert.Equal(moved, _seats.SeatOf("new-tab"));
+    }
+
+    [Fact]
     public void should_let_someone_already_in_reconnect_after_joining_ends()
     {
         var caller = Candidate();
-        Take(caller, "conn-1", Open);
+        var first = Take(caller, "conn-1", Open).Value.Seat;
 
-        Assert.True(Take(caller, "conn-2", Overrun).IsSuccess);
+        Assert.True(Take(caller, "conn-2", Overrun, resumeSessionId: first.SessionId).IsSuccess);
     }
 
     [Fact]
@@ -110,7 +134,7 @@ public sealed class InterviewRoomSeatsTests
     {
         var caller = Candidate();
         Take(caller, "old-tab", Open);
-        Take(caller, "new-tab", Open);
+        Take(caller, "new-tab", Open, isMovingHere: true);
 
         Assert.Null(_seats.Drop("old-tab", NowUtc));
         Assert.Null(_seats.Leave("old-tab"));
@@ -190,6 +214,7 @@ public sealed class InterviewRoomSeatsTests
         var candidate = Candidate();
         Take(candidate, "candidate", Open);
         var interviewer = Take(Interviewer(), "interviewer", Open).Value.Seat;
+        _seats.Drop("candidate", NowUtc);
         _seats.Drop("interviewer", NowUtc);
 
         var taken = Take(candidate, "candidate-again", Open, resumeSessionId: interviewer.SessionId).Value;
@@ -294,10 +319,11 @@ public sealed class InterviewRoomSeatsTests
 
     private Result<InterviewRoomSeatTaken> Take(
         InterviewRoomCaller caller, string connectionId, InterviewRoomDecision decision,
-        DateTime? accessExpiresAtUtc = null, Action? abort = null, Guid? resumeSessionId = null) =>
+        DateTime? accessExpiresAtUtc = null, Action? abort = null, Guid? resumeSessionId = null,
+        bool isMovingHere = false) =>
         _seats.TryTake(
             InterviewId, caller, connectionId, abort ?? (() => { }), decision,
-            accessExpiresAtUtc ?? NowUtc.AddMinutes(15), resumeSessionId);
+            accessExpiresAtUtc ?? NowUtc.AddMinutes(15), new InterviewRoomSeatClaim(resumeSessionId, isMovingHere));
 
     private static InterviewRoomCaller Candidate() => new(InterviewRoomRole.Candidate, Guid.NewGuid(), TenantId: null);
 

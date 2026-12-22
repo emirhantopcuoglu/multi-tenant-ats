@@ -41,6 +41,11 @@ public static class InterviewErrors
     public static readonly Error RoomFull =
         new("interview.room_full", "The interview room is full.");
 
+    // Refused by the hub: the caller is in the call in another tab or on another device. Joining again
+    // with the move flag closes that one.
+    public static readonly Error RoomJoinedElsewhere =
+        new("interview.room_joined_elsewhere", "You are already in this call in another tab or on another device.");
+
     // 503: the ticket store is down. Entry is refused rather than allowed unchecked.
     public static readonly Error RoomTicketUnavailable =
         new("interview.room_ticket_unavailable", "The interview room can't be joined right now. Please try again shortly.");
