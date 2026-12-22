@@ -33,6 +33,9 @@ public static class InterviewRoomAccess
             hasAccess, ResolveState(facts.Interview, nowUtc), hasAccess && IsWithinStay(facts.Interview, nowUtc));
     }
 
+    // The interviewers run the call; the candidate can leave it but not close it for the others.
+    public static bool CanEndForEveryone(InterviewRoomCaller caller) => caller.Role == InterviewRoomRole.Interviewer;
+
     public static DateTime AccessExpiresAtUtc(Interview interview, DateTime nowUtc)
     {
         var lifetimeEnd = nowUtc + AccessLifetime;
@@ -55,14 +58,17 @@ public static class InterviewRoomAccess
             _ => false
         };
 
+    // An ended room is checked by its flag, not its time: right after ending, the clock may not have moved.
     private static InterviewRoomState ResolveState(Interview interview, DateTime nowUtc) =>
         interview.Status != InterviewStatus.Scheduled ? InterviewRoomState.Unavailable
+        : interview.IsRoomEnded ? InterviewRoomState.Ended
         : nowUtc < interview.RoomOpensAtUtc ? InterviewRoomState.TooEarly
         : nowUtc > interview.RoomClosesAtUtc ? InterviewRoomState.Ended
         : InterviewRoomState.Open;
 
     private static bool IsWithinStay(Interview interview, DateTime nowUtc) =>
         interview.Status == InterviewStatus.Scheduled
+        && !interview.IsRoomEnded
         && nowUtc >= interview.RoomOpensAtUtc
         && nowUtc <= interview.RoomStayUntilUtc;
 }

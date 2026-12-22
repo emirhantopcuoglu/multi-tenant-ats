@@ -19,6 +19,8 @@ internal static class InterviewRoomApiSetup
 
     public static string TicketUrl(string roomToken) => $"/api/v1/interview-room/{roomToken}/ticket";
 
+    public static string EndUrl(string roomToken) => $"/api/v1/interview-room/{roomToken}/end";
+
     // Booked a day earlier, so the minimum lead time allows a start minutes away.
     public static async Task<Interview> ScheduleAsync(
         AtsApiFactory factory, Guid tenantId, Guid accountId, IReadOnlyCollection<Guid> panel, DateTime startsAtUtc)

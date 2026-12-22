@@ -18,7 +18,7 @@ namespace Ats.Modules.Interviews.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("interviews")
-                .HasAnnotation("ProductVersion", "9.0.22")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -78,6 +78,9 @@ namespace Ats.Modules.Interviews.Infrastructure.Migrations
                     b.Property<string>("Notes")
                         .HasMaxLength(5000)
                         .HasColumnType("character varying(5000)");
+
+                    b.Property<DateTime?>("RoomEndedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("RoomToken")
                         .HasMaxLength(64)

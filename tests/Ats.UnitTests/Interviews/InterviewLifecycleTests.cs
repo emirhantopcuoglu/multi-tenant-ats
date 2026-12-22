@@ -677,4 +677,88 @@ public class InterviewLifecycleTests
 
         Assert.False(interview.IsRoomOpen(interview.ScheduledAtUtc));
     }
+
+    // Ending the call for everyone: the room closes, the interview still waits for its outcome.
+
+    [Fact]
+    public void EndRoom_should_close_the_room_at_once_and_leave_the_outcome_open()
+    {
+        var interview = ScheduleValid();
+        var endedAt = AfterStart(interview);
+
+        interview.EndRoom(endedAt);
+
+        Assert.Equal(endedAt, interview.RoomEndedAtUtc);
+        Assert.Equal(endedAt, interview.RoomClosesAtUtc);
+        Assert.Equal(endedAt, interview.RoomStayUntilUtc);
+        Assert.False(interview.IsRoomOpen(endedAt));
+        Assert.Equal(InterviewStatus.Scheduled, interview.Status);
+        Assert.True(interview.IsAwaitingOutcome(AfterEnd(interview)));
+    }
+
+    [Fact]
+    public void EndRoom_should_be_allowed_from_the_rooms_opening_to_its_stay_limit()
+    {
+        var atOpening = ScheduleValid();
+        var atLimit = ScheduleValid();
+
+        atOpening.EndRoom(atOpening.RoomOpensAtUtc);
+        atLimit.EndRoom(atLimit.RoomStayUntilUtc);
+
+        Assert.True(atOpening.IsRoomEnded);
+        Assert.True(atLimit.IsRoomEnded);
+    }
+
+    [Fact]
+    public void EndRoom_should_refuse_a_call_that_cannot_be_in_progress()
+    {
+        var interview = ScheduleValid();
+
+        Assert.Throws<InvalidOperationException>(() => interview.EndRoom(interview.RoomOpensAtUtc.AddTicks(-1)));
+        Assert.Throws<InvalidOperationException>(() => interview.EndRoom(interview.RoomStayUntilUtc.AddTicks(1)));
+        Assert.False(interview.IsRoomEnded);
+    }
+
+    [Fact]
+    public void EndRoom_should_keep_the_time_it_was_first_ended()
+    {
+        var interview = ScheduleValid();
+        var first = AfterStart(interview);
+
+        interview.EndRoom(first);
+        interview.EndRoom(first.AddMinutes(1));
+
+        Assert.Equal(first, interview.RoomEndedAtUtc);
+    }
+
+    [Fact]
+    public void EndRoom_should_refuse_an_interview_that_already_has_its_outcome()
+    {
+        var interview = ScheduleValid();
+        interview.Complete(AfterStart(interview));
+
+        Assert.Throws<InvalidOperationException>(() => interview.EndRoom(AfterStart(interview)));
+    }
+
+    [Fact]
+    public void EndRoom_should_refuse_a_phone_screen()
+    {
+        var interview = Interview.Schedule(
+            Guid.NewGuid(), InterviewType.PhoneScreen, Now.AddDays(1), 30, OneInterviewer, Now);
+
+        Assert.Throws<InvalidOperationException>(() => interview.EndRoom(interview.ScheduledAtUtc));
+    }
+
+    [Fact]
+    public void Reschedule_should_open_the_room_again_at_the_new_time()
+    {
+        // Ended in the minutes before the start, which is the only time a reschedule is still allowed.
+        var interview = ScheduleValid();
+        interview.EndRoom(interview.RoomOpensAtUtc);
+
+        interview.Reschedule(Now.AddDays(2), Duration, interview.RoomOpensAtUtc);
+
+        Assert.Null(interview.RoomEndedAtUtc);
+        Assert.True(interview.IsRoomOpen(interview.ScheduledAtUtc));
+    }
 }

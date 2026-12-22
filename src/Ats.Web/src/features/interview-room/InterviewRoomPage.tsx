@@ -145,6 +145,7 @@ export function InterviewRoomPage() {
         roomToken={roomToken!}
         media={media}
         isMovingHere={callAttempt.isMovingHere}
+        canEndForEveryone={room.canEndForEveryone}
         onLeave={backToLobby}
         onRejoin={() => setCallAttempt({ key: callAttempt.key + 1, isMovingHere: false })}
         onMoveHere={() => setCallAttempt({ key: callAttempt.key + 1, isMovingHere: true })}

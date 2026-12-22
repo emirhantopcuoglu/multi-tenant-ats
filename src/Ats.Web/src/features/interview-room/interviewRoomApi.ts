@@ -11,6 +11,8 @@ export interface InterviewRoomInfo {
   durationMinutes: number;
   state: InterviewRoomState;
   opensAtUtc: string;
+  // Interviewers may; the candidate can only leave.
+  canEndForEveryone: boolean;
 }
 
 /* Matches WebRTC's RTCIceServer. */
@@ -34,6 +36,11 @@ export async function getNetworkCheckRelay(roomToken: string): Promise<RelayCred
     `/api/v1/interview-room/${encodeURIComponent(roomToken)}/network-check`,
   );
   return data;
+}
+
+/* The server sends everyone out, the caller too, so the call ends through its usual removal. */
+export async function endRoomForEveryone(roomToken: string): Promise<void> {
+  await apiClient.post(`/api/v1/interview-room/${encodeURIComponent(roomToken)}/end`);
 }
 
 /* Opens one call connection, so a new one is asked for every attempt and every access renewal. */

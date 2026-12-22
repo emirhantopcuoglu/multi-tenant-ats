@@ -155,3 +155,27 @@ test('cancelling the interview during the call sends both out and says why', asy
   await expect(candidate.getByText('This interview is no longer scheduled.')).toBeVisible();
   await expect(candidate.getByRole('button', { name: 'Join the call' })).toBeHidden();
 });
+
+test('an interviewer ends the call for everyone after confirming, and the room stays shut', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const booked = await bookOpenInterview(request, baseURL!);
+  const candidate = await signedInPage(browser, baseURL!, '/candidate/login', booked.candidate);
+  await candidate.goto(`/interview-room/${booked.roomToken}`);
+  await candidate.getByRole('button', { name: 'Join the call' }).click();
+  const interviewer = await signedInPage(browser, baseURL!, '/login', booked.interviewer);
+  await interviewer.goto(`/interview-room/${booked.roomToken}`);
+  await interviewer.getByRole('button', { name: 'Join the call' }).click();
+  await expectLiveMedia(candidate.getByRole('region', { name: 'Interviewer' }));
+  await expect(candidate.getByRole('button', { name: 'End the call for everyone' })).toHaveCount(0);
+
+  await interviewer.getByRole('button', { name: 'End the call for everyone' }).click();
+  await interviewer.getByRole('button', { name: 'End for everyone' }).click();
+
+  for (const page of [candidate, interviewer]) {
+    await expect(page.getByText('The interview has ended.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Join again' })).toBeHidden();
+  }
+  await candidate.getByRole('button', { name: 'Back to the lobby' }).click();
+  await expect(candidate.getByText('This interview has already ended.')).toBeVisible();
+  await expect(candidate.getByRole('button', { name: 'Join the call' })).toBeHidden();
+});

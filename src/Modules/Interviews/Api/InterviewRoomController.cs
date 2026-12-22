@@ -49,6 +49,14 @@ public sealed class InterviewRoomController : ControllerBase
         return result.IsSuccess ? Ok(result.Value) : MapFailure(result.Error);
     }
 
+    // For everyone in the call at once; leaving is done on the call connection itself.
+    [HttpPost("{roomToken}/end")]
+    public async Task<IActionResult> EndForEveryone(string roomToken)
+    {
+        var result = await _sender.Send(new EndInterviewRoomCommand(roomToken, CurrentCaller()));
+        return result.IsSuccess ? NoContent() : MapFailure(result.Error);
+    }
+
     private InterviewRoomCaller CurrentCaller()
     {
         var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -61,6 +69,7 @@ public sealed class InterviewRoomController : ControllerBase
     private IActionResult MapFailure(Error error) => error.Code switch
     {
         "interview.room_not_open" or "interview.room_full" => Conflict(new { error.Code, error.Message }),
+        "interview.room_end_not_allowed" => StatusCode(StatusCodes.Status403Forbidden, new { error.Code, error.Message }),
         "interview.room_ticket_unavailable" =>
             StatusCode(StatusCodes.Status503ServiceUnavailable, new { error.Code, error.Message }),
         _ => NotFound(new { error.Code, error.Message })

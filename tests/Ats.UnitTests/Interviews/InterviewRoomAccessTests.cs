@@ -199,6 +199,30 @@ public sealed class InterviewRoomAccessTests
     }
 
     [Fact]
+    public void should_let_nobody_in_or_stay_once_the_call_was_ended_for_everyone()
+    {
+        // Checked at the very moment of ending: the room's close time equals the clock then.
+        var interview = NewInterview();
+        interview.EndRoom(StartsAtUtc);
+        var facts = Facts(interview);
+
+        foreach (var caller in new[] { Candidate(CandidateAccountId), CompanyUser(InterviewerId, interview.TenantId) })
+        {
+            var decision = InterviewRoomAccess.Evaluate(caller, facts, StartsAtUtc);
+            Assert.True(decision.HasAccess);
+            Assert.Equal(InterviewRoomState.Ended, decision.State);
+            Assert.False(decision.CanStay);
+        }
+    }
+
+    [Fact]
+    public void should_let_only_interviewers_end_the_call_for_everyone()
+    {
+        Assert.True(InterviewRoomAccess.CanEndForEveryone(CompanyUser(InterviewerId, Guid.NewGuid())));
+        Assert.False(InterviewRoomAccess.CanEndForEveryone(Candidate(CandidateAccountId)));
+    }
+
+    [Fact]
     public void should_keep_a_passed_check_good_for_the_access_lifetime()
     {
         var interview = NewInterview();

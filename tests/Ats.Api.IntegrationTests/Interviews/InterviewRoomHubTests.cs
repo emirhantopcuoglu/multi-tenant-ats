@@ -443,6 +443,18 @@ public sealed class InterviewRoomHubTests
     }
 
     [Fact]
+    public async Task ending_the_call_for_everyone_should_send_everyone_out()
+    {
+        var room = await NewRoomAsync();
+        await using var call = await JoinBothAsync(room);
+
+        await ChangeAsync(room.Interviewer.PostAsync(EndUrl(room.Token), content: null));
+
+        await AssertSentOutAsync(call.Candidate, InterviewRoomRemoval.Ended);
+        await AssertSentOutAsync(call.Interviewer, InterviewRoomRemoval.Ended);
+    }
+
+    [Fact]
     public async Task a_change_everyone_may_stay_through_should_send_no_one_out()
     {
         var room = await NewRoomAsync();

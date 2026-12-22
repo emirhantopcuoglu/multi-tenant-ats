@@ -46,6 +46,10 @@ public static class InterviewErrors
     public static readonly Error RoomJoinedElsewhere =
         new("interview.room_joined_elsewhere", "You are already in this call in another tab or on another device.");
 
+    // 403: the caller is in the room but not on the panel, so the call isn't theirs to end.
+    public static readonly Error RoomEndNotAllowed =
+        new("interview.room_end_not_allowed", "Only an interviewer can end the call for everyone.");
+
     // 503: the ticket store is down. Entry is refused rather than allowed unchecked.
     public static readonly Error RoomTicketUnavailable =
         new("interview.room_ticket_unavailable", "The interview room can't be joined right now. Please try again shortly.");
