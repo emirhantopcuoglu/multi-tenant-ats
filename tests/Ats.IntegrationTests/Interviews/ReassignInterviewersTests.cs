@@ -14,6 +14,7 @@ public sealed class ReassignInterviewersTests
     private static readonly DateTime BaseTime = DateTime.UtcNow.AddDays(2).Date.AddHours(15);
 
     private readonly PostgresContainerFixture _fixture;
+    private readonly RecordingRoomRecheck _room = new();
 
     public ReassignInterviewersTests(PostgresContainerFixture fixture)
     {
@@ -33,6 +34,7 @@ public sealed class ReassignInterviewersTests
         await using var db = NewDb(tenant);
         var reloaded = await db.Interviews.FindAsync(interview.Id);
         Assert.Equal([replacement], reloaded!.InterviewerUserIds);
+        Assert.Equal([(interview.Id, InterviewRoomRemoval.RemovedFromPanel)], _room.Rechecks);
     }
 
     [Fact]
@@ -66,6 +68,7 @@ public sealed class ReassignInterviewersTests
 
         Assert.False(result.IsSuccess);
         Assert.Equal(InterviewErrors.InterviewerConflict.Code, result.Error.Code);
+        Assert.Empty(_room.Rechecks);
     }
 
     [Fact]
@@ -148,7 +151,7 @@ public sealed class ReassignInterviewersTests
         FixedTenant tenant, Guid interviewId, IReadOnlyList<Guid> interviewerUserIds)
     {
         await using var db = NewDb(tenant);
-        var handler = new ReassignInterviewersHandler(db);
+        var handler = new ReassignInterviewersHandler(db, _room);
         return await handler.Handle(
             new ReassignInterviewersCommand(interviewId, interviewerUserIds), CancellationToken.None);
     }

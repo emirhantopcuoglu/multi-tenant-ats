@@ -258,6 +258,22 @@ describe('CallSession', () => {
     ]);
   });
 
+  it('should say why the server sent it out, and not take the close that follows for a drop', async () => {
+    const call = setUp();
+    await call.session.start();
+    call.join([me, interviewer]);
+
+    call.events().removed('Cancelled');
+    call.events().closed(null);
+    await vi.advanceTimersByTimeAsync(RECONNECT_DELAYS_MS[1]);
+
+    expect(call.last()).toEqual({ status: 'ended', reason: 'cancelled' });
+    expect(call.resumes).toHaveLength(1);
+    expect(call.links[0].close).toHaveBeenCalled();
+    await vi.waitFor(() => expect(call.hub.stop).toHaveBeenCalled());
+    expect(call.hub.leave).not.toHaveBeenCalled();
+  });
+
   it('should stop when the call is open in another tab, so the person can choose to move it', async () => {
     const call = setUp();
     await call.session.start();

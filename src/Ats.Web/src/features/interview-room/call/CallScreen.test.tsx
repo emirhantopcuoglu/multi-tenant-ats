@@ -127,4 +127,13 @@ describe('CallScreen', () => {
     expect(onMoveHere).toHaveBeenCalled();
     expect(onRejoin).not.toHaveBeenCalled();
   });
+
+  it('should say why the person was sent out and not offer a way back into the call', () => {
+    const { onLeave } = renderCall({ status: 'ended', reason: 'cancelled' });
+
+    expect(screen.getByText('interviewRoom.call.ended.cancelled')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'interviewRoom.call.rejoin' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.backToLobby' }));
+    expect(onLeave).toHaveBeenCalled();
+  });
 });

@@ -5,7 +5,7 @@ import { Button, Card } from '@/components/ui';
 import { cn, focusRing } from '@/lib/cn';
 import type { MediaKind } from '../lobby/deviceChoice';
 import type { LocalMedia } from '../lobby/useLocalMedia';
-import type { CallEnd } from './callEnd';
+import { canRejoin, type CallEnd } from './callEnd';
 import type { CallPeer } from './callSession';
 import { useCall } from './useCall';
 
@@ -197,9 +197,11 @@ function CallEnded({ reason, onRejoin, onLeave }: { reason: CallEnd; onRejoin():
       <Card className="w-full max-w-md space-y-4 text-center">
         <p className="text-sm">{t(`interviewRoom.call.ended.${reason}`)}</p>
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-          <Button onClick={onRejoin}>
-            {t(reason === 'elsewhere' ? 'interviewRoom.call.moveHere' : 'interviewRoom.call.rejoin')}
-          </Button>
+          {canRejoin(reason) && (
+            <Button onClick={onRejoin}>
+              {t(reason === 'elsewhere' ? 'interviewRoom.call.moveHere' : 'interviewRoom.call.rejoin')}
+            </Button>
+          )}
           <Button variant="secondary" onClick={onLeave}>
             {t('interviewRoom.call.backToLobby')}
           </Button>

@@ -1012,7 +1012,11 @@
         "notFound": "You can't join this call.",
         "unavailable": "The call can't be reached right now. Try again shortly.",
         "elsewhere": "You're in this call in another tab or on another device. Moving it here closes it there.",
-        "lost": "You lost the connection to the call."
+        "lost": "You lost the connection to the call.",
+        "cancelled": "This interview was cancelled.",
+        "rescheduled": "The interview moved to another time. You can come back when the room opens then.",
+        "ended": "The interview has ended.",
+        "removedFromPanel": "You're no longer on this interview's panel."
       }
     }
   },

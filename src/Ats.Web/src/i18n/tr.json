@@ -1012,7 +1012,11 @@
         "notFound": "Bu görüşmeye katılamazsın.",
         "unavailable": "Şu an görüşmeye bağlanılamıyor. Biraz sonra tekrar dene.",
         "elsewhere": "Bu görüşmeye başka bir sekmeden ya da cihazdan bağlısın. Buraya taşırsan oradaki kapanır.",
-        "lost": "Görüşmeyle bağlantın koptu."
+        "lost": "Görüşmeyle bağlantın koptu.",
+        "cancelled": "Bu görüşme iptal edildi.",
+        "rescheduled": "Görüşmenin saati değişti. Yeni saatte oda açılınca tekrar girebilirsin.",
+        "ended": "Görüşme sona erdi.",
+        "removedFromPanel": "Artık bu görüşmenin panelinde değilsin."
       }
     }
   },

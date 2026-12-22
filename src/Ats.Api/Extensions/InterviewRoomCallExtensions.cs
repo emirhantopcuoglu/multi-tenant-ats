@@ -16,8 +16,8 @@ public static class InterviewRoomCallExtensions
     private const int MinTurnSecretBytes = 32;
     private static readonly string[] TurnUrlSchemes = ["turn:", "turns:"];
 
-    // The call connection, the ticket sign-in it uses, the relay credentials and the sweep that closes
-    // expired connections.
+    // The call connection, the ticket sign-in it uses, the relay credentials, the sweep that closes
+    // expired connections and the recheck that sends people out when their interview changes.
     public static IHostApplicationBuilder AddInterviewRoomCalls(this IHostApplicationBuilder builder)
     {
         // Browsers don't apply CORS to WebSockets, so the ticket handler checks the same origins itself.
@@ -35,6 +35,7 @@ public static class InterviewRoomCallExtensions
                 options => options.AllowedOrigins = corsOptions.AllowedOrigins);
 
         builder.Services.AddHostedService<InterviewRoomAccessSweeper>();
+        builder.Services.AddScoped<IInterviewRoomAccessRecheck, InterviewRoomAccessRecheck>();
         AddRelayCredentials(builder);
 
         return builder;

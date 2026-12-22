@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 using System.Net.Http.Json;
 using System.Net.WebSockets;
 using System.Security.Cryptography;
@@ -386,6 +387,81 @@ public sealed class InterviewRoomHubTests
     }
 
     [Fact]
+    public async Task cancelling_during_the_call_should_send_everyone_out_and_say_why()
+    {
+        var room = await NewRoomAsync();
+        await using var call = await JoinBothAsync(room);
+
+        await ChangeAsync(room.Interviewer.PostAsJsonAsync(
+            InterviewUrl(room, "cancel"), new { reason = "CandidateRequested" }));
+
+        await AssertSentOutAsync(call.Candidate, InterviewRoomRemoval.Cancelled);
+        await AssertSentOutAsync(call.Interviewer, InterviewRoomRemoval.Cancelled);
+    }
+
+    [Fact]
+    public async Task moving_the_interview_to_another_day_should_send_everyone_out()
+    {
+        var room = await NewRoomAsync();
+        await using var call = await JoinBothAsync(room);
+
+        await ChangeAsync(room.Interviewer.PutAsJsonAsync(
+            InterviewUrl(room, "reschedule"),
+            new { scheduledAtUtc = DateTime.UtcNow.AddDays(2), durationMinutes = 30 }));
+
+        await AssertSentOutAsync(call.Candidate, InterviewRoomRemoval.Rescheduled);
+        await AssertSentOutAsync(call.Interviewer, InterviewRoomRemoval.Rescheduled);
+    }
+
+    [Fact]
+    public async Task completing_the_interview_should_send_everyone_out()
+    {
+        var room = await NewRoomAsync(startsAtUtc: DateTime.UtcNow.AddMinutes(-5));
+        await using var call = await JoinBothAsync(room);
+
+        await ChangeAsync(room.Interviewer.PostAsync(InterviewUrl(room, "complete"), content: null));
+
+        await AssertSentOutAsync(call.Candidate, InterviewRoomRemoval.Ended);
+        await AssertSentOutAsync(call.Interviewer, InterviewRoomRemoval.Ended);
+    }
+
+    [Fact]
+    public async Task taking_someone_off_the_panel_should_send_only_them_out()
+    {
+        var room = await NewRoomAsync();
+        await using var call = await JoinBothAsync(room);
+
+        await ChangeAsync(room.Interviewer.PutAsJsonAsync(
+            InterviewUrl(room, "interviewers"), new { interviewerUserIds = new[] { Guid.NewGuid() } }));
+
+        await AssertSentOutAsync(call.Interviewer, InterviewRoomRemoval.RemovedFromPanel);
+        var change = await call.Candidate.NextAsync<RoomParticipants>();
+        Assert.Equal(
+            [new RoomParticipant(call.CandidateSession, InterviewRoomRole.Candidate, IsConnected: true)],
+            change.Participants);
+        Assert.Equal(HubConnectionState.Connected, call.Candidate.Connection.State);
+    }
+
+    [Fact]
+    public async Task a_change_everyone_may_stay_through_should_send_no_one_out()
+    {
+        var room = await NewRoomAsync();
+        await using var call = await JoinBothAsync(room);
+
+        await ChangeAsync(room.Interviewer.PutAsJsonAsync(
+            InterviewUrl(room, "interviewers"),
+            new { interviewerUserIds = new[] { room.InterviewerId, Guid.NewGuid() } }));
+
+        // One connection gets its messages in order, so a removal would have come before these.
+        await call.Candidate.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendDescription), call.InterviewerSession, Offer);
+        await call.Interviewer.Connection.InvokeAsync(
+            nameof(InterviewRoomHub.SendDescription), call.CandidateSession, Answer);
+        Assert.Equal(new Relayed(call.CandidateSession, Offer), await call.Interviewer.NextAsync<Relayed>());
+        Assert.Equal(new Relayed(call.InterviewerSession, Answer), await call.Candidate.NextAsync<Relayed>());
+    }
+
+    [Fact]
     public async Task the_ticket_should_not_reach_the_trace_of_the_handshake()
     {
         var room = await NewRoomAsync();
@@ -425,12 +501,13 @@ public sealed class InterviewRoomHubTests
     }
 
     // A candidate and a one-person panel, in a room that is open now.
-    private async Task<Room> NewRoomAsync()
+    private async Task<Room> NewRoomAsync(DateTime? startsAtUtc = null)
     {
         var tenantId = Guid.NewGuid();
         var (candidate, accountId) = await _factory.CreateCandidateClientAsync();
         var (interviewer, interviewerId) = await _factory.CreateCompanyClientAsync(Roles.HiringManager, tenantId);
-        var interview = await ScheduleAsync(_factory, tenantId, accountId, [interviewerId], StartingInFiveMinutes());
+        var interview = await ScheduleAsync(
+            _factory, tenantId, accountId, [interviewerId], startsAtUtc ?? StartingInFiveMinutes());
         return new Room(
             interview.RoomToken!, interview.Id, tenantId, candidate, interviewer, interviewerId, interview.RoomStayUntilUtc);
     }
@@ -472,6 +549,20 @@ public sealed class InterviewRoomHubTests
         return client;
     }
 
+    private static string InterviewUrl(Room room, string action) => $"/api/v1/interviews/{room.InterviewId}/{action}";
+
+    private static async Task ChangeAsync(Task<HttpResponseMessage> request)
+    {
+        using var response = await request;
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    private static async Task AssertSentOutAsync(CallClient client, InterviewRoomRemoval reason)
+    {
+        Assert.Equal(new Removed(reason), await client.NextAsync<Removed>());
+        await client.Closed.WaitAsync(WaitLimit);
+    }
+
     private static string HubUrl(string baseAddress, string ticket) =>
         $"{baseAddress}{InterviewRoomCallExtensions.HubPath}?{InterviewRoomTicketAuthenticationHandler.TicketQueryKey}={ticket}";
 
@@ -503,6 +594,8 @@ public sealed class InterviewRoomHubTests
 
     private sealed record Relayed(Guid FromSessionId, object Message);
 
+    private sealed record Removed(InterviewRoomRemoval Reason);
+
     private sealed record Call(
         CallClient Candidate, Guid CandidateSession, CallClient Interviewer, Guid InterviewerSession) : IAsyncDisposable
     {
@@ -531,6 +624,7 @@ public sealed class InterviewRoomHubTests
                 nameof(IInterviewRoomClient.DescriptionReceived), (from, description) => Receive(new Relayed(from, description)));
             connection.On<Guid, IceCandidate>(
                 nameof(IInterviewRoomClient.IceCandidateReceived), (from, candidate) => Receive(new Relayed(from, candidate)));
+            connection.On<InterviewRoomRemoval>(nameof(IInterviewRoomClient.Removed), reason => Receive(new Removed(reason)));
             connection.Closed += error =>
             {
                 _closed.TrySetResult(error);

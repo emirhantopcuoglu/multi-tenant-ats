@@ -47,6 +47,7 @@ function recordingEvents(): RoomHubEvents {
     participantsChanged: vi.fn(),
     descriptionReceived: vi.fn(),
     iceCandidateReceived: vi.fn(),
+    removed: vi.fn(),
     closed: vi.fn(),
   };
 }
@@ -110,7 +111,7 @@ describe('connectToRoom', () => {
     await connectToRoom('room-1', events, new AbortController().signal);
 
     // Act
-    for (const name of ['Joined', 'ParticipantsChanged', 'DescriptionReceived', 'IceCandidateReceived']) {
+    for (const name of ['Joined', 'ParticipantsChanged', 'DescriptionReceived', 'IceCandidateReceived', 'Removed']) {
       hub.connection.handlers.get(name)?.(name);
     }
     hub.connection.closeHandler?.(new Error("Server returned an error on close: 'HubException: interview.room_full'"));
@@ -120,6 +121,7 @@ describe('connectToRoom', () => {
     expect(events.participantsChanged).toHaveBeenCalledWith('ParticipantsChanged');
     expect(events.descriptionReceived).toHaveBeenCalledWith('DescriptionReceived');
     expect(events.iceCandidateReceived).toHaveBeenCalledWith('IceCandidateReceived');
+    expect(events.removed).toHaveBeenCalledWith('Removed');
     expect(events.closed).toHaveBeenCalledWith('interview.room_full');
   });
 

@@ -248,6 +248,64 @@ public sealed class InterviewRoomSeatsTests
     }
 
     [Fact]
+    public void should_list_only_the_people_in_the_room()
+    {
+        var candidate = Candidate();
+        var interviewer = Interviewer();
+        Take(candidate, "candidate", Open);
+        Take(interviewer, "interviewer", Open);
+        _seats.Drop("interviewer", NowUtc);
+        _seats.TryTake(
+            Guid.NewGuid(), Interviewer(), "elsewhere", () => { }, Open, NowUtc.AddMinutes(15), new InterviewRoomSeatClaim());
+
+        Assert.Equal([candidate, interviewer], _seats.CallersIn(InterviewId));
+    }
+
+    [Fact]
+    public void should_send_out_connected_and_held_seats_with_no_hold()
+    {
+        var candidate = Take(Candidate(), "candidate", Open).Value;
+        var interviewer = Take(Interviewer(), "interviewer", Open).Value.Seat;
+        var droppedCaller = Interviewer();
+        Take(droppedCaller, "dropped", Open);
+        var before = _seats.Drop("dropped", NowUtc)!;
+        var dropped = before.Seats.Single(seat => seat.Caller == droppedCaller);
+
+        var removed = _seats.RemoveFrom(InterviewId, [interviewer.Caller, dropped.Caller]);
+
+        Assert.Equal([interviewer, dropped], removed!.Seats);
+        Assert.Equal([candidate.Seat], removed.Roster.Seats);
+        Assert.True(removed.Roster.Version > before.Version);
+        Assert.Null(_seats.SeatOf("interviewer"));
+        Assert.Null(_seats.FindInRoom(InterviewId, interviewer.SessionId));
+        Assert.Null(_seats.FindInRoom(InterviewId, dropped.SessionId));
+    }
+
+    [Fact]
+    public void should_send_out_a_caller_by_who_they_are_not_by_connection()
+    {
+        // The tab that took the call over meanwhile has to go too.
+        var caller = Interviewer();
+        Take(caller, "old-tab", Open);
+        Take(caller, "new-tab", Open, isMovingHere: true);
+
+        var removed = _seats.RemoveFrom(InterviewId, [caller]);
+
+        Assert.Equal("new-tab", Assert.Single(removed!.Seats).ConnectionId);
+        Assert.Empty(_seats.CallersIn(InterviewId));
+    }
+
+    [Fact]
+    public void should_change_nothing_when_no_one_sent_out_is_in_the_room()
+    {
+        var candidate = Candidate();
+        Take(candidate, "candidate", Open);
+
+        Assert.Null(_seats.RemoveFrom(InterviewId, [Interviewer()]));
+        Assert.Equal([candidate], _seats.CallersIn(InterviewId));
+    }
+
+    [Fact]
     public void should_keep_the_order_of_the_room_as_seats_change()
     {
         var candidate = Candidate();
