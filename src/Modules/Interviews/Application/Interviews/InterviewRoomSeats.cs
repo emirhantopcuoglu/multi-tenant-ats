@@ -29,6 +29,9 @@ public sealed record InterviewRoomSeatClaim(Guid? ResumeSessionId = null, bool I
 public sealed record InterviewRoomSeatTaken(
     InterviewRoomSeat Seat, InterviewRoomSeat? Replaced, InterviewRoomRoster Roster);
 
+// The seats taken away at once, and the room as it is without them.
+public sealed record InterviewRoomRemoved(IReadOnlyList<InterviewRoomSeat> Seats, InterviewRoomRoster Roster);
+
 // Who is in which call. In memory, so the API runs as one instance; a second would need this in Redis.
 public sealed class InterviewRoomSeats
 {
@@ -116,6 +119,28 @@ public sealed class InterviewRoomSeats
                 Remove(seat);
 
             return expired.Select(seat => seat.InterviewId).Distinct().Select(RosterOf).ToList();
+        }
+    }
+
+    public IReadOnlyList<InterviewRoomCaller> CallersIn(Guid interviewId)
+    {
+        lock (_gate)
+            return SeatsIn(interviewId).Select(seat => seat.Caller).ToList();
+    }
+
+    // For people who may no longer stay: by caller, so a connection that replaced theirs meanwhile goes
+    // too, and with no hold.
+    public InterviewRoomRemoved? RemoveFrom(Guid interviewId, IReadOnlyCollection<InterviewRoomCaller> callers)
+    {
+        lock (_gate)
+        {
+            var removed = SeatsIn(interviewId).Where(seat => callers.Contains(seat.Caller)).ToList();
+            if (removed.Count == 0)
+                return null;
+
+            foreach (var seat in removed)
+                Remove(seat);
+            return new InterviewRoomRemoved(removed, RosterOf(interviewId));
         }
     }
 

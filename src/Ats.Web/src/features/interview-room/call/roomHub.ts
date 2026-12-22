@@ -28,11 +28,15 @@ export interface SignalCandidate {
   usernameFragment: string | null;
 }
 
+// Why the server sent this person out of the call: their interview changed.
+export type RoomRemoval = 'Cancelled' | 'Rescheduled' | 'Ended' | 'RemovedFromPanel';
+
 export interface RoomHubEvents {
   joined(sessionId: string, room: RoomParticipants, relay: RelayCredential): void;
   participantsChanged(room: RoomParticipants): void;
   descriptionReceived(fromSessionId: string, description: SignalDescription): void;
   iceCandidateReceived(fromSessionId: string, candidate: SignalCandidate): void;
+  removed(reason: RoomRemoval): void;
   closed(errorCode: string | null): void;
 }
 
@@ -96,6 +100,7 @@ export async function connectToRoom(
   connection.on('ParticipantsChanged', events.participantsChanged);
   connection.on('DescriptionReceived', events.descriptionReceived);
   connection.on('IceCandidateReceived', events.iceCandidateReceived);
+  connection.on('Removed', events.removed);
   connection.onclose((error) => events.closed(closeReasonCode(error)));
   await connection.start();
   return {

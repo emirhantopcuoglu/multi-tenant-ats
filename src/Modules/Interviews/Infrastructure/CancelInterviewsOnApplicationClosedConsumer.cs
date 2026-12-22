@@ -1,4 +1,5 @@
 using Ats.Modules.Interviews.Application;
+using Ats.Modules.Interviews.Application.Interviews;
 using Ats.Modules.Interviews.Domain;
 using Ats.Shared.Contracts.Applications;
 using Ats.Shared.Contracts.Notifications;
@@ -16,12 +17,15 @@ public sealed class CancelInterviewsOnApplicationClosedConsumer
       IConsumer<ApplicationWithdrawnIntegrationEvent>
 {
     private readonly IInterviewsDbContext _db;
+    private readonly IInterviewRoomAccessRecheck _room;
     private readonly ILogger<CancelInterviewsOnApplicationClosedConsumer> _logger;
 
     public CancelInterviewsOnApplicationClosedConsumer(
-        IInterviewsDbContext db, ILogger<CancelInterviewsOnApplicationClosedConsumer> logger)
+        IInterviewsDbContext db, IInterviewRoomAccessRecheck room,
+        ILogger<CancelInterviewsOnApplicationClosedConsumer> logger)
     {
         _db = db;
+        _room = room;
         _logger = logger;
     }
 
@@ -79,6 +83,9 @@ public sealed class CancelInterviewsOnApplicationClosedConsumer
         }
 
         await _db.SaveChangesAsync(cancellationToken);
+        // Only sends out people who may no longer stay, so an interview the guard kept changes nothing.
+        foreach (var interview in scheduled)
+            await _room.RecheckAsync(interview, InterviewRoomRemoval.Cancelled);
 
         _logger.LogInformation(
             "Cancelled {Count} upcoming interview(s) for closed application {ApplicationId} ({Reason})",

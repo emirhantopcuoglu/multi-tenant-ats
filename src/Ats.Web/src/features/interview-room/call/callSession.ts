@@ -1,6 +1,6 @@
 import type { RelayCredential } from '../interviewRoomApi';
 import type { MediaKind } from '../lobby/deviceChoice';
-import { callEndOf, errorCodeOf, isWorthRetrying, type CallEnd } from './callEnd';
+import { callEndOf, callEndOfRemoval, errorCodeOf, isWorthRetrying, type CallEnd } from './callEnd';
 import type { PeerLink, PeerLinkOptions } from './peerLink';
 import type { RoomHub, RoomHubEvents, RoomParticipants, RoomRole, SeatClaim } from './roomHub';
 import { applyRoster, EMPTY_ROSTER, isPolite, othersIn, type Roster } from './roster';
@@ -107,6 +107,10 @@ export class CallSession {
       },
       iceCandidateReceived: (fromSessionId, candidate) => {
         if (isCurrent()) void this.linkFor(fromSessionId)?.acceptCandidate(candidate);
+      },
+      // Ended here, so the close the server sends right after is not taken for a drop.
+      removed: (reason) => {
+        if (isCurrent()) this.end(callEndOfRemoval(reason));
       },
       closed: (errorCode) => {
         if (!isCurrent()) return;

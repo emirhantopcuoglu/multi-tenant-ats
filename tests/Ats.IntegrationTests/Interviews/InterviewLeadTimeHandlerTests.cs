@@ -42,7 +42,8 @@ public sealed class InterviewLeadTimeHandlerTests
         var booked = await ScheduleAsync(DateTime.UtcNow.AddDays(2));
 
         await using var db = NewDb();
-        var result = await new RescheduleInterviewHandler(db, _applications, new CapturingPublisher(), _tenant, NoLead)
+        var result = await new RescheduleInterviewHandler(
+                db, _applications, new CapturingPublisher(), _tenant, NoLead, new RecordingRoomRecheck())
             .Handle(
                 new RescheduleInterviewCommand(booked.Value, DateTime.UtcNow.AddMinutes(1), 30),
                 CancellationToken.None);

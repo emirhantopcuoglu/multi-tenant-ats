@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Locator, type Page, type WebSocketRoute } from '@playwright/test';
-import { bookOpenInterview, type Account } from './interviewRoom';
+import { bookOpenInterview, cancelInterview, type Account } from './interviewRoom';
 
 // Chromium's built-in fake camera and microphone, allowed without a prompt.
 test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } });
@@ -132,4 +132,26 @@ test('joining from a second tab asks first, then moves the call there', async ({
   await expect(firstTab.getByText(openElsewhere)).toBeVisible();
   await expect(interviewer.getByRole('region', { name: 'Candidate' })).toHaveCount(1);
   await expectLiveMedia(interviewer.getByRole('region', { name: 'Candidate' }));
+});
+
+test('cancelling the interview during the call sends both out and says why', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const booked = await bookOpenInterview(request, baseURL!);
+  const candidate = await signedInPage(browser, baseURL!, '/candidate/login', booked.candidate);
+  await candidate.goto(`/interview-room/${booked.roomToken}`);
+  await candidate.getByRole('button', { name: 'Join the call' }).click();
+  const interviewer = await signedInPage(browser, baseURL!, '/login', booked.interviewer);
+  await interviewer.goto(`/interview-room/${booked.roomToken}`);
+  await interviewer.getByRole('button', { name: 'Join the call' }).click();
+  await expectLiveMedia(candidate.getByRole('region', { name: 'Interviewer' }));
+
+  await cancelInterview(request, booked);
+
+  for (const page of [candidate, interviewer]) {
+    await expect(page.getByText('This interview was cancelled.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Join again' })).toBeHidden();
+  }
+  await candidate.getByRole('button', { name: 'Back to the lobby' }).click();
+  await expect(candidate.getByText('This interview is no longer scheduled.')).toBeVisible();
+  await expect(candidate.getByRole('button', { name: 'Join the call' })).toBeHidden();
 });

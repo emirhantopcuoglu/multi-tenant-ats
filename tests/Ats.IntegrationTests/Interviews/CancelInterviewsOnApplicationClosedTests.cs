@@ -1,4 +1,5 @@
 using Ats.IntegrationTests.Shared;
+using Ats.Modules.Interviews.Application.Interviews;
 using Ats.Modules.Interviews.Domain;
 using Ats.Modules.Interviews.Infrastructure;
 using Ats.Shared.Contracts.Applications;
@@ -14,6 +15,7 @@ namespace Ats.IntegrationTests.Interviews;
 public sealed class CancelInterviewsOnApplicationClosedTests
 {
     private readonly PostgresContainerFixture _fixture;
+    private readonly RecordingRoomRecheck _room = new();
 
     public CancelInterviewsOnApplicationClosedTests(PostgresContainerFixture fixture)
     {
@@ -37,6 +39,7 @@ public sealed class CancelInterviewsOnApplicationClosedTests
         var stored = await LoadAsync(tenant, interview.Id);
         Assert.Equal(InterviewStatus.Cancelled, stored.Status);
         Assert.Equal(InterviewCancellationReason.ApplicationRejected, stored.CancellationReason);
+        Assert.Equal([(interview.Id, InterviewRoomRemoval.Cancelled)], _room.Rechecks);
     }
 
     [Fact]
@@ -70,6 +73,7 @@ public sealed class CancelInterviewsOnApplicationClosedTests
         var stored = await LoadAsync(tenant, interview.Id);
         Assert.Equal(InterviewStatus.Scheduled, stored.Status);
         Assert.Null(stored.CancellationReason);
+        Assert.Empty(_room.Rechecks);
     }
 
     [Fact]
@@ -156,7 +160,7 @@ public sealed class CancelInterviewsOnApplicationClosedTests
     {
         await using var db = NewDb(tenant);
         var consumer = new CancelInterviewsOnApplicationClosedConsumer(
-            db, NullLogger<CancelInterviewsOnApplicationClosedConsumer>.Instance);
+            db, _room, NullLogger<CancelInterviewsOnApplicationClosedConsumer>.Instance);
         return await act(consumer, CancellationToken.None);
     }
 

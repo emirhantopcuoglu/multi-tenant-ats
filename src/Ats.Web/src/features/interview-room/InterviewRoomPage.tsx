@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { AxiosError } from 'axios';
 import { Badge, Button, Card, Skeleton } from '@/components/ui';
@@ -56,9 +56,11 @@ export function InterviewRoomPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const queryClient = useQueryClient();
 
+  const roomQueryKey = ['interview-room', roomToken];
   const query = useQuery({
-    queryKey: ['interview-room', roomToken],
+    queryKey: roomQueryKey,
     queryFn: () => getInterviewRoom(roomToken!),
     enabled: Boolean(roomToken) && isAuthenticated,
     retry: false,
@@ -67,6 +69,11 @@ export function InterviewRoomPage() {
   const media = useLocalMedia();
   // Each join attempt is a new call; the key makes a rejoin start from scratch.
   const [callAttempt, setCallAttempt] = useState<CallAttempt | null>(null);
+  // The interview may have changed during the call, so the lobby must not show what it knew before.
+  const backToLobby = () => {
+    setCallAttempt(null);
+    void queryClient.resetQueries({ queryKey: roomQueryKey });
+  };
 
   const dateFormatter = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' });
 
@@ -138,7 +145,7 @@ export function InterviewRoomPage() {
         roomToken={roomToken!}
         media={media}
         isMovingHere={callAttempt.isMovingHere}
-        onLeave={() => setCallAttempt(null)}
+        onLeave={backToLobby}
         onRejoin={() => setCallAttempt({ key: callAttempt.key + 1, isMovingHere: false })}
         onMoveHere={() => setCallAttempt({ key: callAttempt.key + 1, isMovingHere: true })}
       />

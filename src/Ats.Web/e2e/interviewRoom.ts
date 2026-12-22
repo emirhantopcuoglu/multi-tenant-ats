@@ -10,9 +10,11 @@ export interface Account {
 }
 
 export interface BookedInterview {
+  interviewId: string;
   roomToken: string;
   interviewer: Account;
   candidate: Account;
+  companyAccessToken: string;
 }
 
 async function expectOk(response: APIResponse, step: string): Promise<APIResponse> {
@@ -108,6 +110,7 @@ async function candidateWhoApplied(
 }
 
 /* A company, a published job, a candidate who applied and a video interview whose room is open now.
+   It starts in a few minutes, so it can still be cancelled or moved during the test.
    The stack must allow booking with no lead time (InterviewScheduling:MinimumLeadMinutes = 0). */
 export async function bookOpenInterview(request: APIRequestContext, webUrl: string): Promise<BookedInterview> {
   const stamp = Date.now();
@@ -124,7 +127,7 @@ export async function bookOpenInterview(request: APIRequestContext, webUrl: stri
       headers,
       data: {
         applicationId: items[0].id, type: 'Technical', durationMinutes: 30,
-        scheduledAtUtc: new Date(Date.now() + 60_000).toISOString(),
+        scheduledAtUtc: new Date(Date.now() + 5 * 60_000).toISOString(),
         interviewerUserIds: [userIdOf(company.accessToken)],
       },
     }),
@@ -134,5 +137,18 @@ export async function bookOpenInterview(request: APIRequestContext, webUrl: stri
     await request.get(`${API_URL}/api/v1/interviews/${id}`, { headers }),
     'interview detail',
   );
-  return { roomToken: room.token, interviewer: company.account, candidate };
+  return {
+    interviewId: id, roomToken: room.token, interviewer: company.account, candidate,
+    companyAccessToken: company.accessToken,
+  };
+}
+
+export async function cancelInterview(request: APIRequestContext, booked: BookedInterview) {
+  await expectOk(
+    await request.post(`${API_URL}/api/v1/interviews/${booked.interviewId}/cancel`, {
+      headers: bearer(booked.companyAccessToken),
+      data: { reason: 'Other', note: null },
+    }),
+    'cancel interview',
+  );
 }

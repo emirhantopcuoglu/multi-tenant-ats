@@ -24,4 +24,7 @@ public interface IInterviewRoomClient
     Task DescriptionReceived(Guid fromSessionId, SessionDescription description);
 
     Task IceCandidateReceived(Guid fromSessionId, IceCandidate candidate);
+
+    // Sent just before the server closes the connection of someone who may no longer stay.
+    Task Removed(InterviewRoomRemoval reason);
 }

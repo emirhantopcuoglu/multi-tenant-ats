@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it, vi } from 'vitest';
-import { callEndOf, errorCodeOf, isWorthRetrying } from './callEnd';
+import { callEndOf, callEndOfRemoval, canRejoin, errorCodeOf, isWorthRetrying } from './callEnd';
 import { ignoresOffer } from './peerLink';
 import { closeReasonCode, hubUrl } from './roomHub';
 import { applyRoster, EMPTY_ROSTER, isPolite, othersIn } from './roster';
@@ -100,6 +100,15 @@ describe('how a call ends', () => {
 
     expect(callEndOf(closeReasonCode(error))).toBe('elsewhere');
     expect(isWorthRetrying('interview.room_joined_elsewhere')).toBe(false);
+  });
+
+  it('should tell each reason for being sent out apart, and offer no way back for any of them', () => {
+    const ends = (['Cancelled', 'Rescheduled', 'Ended', 'RemovedFromPanel'] as const).map(callEndOfRemoval);
+
+    expect(ends).toEqual(['cancelled', 'rescheduled', 'ended', 'removedFromPanel']);
+    expect(ends.some(canRejoin)).toBe(false);
+    expect(canRejoin('lost')).toBe(true);
+    expect(canRejoin('elsewhere')).toBe(true);
   });
 
   it('should try again only when it may be a passing failure', () => {

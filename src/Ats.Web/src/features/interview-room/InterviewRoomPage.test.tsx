@@ -19,13 +19,22 @@ const callScreens = vi.hoisted(() => ({ mounts: 0 }));
 vi.mock('./call/CallScreen', async () => {
   const { useEffect } = await import('react');
   return {
-    CallScreen: ({ isMovingHere, onMoveHere }: { isMovingHere: boolean; onMoveHere(): void }) => {
+    CallScreen: ({
+      isMovingHere,
+      onMoveHere,
+      onLeave,
+    }: {
+      isMovingHere: boolean;
+      onMoveHere(): void;
+      onLeave(): void;
+    }) => {
       useEffect(() => void callScreens.mounts++, []);
       return (
         <>
           <p>call screen</p>
           <p>{isMovingHere ? 'moving here' : 'joining'}</p>
           <button onClick={onMoveHere}>move here</button>
+          <button onClick={onLeave}>back to lobby</button>
         </>
       );
     },
@@ -118,5 +127,17 @@ describe('InterviewRoomPage', () => {
 
     expect(await screen.findByText('moving here')).toBeInTheDocument();
     expect(callScreens.mounts).toBe(2);
+  });
+
+  it('should read the room again on the way back, since the interview may have changed during the call', async () => {
+    renderRoom('Open');
+    fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
+    room.state = 'Unavailable';
+
+    fireEvent.click(await screen.findByRole('button', { name: 'back to lobby' }));
+
+    expect(await screen.findByText('interviewRoom.state.Unavailable')).toBeInTheDocument();
+    expect(screen.queryByText('interviewRoom.state.Open')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'interviewRoom.join' })).toBeNull();
   });
 });
