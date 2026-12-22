@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastProvider } from '@/components/ui';
 import type { LocalMedia } from '../lobby/useLocalMedia';
 import { CallScreen } from './CallScreen';
 import type { CallState } from './callSession';
@@ -11,23 +13,33 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 vi.mock('./useCall', () => ({ useCall: vi.fn() }));
+vi.mock('../interviewRoomApi', () => ({ endRoomForEveryone: vi.fn() }));
 const leave = vi.fn();
 
-function renderCall(state: CallState, tracks: LocalMedia['tracks'] = { audio: null, video: null }) {
+function renderCall(
+  state: CallState,
+  tracks: LocalMedia['tracks'] = { audio: null, video: null },
+  canEndForEveryone = false,
+) {
   vi.mocked(useCall).mockReturnValue({ state, leave });
   const media = { tracks, setEnabled: vi.fn() } as unknown as LocalMedia;
   const onLeave = vi.fn();
   const onRejoin = vi.fn();
   const onMoveHere = vi.fn();
   render(
-    <CallScreen
-      roomToken="room-token"
-      media={media}
-      isMovingHere={false}
-      onLeave={onLeave}
-      onRejoin={onRejoin}
-      onMoveHere={onMoveHere}
-    />,
+    <QueryClientProvider client={new QueryClient()}>
+      <ToastProvider>
+        <CallScreen
+          roomToken="room-token"
+          media={media}
+          isMovingHere={false}
+          canEndForEveryone={canEndForEveryone}
+          onLeave={onLeave}
+          onRejoin={onRejoin}
+          onMoveHere={onMoveHere}
+        />
+      </ToastProvider>
+    </QueryClientProvider>,
   );
   return { media, onLeave, onRejoin, onMoveHere };
 }
@@ -109,6 +121,21 @@ describe('CallScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.lobby.micTurnOff' }));
 
     expect(media.setEnabled).toHaveBeenCalledWith('audio', false);
+  });
+
+  it('should let an interviewer end the call for everyone, after asking', () => {
+    renderCall({ status: 'joined', peers: [], isReconnecting: false }, undefined, true);
+    expect(screen.queryByText('interviewRoom.call.endDialog.title')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.endForEveryone' }));
+
+    expect(screen.getByText('interviewRoom.call.endDialog.title')).toBeInTheDocument();
+  });
+
+  it('should not offer the candidate a way to end the call for the others', () => {
+    renderCall({ status: 'joined', peers: [], isReconnecting: false });
+
+    expect(screen.queryByRole('button', { name: 'interviewRoom.call.endForEveryone' })).toBeNull();
   });
 
   it('should explain why the call ended and offer to join again', () => {

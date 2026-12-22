@@ -1,12 +1,13 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react';
+import { Mic, MicOff, PhoneOff, Power, Video, VideoOff } from 'lucide-react';
 import { Button, Card } from '@/components/ui';
 import { cn, focusRing } from '@/lib/cn';
 import type { MediaKind } from '../lobby/deviceChoice';
 import type { LocalMedia } from '../lobby/useLocalMedia';
 import { canRejoin, type CallEnd } from './callEnd';
 import type { CallPeer } from './callSession';
+import { EndForEveryoneDialog } from './EndForEveryoneDialog';
 import { useCall } from './useCall';
 
 interface CallScreenProps {
@@ -14,12 +15,21 @@ interface CallScreenProps {
   media: LocalMedia;
   // The person agreed to close the call in their other tab or device and carry on here.
   isMovingHere: boolean;
+  canEndForEveryone: boolean;
   onLeave(): void;
   onRejoin(): void;
   onMoveHere(): void;
 }
 
-export function CallScreen({ roomToken, media, isMovingHere, onLeave, onRejoin, onMoveHere }: CallScreenProps) {
+export function CallScreen({
+  roomToken,
+  media,
+  isMovingHere,
+  canEndForEveryone,
+  onLeave,
+  onRejoin,
+  onMoveHere,
+}: CallScreenProps) {
   const { t } = useTranslation();
   const call = useCall(roomToken, media.tracks, isMovingHere);
   const leave = () => {
@@ -67,7 +77,7 @@ export function CallScreen({ roomToken, media, isMovingHere, onLeave, onRejoin, 
         )}
         <SelfView track={media.tracks.video} />
       </main>
-      <CallControls media={media} onLeave={leave} />
+      <CallControls media={media} roomToken={canEndForEveryone ? roomToken : null} onLeave={leave} />
     </div>
   );
 }
@@ -135,8 +145,16 @@ function StreamVideo({ stream, className }: { stream: MediaStream | null; classN
   return <video ref={videoRef} autoPlay playsInline className={className} />;
 }
 
-function CallControls({ media, onLeave }: { media: LocalMedia; onLeave(): void }) {
+interface CallControlsProps {
+  media: LocalMedia;
+  // Set only for someone allowed to end the call for everyone.
+  roomToken: string | null;
+  onLeave(): void;
+}
+
+function CallControls({ media, roomToken, onLeave }: CallControlsProps) {
   const { t } = useTranslation();
+  const [isConfirmingEnd, setIsConfirmingEnd] = useState(false);
   const toggle = (kind: MediaKind) => void media.setEnabled(kind, media.tracks[kind] === null);
   const isMicOn = media.tracks.audio !== null;
   const isCameraOn = media.tracks.video !== null;
@@ -160,6 +178,18 @@ function CallControls({ media, onLeave }: { media: LocalMedia; onLeave(): void }
       <ControlButton label={t('interviewRoom.call.leave')} isDanger onClick={onLeave}>
         <PhoneOff size={20} />
       </ControlButton>
+      {roomToken !== null && (
+        <>
+          <ControlButton
+            label={t('interviewRoom.call.endForEveryone')}
+            isDanger
+            onClick={() => setIsConfirmingEnd(true)}
+          >
+            <Power size={20} />
+          </ControlButton>
+          <EndForEveryoneDialog roomToken={roomToken} open={isConfirmingEnd} onOpenChange={setIsConfirmingEnd} />
+        </>
+      )}
     </footer>
   );
 }

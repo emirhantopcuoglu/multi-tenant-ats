@@ -1001,6 +1001,13 @@
       "rejoin": "Join again",
       "moveHere": "Move here",
       "backToLobby": "Back to the lobby",
+      "endForEveryone": "End the call for everyone",
+      "endDialog": {
+        "title": "End the call for everyone?",
+        "description": "Everyone is sent out and the room closes. You can record the outcome and your feedback on the interview's page.",
+        "confirm": "End for everyone",
+        "failed": "The call couldn't be ended. Try again."
+      },
       "role": {
         "Candidate": "Candidate",
         "Interviewer": "Interviewer"

@@ -51,6 +51,9 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
 
     public NoShowParty? NoShowParty { get; private set; }
 
+    // Set when an interviewer ends the call for everyone. The interview itself still needs an outcome.
+    public DateTime? RoomEndedAtUtc { get; private set; }
+
     // Null when no reminder is owed. Storing the due time lets the sweep use one indexed "due <= now"
     // query and clear it by nulling it.
     public DateTime? DayBeforeReminderDueAtUtc { get; private set; }
@@ -110,6 +113,8 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
 
         ScheduledAtUtc = newScheduledAtUtc;
         DurationMinutes = newDurationMinutes;
+        // A new time is a new call.
+        RoomEndedAtUtc = null;
 
         // Reminders are recomputed for the new time.
         ScheduleReminders(nowUtc);
@@ -145,6 +150,21 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
         Status = InterviewStatus.NoShow;
         NoShowParty = party;
         ClearReminders();
+    }
+
+    // Only while someone could be in the call. A second interviewer ending it too changes nothing.
+    public void EndRoom(DateTime nowUtc)
+    {
+        EnsureScheduled("ended for everyone");
+        if (RoomToken is null)
+            throw new InvalidOperationException("An interview without a room cannot be ended for everyone.");
+        // Before the time check: ending brought the stay limit forward to the first end.
+        if (IsRoomEnded)
+            return;
+        if (nowUtc < RoomOpensAtUtc || nowUtc > RoomStayUntilUtc)
+            throw new InvalidOperationException("Only a call that can be in progress can be ended for everyone.");
+
+        RoomEndedAtUtc = nowUtc;
     }
 
     // Only before the start time, so the record of who interviewed can't be rewritten.
@@ -185,17 +205,24 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
     private bool IsUnderway(DateTime nowUtc) =>
         Status == InterviewStatus.Scheduled && HasStarted(nowUtc);
 
-    // Computed on read, so nothing needs updating on reschedule.
+    // Computed on read, so nothing needs updating on reschedule. Ending the call for everyone brings the
+    // close and the stay limit forward to that moment.
     public DateTime RoomOpensAtUtc => ScheduledAtUtc.AddMinutes(-RoomOpenLeadMinutes);
 
-    public DateTime RoomClosesAtUtc => EndsAtUtc.AddMinutes(RoomCloseGraceMinutes);
+    public DateTime RoomClosesAtUtc => EarlierOfEnd(EndsAtUtc.AddMinutes(RoomCloseGraceMinutes));
 
-    public DateTime RoomStayUntilUtc => EndsAtUtc.AddMinutes(RoomStayGraceMinutes);
+    public DateTime RoomStayUntilUtc => EarlierOfEnd(EndsAtUtc.AddMinutes(RoomStayGraceMinutes));
+
+    public bool IsRoomEnded => RoomEndedAtUtc is not null;
 
     public bool IsRoomOpen(DateTime nowUtc) =>
         RoomToken is not null
         && Status == InterviewStatus.Scheduled
+        && !IsRoomEnded
         && nowUtc >= RoomOpensAtUtc && nowUtc <= RoomClosesAtUtc;
+
+    private DateTime EarlierOfEnd(DateTime scheduledUtc) =>
+        RoomEndedAtUtc is { } endedUtc && endedUtc < scheduledUtc ? endedUtc : scheduledUtc;
 
 
     // Called for every reminder the sweep picks up, sent or not, so the row leaves the index.

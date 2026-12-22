@@ -21,10 +21,12 @@ vi.mock('./call/CallScreen', async () => {
   return {
     CallScreen: ({
       isMovingHere,
+      canEndForEveryone,
       onMoveHere,
       onLeave,
     }: {
       isMovingHere: boolean;
+      canEndForEveryone: boolean;
       onMoveHere(): void;
       onLeave(): void;
     }) => {
@@ -33,6 +35,7 @@ vi.mock('./call/CallScreen', async () => {
         <>
           <p>call screen</p>
           <p>{isMovingHere ? 'moving here' : 'joining'}</p>
+          <p>{canEndForEveryone ? 'can end for everyone' : 'can only leave'}</p>
           <button onClick={onMoveHere}>move here</button>
           <button onClick={onLeave}>back to lobby</button>
         </>
@@ -44,7 +47,7 @@ const devices = vi.hoisted(() => ({ isUsable: true }));
 vi.mock('./lobby/mediaErrors', () => ({ canUseMediaDevices: () => devices.isUsable }));
 const media = vi.hoisted(() => ({ status: 'idle', start: vi.fn(async () => undefined), tracks: { audio: null, video: null } }));
 vi.mock('./lobby/useLocalMedia', () => ({ useLocalMedia: () => media }));
-const room = vi.hoisted(() => ({ state: 'Open' as InterviewRoomState }));
+const room = vi.hoisted(() => ({ state: 'Open' as InterviewRoomState, canEndForEveryone: false }));
 vi.mock('./interviewRoomApi', () => ({
   getInterviewRoom: async (): Promise<InterviewRoomInfo> => ({
     interviewId: 'interview-1',
@@ -54,11 +57,13 @@ vi.mock('./interviewRoomApi', () => ({
     durationMinutes: 60,
     state: room.state,
     opensAtUtc: '2026-12-22T09:50:00Z',
+    canEndForEveryone: room.canEndForEveryone,
   }),
 }));
 
-function renderRoom(state: InterviewRoomState) {
+function renderRoom(state: InterviewRoomState, canEndForEveryone = false) {
   room.state = state;
+  room.canEndForEveryone = canEndForEveryone;
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={['/interview-room/room-token']}>
@@ -127,6 +132,17 @@ describe('InterviewRoomPage', () => {
 
     expect(await screen.findByText('moving here')).toBeInTheDocument();
     expect(callScreens.mounts).toBe(2);
+  });
+
+  it.each([
+    [true, 'can end for everyone'],
+    [false, 'can only leave'],
+  ])('should pass on whether the server lets this person end the call (%s)', async (canEnd, shown) => {
+    renderRoom('Open', canEnd);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
+
+    expect(await screen.findByText(shown)).toBeInTheDocument();
   });
 
   it('should read the room again on the way back, since the interview may have changed during the call', async () => {

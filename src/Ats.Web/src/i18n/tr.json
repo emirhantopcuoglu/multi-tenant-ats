@@ -1001,6 +1001,13 @@
       "rejoin": "Tekrar katıl",
       "moveHere": "Buraya taşı",
       "backToLobby": "Lobiye dön",
+      "endForEveryone": "Görüşmeyi herkes için bitir",
+      "endDialog": {
+        "title": "Görüşme herkes için bitirilsin mi?",
+        "description": "Herkes görüşmeden çıkarılır ve oda kapanır. Sonucu ve değerlendirmeni mülakat detayından girebilirsin.",
+        "confirm": "Herkes için bitir",
+        "failed": "Görüşme bitirilemedi. Tekrar dene."
+      },
       "role": {
         "Candidate": "Aday",
         "Interviewer": "Görüşmeci"

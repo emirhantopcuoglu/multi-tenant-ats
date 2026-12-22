@@ -9,7 +9,8 @@ public sealed record InterviewRoomDto(
     DateTime ScheduledAtUtc,
     int DurationMinutes,
     string State,
-    DateTime OpensAtUtc);
+    DateTime OpensAtUtc,
+    bool CanEndForEveryone);
 
 public sealed record JoinInterviewRoomQuery(string RoomToken, InterviewRoomCaller Caller)
     : IQuery<InterviewRoomDto>;
@@ -34,6 +35,7 @@ public sealed class JoinInterviewRoomHandler : IQueryHandler<JoinInterviewRoomQu
         var interview = facts.Interview;
         return Result.Success(new InterviewRoomDto(
             interview.Id, facts.Application.JobTitle, interview.Type.ToString(), interview.ScheduledAtUtc,
-            interview.DurationMinutes, decision.State.ToString(), interview.RoomOpensAtUtc));
+            interview.DurationMinutes, decision.State.ToString(), interview.RoomOpensAtUtc,
+            InterviewRoomAccess.CanEndForEveryone(query.Caller)));
     }
 }

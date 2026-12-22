@@ -114,6 +114,7 @@ public sealed class EndpointAuthorizationTests
         "POST /api/v{version:apiVersion}/candidate/profile/email/confirm -> public",
         "POST /api/v{version:apiVersion}/candidate/profile/experiences -> CandidateOnly",
         "POST /api/v{version:apiVersion}/candidate/profile/password -> CandidateOnly",
+        "POST /api/v{version:apiVersion}/interview-room/{roomToken}/end -> signed-in",
         "POST /api/v{version:apiVersion}/interview-room/{roomToken}/network-check -> signed-in",
         "POST /api/v{version:apiVersion}/interview-room/{roomToken}/ticket -> signed-in",
         "POST /api/v{version:apiVersion}/interviews -> CanManageInterviews",
