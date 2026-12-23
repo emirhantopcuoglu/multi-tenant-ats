@@ -71,12 +71,13 @@ dotnet test tests/Ats.IntegrationTests   # needs Docker
 cd src/Ats.Web && npm test
 ```
 
-End-to-end tests run a browser against the Docker stack; the load test runs k6 against the public pages
-and fails above 1% errors or a 500 ms 95th percentile. Both send everything from one IP, so they raise
-the rate limits:
+End-to-end tests run a browser against the Docker stack and restart its relay and API at the end; the load
+test runs k6 against the public pages and fails above 1% errors or a 500 ms 95th percentile. Both send
+everything from one IP, so they raise the rate limits:
 
 ```bash
-PER_IP_PERMIT_LIMIT=1000 SESSION_REFRESH_PERMIT_LIMIT=1000 docker compose --profile app up -d --build api web
+PER_IP_PERMIT_LIMIT=1000 SESSION_REFRESH_PERMIT_LIMIT=1000 INTERVIEW_MINIMUM_LEAD_MINUTES=0 \
+  docker compose --profile app up -d --build api web coturn
 cd src/Ats.Web && npx playwright install chromium && npm run e2e
 
 PUBLIC_READ_PERMIT_LIMIT=1000000 docker compose --profile app up -d --build api

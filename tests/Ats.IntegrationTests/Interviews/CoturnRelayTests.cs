@@ -9,6 +9,11 @@ public sealed class CoturnRelayTests : IClassFixture<CoturnContainerFixture>
 {
     private const string OtherSecret = "a-different-secret-that-is-just-as-long-0123";
 
+    // Chrome took 21 addresses for one person in a full room, and twice that while every path was replaced.
+    // One client would need ten seconds for them, so several ask side by side.
+    private const int ClientsSideBySide = 7;
+    private const string AddressesPerClient = "6";
+
     private readonly CoturnContainerFixture _coturn;
 
     public CoturnRelayTests(CoturnContainerFixture coturn)
@@ -24,6 +29,21 @@ public sealed class CoturnRelayTests : IClassFixture<CoturnContainerFixture>
         var output = await _coturn.RunClientAsync(relay, "-y");
 
         Assert.Matches("tot_recv_msgs=[1-9]", output);
+    }
+
+    [Fact]
+    public async Task one_person_should_get_enough_addresses_for_a_full_room()
+    {
+        var relay = Issue(CoturnContainerFixture.Secret, DateTime.UtcNow.AddHours(1));
+
+        var outputs = await Task.WhenAll(
+            Enumerable.Range(0, ClientsSideBySide).Select(_ => _coturn.RunClientAsync(relay, "-y", "-m", AddressesPerClient)));
+
+        Assert.All(outputs, output =>
+        {
+            Assert.DoesNotContain("error 486", output); // The quota is used up.
+            Assert.Matches("tot_recv_msgs=[1-9]", output);
+        });
     }
 
     [Fact]

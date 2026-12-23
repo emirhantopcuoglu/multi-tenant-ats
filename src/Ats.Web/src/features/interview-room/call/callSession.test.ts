@@ -408,11 +408,15 @@ describe('CallSession', () => {
       await call.session.start();
       call.join([me, interviewer]);
 
+      const whenSent = vi.fn();
       call.events().closed(null);
-      call.links[0].options.sendDescription(offer);
+      void call.links[0].options.sendDescription(offer).then(whenSent);
+      await Promise.resolve();
+      expect(whenSent).not.toHaveBeenCalled();
       await vi.advanceTimersByTimeAsync(0);
 
-      await vi.waitFor(() => expect(hubs[1].sendDescription).toHaveBeenCalledWith(interviewer.sessionId, offer));
+      await vi.waitFor(() => expect(whenSent).toHaveBeenCalledOnce());
+      expect(hubs[1].sendDescription).toHaveBeenCalledWith(interviewer.sessionId, offer);
       expect(hubs[0].sendDescription).not.toHaveBeenCalled();
     });
 

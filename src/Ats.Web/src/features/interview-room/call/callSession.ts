@@ -223,8 +223,8 @@ export class CallSession {
       iceServers: [this.relay!],
       isPolite: isPolite(ownSessionId, sessionId),
       localTracks: { ...this.localTracks },
-      sendDescription: (description) =>
-        void this.hub?.then((hub) => hub.sendDescription(sessionId, description)).catch(report),
+      sendDescription: async (description) =>
+        this.hub?.then((hub) => hub.sendDescription(sessionId, description)).catch(report),
       sendCandidate: (candidate) =>
         void this.hub?.then((hub) => hub.sendIceCandidate(sessionId, candidate)).catch(report),
       onRemoteStream: (stream) => this.updateMedia(sessionId, { stream }),
