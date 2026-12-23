@@ -5,9 +5,10 @@ import type { PeerLink, PeerLinkOptions } from './peerLink';
 import type { RoomHub, RoomHubEvents, RoomParticipant, SeatClaim } from './roomHub';
 
 const relay = { urls: ['turn:turn.test:3478'], username: 'u', credential: 'c' };
-const me: RoomParticipant = { sessionId: 'session-b', role: 'Candidate', isConnected: true };
-const interviewer: RoomParticipant = { sessionId: 'session-a', role: 'Interviewer', isConnected: true };
-const otherInterviewer: RoomParticipant = { sessionId: 'session-c', role: 'Interviewer', isConnected: true };
+const me: RoomParticipant = { sessionId: 'session-b', role: 'Candidate', isConnected: true, isCameraOn: false };
+const interviewer: RoomParticipant = { ...me, sessionId: 'session-a', role: 'Interviewer' };
+const otherInterviewer: RoomParticipant = { ...me, sessionId: 'session-c', role: 'Interviewer' };
+const camera = { kind: 'video' } as MediaStreamTrack;
 const offer = { type: 'offer' as const, sdp: 'sdp' };
 
 interface FakeLink extends PeerLink {
@@ -18,6 +19,7 @@ function fakeHub() {
   return {
     sendDescription: vi.fn(async () => undefined),
     sendIceCandidate: vi.fn(async () => undefined),
+    setCameraOn: vi.fn(async () => undefined),
     renewAccess: vi.fn(async () => true),
     leave: vi.fn(async () => undefined),
     stop: vi.fn(async () => undefined),
@@ -35,7 +37,11 @@ function refusedWith(code: string) {
 }
 
 // connect gets the attempt number, counting from 1.
-function setUp(connect?: (attempt: number) => Promise<RoomHub>, isMovingHere = false) {
+function setUp(
+  connect?: (attempt: number) => Promise<RoomHub>,
+  isMovingHere = false,
+  video: MediaStreamTrack | null = null,
+) {
   const hub = fakeHub();
   const links: FakeLink[] = [];
   const states: CallState[] = [];
@@ -65,7 +71,7 @@ function setUp(connect?: (attempt: number) => Promise<RoomHub>, isMovingHere = f
       },
       onChange: (state) => states.push(state),
     },
-    { audio: null, video: null },
+    { audio: null, video },
     isMovingHere,
   );
   const join = (participants: RoomParticipant[], version = 1) =>
@@ -151,11 +157,46 @@ describe('CallSession', () => {
     const call = setUp();
     await call.session.start();
     call.join([me, interviewer, otherInterviewer]);
-    const camera = { kind: 'video' } as MediaStreamTrack;
 
     call.session.setLocalTrack('video', camera);
 
     for (const link of call.links) expect(link.setLocalTrack).toHaveBeenCalledWith('video', camera);
+  });
+
+  it('should tell the others whether its camera is on, on joining and when that changes', async () => {
+    const call = setUp(undefined, false, camera);
+    await call.session.start();
+    call.join([me, interviewer]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(call.hub.setCameraOn.mock.calls).toEqual([[true]]);
+
+    call.session.setLocalTrack('video', null);
+    call.session.setLocalTrack('audio', null);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(call.hub.setCameraOn.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('should say nothing about devices that are turned off because the call ended', async () => {
+    const call = setUp(undefined, false, camera);
+    await call.session.start();
+    call.join([me, interviewer]);
+    await vi.advanceTimersByTimeAsync(0);
+
+    call.events().removed('Ended');
+    call.session.setLocalTrack('video', null);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(call.hub.setCameraOn).toHaveBeenCalledTimes(1);
+  });
+
+  it('should pass on whose camera is on', async () => {
+    const call = setUp();
+    await call.session.start();
+
+    call.join([me, { ...interviewer, isCameraOn: true }, otherInterviewer]);
+
+    expect(call.last()).toMatchObject({ peers: [{ isCameraOn: true }, { isCameraOn: false }] });
   });
 
   it('should renew its access every ten minutes and retry soon after a failure', async () => {
@@ -335,6 +376,27 @@ describe('CallSession', () => {
 
       await vi.waitFor(() => expect(hubs[1].sendDescription).toHaveBeenCalledWith(interviewer.sessionId, offer));
       expect(hubs[0].sendDescription).not.toHaveBeenCalled();
+    });
+
+    it('should tell the camera state again after a return, since the last change may have been lost', async () => {
+      // Arrange: the camera goes off just as the connection dies, so the server never hears of it.
+      const hubs = [fakeHub(), fakeHub()];
+      const call = setUp((attempt) => Promise.resolve(hubs[attempt - 1]), false, camera);
+      await call.session.start();
+      call.join([me, interviewer]);
+      await vi.advanceTimersByTimeAsync(0);
+      hubs[0].setCameraOn.mockRejectedValue(new Error('the connection is closed'));
+      call.session.setLocalTrack('video', null);
+      await vi.advanceTimersByTimeAsync(0);
+
+      // Act
+      call.events().closed(null);
+      await vi.advanceTimersByTimeAsync(0);
+      call.join([me, interviewer], 2);
+      await vi.advanceTimersByTimeAsync(0);
+
+      // Assert
+      expect(hubs[1].setCameraOn.mock.calls).toEqual([[false]]);
     });
 
     it('should start every link again when it comes back with a new session', async () => {

@@ -4,8 +4,47 @@ import { bookOpenInterview, cancelInterview, type Account } from './interviewRoo
 // Chromium's built-in fake camera and microphone, allowed without a prompt.
 test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } });
 
+// The e2e code is type-checked without the DOM library; these are the parts of the page it reads.
+interface DeviceTrack {
+  kind: string;
+  readyState: 'live' | 'ended';
+}
+
+interface PageWithDevices {
+  navigator: { mediaDevices: { getUserMedia(constraints: unknown): Promise<{ getTracks(): DeviceTrack[] }> } };
+  openedTracks: DeviceTrack[];
+}
+
+/* Runs in the page. It doesn't show whether a device is still on, so every track it opens is kept. */
+function keepOpenedTracks() {
+  const page = globalThis as unknown as PageWithDevices;
+  const { mediaDevices } = page.navigator;
+  const open = mediaDevices.getUserMedia.bind(mediaDevices);
+  page.openedTracks = [];
+  mediaDevices.getUserMedia = async (constraints) => {
+    const stream = await open(constraints);
+    page.openedTracks.push(...stream.getTracks());
+    return stream;
+  };
+}
+
+function devicesOn(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    (globalThis as unknown as PageWithDevices).openedTracks
+      .filter((track) => track.readyState === 'live')
+      .map((track) => track.kind)
+      .sort(),
+  );
+}
+
+/* The page turns its devices off just after it shows that the call is over. */
+async function expectDevicesOff(page: Page) {
+  await expect.poll(() => devicesOn(page)).toEqual([]);
+}
+
 async function signedInPage(browser: Browser, baseURL: string, loginPath: string, account: Account): Promise<Page> {
   const context = await browser.newContext({ baseURL, locale: 'en-US', permissions: ['camera', 'microphone'] });
+  await context.addInitScript(keepOpenedTracks);
   const page = await context.newPage();
   await page.goto(loginPath);
   await page.getByLabel('Email').fill(account.email);
@@ -15,7 +54,6 @@ async function signedInPage(browser: Browser, baseURL: string, loginPath: string
   return page;
 }
 
-// The e2e code is type-checked without the DOM library; this is the part of a <video> it reads.
 interface PlayingVideo {
   videoWidth: number;
   currentTime: number;
@@ -44,6 +82,7 @@ test('a candidate and an interviewer see and hear each other through the relay',
   const candidate = await signedInPage(browser, baseURL!, '/candidate/login', booked.candidate);
   await candidate.goto('/candidate/interviews');
   await candidate.getByRole('button', { name: 'Join room' }).click();
+  await expect(candidate.getByRole('heading', { name: 'Backend Developer' })).toBeVisible();
   await candidate.getByRole('button', { name: 'Test your connection' }).click();
   // Any connected result. With camera access, Chrome on Windows can't reach a relay on localhost over UDP.
   await expect(candidate.getByRole('status')).toHaveText(/^(Your connection is good|You are connected)/, { timeout: 30_000 });
@@ -54,11 +93,20 @@ test('a candidate and an interviewer see and hear each other through the relay',
   await interviewer.goto(`/interview-room/${booked.roomToken}`);
   await interviewer.getByRole('button', { name: 'Join the call' }).click();
 
+  const candidateTile = interviewer.getByRole('region', { name: 'Candidate' });
   await expectLiveMedia(candidate.getByRole('region', { name: 'Interviewer' }));
-  await expectLiveMedia(interviewer.getByRole('region', { name: 'Candidate' }));
+  await expectLiveMedia(candidateTile);
+  await expect(candidateTile.getByText('Camera off')).toBeHidden();
+
+  await candidate.getByRole('button', { name: 'Turn camera off' }).click();
+  await expect(candidateTile.getByText('Camera off')).toBeVisible();
+  await candidate.getByRole('button', { name: 'Turn camera on' }).click();
+  await expect(candidateTile.getByText('Camera off')).toBeHidden();
 
   await interviewer.getByRole('button', { name: 'Leave the call' }).click();
   await expect(candidate.getByText('Waiting for the others to join…')).toBeVisible();
+  await expectDevicesOff(interviewer);
+  expect(await devicesOn(candidate)).toEqual(['audio', 'video']);
 });
 
 test("the call carries on while one side's connection to the server comes back", async ({ browser, request, baseURL }) => {
@@ -130,6 +178,7 @@ test('joining from a second tab asks first, then moves the call there', async ({
 
   await expectLiveMedia(secondTab.getByRole('region', { name: 'Interviewer' }));
   await expect(firstTab.getByText(openElsewhere)).toBeVisible();
+  await expectDevicesOff(firstTab);
   await expect(interviewer.getByRole('region', { name: 'Candidate' })).toHaveCount(1);
   await expectLiveMedia(interviewer.getByRole('region', { name: 'Candidate' }));
 });
@@ -174,6 +223,7 @@ test('an interviewer ends the call for everyone after confirming, and the room s
   for (const page of [candidate, interviewer]) {
     await expect(page.getByText('The interview has ended.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Join again' })).toBeHidden();
+    await expectDevicesOff(page);
   }
   await candidate.getByRole('button', { name: 'Back to the lobby' }).click();
   await expect(candidate.getByText('This interview has already ended.')).toBeVisible();

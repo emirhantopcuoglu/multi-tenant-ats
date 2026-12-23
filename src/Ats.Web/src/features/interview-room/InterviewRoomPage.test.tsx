@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InterviewRoomInfo, InterviewRoomState } from './interviewRoomApi';
@@ -22,11 +22,13 @@ vi.mock('./call/CallScreen', async () => {
     CallScreen: ({
       isMovingHere,
       canEndForEveryone,
+      onRejoin,
       onMoveHere,
       onLeave,
     }: {
       isMovingHere: boolean;
       canEndForEveryone: boolean;
+      onRejoin(): void;
       onMoveHere(): void;
       onLeave(): void;
     }) => {
@@ -36,6 +38,7 @@ vi.mock('./call/CallScreen', async () => {
           <p>call screen</p>
           <p>{isMovingHere ? 'moving here' : 'joining'}</p>
           <p>{canEndForEveryone ? 'can end for everyone' : 'can only leave'}</p>
+          <button onClick={onRejoin}>join again</button>
           <button onClick={onMoveHere}>move here</button>
           <button onClick={onLeave}>back to lobby</button>
         </>
@@ -45,7 +48,12 @@ vi.mock('./call/CallScreen', async () => {
 });
 const devices = vi.hoisted(() => ({ isUsable: true }));
 vi.mock('./lobby/mediaErrors', () => ({ canUseMediaDevices: () => devices.isUsable }));
-const media = vi.hoisted(() => ({ status: 'idle', start: vi.fn(async () => undefined), tracks: { audio: null, video: null } }));
+const media = vi.hoisted(() => ({
+  status: 'idle',
+  resume: vi.fn(async () => true),
+  stop: vi.fn(),
+  tracks: { audio: null, video: null },
+}));
 vi.mock('./lobby/useLocalMedia', () => ({ useLocalMedia: () => media }));
 const room = vi.hoisted(() => ({ state: 'Open' as InterviewRoomState, canEndForEveryone: false }));
 vi.mock('./interviewRoomApi', () => ({
@@ -78,7 +86,8 @@ function renderRoom(state: InterviewRoomState, canEndForEveryone = false) {
 describe('InterviewRoomPage', () => {
   beforeEach(() => {
     devices.isUsable = true;
-    media.start.mockClear();
+    media.resume.mockClear();
+    media.stop.mockClear();
     callScreens.mounts = 0;
   });
 
@@ -110,7 +119,7 @@ describe('InterviewRoomPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
 
     expect(await screen.findByText('call screen')).toBeInTheDocument();
-    expect(media.start).toHaveBeenCalled();
+    expect(media.resume).toHaveBeenCalled();
   });
 
   it('should join without devices where the browser has no camera access', async () => {
@@ -120,7 +129,44 @@ describe('InterviewRoomPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
 
     expect(await screen.findByText('call screen')).toBeInTheDocument();
-    expect(media.start).not.toHaveBeenCalled();
+    expect(media.resume).not.toHaveBeenCalled();
+  });
+
+  it.each(['join again', 'move here'])('should open the devices again before the next call (%s)', async (button) => {
+    // Arrange: the call that ended turned them off.
+    renderRoom('Open');
+    fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
+    await screen.findByText('call screen');
+    let finishOpening!: (areOpen: boolean) => void;
+    media.resume.mockReturnValueOnce(new Promise((resolve) => (finishOpening = resolve)));
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: button }));
+    await Promise.resolve();
+    expect(callScreens.mounts).toBe(1);
+    finishOpening(true);
+
+    // Assert
+    await waitFor(() => expect(callScreens.mounts).toBe(2));
+    expect(media.resume).toHaveBeenCalledTimes(2);
+  });
+
+  it('should not join when the person goes back to the lobby before the devices are open', async () => {
+    // Arrange: the browser is still asking for the camera.
+    renderRoom('Open');
+    fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
+    await screen.findByText('call screen');
+    let finishOpening!: (areOpen: boolean) => void;
+    media.resume.mockReturnValueOnce(new Promise((resolve) => (finishOpening = resolve)));
+    fireEvent.click(screen.getByRole('button', { name: 'join again' }));
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: 'back to lobby' }));
+    await act(async () => finishOpening(false));
+
+    // Assert
+    expect(await screen.findByRole('button', { name: 'interviewRoom.join' })).toBeInTheDocument();
+    expect(screen.queryByText('call screen')).toBeNull();
   });
 
   it('should start a new call that moves here when the person agrees', async () => {
@@ -131,7 +177,7 @@ describe('InterviewRoomPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'move here' }));
 
     expect(await screen.findByText('moving here')).toBeInTheDocument();
-    expect(callScreens.mounts).toBe(2);
+    await waitFor(() => expect(callScreens.mounts).toBe(2));
   });
 
   it.each([
@@ -143,6 +189,15 @@ describe('InterviewRoomPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
 
     expect(await screen.findByText(shown)).toBeInTheDocument();
+  });
+
+  it('should turn the devices off on the way back to the lobby', async () => {
+    renderRoom('Open');
+    fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'back to lobby' }));
+
+    expect(media.stop).toHaveBeenCalled();
   });
 
   it('should read the room again on the way back, since the interview may have changed during the call', async () => {

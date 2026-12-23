@@ -32,6 +32,12 @@ export function CallScreen({
 }: CallScreenProps) {
   const { t } = useTranslation();
   const call = useCall(roomToken, media.tracks, isMovingHere);
+  const hasEnded = call.state.status === 'ended';
+  const { stop: stopMedia } = media;
+  // Whatever ended the call, nobody is watching any more.
+  useEffect(() => {
+    if (hasEnded) stopMedia();
+  }, [hasEnded, stopMedia]);
   const leave = () => {
     call.leave();
     onLeave();
@@ -96,6 +102,12 @@ function RemoteTile({ peer }: { peer: CallPeer }) {
       {isConnecting && (
         <p className="absolute inset-0 flex items-center justify-center text-sm text-white/70">
           {t('interviewRoom.call.peerConnecting')}
+        </p>
+      )}
+      {!isConnecting && !peer.isCameraOn && (
+        // Opaque: the video below still holds the last picture before the camera went off.
+        <p className="absolute inset-0 flex items-center justify-center bg-neutral-900 text-sm text-white/70">
+          {t('interviewRoom.lobby.cameraOff')}
         </p>
       )}
       {!peer.isConnected && (

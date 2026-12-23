@@ -3,7 +3,7 @@ using Ats.Modules.Interviews.Application.Interviews;
 namespace Ats.Modules.Interviews.Api;
 
 // IsConnected is false while the seat is held for someone whose connection dropped.
-public sealed record RoomParticipant(Guid SessionId, InterviewRoomRole Role, bool IsConnected);
+public sealed record RoomParticipant(Guid SessionId, InterviewRoomRole Role, bool IsConnected, bool IsCameraOn);
 
 // Everyone in the room, the receiver included. A list with a lower version than one already seen is old.
 public sealed record RoomParticipants(long Version, IReadOnlyList<RoomParticipant> Participants);

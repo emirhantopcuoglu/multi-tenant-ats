@@ -116,6 +116,131 @@ describe('useLocalMedia', () => {
     expect(result.current.errors).toEqual({ video: 'denied', audio: 'denied' });
   });
 
+  it('should turn everything off on stop, so the camera light goes out', async () => {
+    const devices = installFakeMediaDevices();
+    const { result } = await started();
+
+    act(() => result.current.stop());
+
+    expect(devices.opened.every((track) => track.isStopped)).toBe(true);
+    expect(result.current.tracks).toEqual({ video: null, audio: null });
+    expect(result.current.status).toBe('idle');
+  });
+
+  it('should close a camera that opens after everything was turned off', async () => {
+    // The call ends while the person is just turning their camera on.
+    const devices = installFakeMediaDevices();
+    const { result } = await started();
+    await act(() => result.current.setEnabled('video', false));
+
+    await act(async () => {
+      const turningOn = result.current.setEnabled('video', true);
+      result.current.stop();
+      await turningOn;
+    });
+
+    expect(devices.opened).toHaveLength(3);
+    expect(devices.opened.every((track) => track.isStopped)).toBe(true);
+    expect(result.current.tracks.video).toBeNull();
+  });
+
+  it('should stay off when it is stopped while the devices are still opening', async () => {
+    const devices = installFakeMediaDevices();
+    const { result } = renderHook(() => useLocalMedia());
+
+    let isOpen: boolean | undefined;
+    await act(async () => {
+      const opening = result.current.resume();
+      result.current.stop();
+      isOpen = await opening;
+    });
+
+    expect(isOpen).toBe(false);
+    expect(devices.opened).toHaveLength(2);
+    expect(devices.opened.every((track) => track.isStopped)).toBe(true);
+    expect(result.current.status).toBe('idle');
+    expect(result.current.tracks).toEqual({ video: null, audio: null });
+  });
+
+  it('should keep the same stop, so an effect that calls it does not turn the devices off again', async () => {
+    installFakeMediaDevices();
+    const { result } = renderHook(() => useLocalMedia());
+    const { stop } = result.current;
+
+    await act(() => result.current.start());
+
+    expect(result.current.stop).toBe(stop);
+  });
+
+  describe('resume', () => {
+    it('should open both the first time', async () => {
+      const devices = installFakeMediaDevices();
+      const { result } = renderHook(() => useLocalMedia());
+
+      const isOpen = await act(() => result.current.resume());
+
+      expect(isOpen).toBe(true);
+      expect(devices.getUserMedia).toHaveBeenCalledExactlyOnceWith({ video: true, audio: true });
+    });
+
+    it('should open the devices chosen before, or others if those are gone', async () => {
+      const devices = installFakeMediaDevices();
+      const { result } = await started();
+      await act(() => result.current.selectDevice('video', 'camera-2'));
+      act(() => result.current.stop());
+
+      await act(() => result.current.resume());
+
+      expect(devices.getUserMedia).toHaveBeenLastCalledWith({
+        video: { deviceId: { ideal: 'camera-2' } },
+        audio: { deviceId: { ideal: 'mic-1' } },
+      });
+      expect(result.current.tracks.video?.getSettings().deviceId).toBe('camera-2');
+      expect(result.current.status).toBe('ready');
+    });
+
+    it('should leave off what the person had turned off', async () => {
+      const devices = installFakeMediaDevices();
+      const { result } = await started();
+      await act(() => result.current.setEnabled('video', false));
+      act(() => result.current.stop());
+
+      await act(() => result.current.resume());
+
+      expect(devices.getUserMedia).toHaveBeenLastCalledWith({ audio: { deviceId: { ideal: 'mic-1' } } });
+      expect(result.current.tracks.video).toBeNull();
+      expect(result.current.tracks.audio).not.toBeNull();
+    });
+
+    it('should ask for nothing when both were turned off', async () => {
+      const devices = installFakeMediaDevices();
+      const { result } = await started();
+      await act(() => result.current.setEnabled('video', false));
+      await act(() => result.current.setEnabled('audio', false));
+      act(() => result.current.stop());
+
+      await act(() => result.current.resume());
+
+      expect(devices.getUserMedia).toHaveBeenCalledTimes(1);
+      expect(result.current.status).toBe('ready');
+    });
+
+    it('should open both again once the person has tested both again', async () => {
+      installFakeMediaDevices();
+      const { result } = await started();
+      await act(() => result.current.setEnabled('video', false));
+      act(() => result.current.stop());
+      await act(() => result.current.start());
+      expect(result.current.tracks.video).not.toBeNull();
+      act(() => result.current.stop());
+
+      await act(() => result.current.resume());
+
+      expect(result.current.tracks.video).not.toBeNull();
+      expect(result.current.tracks.audio).not.toBeNull();
+    });
+  });
+
   it('should show an unplugged camera as missing', async () => {
     const devices = installFakeMediaDevices();
     const { result } = await started();

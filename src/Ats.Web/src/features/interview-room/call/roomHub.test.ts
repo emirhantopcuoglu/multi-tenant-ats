@@ -136,12 +136,14 @@ describe('connectToRoom', () => {
     await room.renewAccess();
     await room.sendDescription('session-2', offer);
     await room.sendIceCandidate('session-2', candidate);
+    await room.setCameraOn(false);
     await room.leave();
 
     // Assert
     expect(hub.connection.invoke).toHaveBeenCalledWith('RenewAccess', 'ticket-2');
     expect(hub.connection.invoke).toHaveBeenCalledWith('SendDescription', 'session-2', offer);
     expect(hub.connection.invoke).toHaveBeenCalledWith('SendIceCandidate', 'session-2', candidate);
+    expect(hub.connection.invoke).toHaveBeenCalledWith('SetCameraOn', false);
     expect(hub.connection.invoke).toHaveBeenCalledWith('Leave');
   });
 });

@@ -10,6 +10,7 @@ export interface CallPeer {
   role: RoomRole;
   // False while their connection to the server is down; their media may still be coming through.
   isConnected: boolean;
+  isCameraOn: boolean;
   stream: MediaStream | null;
   connectionState: RTCPeerConnectionState;
 }
@@ -80,6 +81,7 @@ export class CallSession {
   setLocalTrack(kind: MediaKind, track: MediaStreamTrack | null) {
     this.localTracks[kind] = track;
     for (const link of this.links.values()) void link.setLocalTrack(kind, track);
+    if (kind === 'video') this.tellCameraState();
   }
 
   // Each connection gets its own handlers, so a late close from one that was replaced changes nothing.
@@ -129,6 +131,15 @@ export class CallSession {
     this.reconnectAttempts = 0;
     this.updateRoster(room);
     this.scheduleRenewal(RENEW_INTERVAL_MS);
+    this.tellCameraState();
+  }
+
+  // WebRTC doesn't tell the others that a camera went off: they would keep looking at its last picture.
+  private tellCameraState() {
+    if (this.ownSessionId === null || this.hasEnded) return;
+    void this.hub
+      ?.then((hub) => hub.setCameraOn(this.localTracks.video !== null))
+      .catch((error) => console.warn('Interview room: the others were not told about the camera', error));
   }
 
   // Only the connection to the server dropped: the links and their media carry on while it comes back,
@@ -215,10 +226,11 @@ export class CallSession {
 
   private publish() {
     if (this.ownSessionId === null || this.hasEnded) return;
-    const peers = othersIn(this.roster, this.ownSessionId).map(({ sessionId, role, isConnected }) => ({
+    const peers = othersIn(this.roster, this.ownSessionId).map(({ sessionId, role, isConnected, isCameraOn }) => ({
       sessionId,
       role,
       isConnected,
+      isCameraOn,
       ...(this.media.get(sessionId) ?? { stream: null, connectionState: 'new' as const }),
     }));
     this.deps.onChange({ status: 'joined', peers, isReconnecting: this.isReconnecting });

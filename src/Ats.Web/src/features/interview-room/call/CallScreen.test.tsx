@@ -4,8 +4,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/components/ui';
 import type { LocalMedia } from '../lobby/useLocalMedia';
+import type { CallEnd } from './callEnd';
 import { CallScreen } from './CallScreen';
-import type { CallState } from './callSession';
+import type { CallPeer, CallState } from './callSession';
 import { useCall } from './useCall';
 
 /* i18next is stubbed; `t` returns the key. */
@@ -16,13 +17,25 @@ vi.mock('./useCall', () => ({ useCall: vi.fn() }));
 vi.mock('../interviewRoomApi', () => ({ endRoomForEveryone: vi.fn() }));
 const leave = vi.fn();
 
+const peer = (changes: Partial<CallPeer> = {}): CallPeer => ({
+  sessionId: 'a',
+  role: 'Interviewer',
+  isConnected: true,
+  isCameraOn: true,
+  stream: null,
+  connectionState: 'connected',
+  ...changes,
+});
+const joinedWith = (...peers: CallPeer[]): CallState => ({ status: 'joined', peers, isReconnecting: false });
+const interviewerTile = () => screen.getByRole('region', { name: 'interviewRoom.call.role.Interviewer' });
+
 function renderCall(
   state: CallState,
   tracks: LocalMedia['tracks'] = { audio: null, video: null },
   canEndForEveryone = false,
 ) {
   vi.mocked(useCall).mockReturnValue({ state, leave });
-  const media = { tracks, setEnabled: vi.fn() } as unknown as LocalMedia;
+  const media = { tracks, setEnabled: vi.fn(), stop: vi.fn() } as unknown as LocalMedia;
   const onLeave = vi.fn();
   const onRejoin = vi.fn();
   const onMoveHere = vi.fn();
@@ -59,44 +72,40 @@ describe('CallScreen', () => {
   });
 
   it('should show each other participant under their role', () => {
-    renderCall({
-      status: 'joined',
-      peers: [
-        { sessionId: 'a', role: 'Interviewer', isConnected: true, stream: null, connectionState: 'connected' },
-        { sessionId: 'b', role: 'Candidate', isConnected: true, stream: null, connectionState: 'connecting' },
-      ],
-      isReconnecting: false,
-    });
+    renderCall(joinedWith(peer(), peer({ sessionId: 'b', role: 'Candidate', connectionState: 'connecting' })));
 
-    expect(screen.getByRole('region', { name: 'interviewRoom.call.role.Interviewer' })).not.toHaveTextContent(
-      'interviewRoom.call.peerConnecting',
-    );
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.call.peerConnecting');
     expect(screen.getByRole('region', { name: 'interviewRoom.call.role.Candidate' })).toHaveTextContent(
       'interviewRoom.call.peerConnecting',
     );
   });
 
   it("should play the other person's voice from their tile", () => {
-    renderCall({
-      status: 'joined',
-      peers: [{ sessionId: 'a', role: 'Interviewer', isConnected: true, stream: null, connectionState: 'connected' }],
-      isReconnecting: false,
-    });
+    renderCall(joinedWith(peer()));
 
-    const tile = screen.getByRole('region', { name: 'interviewRoom.call.role.Interviewer' });
-    expect(tile.querySelector('video')?.muted).toBe(false);
+    expect(interviewerTile().querySelector('video')?.muted).toBe(false);
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.lobby.cameraOff');
+  });
+
+  it('should say a camera is off rather than show its last picture, and keep the voice', () => {
+    renderCall(joinedWith(peer({ isCameraOn: false })));
+
+    expect(interviewerTile()).toHaveTextContent('interviewRoom.lobby.cameraOff');
+    expect(interviewerTile().querySelector('video')?.muted).toBe(false);
+  });
+
+  it('should only say it is connecting until the link is up', () => {
+    renderCall(joinedWith(peer({ isCameraOn: false, connectionState: 'connecting' })));
+
+    expect(interviewerTile()).toHaveTextContent('interviewRoom.call.peerConnecting');
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.lobby.cameraOff');
   });
 
   it('should keep the tile of someone whose connection dropped and say they are awaited', () => {
-    renderCall({
-      status: 'joined',
-      peers: [{ sessionId: 'a', role: 'Interviewer', isConnected: false, stream: null, connectionState: 'disconnected' }],
-      isReconnecting: false,
-    });
+    renderCall(joinedWith(peer({ isConnected: false, connectionState: 'disconnected' })));
 
-    const tile = screen.getByRole('region', { name: 'interviewRoom.call.role.Interviewer' });
-    expect(tile).toHaveTextContent('interviewRoom.call.peerDropped');
-    expect(tile).not.toHaveTextContent('interviewRoom.call.peerConnecting');
+    expect(interviewerTile()).toHaveTextContent('interviewRoom.call.peerDropped');
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.call.peerConnecting');
   });
 
   it('should say when its own connection is coming back', () => {
@@ -106,12 +115,24 @@ describe('CallScreen', () => {
   });
 
   it('should leave the call and go back to the lobby', () => {
-    const { onLeave } = renderCall({ status: 'joined', peers: [], isReconnecting: false });
+    const { onLeave } = renderCall(joinedWith());
 
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.leave' }));
 
     expect(leave).toHaveBeenCalled();
     expect(onLeave).toHaveBeenCalled();
+  });
+
+  it('should keep the devices on while the call is running', () => {
+    const { media } = renderCall(joinedWith(peer()));
+
+    expect(media.stop).not.toHaveBeenCalled();
+  });
+
+  it.each<CallEnd>(['ended', 'lost', 'elsewhere'])('should turn the devices off when the call ends (%s)', (reason) => {
+    const { media } = renderCall({ status: 'ended', reason });
+
+    expect(media.stop).toHaveBeenCalled();
   });
 
   it('should turn the microphone off from the call', () => {
