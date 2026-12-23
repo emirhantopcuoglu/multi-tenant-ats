@@ -55,6 +55,7 @@ export function CallScreen({
 
   const peers = call.state.status === 'joined' ? call.state.peers : [];
   const isReconnecting = call.state.status === 'joined' && call.state.isReconnecting;
+  const isSeenByNobody = peers.length > 0 && peers.every((peer) => peer.isOwnPicturePaused);
   const note =
     call.state.status === 'connecting'
       ? t('interviewRoom.call.connecting')
@@ -81,7 +82,7 @@ export function CallScreen({
             ))}
           </div>
         )}
-        <SelfView track={media.tracks.video} />
+        <SelfView track={media.tracks.video} isPaused={isSeenByNobody} />
       </main>
       <CallControls media={media} roomToken={canEndForEveryone ? roomToken : null} onLeave={leave} />
     </div>
@@ -92,6 +93,11 @@ function RemoteTile({ peer }: { peer: CallPeer }) {
   const { t } = useTranslation();
   // Dropped is about their connection to the server: their picture may still be coming through.
   const isConnecting = peer.isConnected && peer.connectionState !== 'connected';
+  const noPictureNote = !peer.isCameraOn
+    ? t('interviewRoom.lobby.cameraOff')
+    : peer.isPicturePaused
+      ? t('interviewRoom.call.picturePaused')
+      : null;
   return (
     <section
       aria-label={t(`interviewRoom.call.role.${peer.role}`)}
@@ -104,10 +110,10 @@ function RemoteTile({ peer }: { peer: CallPeer }) {
           {t('interviewRoom.call.peerConnecting')}
         </p>
       )}
-      {!isConnecting && !peer.isCameraOn && (
-        // Opaque: the video below still holds the last picture before the camera went off.
-        <p className="absolute inset-0 flex items-center justify-center bg-neutral-900 text-sm text-white/70">
-          {t('interviewRoom.lobby.cameraOff')}
+      {!isConnecting && noPictureNote !== null && (
+        // Opaque: the video below still holds the last picture it got.
+        <p className="absolute inset-0 flex items-center justify-center bg-neutral-900 px-4 text-center text-sm text-white/70">
+          {noPictureNote}
         </p>
       )}
       {!peer.isConnected && (
@@ -122,7 +128,7 @@ function RemoteTile({ peer }: { peer: CallPeer }) {
   );
 }
 
-function SelfView({ track }: { track: MediaStreamTrack | null }) {
+function SelfView({ track, isPaused }: { track: MediaStreamTrack | null; isPaused: boolean }) {
   const { t } = useTranslation();
   return (
     <div className="absolute right-5 bottom-5 aspect-video w-28 overflow-hidden rounded-lg border border-white/20 bg-neutral-800 sm:w-48">
@@ -133,9 +139,18 @@ function SelfView({ track }: { track: MediaStreamTrack | null }) {
           {t('interviewRoom.lobby.cameraOff')}
         </p>
       )}
-      <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 text-[11px]">
-        {t('interviewRoom.call.you')}
-      </span>
+      {track && isPaused ? (
+        <p
+          role="status"
+          className="absolute inset-0 flex items-center justify-center bg-black/75 px-1.5 text-center text-[11px] leading-tight sm:text-xs"
+        >
+          {t('interviewRoom.call.ownPicturePaused')}
+        </p>
+      ) : (
+        <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 text-[11px]">
+          {t('interviewRoom.call.you')}
+        </span>
+      )}
     </div>
   );
 }

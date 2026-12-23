@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Locator, type Page, type WebSocketRoute } from '@playwright/test';
 import { bookOpenInterview, cancelInterview, type Account } from './interviewRoom';
+import { openSlowLine } from './slowLine';
 
 // Chromium's built-in fake camera and microphone, allowed without a prompt.
 test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } });
@@ -42,6 +43,49 @@ async function expectDevicesOff(page: Page) {
   await expect.poll(() => devicesOn(page)).toEqual([]);
 }
 
+interface CallStats {
+  type: string;
+  kind?: string;
+  timestamp: number;
+  packetsReceived: number;
+}
+
+interface CallConnection {
+  getStats(): Promise<Map<string, CallStats>>;
+}
+
+interface PageWithConnections {
+  RTCPeerConnection: new (...settings: unknown[]) => CallConnection;
+  openedConnections: CallConnection[];
+}
+
+/* Runs in the page. It doesn't show whether a voice arrives, so every connection is kept to be asked. */
+function keepOpenedConnections() {
+  const page = globalThis as unknown as PageWithConnections;
+  page.openedConnections = [];
+  page.RTCPeerConnection = class extends page.RTCPeerConnection {
+    constructor(...settings: unknown[]) {
+      super(...settings);
+      page.openedConnections.push(this);
+    }
+  };
+}
+
+/* Measured over two seconds; a voice that arrives whole is 50 packets a second. */
+function voicePacketsPerSecond(page: Page): Promise<number> {
+  return page.evaluate(async () => {
+    const [connection] = (globalThis as unknown as PageWithConnections).openedConnections;
+    const heardVoice = async () => {
+      const stats = [...(await connection.getStats()).values()];
+      return stats.find(({ type, kind }) => type === 'inbound-rtp' && kind === 'audio')!;
+    };
+    const before = await heardVoice();
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+    const after = await heardVoice();
+    return ((after.packetsReceived - before.packetsReceived) * 1_000) / (after.timestamp - before.timestamp);
+  });
+}
+
 async function signedInPage(browser: Browser, baseURL: string, loginPath: string, account: Account): Promise<Page> {
   const context = await browser.newContext({ baseURL, locale: 'en-US', permissions: ['camera', 'microphone'] });
   await context.addInitScript(keepOpenedTracks);
@@ -73,6 +117,12 @@ async function expectLiveMedia(tile: Locator) {
     (element) => (element as unknown as PlayingVideo).srcObject.getAudioTracks().length,
   );
   expect(audioTracks).toBe(1);
+}
+
+async function expectNewFrames(tile: Locator) {
+  const playedTo = () => videoIn(tile).evaluate((element) => (element as unknown as PlayingVideo).currentTime);
+  const playedSoFar = await playedTo();
+  await expect.poll(playedTo).toBeGreaterThan(playedSoFar);
 }
 
 test('a candidate and an interviewer see and hear each other through the relay', async ({ browser, request, baseURL }) => {
@@ -138,10 +188,7 @@ test("the call carries on while one side's connection to the server comes back",
 
   await expect(candidate.getByText('Your connection dropped. Reconnecting…')).toBeVisible();
   await expect(candidateTile.getByText('Their connection dropped. Waiting for them…')).toBeVisible();
-  const playedSoFar = await videoIn(candidateTile).evaluate((element) => (element as unknown as PlayingVideo).currentTime);
-  await expect
-    .poll(() => videoIn(candidateTile).evaluate((element) => (element as unknown as PlayingVideo).currentTime))
-    .toBeGreaterThan(playedSoFar);
+  await expectNewFrames(candidateTile);
 
   await candidate.unroute('**/interview-room/*/ticket');
   await expect(candidate.getByText('Your connection dropped. Reconnecting…')).toBeHidden({ timeout: 20_000 });
@@ -153,6 +200,41 @@ test("the call carries on while one side's connection to the server comes back",
     );
     expect(isSameStream).toBe(true);
   }
+});
+
+test('on a line too narrow for both, the picture stops for a while and the voice goes on', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const booked = await bookOpenInterview(request, baseURL!);
+  const candidate = await signedInPage(browser, baseURL!, '/candidate/login', booked.candidate);
+  const line = await openSlowLine();
+  await candidate.routeWebSocket(/\/hubs\/interview-room/, (connection) => {
+    connection.connectToServer().onMessage((message) => connection.send(line.reroute(message)));
+  });
+  await candidate.goto(`/interview-room/${booked.roomToken}`);
+  await candidate.getByRole('button', { name: 'Join the call' }).click();
+  const interviewer = await signedInPage(browser, baseURL!, '/login', booked.interviewer);
+  await interviewer.context().addInitScript(keepOpenedConnections);
+  await interviewer.goto(`/interview-room/${booked.roomToken}`);
+  await interviewer.getByRole('button', { name: 'Join the call' }).click();
+  const interviewerTile = candidate.getByRole('region', { name: 'Interviewer' });
+  const candidateTile = interviewer.getByRole('region', { name: 'Candidate' });
+  await expectLiveMedia(interviewerTile);
+  await expectLiveMedia(candidateTile);
+
+  // Room for a voice and nothing else.
+  line.limitUpload(60);
+
+  const pausedNote = 'Weak connection, so the picture is paused. The voice goes on.';
+  await expect(candidateTile.getByText(pausedNote)).toBeVisible({ timeout: 30_000 });
+  await expect(candidate.getByText("Weak connection: they hear you but can't see you.")).toBeVisible();
+  await expect.poll(() => voicePacketsPerSecond(interviewer), { timeout: 10_000 }).toBeGreaterThan(45);
+  // Only their upload is narrow: they still see the other side.
+  await expect(interviewerTile.getByText(pausedNote)).toBeHidden();
+
+  line.limitUpload(Infinity);
+  await expect(candidateTile.getByText(pausedNote)).toBeHidden({ timeout: 30_000 });
+  await expectNewFrames(candidateTile);
+  line.close();
 });
 
 test('joining from a second tab asks first, then moves the call there', async ({ browser, request, baseURL }) => {

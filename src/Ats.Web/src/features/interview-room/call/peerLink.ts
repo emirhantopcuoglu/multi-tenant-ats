@@ -1,5 +1,12 @@
 import type { MediaKind } from '../lobby/deviceChoice';
+import { lineSampleOf, NEW_PICTURE_GUARD, watchLine } from './pictureGuard';
 import type { SignalCandidate, SignalDescription } from './roomHub';
+
+/* Whose picture is stopped because a line has no room for it. The voice goes on either way. */
+export interface PicturePauses {
+  isOwnPaused: boolean;
+  isTheirsPaused: boolean;
+}
 
 export interface PeerLinkOptions {
   iceServers: RTCIceServer[];
@@ -9,18 +16,21 @@ export interface PeerLinkOptions {
   sendCandidate(candidate: SignalCandidate): void;
   onRemoteStream(stream: MediaStream): void;
   onConnectionStateChange(state: RTCPeerConnectionState): void;
+  onPicturePauses(pauses: PicturePauses): void;
 }
 
 export interface PeerLink {
   acceptDescription(description: SignalDescription): Promise<void>;
   acceptCandidate(candidate: SignalCandidate): Promise<void>;
   setLocalTrack(kind: MediaKind, track: MediaStreamTrack | null): Promise<void>;
+  setPictureLimit(bitsPerSecond: number): Promise<void>;
   close(): void;
 }
 
 const KINDS: MediaKind[] = ['audio', 'video'];
 // A short drop often comes back by itself, so a disconnected link gets a moment before a new path.
 export const ICE_RESTART_DELAY_MS = 3_000;
+export const SAMPLE_EVERY_MS = 1_000;
 
 /* The polite side gives way to a crossing offer; the impolite side ignores it and keeps its own. */
 export function ignoresOffer(
@@ -36,7 +46,8 @@ export function ignoresOffer(
 /* One connection to one other participant, through the relay only. The impolite side opens it with an
    audio and a video slot, so a new pair needs no settling; offers that cross later are settled by
    ignoresOffer. Turning a device off or switching it swaps the track and needs no new offer. When the
-   path is lost (another network, a relay hiccup), the impolite side asks for a new one. */
+   path is lost (another network, a relay hiccup), the impolite side asks for a new one. When the line has
+   no room for the picture, it stops for a while so the voice gets through. */
 export function createPeerLink(options: PeerLinkOptions): PeerLink {
   const connection = new RTCPeerConnection({ iceServers: options.iceServers, iceTransportPolicy: 'relay' });
   const localTracks = { ...options.localTracks };
@@ -45,6 +56,8 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
   let isMakingOffer = false;
   let isIgnoringOffer = false;
   let restartTimer: ReturnType<typeof setTimeout> | undefined;
+  let isPicturePaused = false;
+  let pictureLimitBps: number | null = null;
 
   connection.onnegotiationneeded = async () => {
     isMakingOffer = true;
@@ -58,8 +71,10 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
   connection.onicecandidate = ({ candidate }) => {
     if (candidate) options.sendCandidate(toCandidateSignal(candidate));
   };
-  // A new stream each time, so a video element given it picks up every track for sure.
+  // A new stream for each new track, so a video element given it picks that track up for sure. A picture
+  // back from a pause is a track it already has, and a new stream would cut the voice.
   connection.ontrack = ({ track }) => {
+    if (remoteTracks.includes(track)) return;
     remoteTracks.push(track);
     options.onRemoteStream(new MediaStream(remoteTracks));
   };
@@ -72,11 +87,37 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
     if (state === 'disconnected') restartTimer = setTimeout(() => connection.restartIce(), ICE_RESTART_DELAY_MS);
   };
 
+  const pictureSlot = () => connection.getTransceivers().find((transceiver) => kindOf(transceiver) === 'video');
+
+  const stopWatching = watchPicture(connection, () => localTracks.video !== null, (isPaused) => {
+    isPicturePaused = isPaused;
+    void sendLocalTracks();
+    tellPicturePauses();
+  });
+
   async function sendLocalTracks() {
     for (const transceiver of connection.getTransceivers()) {
-      if (transceiver.direction !== 'sendrecv') transceiver.direction = 'sendrecv';
-      await transceiver.sender.replaceTrack(localTracks[transceiver.receiver.track.kind as MediaKind]);
+      const kind = kindOf(transceiver);
+      // Unlike an inactive encoding, receiving only also drops what still waits to be sent.
+      const direction = kind === 'video' && isPicturePaused ? 'recvonly' : 'sendrecv';
+      if (transceiver.direction !== direction) transceiver.direction = direction;
+      await transceiver.sender.replaceTrack(localTracks[kind]);
     }
+    await applyPictureLimit();
+  }
+
+  async function applyPictureLimit() {
+    const sender = pictureSlot()?.sender;
+    if (sender !== undefined && pictureLimitBps !== null) await limitBitrate(sender, pictureLimitBps);
+  }
+
+  function tellPicturePauses() {
+    // Seen from this side: when it only sends, the other one has stopped.
+    const agreed = pictureSlot()?.currentDirection;
+    options.onPicturePauses({
+      isOwnPaused: isPicturePaused,
+      isTheirsPaused: agreed === 'sendonly' || agreed === 'inactive',
+    });
   }
 
   async function addCandidate(candidate: SignalCandidate) {
@@ -99,10 +140,12 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
       if (isIgnoringOffer) return;
       await connection.setRemoteDescription(description);
       for (const candidate of pendingCandidates.splice(0)) await addCandidate(candidate);
-      if (description.type !== 'offer') return;
-      await sendLocalTracks();
-      await connection.setLocalDescription();
-      options.sendDescription(toSignal(connection.localDescription!));
+      if (description.type === 'offer') {
+        await sendLocalTracks();
+        await connection.setLocalDescription();
+        options.sendDescription(toSignal(connection.localDescription!));
+      }
+      tellPicturePauses();
     },
     async acceptCandidate(candidate) {
       // A candidate can outrun the description it belongs to; it waits for it.
@@ -112,16 +155,49 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
     async setLocalTrack(kind, track) {
       localTracks[kind] = track;
       for (const transceiver of connection.getTransceivers()) {
-        if (transceiver.receiver.track.kind === kind && transceiver.direction === 'sendrecv') {
+        if (kindOf(transceiver) === kind && transceiver.direction === 'sendrecv') {
           await transceiver.sender.replaceTrack(track);
         }
       }
     },
+    async setPictureLimit(bitsPerSecond) {
+      pictureLimitBps = bitsPerSecond;
+      await applyPictureLimit();
+    },
     close: () => {
       clearTimeout(restartTimer);
+      stopWatching();
       connection.close();
     },
   };
+}
+
+/* Says when the picture has to stop for the line's sake, and when it may be tried again. */
+function watchPicture(connection: RTCPeerConnection, hasPicture: () => boolean, onChange: (isPaused: boolean) => void) {
+  let guard = NEW_PICTURE_GUARD;
+  const timer = setInterval(async () => {
+    if (!hasPicture()) return;
+    const stats = await connection.getStats();
+    if (connection.signalingState === 'closed') return;
+    const wasPaused = guard.isPaused;
+    guard = watchLine(guard, lineSampleOf(stats), performance.now());
+    if (guard.isPaused !== wasPaused) onChange(guard.isPaused);
+  }, SAMPLE_EVERY_MS);
+  return () => clearInterval(timer);
+}
+
+async function limitBitrate(sender: RTCRtpSender, bitsPerSecond: number) {
+  const parameters = sender.getParameters();
+  for (const encoding of parameters.encodings) encoding.maxBitrate = bitsPerSecond;
+  try {
+    await sender.setParameters(parameters);
+  } catch (error) {
+    console.warn('Interview room: the picture could not be limited', error);
+  }
+}
+
+function kindOf(transceiver: RTCRtpTransceiver): MediaKind {
+  return transceiver.receiver.track.kind as MediaKind;
 }
 
 function toSignal(description: RTCSessionDescription): SignalDescription {

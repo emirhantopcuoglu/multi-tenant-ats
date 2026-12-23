@@ -13,7 +13,19 @@ export interface CallPeer {
   isCameraOn: boolean;
   stream: MediaStream | null;
   connectionState: RTCPeerConnectionState;
+  // Stopped for now because the line between the two has no room for it: theirs, and ours to them.
+  isPicturePaused: boolean;
+  isOwnPicturePaused: boolean;
 }
+
+type LinkMedia = Pick<CallPeer, 'stream' | 'connectionState' | 'isPicturePaused' | 'isOwnPicturePaused'>;
+
+const NEW_LINK_MEDIA: LinkMedia = {
+  stream: null,
+  connectionState: 'new',
+  isPicturePaused: false,
+  isOwnPicturePaused: false,
+};
 
 export type CallState =
   | { status: 'connecting' }
@@ -33,6 +45,8 @@ export const RENEW_INTERVAL_MS = 10 * 60_000;
 export const RENEW_RETRY_MS = 60_000;
 // About as long as the server holds a dropped seat; a return after that is a new join.
 export const RECONNECT_DELAYS_MS = [0, 1_000, 2_000, 4_000, 8_000, 15_000];
+// With the voices, keeps what a phone uploads to a full room under about 1.5 Mbps.
+export const PICTURE_UPLOAD_BPS = 1_200_000;
 
 const wait = (delayMs: number) => new Promise<void>((resolve) => setTimeout(resolve, delayMs));
 
@@ -44,7 +58,7 @@ export class CallSession {
   private readonly localTracks: LocalTracks;
   private readonly isMovingHere: boolean;
   private readonly links = new Map<string, PeerLink>();
-  private readonly media = new Map<string, Pick<CallPeer, 'stream' | 'connectionState'>>();
+  private readonly media = new Map<string, LinkMedia>();
   private readonly abort = new AbortController();
   // Kept as a promise: Joined can arrive before connect() has returned, and the first offer goes out then.
   private hub: Promise<RoomHub> | null = null;
@@ -182,7 +196,14 @@ export class CallSession {
     if (this.ownSessionId === null || this.hasEnded) return;
     for (const { sessionId } of othersIn(this.roster, this.ownSessionId)) this.linkFor(sessionId);
     for (const sessionId of this.roster.departed) this.closeLink(sessionId);
+    this.shareUpload();
     this.publish();
+  }
+
+  // Each link sends its own copy of the picture, so together they stay within what one person may upload.
+  private shareUpload() {
+    const limit = Math.floor(PICTURE_UPLOAD_BPS / this.links.size);
+    for (const link of this.links.values()) void link.setPictureLimit(limit);
   }
 
   // A message can come before the list that has its sender in it, so the link is made on demand.
@@ -208,6 +229,8 @@ export class CallSession {
         void this.hub?.then((hub) => hub.sendIceCandidate(sessionId, candidate)).catch(report),
       onRemoteStream: (stream) => this.updateMedia(sessionId, { stream }),
       onConnectionStateChange: (connectionState) => this.updateMedia(sessionId, { connectionState }),
+      onPicturePauses: ({ isOwnPaused, isTheirsPaused }) =>
+        this.updateMedia(sessionId, { isPicturePaused: isTheirsPaused, isOwnPicturePaused: isOwnPaused }),
     };
   }
 
@@ -217,10 +240,9 @@ export class CallSession {
     this.media.delete(sessionId);
   }
 
-  private updateMedia(sessionId: string, change: Partial<Pick<CallPeer, 'stream' | 'connectionState'>>) {
+  private updateMedia(sessionId: string, change: Partial<LinkMedia>) {
     if (!this.links.has(sessionId)) return;
-    const current = this.media.get(sessionId) ?? { stream: null, connectionState: 'new' };
-    this.media.set(sessionId, { ...current, ...change });
+    this.media.set(sessionId, { ...(this.media.get(sessionId) ?? NEW_LINK_MEDIA), ...change });
     this.publish();
   }
 
@@ -231,7 +253,7 @@ export class CallSession {
       role,
       isConnected,
       isCameraOn,
-      ...(this.media.get(sessionId) ?? { stream: null, connectionState: 'new' as const }),
+      ...(this.media.get(sessionId) ?? NEW_LINK_MEDIA),
     }));
     this.deps.onChange({ status: 'joined', peers, isReconnecting: this.isReconnecting });
   }

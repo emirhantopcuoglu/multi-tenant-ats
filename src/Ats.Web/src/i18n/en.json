@@ -995,6 +995,8 @@
       "waiting": "Waiting for the others to join…",
       "peerConnecting": "Connecting…",
       "peerDropped": "Their connection dropped. Waiting for them…",
+      "picturePaused": "Weak connection, so the picture is paused. The voice goes on.",
+      "ownPicturePaused": "Weak connection: they hear you but can't see you.",
       "reconnecting": "Your connection dropped. Reconnecting…",
       "you": "You",
       "leave": "Leave the call",

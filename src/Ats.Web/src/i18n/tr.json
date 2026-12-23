@@ -995,6 +995,8 @@
       "waiting": "Diğer katılımcılar bekleniyor…",
       "peerConnecting": "Bağlanıyor…",
       "peerDropped": "Bağlantısı koptu, bekleniyor…",
+      "picturePaused": "Bağlantı zayıf, görüntü duraklatıldı. Ses devam ediyor.",
+      "ownPicturePaused": "Bağlantı zayıf: sesin gidiyor, görüntün durdu.",
       "reconnecting": "Bağlantın koptu, yeniden bağlanılıyor…",
       "you": "Sen",
       "leave": "Görüşmeden ayrıl",

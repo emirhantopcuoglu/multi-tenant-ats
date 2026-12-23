@@ -1,6 +1,13 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CallSession, RECONNECT_DELAYS_MS, RENEW_INTERVAL_MS, RENEW_RETRY_MS, type CallState } from './callSession';
+import {
+  CallSession,
+  PICTURE_UPLOAD_BPS,
+  RECONNECT_DELAYS_MS,
+  RENEW_INTERVAL_MS,
+  RENEW_RETRY_MS,
+  type CallState,
+} from './callSession';
 import type { PeerLink, PeerLinkOptions } from './peerLink';
 import type { RoomHub, RoomHubEvents, RoomParticipant, SeatClaim } from './roomHub';
 
@@ -64,6 +71,7 @@ function setUp(
           acceptDescription: vi.fn(async () => undefined),
           acceptCandidate: vi.fn(async () => undefined),
           setLocalTrack: vi.fn(async () => undefined),
+          setPictureLimit: vi.fn(async () => undefined),
           close: vi.fn(),
         };
         links.push(link);
@@ -161,6 +169,36 @@ describe('CallSession', () => {
     call.session.setLocalTrack('video', camera);
 
     for (const link of call.links) expect(link.setLocalTrack).toHaveBeenCalledWith('video', camera);
+  });
+
+  it('should split what one person may upload between the others, and share again when that changes', async () => {
+    const call = setUp();
+    await call.session.start();
+    const limitsWith = (version: number, participants: RoomParticipant[]) => {
+      call.events().participantsChanged({ version, participants });
+      return call.links.map((link) => vi.mocked(link.setPictureLimit).mock.lastCall?.[0]);
+    };
+    call.join([me]);
+
+    expect(limitsWith(2, [me, interviewer])).toEqual([PICTURE_UPLOAD_BPS]);
+    expect(limitsWith(3, [me, interviewer, otherInterviewer])).toEqual([PICTURE_UPLOAD_BPS / 2, PICTURE_UPLOAD_BPS / 2]);
+    expect(limitsWith(4, [me, interviewer])[0]).toBe(PICTURE_UPLOAD_BPS);
+  });
+
+  it('should pass on whose picture is paused', async () => {
+    const call = setUp();
+    await call.session.start();
+    call.join([me, interviewer, otherInterviewer]);
+
+    call.links[0].options.onPicturePauses({ isOwnPaused: true, isTheirsPaused: false });
+    call.links[1].options.onPicturePauses({ isOwnPaused: false, isTheirsPaused: true });
+
+    expect(call.last()).toMatchObject({
+      peers: [
+        { isOwnPicturePaused: true, isPicturePaused: false },
+        { isOwnPicturePaused: false, isPicturePaused: true },
+      ],
+    });
   });
 
   it('should tell the others whether its camera is on, on joining and when that changes', async () => {
