@@ -1,11 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPeerLink, ICE_RESTART_DELAY_MS, type PeerLinkOptions } from './peerLink';
+import { createPeerLink, ICE_RESTART_DELAY_MS, SAMPLE_EVERY_MS, type PeerLinkOptions } from './peerLink';
+import { FIRST_PAUSE_MS } from './pictureGuard';
 
 /* Only what the link touches. Descriptions move signalingState the way a browser does. */
 class FakeTransceiver {
   direction: RTCRtpTransceiverDirection;
+  // What both sides agreed on; the tests set it, as a negotiation would.
+  currentDirection: RTCRtpTransceiverDirection | null = null;
   readonly receiver: { track: { kind: string } };
-  readonly sender = { replaceTrack: vi.fn(async () => undefined) };
+  readonly sender = {
+    replaceTrack: vi.fn(async () => undefined),
+    getParameters: () => ({ transactionId: 't', encodings: [{ active: true }] }),
+    setParameters: vi.fn(async () => undefined),
+  };
 
   constructor(kind: string, direction: RTCRtpTransceiverDirection) {
     this.receiver = { track: { kind } };
@@ -18,15 +25,16 @@ class FakePeerConnection {
   readonly config: RTCConfiguration;
   readonly transceivers: FakeTransceiver[] = [];
   readonly addIceCandidate = vi.fn(async () => undefined);
-  readonly close = vi.fn();
+  readonly close = vi.fn(() => void (this.signalingState = 'closed'));
   readonly restartIce = vi.fn();
+  stats = new Map<string, object>();
   signalingState: RTCSignalingState = 'stable';
   connectionState: RTCPeerConnectionState = 'new';
   localDescription: { type: string; sdp: string } | null = null;
   remoteDescription: { type: string; sdp: string } | null = null;
   onnegotiationneeded: (() => Promise<void>) | null = null;
   onicecandidate: unknown = null;
-  ontrack: unknown = null;
+  ontrack: ((event: { track: MediaStreamTrack }) => void) | null = null;
   onconnectionstatechange: (() => void) | null = null;
 
   constructor(config: RTCConfiguration) {
@@ -40,6 +48,10 @@ class FakePeerConnection {
 
   getTransceivers() {
     return this.transceivers;
+  }
+
+  async getStats() {
+    return this.stats;
   }
 
   becomes(state: RTCPeerConnectionState) {
@@ -66,6 +78,7 @@ class FakePeerConnection {
 const camera = { kind: 'video' } as MediaStreamTrack;
 const microphone = { kind: 'audio' } as MediaStreamTrack;
 const offer = { type: 'offer' as const, sdp: 'remote offer' };
+const answer = { type: 'answer' as const, sdp: 'remote answer' };
 const candidate = { candidate: 'candidate:1', sdpMid: '0', sdpMLineIndex: 0, usernameFragment: null };
 
 function options(isPolite: boolean) {
@@ -77,8 +90,17 @@ function options(isPolite: boolean) {
     sendCandidate: vi.fn(),
     onRemoteStream: vi.fn(),
     onConnectionStateChange: vi.fn(),
+    onPicturePauses: vi.fn(),
   } satisfies PeerLinkOptions;
 }
+
+const lineWith = (targetBitrate: number, roundTripTime: number) =>
+  new Map<string, object>([
+    ['sent', { type: 'outbound-rtp', kind: 'video', timestamp: 0, targetBitrate }],
+    ['report', { type: 'remote-inbound-rtp', kind: 'video', timestamp: 0, fractionLost: 0, roundTripTime }],
+  ]);
+const goodLine = lineWith(1_200_000, 0.05);
+const narrowLine = lineWith(30_000, 0.45);
 
 describe('createPeerLink', () => {
   beforeEach(() => {
@@ -149,6 +171,118 @@ describe('createPeerLink', () => {
     expect(video.sender.replaceTrack).toHaveBeenLastCalledWith(null);
     expect(audio.sender.replaceTrack).not.toHaveBeenCalled();
     expect(FakePeerConnection.last.localDescription).toBeNull();
+  });
+
+  it('should keep the picture within its share of the upload, also when the share changes', async () => {
+    const limitedTo = (maxBitrate: number) => ({ transactionId: 't', encodings: [{ active: true, maxBitrate }] });
+    const link = createPeerLink(options(true));
+    // Nothing to limit yet: the first offer brings the slots.
+    await link.setPictureLimit(1_200_000);
+    await link.acceptDescription(offer);
+    const [audio, video] = FakePeerConnection.last.transceivers;
+    expect(video.sender.setParameters).toHaveBeenLastCalledWith(limitedTo(1_200_000));
+
+    await link.setPictureLimit(600_000);
+
+    expect(video.sender.setParameters).toHaveBeenLastCalledWith(limitedTo(600_000));
+    expect(audio.sender.setParameters).not.toHaveBeenCalled();
+  });
+
+  it('should tell when the other side stopped its picture, and when it is back', async () => {
+    const own = options(false);
+    const link = createPeerLink(own);
+    const [, video] = FakePeerConnection.last.transceivers;
+
+    const told = [];
+    for (const agreed of ['sendrecv', 'sendonly', 'sendrecv', 'inactive'] as const) {
+      video.currentDirection = agreed;
+      await link.acceptDescription(answer);
+      told.push(own.onPicturePauses.mock.lastCall?.[0].isTheirsPaused);
+    }
+
+    expect(told).toEqual([false, true, false, true]);
+  });
+
+  it('should not hand out a new stream for a picture that comes back, since that would cut the voice', () => {
+    const own = options(false);
+    createPeerLink(own);
+
+    FakePeerConnection.last.ontrack!({ track: microphone });
+    FakePeerConnection.last.ontrack!({ track: camera });
+    FakePeerConnection.last.ontrack!({ track: camera });
+
+    expect(own.onRemoteStream).toHaveBeenCalledTimes(2);
+  });
+
+  describe('when the line has no room for the picture', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    async function linkOnNarrowLine(own = options(false)) {
+      const link = createPeerLink(own);
+      FakePeerConnection.last.stats = narrowLine;
+      await vi.advanceTimersByTimeAsync(2 * SAMPLE_EVERY_MS);
+      return link;
+    }
+
+    it('should stop its picture, keep the voice and say so', async () => {
+      const own = options(false);
+      await linkOnNarrowLine(own);
+
+      const [audio, video] = FakePeerConnection.last.transceivers;
+      expect([audio.direction, video.direction]).toEqual(['sendrecv', 'recvonly']);
+      expect(own.onPicturePauses).toHaveBeenLastCalledWith({ isOwnPaused: true, isTheirsPaused: false });
+    });
+
+    it('should send the picture again later, from the camera in use by then', async () => {
+      const own = options(false);
+      const link = await linkOnNarrowLine(own);
+      const [, video] = FakePeerConnection.last.transceivers;
+      const otherCamera = { kind: 'video', id: 'other' } as MediaStreamTrack;
+      await link.setLocalTrack('video', otherCamera);
+      FakePeerConnection.last.stats = goodLine;
+
+      await vi.advanceTimersByTimeAsync(FIRST_PAUSE_MS);
+
+      expect(video.direction).toBe('sendrecv');
+      expect(video.sender.replaceTrack).toHaveBeenLastCalledWith(otherCamera);
+      expect(own.onPicturePauses).toHaveBeenLastCalledWith({ isOwnPaused: false, isTheirsPaused: false });
+    });
+
+    it('should stay paused through an offer from the other side', async () => {
+      const link = await linkOnNarrowLine();
+
+      await link.acceptDescription(offer);
+
+      const [audio, video] = FakePeerConnection.last.transceivers;
+      expect([audio.direction, video.direction]).toEqual(['sendrecv', 'recvonly']);
+    });
+
+    it('should leave the picture alone while the camera is off', async () => {
+      await linkOnNarrowLine({ ...options(false), localTracks: { audio: microphone, video: null } } as never);
+
+      expect(FakePeerConnection.last.transceivers[1].direction).toBe('sendrecv');
+    });
+
+    it('should stop watching the line once the link is closed, even with a look under way', async () => {
+      const own = options(false);
+      const link = createPeerLink(own);
+      const { last } = FakePeerConnection;
+      last.stats = narrowLine;
+      await vi.advanceTimersByTimeAsync(SAMPLE_EVERY_MS);
+      let finishLook = () => {};
+      last.getStats = vi.fn(
+        () => new Promise<Map<string, object>>((resolve) => (finishLook = () => resolve(narrowLine))),
+      );
+      await vi.advanceTimersByTimeAsync(SAMPLE_EVERY_MS);
+
+      link.close();
+      finishLook();
+      await vi.advanceTimersByTimeAsync(5 * SAMPLE_EVERY_MS);
+
+      expect(last.getStats).toHaveBeenCalledTimes(1);
+      expect(own.onPicturePauses).not.toHaveBeenCalled();
+    });
   });
 
   describe('when the path to the other side is lost', () => {

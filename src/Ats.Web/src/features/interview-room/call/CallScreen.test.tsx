@@ -24,10 +24,13 @@ const peer = (changes: Partial<CallPeer> = {}): CallPeer => ({
   isCameraOn: true,
   stream: null,
   connectionState: 'connected',
+  isPicturePaused: false,
+  isOwnPicturePaused: false,
   ...changes,
 });
 const joinedWith = (...peers: CallPeer[]): CallState => ({ status: 'joined', peers, isReconnecting: false });
 const interviewerTile = () => screen.getByRole('region', { name: 'interviewRoom.call.role.Interviewer' });
+const camera = { kind: 'video' } as MediaStreamTrack;
 
 function renderCall(
   state: CallState,
@@ -92,6 +95,36 @@ describe('CallScreen', () => {
 
     expect(interviewerTile()).toHaveTextContent('interviewRoom.lobby.cameraOff');
     expect(interviewerTile().querySelector('video')?.muted).toBe(false);
+  });
+
+  it('should say the picture is paused rather than look frozen, and keep the voice', () => {
+    renderCall(joinedWith(peer({ isPicturePaused: true })));
+
+    expect(interviewerTile()).toHaveTextContent('interviewRoom.call.picturePaused');
+    expect(interviewerTile().querySelector('video')?.muted).toBe(false);
+  });
+
+  it('should say the camera is off when it is, even if the picture was paused before', () => {
+    renderCall(joinedWith(peer({ isPicturePaused: true, isCameraOn: false })));
+
+    expect(interviewerTile()).toHaveTextContent('interviewRoom.lobby.cameraOff');
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.call.picturePaused');
+  });
+
+  it('should tell the person when nobody gets their picture', () => {
+    renderCall(joinedWith(peer({ isOwnPicturePaused: true })), { audio: null, video: camera });
+
+    expect(screen.getByRole('status')).toHaveTextContent('interviewRoom.call.ownPicturePaused');
+  });
+
+  it.each<[string, CallPeer[], MediaStreamTrack | null]>([
+    ['someone still sees them', [peer({ isOwnPicturePaused: true }), peer({ sessionId: 'b' })], camera],
+    ['their camera is off', [peer({ isOwnPicturePaused: true })], null],
+    ['they are alone', [], camera],
+  ])('should not say so while %s', (_, peers, video) => {
+    renderCall(joinedWith(...peers), { audio: null, video });
+
+    expect(screen.queryByText('interviewRoom.call.ownPicturePaused')).toBeNull();
   });
 
   it('should only say it is connecting until the link is up', () => {
