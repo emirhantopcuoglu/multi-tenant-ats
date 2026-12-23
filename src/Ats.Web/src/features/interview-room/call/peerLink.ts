@@ -12,7 +12,8 @@ export interface PeerLinkOptions {
   iceServers: RTCIceServer[];
   isPolite: boolean;
   localTracks: Record<MediaKind, MediaStreamTrack | null>;
-  sendDescription(description: SignalDescription): void;
+  /* Resolves once the server has it, which waits for this side's own connection to it. */
+  sendDescription(description: SignalDescription): Promise<void>;
   sendCandidate(candidate: SignalCandidate): void;
   onRemoteStream(stream: MediaStream): void;
   onConnectionStateChange(state: RTCPeerConnectionState): void;
@@ -30,6 +31,8 @@ export interface PeerLink {
 const KINDS: MediaKind[] = ['audio', 'video'];
 // A short drop often comes back by itself, so a disconnected link gets a moment before a new path.
 export const ICE_RESTART_DELAY_MS = 3_000;
+// Time for one try to work, and soon enough after the network is back.
+export const RETRY_EVERY_MS = 5_000;
 export const SAMPLE_EVERY_MS = 1_000;
 
 /* The polite side gives way to a crossing offer; the impolite side ignores it and keeps its own. */
@@ -46,8 +49,8 @@ export function ignoresOffer(
 /* One connection to one other participant, through the relay only. The impolite side opens it with an
    audio and a video slot, so a new pair needs no settling; offers that cross later are settled by
    ignoresOffer. Turning a device off or switching it swaps the track and needs no new offer. When the
-   path is lost (another network, a relay hiccup), the impolite side asks for a new one. When the line has
-   no room for the picture, it stops for a while so the voice gets through. */
+   path is lost (another network, a relay hiccup), the impolite side asks for a new one until there is one.
+   When the line has no room for the picture, it stops for a while so the voice gets through. */
 export function createPeerLink(options: PeerLinkOptions): PeerLink {
   const connection = new RTCPeerConnection({ iceServers: options.iceServers, iceTransportPolicy: 'relay' });
   const localTracks = { ...options.localTracks };
@@ -55,15 +58,34 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
   const pendingCandidates: SignalCandidate[] = [];
   let isMakingOffer = false;
   let isIgnoringOffer = false;
-  let restartTimer: ReturnType<typeof setTimeout> | undefined;
+  let offerTimer: ReturnType<typeof setTimeout> | undefined;
+  let pathTimer: ReturnType<typeof setTimeout> | undefined;
   let isPicturePaused = false;
   let pictureLimitBps: number | null = null;
+
+  // The server drops what is sent to someone whose connection is down, so an offer goes out again until
+  // it is answered.
+  async function sendOffer() {
+    await options.sendDescription(toSignal(connection.localDescription!));
+    clearTimeout(offerTimer);
+    offerTimer = setTimeout(() => {
+      if (connection.signalingState === 'have-local-offer') void sendOffer();
+    }, RETRY_EVERY_MS);
+  }
+
+  // A try made while the relay is away comes to nothing, so this goes on until there is a path. An offer
+  // that still waits for its answer is such a try.
+  function askForPath() {
+    const isTrying = connection.signalingState !== 'stable' || connection.connectionState === 'connecting';
+    if (!isTrying) connection.restartIce();
+    pathTimer = setTimeout(askForPath, RETRY_EVERY_MS);
+  }
 
   connection.onnegotiationneeded = async () => {
     isMakingOffer = true;
     try {
       await connection.setLocalDescription();
-      options.sendDescription(toSignal(connection.localDescription!));
+      void sendOffer();
     } finally {
       isMakingOffer = false;
     }
@@ -82,9 +104,12 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
     const state = connection.connectionState;
     options.onConnectionStateChange(state);
     if (options.isPolite) return;
-    clearTimeout(restartTimer);
-    if (state === 'failed') connection.restartIce();
-    if (state === 'disconnected') restartTimer = setTimeout(() => connection.restartIce(), ICE_RESTART_DELAY_MS);
+    if (state === 'connected') {
+      clearTimeout(pathTimer);
+      pathTimer = undefined;
+    } else {
+      pathTimer ??= setTimeout(askForPath, ICE_RESTART_DELAY_MS);
+    }
   };
 
   const pictureSlot = () => connection.getTransceivers().find((transceiver) => kindOf(transceiver) === 'video');
@@ -132,10 +157,13 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
   if (!options.isPolite) {
     for (const kind of KINDS) connection.addTransceiver(kind, { direction: 'sendrecv' });
     void sendLocalTracks();
+    pathTimer = setTimeout(askForPath, RETRY_EVERY_MS);
   }
 
   return {
     async acceptDescription(description) {
+      // An offer that went out twice may be answered twice.
+      if (description.type === 'answer' && connection.signalingState !== 'have-local-offer') return;
       isIgnoringOffer = ignoresOffer(options.isPolite, description, isMakingOffer, connection.signalingState);
       if (isIgnoringOffer) return;
       await connection.setRemoteDescription(description);
@@ -143,7 +171,7 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
       if (description.type === 'offer') {
         await sendLocalTracks();
         await connection.setLocalDescription();
-        options.sendDescription(toSignal(connection.localDescription!));
+        void options.sendDescription(toSignal(connection.localDescription!));
       }
       tellPicturePauses();
     },
@@ -165,7 +193,8 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
       await applyPictureLimit();
     },
     close: () => {
-      clearTimeout(restartTimer);
+      clearTimeout(offerTimer);
+      clearTimeout(pathTimer);
       stopWatching();
       connection.close();
     },

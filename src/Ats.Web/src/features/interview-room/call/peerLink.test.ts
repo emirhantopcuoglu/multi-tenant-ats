@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPeerLink, ICE_RESTART_DELAY_MS, SAMPLE_EVERY_MS, type PeerLinkOptions } from './peerLink';
+import { createPeerLink, ICE_RESTART_DELAY_MS, RETRY_EVERY_MS, SAMPLE_EVERY_MS, type PeerLinkOptions } from './peerLink';
 import { FIRST_PAUSE_MS } from './pictureGuard';
 
 /* Only what the link touches. Descriptions move signalingState the way a browser does. */
@@ -66,6 +66,9 @@ class FakePeerConnection {
   }
 
   async setRemoteDescription(description: { type: string; sdp: string }) {
+    if (description.type === 'answer' && this.signalingState !== 'have-local-offer') {
+      throw new DOMException('Called in wrong state', 'InvalidStateError');
+    }
     this.remoteDescription = description;
     this.signalingState = description.type === 'offer' ? 'have-remote-offer' : 'stable';
     // An offer makes a slot for each of its kinds, receiving only until this side says otherwise.
@@ -86,7 +89,7 @@ function options(isPolite: boolean) {
     iceServers: [{ urls: ['turn:turn.test:3478'], username: 'u', credential: 'c' }],
     isPolite,
     localTracks: { audio: microphone, video: camera },
-    sendDescription: vi.fn(),
+    sendDescription: vi.fn(async () => undefined),
     sendCandidate: vi.fn(),
     onRemoteStream: vi.fn(),
     onConnectionStateChange: vi.fn(),
@@ -195,6 +198,7 @@ describe('createPeerLink', () => {
 
     const told = [];
     for (const agreed of ['sendrecv', 'sendonly', 'sendrecv', 'inactive'] as const) {
+      await FakePeerConnection.last.onnegotiationneeded!();
       video.currentDirection = agreed;
       await link.acceptDescription(answer);
       told.push(own.onPicturePauses.mock.lastCall?.[0].isTheirsPaused);
@@ -289,16 +293,14 @@ describe('createPeerLink', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
 
-    it('should look for a new path at once on the impolite side when the old one failed', () => {
-      createPeerLink(options(false));
-
-      FakePeerConnection.last.becomes('failed');
-
-      expect(FakePeerConnection.last.restartIce).toHaveBeenCalledOnce();
-    });
+    function connectedLink(own = options(false)) {
+      const link = createPeerLink(own);
+      FakePeerConnection.last.becomes('connected');
+      return link;
+    }
 
     it('should give a drop a moment to come back by itself first', () => {
-      createPeerLink(options(false));
+      connectedLink();
 
       FakePeerConnection.last.becomes('disconnected');
       vi.advanceTimersByTime(ICE_RESTART_DELAY_MS - 1);
@@ -309,34 +311,136 @@ describe('createPeerLink', () => {
     });
 
     it('should not look for a new path when the drop came back by itself', () => {
-      createPeerLink(options(false));
+      connectedLink();
 
       FakePeerConnection.last.becomes('disconnected');
       FakePeerConnection.last.becomes('connected');
-      vi.advanceTimersByTime(ICE_RESTART_DELAY_MS);
+      vi.advanceTimersByTime(3 * RETRY_EVERY_MS);
 
       expect(FakePeerConnection.last.restartIce).not.toHaveBeenCalled();
     });
 
+    it('should ask again until there is one, since the relay may be away for longer than one try lasts', () => {
+      connectedLink();
+      const { last } = FakePeerConnection;
+
+      last.becomes('disconnected');
+      vi.advanceTimersByTime(ICE_RESTART_DELAY_MS + 2 * RETRY_EVERY_MS);
+      expect(last.restartIce).toHaveBeenCalledTimes(3);
+
+      last.becomes('connected');
+      vi.advanceTimersByTime(3 * RETRY_EVERY_MS);
+      expect(last.restartIce).toHaveBeenCalledTimes(3);
+    });
+
+    it('should let a try finish before it asks again', () => {
+      connectedLink();
+      const { last } = FakePeerConnection;
+      last.becomes('disconnected');
+      vi.advanceTimersByTime(ICE_RESTART_DELAY_MS);
+
+      last.becomes('connecting');
+      vi.advanceTimersByTime(3 * RETRY_EVERY_MS);
+      expect(last.restartIce).toHaveBeenCalledTimes(1);
+
+      last.becomes('failed');
+      vi.advanceTimersByTime(RETRY_EVERY_MS);
+      expect(last.restartIce).toHaveBeenCalledTimes(2);
+    });
+
+    it('should ask when a new link never finds a first path', () => {
+      createPeerLink(options(false));
+
+      vi.advanceTimersByTime(RETRY_EVERY_MS);
+
+      expect(FakePeerConnection.last.restartIce).toHaveBeenCalledOnce();
+    });
+
     it('should leave it to the impolite side, so the two never restart over each other', () => {
       const polite = options(true);
-      createPeerLink(polite);
+      connectedLink(polite);
 
       FakePeerConnection.last.becomes('failed');
-      vi.advanceTimersByTime(ICE_RESTART_DELAY_MS);
+      vi.advanceTimersByTime(3 * RETRY_EVERY_MS);
 
       expect(FakePeerConnection.last.restartIce).not.toHaveBeenCalled();
       expect(polite.onConnectionStateChange).toHaveBeenCalledWith('failed');
     });
 
-    it('should not look for a path after the link was closed', () => {
-      const link = createPeerLink(options(false));
-
+    it('should leave nothing running once the link is closed', async () => {
+      const link = connectedLink();
+      await FakePeerConnection.last.onnegotiationneeded!();
       FakePeerConnection.last.becomes('disconnected');
-      link.close();
-      vi.advanceTimersByTime(ICE_RESTART_DELAY_MS);
 
-      expect(FakePeerConnection.last.restartIce).not.toHaveBeenCalled();
+      link.close();
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
+  });
+
+  // The server drops what is sent to someone whose connection to it is down.
+  describe('when an offer may not have arrived', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it.each([
+      ['impolite', false],
+      ['polite', true],
+    ])('should send it again on the %s side until it is answered', async (_, isPoliteSide) => {
+      const own = options(isPoliteSide);
+      const link = createPeerLink(own);
+      await FakePeerConnection.last.onnegotiationneeded!();
+
+      await vi.advanceTimersByTimeAsync(2 * RETRY_EVERY_MS);
+      expect(own.sendDescription.mock.calls).toEqual(Array(3).fill([{ type: 'offer', sdp: 'local offer' }]));
+
+      await link.acceptDescription(answer);
+      await vi.advanceTimersByTimeAsync(3 * RETRY_EVERY_MS);
+      expect(own.sendDescription).toHaveBeenCalledTimes(3);
+    });
+
+    it('should give a newer offer its own time to be answered', async () => {
+      const own = options(false);
+      const link = createPeerLink(own);
+      await FakePeerConnection.last.onnegotiationneeded!();
+      await link.acceptDescription(answer);
+      await vi.advanceTimersByTimeAsync(RETRY_EVERY_MS - 1);
+
+      await FakePeerConnection.last.onnegotiationneeded!();
+      await vi.advanceTimersByTimeAsync(RETRY_EVERY_MS - 1);
+
+      expect(own.sendDescription).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not pile up copies while its own connection to the server is down', async () => {
+      const own = { ...options(false), sendDescription: vi.fn(() => new Promise<undefined>(() => {})) };
+      createPeerLink(own);
+      await FakePeerConnection.last.onnegotiationneeded!();
+
+      await vi.advanceTimersByTimeAsync(5 * RETRY_EVERY_MS);
+
+      expect(own.sendDescription).toHaveBeenCalledOnce();
+    });
+
+    it('should not ask for another path while the offer for one is still unanswered', async () => {
+      createPeerLink(options(false));
+      const { last } = FakePeerConnection;
+      await last.onnegotiationneeded!();
+
+      last.becomes('failed');
+      await vi.advanceTimersByTimeAsync(3 * RETRY_EVERY_MS);
+
+      expect(last.restartIce).not.toHaveBeenCalled();
+    });
+
+    it('should ignore the second answer when both copies arrived', async () => {
+      const link = createPeerLink(options(false));
+      await FakePeerConnection.last.onnegotiationneeded!();
+      await link.acceptDescription(answer);
+
+      await expect(link.acceptDescription({ ...answer, sdp: 'second answer' })).resolves.toBeUndefined();
+
+      expect(FakePeerConnection.last.remoteDescription).toEqual(answer);
     });
   });
 });

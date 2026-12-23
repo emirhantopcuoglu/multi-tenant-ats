@@ -1,6 +1,9 @@
-import { expect, test, type Browser, type Locator, type Page, type WebSocketRoute } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import {
+  expect, test, type APIRequestContext, type Browser, type Locator, type Page, type WebSocketRoute,
+} from '@playwright/test';
 import { bookOpenInterview, cancelInterview, type Account } from './interviewRoom';
-import { openSlowLine } from './slowLine';
+import { putOnOwnLine } from './networkLine';
 
 // Chromium's built-in fake camera and microphone, allowed without a prompt.
 test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } });
@@ -125,6 +128,39 @@ async function expectNewFrames(tile: Locator) {
   await expect.poll(playedTo).toBeGreaterThan(playedSoFar);
 }
 
+async function signInBoth(browser: Browser, request: APIRequestContext, baseURL: string) {
+  const booked = await bookOpenInterview(request, baseURL);
+  const candidate = await signedInPage(browser, baseURL, '/candidate/login', booked.candidate);
+  const interviewer = await signedInPage(browser, baseURL, '/login', booked.interviewer);
+  return { roomToken: booked.roomToken, candidate, interviewer };
+}
+
+/* Returns the picture each of them sees of the other, once both are live. */
+async function joinBoth(roomToken: string, candidate: Page, interviewer: Page): Promise<Locator[]> {
+  for (const page of [candidate, interviewer]) {
+    await page.goto(`/interview-room/${roomToken}`);
+    await page.getByRole('button', { name: 'Join the call' }).click();
+  }
+  const tiles = [
+    candidate.getByRole('region', { name: 'Interviewer' }),
+    interviewer.getByRole('region', { name: 'Candidate' }),
+  ];
+  for (const tile of tiles) await expectLiveMedia(tile);
+  return tiles;
+}
+
+async function expectCallIsBack(tiles: Locator[]) {
+  for (const tile of tiles) {
+    await expectLiveMedia(tile);
+    await expectNewFrames(tile);
+  }
+}
+
+/* By the names docker-compose.yml gives them. */
+function restart(container: 'ats-coturn' | 'ats-api') {
+  execFileSync('docker', ['restart', container]);
+}
+
 test('a candidate and an interviewer see and hear each other through the relay', async ({ browser, request, baseURL }) => {
   test.setTimeout(120_000);
   const booked = await bookOpenInterview(request, baseURL!);
@@ -206,10 +242,7 @@ test('on a line too narrow for both, the picture stops for a while and the voice
   test.setTimeout(120_000);
   const booked = await bookOpenInterview(request, baseURL!);
   const candidate = await signedInPage(browser, baseURL!, '/candidate/login', booked.candidate);
-  const line = await openSlowLine();
-  await candidate.routeWebSocket(/\/hubs\/interview-room/, (connection) => {
-    connection.connectToServer().onMessage((message) => connection.send(line.reroute(message)));
-  });
+  const line = await putOnOwnLine(candidate);
   await candidate.goto(`/interview-room/${booked.roomToken}`);
   await candidate.getByRole('button', { name: 'Join the call' }).click();
   const interviewer = await signedInPage(browser, baseURL!, '/login', booked.interviewer);
@@ -235,6 +268,23 @@ test('on a line too narrow for both, the picture stops for a while and the voice
   await expect(candidateTile.getByText(pausedNote)).toBeHidden({ timeout: 30_000 });
   await expectNewFrames(candidateTile);
   line.close();
+});
+
+test('the call comes back when one side loses its network and finds another', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const { roomToken, candidate, interviewer } = await signInBoth(browser, request, baseURL!);
+  const lines = [await putOnOwnLine(candidate), await putOnOwnLine(interviewer)];
+  const tiles = await joinBoth(roomToken, candidate, interviewer);
+
+  // Whoever opened the link also asks for a new path. The other one is away and never gets that offer.
+  const [asking, away] = lines[0].offersSent() > 0 ? lines : [...lines].reverse();
+  const offersBefore = asking.offersSent();
+  await away.leaveNetwork();
+  await expect.poll(asking.offersSent, { timeout: 30_000 }).toBeGreaterThan(offersBefore);
+  await away.joinAnotherNetwork();
+
+  await expectCallIsBack(tiles);
+  for (const line of lines) line.close();
 });
 
 test('joining from a second tab asks first, then moves the call there', async ({ browser, request, baseURL }) => {
@@ -310,4 +360,30 @@ test('an interviewer ends the call for everyone after confirming, and the room s
   await candidate.getByRole('button', { name: 'Back to the lobby' }).click();
   await expect(candidate.getByText('This interview has already ended.')).toBeVisible();
   await expect(candidate.getByRole('button', { name: 'Join the call' })).toBeHidden();
+});
+
+test('the call comes back after the relay restarts', { tag: '@restart' }, async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const { roomToken, candidate, interviewer } = await signInBoth(browser, request, baseURL!);
+  const tiles = await joinBoth(roomToken, candidate, interviewer);
+
+  restart('ats-coturn');
+
+  await Promise.all(tiles.map((tile) => expect(tile.getByText('Connecting…')).toBeVisible({ timeout: 20_000 })));
+  await expectCallIsBack(tiles);
+});
+
+test('the call comes back after the API restarts', { tag: '@restart' }, async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const { roomToken, candidate, interviewer } = await signInBoth(browser, request, baseURL!);
+  const tiles = await joinBoth(roomToken, candidate, interviewer);
+  const notes = [candidate, interviewer].map((page) => page.getByText('Your connection dropped. Reconnecting…'));
+
+  restart('ats-api');
+
+  await Promise.all(notes.map((note) => expect(note).toBeVisible()));
+  await Promise.all(notes.map((note) => expect(note).toBeHidden({ timeout: 45_000 })));
+  // The seats were in the API's memory, so both are here anew, and only once.
+  await expectCallIsBack(tiles);
+  for (const tile of tiles) await expect(tile).toHaveCount(1);
 });
