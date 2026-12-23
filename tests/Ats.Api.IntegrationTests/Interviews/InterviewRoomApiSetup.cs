@@ -23,7 +23,8 @@ internal static class InterviewRoomApiSetup
 
     // Booked a day earlier, so the minimum lead time allows a start minutes away.
     public static async Task<Interview> ScheduleAsync(
-        AtsApiFactory factory, Guid tenantId, Guid accountId, IReadOnlyCollection<Guid> panel, DateTime startsAtUtc)
+        AtsApiFactory factory, Guid tenantId, Guid accountId, IReadOnlyCollection<Guid> panel, DateTime startsAtUtc,
+        Guid? jobId = null)
     {
         using var scope = factory.Services.CreateScope();
         scope.ServiceProvider.GetRequiredService<TenantContext>().SetTenant(tenantId, "room-tests");
@@ -31,7 +32,7 @@ internal static class InterviewRoomApiSetup
         var candidate = Candidate.Create(
             $"aday-{Guid.NewGuid():N}@example.test", "Jane", "Doe", candidateAccountId: accountId);
         var application = Application.Create(
-            Guid.NewGuid(), candidate.Id, accountId, Guid.NewGuid(), $"{tenantId}/{candidate.Id}/cv.pdf");
+            jobId ?? Guid.NewGuid(), candidate.Id, accountId, Guid.NewGuid(), $"{tenantId}/{candidate.Id}/cv.pdf");
         var applications = scope.ServiceProvider.GetRequiredService<ApplicationsDbContext>();
         applications.Candidates.Add(candidate);
         applications.Applications.Add(application);

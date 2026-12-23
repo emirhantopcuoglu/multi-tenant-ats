@@ -322,6 +322,48 @@ public sealed class InterviewRoomSeatsTests
     }
 
     [Fact]
+    public void should_tell_the_room_when_a_camera_goes_on_or_off_and_only_then()
+    {
+        var joined = Take(Candidate(), "conn-1", Open).Value;
+        Assert.False(joined.Seat.IsCameraOn);
+
+        var on = _seats.SetCameraOn("conn-1", true);
+        var stillOn = _seats.SetCameraOn("conn-1", true);
+        var off = _seats.SetCameraOn("conn-1", false);
+
+        Assert.True(Assert.Single(on!.Seats).IsCameraOn);
+        Assert.Null(stillOn);
+        Assert.False(Assert.Single(off!.Seats).IsCameraOn);
+        Assert.True(joined.Roster.Version < on.Version && on.Version < off.Version);
+        Assert.Null(_seats.SetCameraOn("unknown", true));
+    }
+
+    [Fact]
+    public void should_keep_the_camera_state_through_a_drop_and_a_return_with_the_same_session()
+    {
+        var caller = Candidate();
+        var first = Take(caller, "conn-1", Open).Value.Seat;
+        _seats.SetCameraOn("conn-1", true);
+
+        var held = Assert.Single(_seats.Drop("conn-1", NowUtc)!.Seats);
+        var back = Take(caller, "conn-2", Open, resumeSessionId: first.SessionId).Value.Seat;
+
+        Assert.True(held.IsCameraOn);
+        Assert.True(back.IsCameraOn);
+    }
+
+    [Fact]
+    public void should_not_carry_the_camera_state_over_to_a_new_session()
+    {
+        // Another tab or a reloaded page: its camera may well be off.
+        var caller = Candidate();
+        Take(caller, "old-tab", Open);
+        _seats.SetCameraOn("old-tab", true);
+
+        Assert.False(Take(caller, "new-tab", Open, isMovingHere: true).Value.Seat.IsCameraOn);
+    }
+
+    [Fact]
     public void should_raise_the_version_with_every_change()
     {
         var joined = Take(Candidate(), "conn-1", Open).Value.Roster.Version;

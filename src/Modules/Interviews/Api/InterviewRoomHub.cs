@@ -68,6 +68,14 @@ public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
             await InterviewRoomBroadcast.ParticipantsChangedAsync(Clients, roster);
     }
 
+    // WebRTC doesn't tell the others that a camera was turned off; they would keep its last picture.
+    public async Task SetCameraOn(bool isCameraOn)
+    {
+        var roster = _seats.SetCameraOn(Context.ConnectionId, isCameraOn);
+        if (roster is not null)
+            await InterviewRoomBroadcast.ParticipantsChangedAsync(Clients, roster);
+    }
+
     // A ticket that isn't valid for this connection only leaves the access as it was; a failed check
     // closes the connection.
     public async Task<bool> RenewAccess(string ticket)

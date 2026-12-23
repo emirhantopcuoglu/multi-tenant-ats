@@ -12,7 +12,8 @@ public sealed record InterviewRoomSeat(
     string? ConnectionId,
     Action Abort,
     DateTime AccessExpiresAtUtc,
-    DateTime? HeldUntilUtc = null)
+    DateTime? HeldUntilUtc = null,
+    bool IsCameraOn = false)
 {
     public bool IsConnected => ConnectionId is not null;
 }
@@ -68,7 +69,10 @@ public sealed class InterviewRoomSeats
                 return Result.Failure<InterviewRoomSeatTaken>(InterviewErrors.RoomJoinedElsewhere);
 
             var sessionId = isResuming ? current!.SessionId : Guid.NewGuid();
-            var seat = new InterviewRoomSeat(sessionId, interviewId, caller, connectionId, abort, accessExpiresAtUtc);
+            // The media of a resumed session never stopped, so its camera is as the others last heard.
+            var seat = new InterviewRoomSeat(
+                sessionId, interviewId, caller, connectionId, abort, accessExpiresAtUtc,
+                IsCameraOn: isResuming && current!.IsCameraOn);
             if (current is null)
                 Add(seat);
             else
@@ -165,6 +169,19 @@ public sealed class InterviewRoomSeats
 
             Replace(seat, seat with { AccessExpiresAtUtc = accessExpiresAtUtc });
             return true;
+        }
+    }
+
+    // Null when nothing changed, so the room only hears about real changes.
+    public InterviewRoomRoster? SetCameraOn(string connectionId, bool isCameraOn)
+    {
+        lock (_gate)
+        {
+            if (!_seatsByConnection.TryGetValue(connectionId, out var seat) || seat.IsCameraOn == isCameraOn)
+                return null;
+
+            Replace(seat, seat with { IsCameraOn = isCameraOn });
+            return RosterOf(seat.InterviewId);
         }
     }
 

@@ -33,7 +33,8 @@ export class FakeTrack {
   }
 }
 
-type Constraints = { video?: boolean | { deviceId: { exact: string } }; audio?: boolean | { deviceId: { exact: string } } };
+type DeviceConstraint = boolean | { deviceId: { exact?: string; ideal?: string } };
+type Constraints = { video?: DeviceConstraint; audio?: DeviceConstraint };
 
 export interface FakeMediaDevices {
   getUserMedia: ReturnType<typeof vi.fn<(constraints: Constraints) => Promise<MediaStream>>>;
@@ -46,8 +47,9 @@ export interface FakeMediaDevices {
   runningAtEachCall: FakeTrack[][];
 }
 
-function deviceIdOf(constraint: Constraints['video'], fallback: string): string {
-  return typeof constraint === 'object' ? constraint.deviceId.exact : fallback;
+function deviceIdOf(constraint: DeviceConstraint, fallback: string): string {
+  if (typeof constraint !== 'object') return fallback;
+  return constraint.deviceId.exact ?? constraint.deviceId.ideal ?? fallback;
 }
 
 /* By default every request succeeds; `fail` makes requests for a kind reject with a DOMException. */

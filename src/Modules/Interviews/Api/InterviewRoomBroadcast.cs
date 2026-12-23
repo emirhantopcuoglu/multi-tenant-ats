@@ -20,5 +20,7 @@ internal static class InterviewRoomBroadcast
     public static RoomParticipants ToParticipants(InterviewRoomRoster roster) =>
         new(
             roster.Version,
-            roster.Seats.Select(seat => new RoomParticipant(seat.SessionId, seat.Caller.Role, seat.IsConnected)).ToList());
+            roster.Seats
+                .Select(seat => new RoomParticipant(seat.SessionId, seat.Caller.Role, seat.IsConnected, seat.IsCameraOn))
+                .ToList());
 }

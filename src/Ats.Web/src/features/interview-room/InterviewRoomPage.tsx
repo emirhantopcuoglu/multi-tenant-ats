@@ -69,8 +69,15 @@ export function InterviewRoomPage() {
   const media = useLocalMedia();
   // Each join attempt is a new call; the key makes a rejoin start from scratch.
   const [callAttempt, setCallAttempt] = useState<CallAttempt | null>(null);
+  // Devices first, so the call starts with them. Without camera access it still works for listening and watching.
+  const startCall = async (attempt: CallAttempt) => {
+    // Not resumed means the person went back to the lobby before the devices had opened.
+    if (media.status === 'idle' && canUseMediaDevices() && !(await media.resume())) return;
+    setCallAttempt(attempt);
+  };
   // The interview may have changed during the call, so the lobby must not show what it knew before.
   const backToLobby = () => {
+    media.stop();
     setCallAttempt(null);
     void queryClient.resetQueries({ queryKey: roomQueryKey });
   };
@@ -147,17 +154,11 @@ export function InterviewRoomPage() {
         isMovingHere={callAttempt.isMovingHere}
         canEndForEveryone={room.canEndForEveryone}
         onLeave={backToLobby}
-        onRejoin={() => setCallAttempt({ key: callAttempt.key + 1, isMovingHere: false })}
-        onMoveHere={() => setCallAttempt({ key: callAttempt.key + 1, isMovingHere: true })}
+        onRejoin={() => void startCall({ key: callAttempt.key + 1, isMovingHere: false })}
+        onMoveHere={() => void startCall({ key: callAttempt.key + 1, isMovingHere: true })}
       />
     );
   }
-
-  // Without camera access the call still works for listening and watching.
-  const join = async () => {
-    if (media.status === 'idle' && canUseMediaDevices()) await media.start();
-    setCallAttempt({ key: 0, isMovingHere: false });
-  };
 
   return (
     <RoomShell>
@@ -174,7 +175,7 @@ export function InterviewRoomPage() {
         {room.state === 'Open' ? (
           <>
             <p className="text-sm text-text-muted">{t('interviewRoom.openBody')}</p>
-            <Button className="w-full sm:w-auto" onClick={() => void join()}>
+            <Button className="w-full sm:w-auto" onClick={() => void startCall({ key: 0, isMovingHere: false })}>
               {t('interviewRoom.join')}
             </Button>
           </>

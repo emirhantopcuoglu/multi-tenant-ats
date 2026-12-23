@@ -30,8 +30,9 @@ public sealed class ApplicationDirectory : IApplicationDirectory
             _db.Candidates.AsNoTracking().IgnoreQueryFilters().Where(c => c.TenantId == tenantId),
             applicationId, cancellationToken);
 
-    // The job title comes from the Jobs port. For cross-tenant callers both queries bypass the
-    // filter and match the tenant explicitly, Candidate included, or the join finds nothing.
+    // For cross-tenant callers both queries bypass the filter and match the tenant explicitly,
+    // Candidate included, or the join finds nothing. The title lookup isn't tied to the current
+    // tenant either: a candidate opening an interview room has none.
     private async Task<ApplicationForScheduling?> GetForSchedulingAsync(
         IQueryable<Domain.Application> applications, IQueryable<Candidate> candidates,
         Guid applicationId, CancellationToken cancellationToken)
@@ -55,9 +56,9 @@ public sealed class ApplicationDirectory : IApplicationDirectory
         if (row is null)
             return null;
 
-        var jobTitle = await _jobs.GetJobTitleByIdAsync(row.JobId, cancellationToken);
+        var jobs = await _jobs.GetSummariesAsync([row.JobId], cancellationToken);
         return new ApplicationForScheduling(
-            row.Id, row.IsActive, row.JobId, jobTitle ?? string.Empty,
+            row.Id, row.IsActive, row.JobId, TitleOf(row.JobId, jobs),
             row.CandidateId, row.CandidateAccountId, row.Email, row.FirstName);
     }
 
@@ -87,14 +88,16 @@ public sealed class ApplicationDirectory : IApplicationDirectory
         var jobs = await _jobs.GetSummariesAsync(
             rows.Select(row => row.JobId).Distinct().ToList(), cancellationToken);
 
-        // A missing title becomes an empty string; consumers fall back to a generic phrase.
         return rows.ToDictionary(
             row => row.Id,
             row => new ApplicationForScheduling(
-                row.Id, row.IsActive, row.JobId,
-                jobs.TryGetValue(row.JobId, out var job) ? job.Title : string.Empty,
+                row.Id, row.IsActive, row.JobId, TitleOf(row.JobId, jobs),
                 row.CandidateId, row.CandidateAccountId, row.Email, row.FirstName));
     }
+
+    // A missing title becomes an empty string; consumers fall back to a generic phrase.
+    private static string TitleOf(Guid jobId, IReadOnlyDictionary<Guid, JobSummary> jobs) =>
+        jobs.TryGetValue(jobId, out var job) ? job.Title : string.Empty;
 
     public async Task<IReadOnlyDictionary<Guid, string>> GetCandidateNamesByApplicationAsync(
         IReadOnlyCollection<Guid> applicationIds, CancellationToken cancellationToken = default)

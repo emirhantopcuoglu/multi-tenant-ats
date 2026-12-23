@@ -11,35 +11,46 @@ export interface LocalMedia {
   errors: PerKind<MediaErrorKind | null>;
   selectedIds: PerKind<string | null>;
   devices: MediaDeviceInfo[];
+  // Opens both, to test them.
   start: () => Promise<void>;
+  // Opens what the person had not turned off, on the devices they chose. False if it was stopped meanwhile.
+  resume: () => Promise<boolean>;
+  stop: () => void;
   setEnabled: (kind: MediaKind, enabled: boolean) => Promise<void>;
   selectDevice: (kind: MediaKind, deviceId: string) => Promise<void>;
 }
 
-async function openTrack(kind: MediaKind, deviceId: string | null): Promise<MediaStreamTrack> {
-  const constraint = deviceId === null ? true : { deviceId: { exact: deviceId } };
+async function openTrack(kind: MediaKind, constraint: MediaTrackConstraints | true): Promise<MediaStreamTrack> {
   const stream = await navigator.mediaDevices.getUserMedia({ [kind]: constraint });
   return stream.getTracks()[0];
 }
 
-/* One prompt for both. If that fails because one device is missing or busy, each is tried alone so
-   the other still works. A refusal isn't retried: it would only ask the user again. */
-async function openBoth(): Promise<PerKind<MediaStreamTrack | MediaErrorKind>> {
+/* One prompt for all of them. If that fails because one device is missing or busy, each is tried alone
+   so the other still works. A refusal isn't retried: it would only ask the user again. */
+async function openTogether(kinds: MediaKind[], preferredIds: PerKind<string | null>) {
+  const opened: Partial<PerKind<MediaStreamTrack | MediaErrorKind>> = {};
+  // The browser rejects a request for nothing.
+  if (kinds.length === 0) return opened;
+  const constraintFor = (kind: MediaKind) => {
+    const preferredId = preferredIds[kind];
+    // Not `exact`: if that device was unplugged since, another one will do.
+    return preferredId === null ? true : { deviceId: { ideal: preferredId } };
+  };
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-    return { video: stream.getVideoTracks()[0], audio: stream.getAudioTracks()[0] };
+    const constraints = Object.fromEntries(kinds.map((kind) => [kind, constraintFor(kind)]));
+    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+    for (const track of stream.getTracks()) opened[track.kind as MediaKind] = track;
   } catch (error) {
-    const kind = mediaErrorKind(error);
-    if (kind === 'denied' || kind === 'unknown') return { video: kind, audio: kind };
-    const [video, audio] = await Promise.allSettled([openTrack('video', null), openTrack('audio', null)]);
-    return {
-      video: video.status === 'fulfilled' ? video.value : mediaErrorKind(video.reason),
-      audio: audio.status === 'fulfilled' ? audio.value : mediaErrorKind(audio.reason),
-    };
+    const reason = mediaErrorKind(error);
+    const isRefused = reason === 'denied' || reason === 'unknown';
+    for (const kind of kinds) {
+      opened[kind] = isRefused ? reason : await openTrack(kind, constraintFor(kind)).catch(mediaErrorKind);
+    }
   }
+  return opened;
 }
 
-/* The lobby's camera and microphone, opened only when asked. Every track that is replaced, turned
+/* The person's camera and microphone, opened only when asked. Every track that is replaced, turned
    off or left behind on unmount is stopped, so the camera light goes out. */
 export function useLocalMedia(): LocalMedia {
   const [status, setStatus] = useState<LocalMedia['status']>('idle');
@@ -48,64 +59,96 @@ export function useLocalMedia(): LocalMedia {
   const [selectedIds, setSelectedIds] = useState<PerKind<string | null>>({ video: null, audio: null });
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const tracksRef = useRef(tracks);
-  const isMountedRef = useRef(true);
+  // What the person turned off stays off when the devices open again.
+  const isWantedRef = useRef<PerKind<boolean>>({ video: true, audio: true });
+  // Aborted when everything is turned off, so a device that opens after that is closed again.
+  const shutdownRef = useRef(new AbortController());
 
-  const adopt = useCallback((kind: MediaKind, track: MediaStreamTrack | null) => {
+  const close = useCallback((kind: MediaKind) => {
     tracksRef.current[kind]?.stop();
-    if (!isMountedRef.current) {
-      track?.stop();
-      return;
-    }
-    tracksRef.current = { ...tracksRef.current, [kind]: track };
+    tracksRef.current = { ...tracksRef.current, [kind]: null };
     setTracks(tracksRef.current);
-    if (track === null) return;
-    setSelectedIds((ids) => ({ ...ids, [kind]: track.getSettings().deviceId ?? ids[kind] }));
-    // An unplugged device ends its track; the page then shows it as missing.
-    track.addEventListener('ended', () => {
-      if (tracksRef.current[kind] !== track) return;
-      tracksRef.current = { ...tracksRef.current, [kind]: null };
-      setTracks(tracksRef.current);
-      setErrors((current) => ({ ...current, [kind]: 'notFound' }));
-    });
   }, []);
+
+  const adopt = useCallback(
+    (kind: MediaKind, track: MediaStreamTrack, shutdown: AbortSignal) => {
+      if (shutdown.aborted) {
+        track.stop();
+        return;
+      }
+      close(kind);
+      tracksRef.current = { ...tracksRef.current, [kind]: track };
+      setTracks(tracksRef.current);
+      setSelectedIds((ids) => ({ ...ids, [kind]: track.getSettings().deviceId ?? ids[kind] }));
+      // An unplugged device ends its track; the page then shows it as missing.
+      track.addEventListener('ended', () => {
+        if (tracksRef.current[kind] !== track) return;
+        close(kind);
+        setErrors((current) => ({ ...current, [kind]: 'notFound' }));
+      });
+    },
+    [close],
+  );
 
   const refreshDevices = useCallback(async () => {
-    const listed = await navigator.mediaDevices.enumerateDevices();
-    if (isMountedRef.current) setDevices(listed);
+    setDevices(await navigator.mediaDevices.enumerateDevices());
   }, []);
 
+  const open = useCallback(
+    async (kinds: MediaKind[]) => {
+      const { signal } = shutdownRef.current;
+      setStatus('starting');
+      const opened = await openTogether(kinds, selectedIds);
+      for (const kind of KINDS) {
+        const result = opened[kind];
+        if (typeof result === 'object') adopt(kind, result, signal);
+        setErrors((current) => ({ ...current, [kind]: typeof result === 'string' ? result : null }));
+      }
+      await refreshDevices();
+      if (!signal.aborted) setStatus('ready');
+      return !signal.aborted;
+    },
+    [adopt, refreshDevices, selectedIds],
+  );
+
   const start = useCallback(async () => {
-    setStatus('starting');
-    const opened = await openBoth();
-    for (const kind of KINDS) {
-      const result = opened[kind];
-      adopt(kind, typeof result === 'string' ? null : result);
-      setErrors((current) => ({ ...current, [kind]: typeof result === 'string' ? result : null }));
-    }
-    await refreshDevices();
-    if (isMountedRef.current) setStatus('ready');
-  }, [adopt, refreshDevices]);
+    isWantedRef.current = { video: true, audio: true };
+    await open(KINDS);
+  }, [open]);
+
+  const resume = useCallback(() => open(KINDS.filter((kind) => isWantedRef.current[kind])), [open]);
+
+  // Always the same function, so an effect that calls it doesn't run again once the devices reopen.
+  const stop = useCallback(() => {
+    shutdownRef.current.abort();
+    shutdownRef.current = new AbortController();
+    for (const kind of KINDS) close(kind);
+    setStatus('idle');
+  }, [close]);
 
   const reopen = useCallback(
     async (kind: MediaKind, deviceId: string | null) => {
+      const { signal } = shutdownRef.current;
       // Stopped first: some phones refuse to open a second camera while one is still running.
-      adopt(kind, null);
+      close(kind);
       try {
-        adopt(kind, await openTrack(kind, deviceId));
+        const constraint = deviceId === null ? true : { deviceId: { exact: deviceId } };
+        adopt(kind, await openTrack(kind, constraint), signal);
         setErrors((current) => ({ ...current, [kind]: null }));
       } catch (error) {
-        if (isMountedRef.current) setErrors((current) => ({ ...current, [kind]: mediaErrorKind(error) }));
+        setErrors((current) => ({ ...current, [kind]: mediaErrorKind(error) }));
       }
     },
-    [adopt],
+    [adopt, close],
   );
 
   const setEnabled = useCallback(
     async (kind: MediaKind, enabled: boolean) => {
+      isWantedRef.current = { ...isWantedRef.current, [kind]: enabled };
       if (enabled) await reopen(kind, selectedIds[kind]);
-      else adopt(kind, null);
+      else close(kind);
     },
-    [adopt, reopen, selectedIds],
+    [close, reopen, selectedIds],
   );
 
   const selectDevice = useCallback(
@@ -124,13 +167,7 @@ export function useLocalMedia(): LocalMedia {
     return () => mediaDevices.removeEventListener('devicechange', onDeviceChange);
   }, [status, refreshDevices]);
 
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-      for (const kind of KINDS) tracksRef.current[kind]?.stop();
-    };
-  }, []);
+  useEffect(() => stop, [stop]);
 
-  return { status, tracks, errors, selectedIds, devices, start, setEnabled, selectDevice };
+  return { status, tracks, errors, selectedIds, devices, start, resume, stop, setEnabled, selectDevice };
 }

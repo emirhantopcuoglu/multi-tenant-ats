@@ -51,9 +51,8 @@ public sealed class InterviewRoomHubTests
         var interviewerJoined = await interviewer.NextAsync<Joined>();
         var change = await candidate.NextAsync<RoomParticipants>();
 
-        var candidateSeat = new RoomParticipant(candidateJoined.SessionId, InterviewRoomRole.Candidate, IsConnected: true);
-        var interviewerSeat = new RoomParticipant(
-            interviewerJoined.SessionId, InterviewRoomRole.Interviewer, IsConnected: true);
+        var candidateSeat = CandidateSeat(candidateJoined.SessionId);
+        var interviewerSeat = InterviewerSeat(interviewerJoined.SessionId);
         Assert.Equal([candidateSeat], candidateJoined.Room.Participants);
         Assert.Equal([candidateSeat, interviewerSeat], interviewerJoined.Room.Participants);
         Assert.Equal([candidateSeat, interviewerSeat], change.Participants);
@@ -90,6 +89,33 @@ public sealed class InterviewRoomHubTests
 
         Assert.Equal(new Relayed(call.CandidateSession, Offer), await call.Interviewer.NextAsync<Relayed>());
         Assert.Equal(new Relayed(call.InterviewerSession, candidate), await call.Candidate.NextAsync<Relayed>());
+    }
+
+    [Fact]
+    public async Task turning_a_camera_on_or_off_should_be_told_to_the_others()
+    {
+        await using var call = await JoinBothAsync(await NewRoomAsync());
+
+        await call.Candidate.Connection.InvokeAsync(nameof(InterviewRoomHub.SetCameraOn), true);
+        var on = await call.Interviewer.NextAsync<RoomParticipants>();
+        await call.Candidate.Connection.InvokeAsync(nameof(InterviewRoomHub.SetCameraOn), false);
+        var off = await call.Interviewer.NextAsync<RoomParticipants>();
+
+        Assert.True(on.Participants.Single(seat => seat.SessionId == call.CandidateSession).IsCameraOn);
+        Assert.False(off.Participants.Single(seat => seat.SessionId == call.CandidateSession).IsCameraOn);
+    }
+
+    [Fact]
+    public async Task someone_joining_later_should_see_whose_camera_is_already_on()
+    {
+        var room = await NewRoomAsync();
+        await using var candidate = await JoinAsync(await IssueTicketAsync(room.Candidate, room.Token));
+        await candidate.Connection.InvokeAsync(nameof(InterviewRoomHub.SetCameraOn), true);
+
+        await using var interviewer = await JoinAsync(await IssueTicketAsync(room.Interviewer, room.Token));
+        var joined = await interviewer.NextAsync<Joined>();
+
+        Assert.True(joined.Room.Participants.Single(seat => seat.Role == InterviewRoomRole.Candidate).IsCameraOn);
     }
 
     [Fact]
@@ -157,10 +183,7 @@ public sealed class InterviewRoomHubTests
 
         await call.Candidate.Closed.WaitAsync(WaitLimit);
         var change = await call.Interviewer.NextAsync<RoomParticipants>();
-        Assert.Equal(
-            [new RoomParticipant(newSession, InterviewRoomRole.Candidate, IsConnected: true),
-             new RoomParticipant(call.InterviewerSession, InterviewRoomRole.Interviewer, IsConnected: true)],
-            change.Participants);
+        Assert.Equal([CandidateSeat(newSession), InterviewerSeat(call.InterviewerSession)], change.Participants);
 
         // The old tab's session is gone, so a late message for it reaches nobody.
         await call.Interviewer.Connection.InvokeAsync(
@@ -192,9 +215,7 @@ public sealed class InterviewRoomHubTests
         await call.Candidate.Connection.InvokeAsync(nameof(InterviewRoomHub.Leave));
 
         var change = await call.Interviewer.NextAsync<RoomParticipants>();
-        Assert.Equal(
-            [new RoomParticipant(call.InterviewerSession, InterviewRoomRole.Interviewer, IsConnected: true)],
-            change.Participants);
+        Assert.Equal([InterviewerSeat(call.InterviewerSession)], change.Participants);
     }
 
     [Fact]
@@ -206,8 +227,7 @@ public sealed class InterviewRoomHubTests
 
         var change = await call.Interviewer.NextAsync<RoomParticipants>();
         Assert.Equal(
-            [new RoomParticipant(call.CandidateSession, InterviewRoomRole.Candidate, IsConnected: false),
-             new RoomParticipant(call.InterviewerSession, InterviewRoomRole.Interviewer, IsConnected: true)],
+            [CandidateSeat(call.CandidateSession, isConnected: false), InterviewerSeat(call.InterviewerSession)],
             change.Participants);
     }
 
@@ -228,8 +248,7 @@ public sealed class InterviewRoomHubTests
         // Assert: the same session, shown as connected again, and only what is sent from now on arrives
         Assert.Equal(call.CandidateSession, (await back.NextAsync<Joined>()).SessionId);
         var change = await call.Interviewer.NextAsync<RoomParticipants>();
-        Assert.Contains(
-            new RoomParticipant(call.CandidateSession, InterviewRoomRole.Candidate, IsConnected: true), change.Participants);
+        Assert.Contains(CandidateSeat(call.CandidateSession), change.Participants);
         await call.Interviewer.Connection.InvokeAsync(
             nameof(InterviewRoomHub.SendDescription), call.CandidateSession, Answer);
         Assert.Equal(new Relayed(call.InterviewerSession, Answer), await back.NextAsync<Relayed>());
@@ -246,9 +265,7 @@ public sealed class InterviewRoomHubTests
         await sweeper.SweepAsync(DateTime.UtcNow + InterviewRoomSeats.HoldAfterDrop + TimeSpan.FromSeconds(1));
 
         var change = await call.Interviewer.NextAsync<RoomParticipants>();
-        Assert.Equal(
-            [new RoomParticipant(call.InterviewerSession, InterviewRoomRole.Interviewer, IsConnected: true)],
-            change.Participants);
+        Assert.Equal([InterviewerSeat(call.InterviewerSession)], change.Participants);
     }
 
     [Fact]
@@ -436,9 +453,7 @@ public sealed class InterviewRoomHubTests
 
         await AssertSentOutAsync(call.Interviewer, InterviewRoomRemoval.RemovedFromPanel);
         var change = await call.Candidate.NextAsync<RoomParticipants>();
-        Assert.Equal(
-            [new RoomParticipant(call.CandidateSession, InterviewRoomRole.Candidate, IsConnected: true)],
-            change.Participants);
+        Assert.Equal([CandidateSeat(call.CandidateSession)], change.Participants);
         Assert.Equal(HubConnectionState.Connected, call.Candidate.Connection.State);
     }
 
@@ -523,6 +538,12 @@ public sealed class InterviewRoomHubTests
         return new Room(
             interview.RoomToken!, interview.Id, tenantId, candidate, interviewer, interviewerId, interview.RoomStayUntilUtc);
     }
+
+    private static RoomParticipant CandidateSeat(Guid sessionId, bool isConnected = true) =>
+        new(sessionId, InterviewRoomRole.Candidate, isConnected, IsCameraOn: false);
+
+    private static RoomParticipant InterviewerSeat(Guid sessionId) =>
+        new(sessionId, InterviewRoomRole.Interviewer, IsConnected: true, IsCameraOn: false);
 
     // Both in, with the candidate's news of the interviewer already read, so each side's next message is new.
     private async Task<Call> JoinBothAsync(Room room)
