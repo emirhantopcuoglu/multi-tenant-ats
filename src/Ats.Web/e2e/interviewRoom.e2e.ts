@@ -2,11 +2,18 @@ import { execFileSync } from 'node:child_process';
 import {
   expect, test, type APIRequestContext, type Browser, type Locator, type Page, type WebSocketRoute,
 } from '@playwright/test';
-import { bookOpenInterview, cancelInterview, type Account } from './interviewRoom';
+import {
+  bookOpenInterview, cancelInterview, inviteColleague, signUpCandidate, type Account,
+} from './interviewRoom';
 import { putOnOwnLine } from './networkLine';
 
 // Chromium's built-in fake camera and microphone, allowed without a prompt.
 test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } });
+
+// Playwright leaves the windows a test opened itself running, and with them their calls.
+test.afterEach(async ({ browser }) => {
+  await Promise.all(browser.contexts().map((context) => context.close()));
+});
 
 // The e2e code is type-checked without the DOM library; these are the parts of the page it reads.
 interface DeviceTrack {
@@ -54,7 +61,9 @@ interface CallStats {
 }
 
 interface CallConnection {
+  connectionState: string;
   getStats(): Promise<Map<string, CallStats>>;
+  getSenders(): { track: { kind: string } | null; getParameters(): { encodings: { maxBitrate?: number }[] } }[];
 }
 
 interface PageWithConnections {
@@ -87,6 +96,28 @@ function voicePacketsPerSecond(page: Page): Promise<number> {
     const after = await heardVoice();
     return ((after.packetsReceived - before.packetsReceived) * 1_000) / (after.timestamp - before.timestamp);
   });
+}
+
+/* The most its picture may take of the upload, on the way to each of the others. */
+function pictureLimits(page: Page): Promise<(number | undefined)[]> {
+  return page.evaluate(() =>
+    (globalThis as unknown as PageWithConnections).openedConnections
+      .filter(({ connectionState }) => connectionState === 'connected')
+      .flatMap((connection) => connection.getSenders())
+      .filter(({ track }) => track?.kind === 'video')
+      .map((sender) => sender.getParameters().encodings[0].maxBitrate),
+  );
+}
+
+/* Everything it tells the others through the server about how to reach it. */
+function keepSentAddresses(page: Page): string[] {
+  const addresses: string[] = [];
+  page.on('websocket', (socket) =>
+    socket.on('framesent', ({ payload }) => {
+      addresses.push(...(payload.toString().match(/candidate:[^"\\]+/g) ?? []));
+    }),
+  );
+  return addresses;
 }
 
 async function signedInPage(browser: Browser, baseURL: string, loginPath: string, account: Account): Promise<Page> {
@@ -193,6 +224,74 @@ test('a candidate and an interviewer see and hear each other through the relay',
   await expect(candidate.getByText('Waiting for the others to join…')).toBeVisible();
   await expectDevicesOff(interviewer);
   expect(await devicesOn(candidate)).toEqual(['audio', 'video']);
+});
+
+test('three interviewers and a candidate who join at once all see and hear each other', async ({ browser, request, baseURL }) => {
+  test.setTimeout(180_000);
+  const booked = await bookOpenInterview(request, baseURL!, [
+    { firstName: 'Mert', lastName: 'Demir' },
+    { firstName: 'Ece', lastName: 'Arslan' },
+  ]);
+  const people = [
+    { name: 'Deniz Aksoy (Candidate)', loginPath: '/candidate/login', account: booked.candidate },
+    { name: 'Selin Kaya (Interviewer)', loginPath: '/login', account: booked.interviewer },
+    { name: 'Mert Demir (Interviewer)', loginPath: '/login', account: booked.colleagues[0] },
+    { name: 'Ece Arslan (Interviewer)', loginPath: '/login', account: booked.colleagues[1] },
+  ];
+  const callers: { name: string; page: Page; sentAddresses: string[] }[] = [];
+  for (const { name, loginPath, account } of people) {
+    const page = await signedInPage(browser, baseURL!, loginPath, account);
+    await page.context().addInitScript(keepOpenedConnections);
+    const sentAddresses = keepSentAddresses(page);
+    await page.goto(`/interview-room/${booked.roomToken}`);
+    callers.push({ name, page, sentAddresses });
+  }
+  const tilesOf = (group: typeof callers) =>
+    group.flatMap(({ page, name }) =>
+      group.filter((other) => other.name !== name).map((other) => page.getByRole('region', { name: other.name })),
+    );
+
+  await Promise.all(callers.map(({ page }) => page.getByRole('button', { name: 'Join the call' }).click()));
+
+  for (const tile of tilesOf(callers)) await expectLiveMedia(tile);
+  for (const { page, sentAddresses } of callers) {
+    await expect.poll(() => pictureLimits(page)).toEqual([400_000, 400_000, 400_000]);
+    // Only the relay's address goes out, never where someone sits.
+    expect(sentAddresses.length).toBeGreaterThan(0);
+    for (const address of sentAddresses) expect(address).toMatch(/ typ relay raddr 0\.0\.0\.0 /);
+  }
+
+  const [leaving] = callers.splice(3);
+  await leaving.page.getByRole('button', { name: 'Leave the call' }).click();
+
+  for (const { page } of callers) {
+    await expect(page.getByRole('region', { name: leaving.name })).toBeHidden();
+    await expect.poll(() => pictureLimits(page)).toEqual([600_000, 600_000]);
+  }
+  for (const tile of tilesOf(callers)) await expectNewFrames(tile);
+});
+
+test('having the link is not enough to get in', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const booked = await bookOpenInterview(request, baseURL!);
+  const link = `/interview-room/${booked.roomToken}`;
+  const otherCandidate = await signUpCandidate(request, { firstName: 'Umut', lastName: 'Sahin' });
+  // An admin of the same company, but not on this interview's panel.
+  const admin = await inviteColleague(
+    request, baseURL!, booked.companyAccessToken, { firstName: 'Mert', lastName: 'Demir' }, 'Admin');
+  const joinButton = (page: Page) => page.getByRole('button', { name: 'Join the call' });
+
+  const signedOut = await browser.newPage({ baseURL: baseURL!, locale: 'en-US' });
+  await signedOut.goto(link);
+  await expect(signedOut.getByRole('heading', { name: 'Sign in to open this room' })).toBeVisible();
+  await expect(joinButton(signedOut)).toBeHidden();
+
+  for (const [loginPath, account] of [['/candidate/login', otherCandidate.account], ['/login', admin]] as const) {
+    const page = await signedInPage(browser, baseURL!, loginPath, account);
+    await page.goto(link);
+    await expect(page.getByRole('heading', { name: 'Room not found' })).toBeVisible();
+    await expect(joinButton(page)).toBeHidden();
+  }
 });
 
 test("the call carries on while one side's connection to the server comes back", async ({ browser, request, baseURL }) => {
