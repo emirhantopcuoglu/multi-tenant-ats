@@ -22,6 +22,7 @@ internal static class InterviewRoomBroadcast
             roster.Version,
             roster.Seats
                 .Select(seat => new RoomParticipant(
-                    seat.SessionId, seat.Caller.Role, seat.CallerName, seat.IsConnected, seat.IsCameraOn))
+                    seat.SessionId, seat.Caller.Role, seat.CallerName, seat.IsConnected, seat.IsCameraOn,
+                    seat.IsSharingScreen))
                 .ToList());
 }

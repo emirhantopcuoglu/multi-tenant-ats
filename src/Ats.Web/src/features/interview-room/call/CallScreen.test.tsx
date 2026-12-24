@@ -9,6 +9,7 @@ import { CallScreen } from './CallScreen';
 import type { CallPeer, CallState } from './callSession';
 import { RESUME_AFTER_MS } from './keepPlaying';
 import { useCall } from './useCall';
+import { useScreenShare, type ScreenShare } from './useScreenShare';
 import { useScreenWakeLock } from './useScreenWakeLock';
 
 /* i18next is stubbed; `t` returns the key. */
@@ -16,6 +17,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 vi.mock('./useCall', () => ({ useCall: vi.fn() }));
+vi.mock('./useScreenShare', () => ({ useScreenShare: vi.fn() }));
 vi.mock('./useScreenWakeLock', () => ({ useScreenWakeLock: vi.fn() }));
 vi.mock('../interviewRoomApi', () => ({ endRoomForEveryone: vi.fn() }));
 const leave = vi.fn();
@@ -26,6 +28,7 @@ const peer = (changes: Partial<CallPeer> = {}): CallPeer => ({
   name: 'Selin Kaya',
   isConnected: true,
   isCameraOn: true,
+  isSharingScreen: false,
   stream: null,
   connectionState: 'connected',
   isPicturePaused: false,
@@ -33,6 +36,15 @@ const peer = (changes: Partial<CallPeer> = {}): CallPeer => ({
   ...changes,
 });
 const joinedWith = (...peers: CallPeer[]): CallState => ({ status: 'joined', peers, isReconnecting: false });
+const shareWith = (changes: Partial<ScreenShare> = {}): ScreenShare => ({
+  isSupported: true,
+  track: null,
+  hasFailed: false,
+  start: vi.fn(async () => undefined),
+  stop: vi.fn(),
+  dismissError: vi.fn(),
+  ...changes,
+});
 const interviewerTile = () =>
   screen.getByRole('region', { name: 'Selin Kaya (interviewRoom.call.role.Interviewer)' });
 const camera = { kind: 'video' } as MediaStreamTrack;
@@ -56,8 +68,9 @@ function renderCall(
   const onLeave = vi.fn();
   const onRejoin = vi.fn();
   const onMoveHere = vi.fn();
-  render(
-    <QueryClientProvider client={new QueryClient()}>
+  const queryClient = new QueryClient();
+  const callScreen = () => (
+    <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <CallScreen
           roomToken="room-token"
@@ -69,9 +82,14 @@ function renderCall(
           onMoveHere={onMoveHere}
         />
       </ToastProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
-  return { media, onLeave, onRejoin, onMoveHere };
+  const { rerender } = render(callScreen());
+  const rerenderCall = (nextState: CallState) => {
+    vi.mocked(useCall).mockReturnValue({ state: nextState, leave });
+    rerender(callScreen());
+  };
+  return { media, onLeave, onRejoin, onMoveHere, rerenderCall };
 }
 
 describe('CallScreen', () => {
@@ -81,6 +99,7 @@ describe('CallScreen', () => {
   });
   beforeEach(() => {
     leave.mockReset();
+    vi.mocked(useScreenShare).mockReturnValue(shareWith());
   });
 
   it('should say it is waiting while nobody else is in the room', () => {
@@ -243,6 +262,80 @@ describe('CallScreen', () => {
     const { media } = renderCall({ status: 'ended', reason });
 
     expect(media.stop).toHaveBeenCalled();
+  });
+
+  describe('sharing a screen', () => {
+    const useShare = (changes: Partial<ScreenShare>) => {
+      const share = shareWith(changes);
+      vi.mocked(useScreenShare).mockReturnValue(share);
+      return share;
+    };
+    const button = (name: string) => screen.getByRole('button', { name: `interviewRoom.call.${name}` });
+
+    it('should start and stop with the same button, and hand the screen to the call', () => {
+      const share = useShare({});
+      const { rerenderCall } = renderCall(joinedWith(peer()), { audio: null, video: camera });
+      fireEvent.click(button('share'));
+      expect(share.start).toHaveBeenCalled();
+
+      const track = { kind: 'video' } as MediaStreamTrack;
+      const sharing = useShare({ track });
+      rerenderCall(joinedWith(peer()));
+      expect(vi.mocked(useCall).mock.lastCall?.[2]).toBe(track);
+      expect(screen.getByText('interviewRoom.call.ownSharing')).toBeVisible();
+
+      fireEvent.click(button('stopSharing'));
+      expect(sharing.stop).toHaveBeenCalled();
+    });
+
+    it('should not be offered where the browser has no way to do it', () => {
+      useShare({ isSupported: false });
+      renderCall(joinedWith(peer()));
+
+      expect(screen.queryByRole('button', { name: 'interviewRoom.call.share' })).toBeNull();
+    });
+
+    it('should wait while someone else is sharing', () => {
+      renderCall(joinedWith(peer({ isSharingScreen: true })));
+
+      expect(button('otherSharing')).toBeDisabled();
+    });
+
+    it('should show the screen of someone whose camera is off, and say what it is', () => {
+      renderCall(joinedWith(peer({ isSharingScreen: true, isCameraOn: false })));
+
+      expect(interviewerTile()).toHaveTextContent('interviewRoom.call.peerSharing');
+      expect(interviewerTile()).not.toHaveTextContent('interviewRoom.lobby.cameraOff');
+    });
+
+    it('should keep every voice playing while the tiles change places', () => {
+      const other = peer({ sessionId: 'b', name: 'Deniz Aksoy', role: 'Candidate' });
+      const { rerenderCall } = renderCall(joinedWith(peer(), other));
+      const videosBefore = [...document.querySelectorAll('video')];
+
+      rerenderCall(joinedWith(peer(), { ...other, isSharingScreen: true }));
+
+      expect([...document.querySelectorAll('video')]).toEqual(videosBefore);
+      expect(videosBefore.every((video) => video.isConnected)).toBe(true);
+    });
+
+    it('should say when it failed, until the person closes the note', () => {
+      const share = useShare({ hasFailed: true });
+      renderCall(joinedWith(peer()));
+      const note = screen.getByRole('alert');
+      expect(note).toHaveTextContent('interviewRoom.call.shareFailed');
+
+      fireEvent.click(within(note).getByRole('button', { name: 'common.close' }));
+
+      expect(share.dismissError).toHaveBeenCalled();
+    });
+
+    it('should stop when the call ends', () => {
+      const share = useShare({ track: { kind: 'video' } as MediaStreamTrack });
+      renderCall({ status: 'ended', reason: 'ended' });
+
+      expect(share.stop).toHaveBeenCalled();
+    });
   });
 
   it('should turn the microphone off from the call', () => {

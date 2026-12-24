@@ -18,10 +18,12 @@ const me: RoomParticipant = {
   name: 'Deniz Aksoy',
   isConnected: true,
   isCameraOn: false,
+  isSharingScreen: false,
 };
 const interviewer: RoomParticipant = { ...me, sessionId: 'session-a', role: 'Interviewer', name: 'Selin Kaya' };
 const otherInterviewer: RoomParticipant = { ...me, sessionId: 'session-c', role: 'Interviewer', name: 'Mert Demir' };
 const camera = fakeCamera();
+const sharedScreen = { kind: 'video' } as MediaStreamTrack;
 const offer = { type: 'offer' as const, sdp: 'sdp' };
 
 /* A camera the browser can stop for a while and give back. */
@@ -44,6 +46,7 @@ function fakeHub() {
     sendDescription: vi.fn(async () => undefined),
     sendIceCandidate: vi.fn(async () => undefined),
     setCameraOn: vi.fn(async () => undefined),
+    setSharingScreen: vi.fn(async () => undefined),
     renewAccess: vi.fn(async () => true),
     leave: vi.fn(async () => undefined),
     stop: vi.fn(async () => undefined),
@@ -192,6 +195,58 @@ describe('CallSession', () => {
     call.session.setLocalTrack('video', camera);
 
     for (const link of call.links) expect(link.setLocalTrack).toHaveBeenCalledWith('video', camera);
+  });
+
+  it('should send a shared screen in place of the camera, and the camera again afterwards', async () => {
+    const call = setUp(undefined, false, camera);
+    await call.session.start();
+    call.join([me, interviewer, otherInterviewer]);
+    const lastPictures = () => call.links.map((link) => vi.mocked(link.setLocalTrack).mock.lastCall);
+
+    call.session.setSharedScreen(sharedScreen);
+    expect(lastPictures()).toEqual([['video', sharedScreen], ['video', sharedScreen]]);
+
+    call.session.setSharedScreen(null);
+    expect(lastPictures()).toEqual([['video', camera], ['video', camera]]);
+  });
+
+  it('should keep sending the screen while the camera is turned off or on', async () => {
+    const call = setUp(undefined, false, camera);
+    await call.session.start();
+    call.join([me, interviewer]);
+    call.session.setSharedScreen(sharedScreen);
+
+    call.session.setLocalTrack('video', null);
+    expect(call.links[0].setLocalTrack).toHaveBeenLastCalledWith('video', sharedScreen);
+
+    const otherCamera = fakeCamera();
+    call.session.setLocalTrack('video', otherCamera);
+    call.session.setSharedScreen(null);
+    expect(call.links[0].setLocalTrack).toHaveBeenLastCalledWith('video', otherCamera);
+  });
+
+  it('should show the screen to someone who joins while it is shared', async () => {
+    const call = setUp(undefined, false, camera);
+    await call.session.start();
+    call.join([me]);
+    call.session.setSharedScreen(sharedScreen);
+
+    call.events().participantsChanged({ version: 2, participants: [me, interviewer] });
+
+    expect(call.links[0].options.localTracks.video).toBe(sharedScreen);
+  });
+
+  it('should tell the others when it shares the screen, also when that began before joining', async () => {
+    const call = setUp();
+    call.session.setSharedScreen(sharedScreen);
+    await call.session.start();
+    expect(call.hub.setSharingScreen).not.toHaveBeenCalled();
+
+    call.join([me, interviewer]);
+    call.session.setSharedScreen(null);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(call.hub.setSharingScreen.mock.calls).toEqual([[true], [false]]);
   });
 
   it('should split what one person may upload between the others, and share again when that changes', async () => {

@@ -110,6 +110,20 @@ public sealed class InterviewRoomHubTests
     }
 
     [Fact]
+    public async Task the_room_should_hear_when_someone_shares_their_screen()
+    {
+        await using var call = await JoinBothAsync(await NewRoomAsync());
+
+        await call.Candidate.Connection.InvokeAsync(nameof(InterviewRoomHub.SetSharingScreen), true);
+        var sharing = await call.Interviewer.NextAsync<RoomParticipants>();
+        await call.Candidate.Connection.InvokeAsync(nameof(InterviewRoomHub.SetSharingScreen), false);
+        var stopped = await call.Interviewer.NextAsync<RoomParticipants>();
+
+        Assert.True(sharing.Participants.Single(seat => seat.SessionId == call.CandidateSession).IsSharingScreen);
+        Assert.False(stopped.Participants.Single(seat => seat.SessionId == call.CandidateSession).IsSharingScreen);
+    }
+
+    [Fact]
     public async Task someone_joining_later_should_see_whose_camera_is_already_on()
     {
         var room = await NewRoomAsync();
@@ -619,10 +633,10 @@ public sealed class InterviewRoomHubTests
 
     // The names the factory gives its people.
     private static RoomParticipant CandidateSeat(Guid sessionId, bool isConnected = true) =>
-        new(sessionId, InterviewRoomRole.Candidate, "Jane Doe", isConnected, IsCameraOn: false);
+        new(sessionId, InterviewRoomRole.Candidate, "Jane Doe", isConnected, IsCameraOn: false, IsSharingScreen: false);
 
     private static RoomParticipant InterviewerSeat(Guid sessionId) =>
-        new(sessionId, InterviewRoomRole.Interviewer, "Selin Kaya", IsConnected: true, IsCameraOn: false);
+        new(sessionId, InterviewRoomRole.Interviewer, "Selin Kaya", IsConnected: true, IsCameraOn: false, IsSharingScreen: false);
 
     // Both in, with the candidate's news of the interviewer already read, so each side's next message is new.
     private async Task<Call> JoinBothAsync(Room room)

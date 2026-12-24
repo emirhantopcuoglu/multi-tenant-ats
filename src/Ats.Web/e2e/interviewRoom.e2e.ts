@@ -270,6 +270,34 @@ test('three interviewers and a candidate who join at once all see and hear each 
   for (const tile of tilesOf(callers)) await expectNewFrames(tile);
 });
 
+test('a shared screen comes in place of the camera, and the camera is back afterwards', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const { roomToken, candidate, interviewer } = await signInBoth(browser, request, baseURL!);
+  const [interviewerTile, candidateTile] = await joinBoth(roomToken, candidate, interviewer);
+  const pictureWidth = () =>
+    videoIn(candidateTile).evaluate((element) => (element as unknown as PlayingVideo).videoWidth);
+  const cameraWidth = await pictureWidth();
+
+  await candidate.getByRole('button', { name: 'Turn camera off' }).click();
+  await candidate.getByRole('button', { name: 'Share your screen' }).click();
+
+  await expect(candidate.getByText("You're sharing your screen")).toBeVisible();
+  await expect(candidateTile.getByText('Sharing their screen')).toBeVisible();
+  await expect(candidateTile.getByText('Camera off')).toBeHidden();
+  await expect.poll(pictureWidth, { timeout: 20_000 }).not.toBe(cameraWidth);
+  await expectNewFrames(candidateTile);
+  await expect(interviewer.getByRole('button', { name: 'Someone else is sharing their screen' })).toBeDisabled();
+
+  await candidate.getByRole('button', { name: 'Turn camera on' }).click();
+  await candidate.getByRole('button', { name: 'Stop sharing' }).click();
+
+  await expect(candidateTile.getByText('Sharing their screen')).toBeHidden();
+  await expect.poll(pictureWidth, { timeout: 20_000 }).toBe(cameraWidth);
+  await expectNewFrames(candidateTile);
+  await expectNewFrames(interviewerTile);
+  expect(await devicesOn(candidate)).toEqual(['audio', 'video']);
+});
+
 test('having the link is not enough to get in', async ({ browser, request, baseURL }) => {
   test.setTimeout(120_000);
   const booked = await bookOpenInterview(request, baseURL!);

@@ -1003,6 +1003,12 @@
       "rejoin": "Join again",
       "moveHere": "Move here",
       "backToLobby": "Back to the lobby",
+      "share": "Share your screen",
+      "stopSharing": "Stop sharing",
+      "otherSharing": "Someone else is sharing their screen",
+      "peerSharing": "Sharing their screen",
+      "ownSharing": "You're sharing your screen",
+      "shareFailed": "Your screen couldn't be shared. Try again.",
       "endForEveryone": "End the call for everyone",
       "endDialog": {
         "title": "End the call for everyone?",

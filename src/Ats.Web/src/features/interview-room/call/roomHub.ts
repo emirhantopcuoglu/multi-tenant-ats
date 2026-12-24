@@ -11,6 +11,8 @@ export interface RoomParticipant {
   // False while the server holds the seat for someone whose connection dropped.
   isConnected: boolean;
   isCameraOn: boolean;
+  // Their screen then comes in place of their camera.
+  isSharingScreen: boolean;
 }
 
 /* Everyone in the room, the receiver included. A list with a lower version than one already seen is old. */
@@ -56,6 +58,7 @@ export interface RoomHub {
   sendDescription(toSessionId: string, description: SignalDescription): Promise<void>;
   sendIceCandidate(toSessionId: string, candidate: SignalCandidate): Promise<void>;
   setCameraOn(isCameraOn: boolean): Promise<void>;
+  setSharingScreen(isSharingScreen: boolean): Promise<void>;
   renewAccess(): Promise<boolean>;
   leave(): Promise<void>;
   stop(): Promise<void>;
@@ -111,6 +114,7 @@ export async function connectToRoom(
     sendDescription: (toSessionId, description) => connection.invoke('SendDescription', toSessionId, description),
     sendIceCandidate: (toSessionId, candidate) => connection.invoke('SendIceCandidate', toSessionId, candidate),
     setCameraOn: (isCameraOn) => connection.invoke('SetCameraOn', isCameraOn),
+    setSharingScreen: (isSharingScreen) => connection.invoke('SetSharingScreen', isSharingScreen),
     renewAccess: async () => connection.invoke<boolean>('RenewAccess', await issueRoomTicket(roomToken)),
     leave: () => connection.invoke('Leave'),
     stop: () => connection.stop(),
