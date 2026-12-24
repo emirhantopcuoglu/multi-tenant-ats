@@ -1,4 +1,5 @@
 import type { MediaKind } from '../lobby/deviceChoice';
+import { frozenPictureWatcher } from './frozenPicture';
 import { keepRecent, qualityOf, voiceSampleOf, type LineQuality, type VoiceSample } from './lineQuality';
 import { lineSampleOf, NEW_PICTURE_GUARD, watchLine } from './pictureGuard';
 import type { SignalCandidate, SignalDescription } from './roomHub';
@@ -62,7 +63,8 @@ function hasTooManySlots(description: SignalDescription): boolean {
    audio and a video slot, so a new pair needs no settling; offers that cross later are settled by
    ignoresOffer. Turning a device off or switching it swaps the track and needs no new offer. When the
    path is lost (another network, a relay hiccup), the impolite side asks for a new one until there is one.
-   When the line has no room for the picture, it stops for a while so the voice gets through. */
+   When the line has no room for the picture, it stops for a while so the voice gets through. When the other
+   side's picture freezes, it is received anew. */
 export function createPeerLink(options: PeerLinkOptions): PeerLink {
   const connection = new RTCPeerConnection({ iceServers: options.iceServers, iceTransportPolicy: 'relay' });
   const localTracks = { ...options.localTracks };
@@ -73,6 +75,7 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
   let offerTimer: ReturnType<typeof setTimeout> | undefined;
   let pathTimer: ReturnType<typeof setTimeout> | undefined;
   let isPicturePaused = false;
+  let isRestartingTheirs = false;
   let pictureLimitBps: number | null = null;
   let limiting = Promise.resolve();
 
@@ -138,16 +141,35 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
     tellPicturePauses();
   });
   const watchVoice = voiceWatcher(options.onQualityChange);
+  const watchTheirPicture = frozenPictureWatcher(() => {
+    isRestartingTheirs = true;
+    void sendLocalTracks();
+  });
   const stopWatching = watchStats(connection, (stats) => {
     watchVoice(stats);
+    watchTheirPicture(stats);
     if (localTracks.video !== null) watchPicture(stats);
   });
+
+  function pictureDirection(): RTCRtpTransceiverDirection {
+    // Unlike an inactive encoding, receiving only also drops what still waits to be sent.
+    if (isPicturePaused) return isRestartingTheirs ? 'inactive' : 'recvonly';
+    return isRestartingTheirs ? 'sendonly' : 'sendrecv';
+  }
+
+  // The browser builds a new decoder only when it stops receiving and starts again. A new picture from the
+  // other side would go to the one that is stuck.
+  async function finishRestart() {
+    const agreed = pictureSlot()?.currentDirection;
+    if (!isRestartingTheirs || (agreed !== 'sendonly' && agreed !== 'inactive')) return;
+    isRestartingTheirs = false;
+    await sendLocalTracks();
+  }
 
   async function sendLocalTracks() {
     for (const transceiver of connection.getTransceivers()) {
       const kind = kindOf(transceiver);
-      // Unlike an inactive encoding, receiving only also drops what still waits to be sent.
-      const direction = kind === 'video' && isPicturePaused ? 'recvonly' : 'sendrecv';
+      const direction = kind === 'video' ? pictureDirection() : 'sendrecv';
       if (transceiver.direction !== direction) transceiver.direction = direction;
       await transceiver.sender.replaceTrack(localTracks[kind]);
     }
@@ -168,7 +190,7 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
     const agreed = pictureSlot()?.currentDirection;
     options.onPicturePauses({
       isOwnPaused: isPicturePaused,
-      isTheirsPaused: agreed === 'sendonly' || agreed === 'inactive',
+      isTheirsPaused: !isRestartingTheirs && (agreed === 'sendonly' || agreed === 'inactive'),
     });
   }
 
@@ -205,6 +227,7 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
         void options.sendDescription(toSignal(connection.localDescription!));
       }
       tellPicturePauses();
+      await finishRestart();
     },
     async acceptCandidate(candidate) {
       // A candidate can outrun the description it belongs to; it waits for it.
