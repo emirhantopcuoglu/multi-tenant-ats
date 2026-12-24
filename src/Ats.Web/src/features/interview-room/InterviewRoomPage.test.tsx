@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -55,9 +55,13 @@ const media = vi.hoisted(() => ({
   tracks: { audio: null, video: null },
 }));
 vi.mock('./lobby/useLocalMedia', () => ({ useLocalMedia: () => media }));
-const room = vi.hoisted(() => ({ state: 'Open' as InterviewRoomState, canEndForEveryone: false }));
-vi.mock('./interviewRoomApi', () => ({
-  getInterviewRoom: async (): Promise<InterviewRoomInfo> => ({
+const room = vi.hoisted(() => ({ state: 'Open' as InterviewRoomState, canEndForEveryone: false, isUnreachable: false }));
+const getInterviewRoom = vi.hoisted(() => vi.fn());
+vi.mock('./interviewRoomApi', () => ({ getInterviewRoom }));
+
+async function readRoom(): Promise<InterviewRoomInfo> {
+  if (room.isUnreachable) throw new Error('Network Error');
+  return {
     interviewId: 'interview-1',
     jobTitle: 'Backend Engineer',
     type: 'Technical',
@@ -66,8 +70,8 @@ vi.mock('./interviewRoomApi', () => ({
     state: room.state,
     opensAtUtc: '2026-12-22T09:50:00Z',
     canEndForEveryone: room.canEndForEveryone,
-  }),
-}));
+  };
+}
 
 function renderRoom(state: InterviewRoomState, canEndForEveryone = false) {
   room.state = state;
@@ -86,6 +90,9 @@ function renderRoom(state: InterviewRoomState, canEndForEveryone = false) {
 describe('InterviewRoomPage', () => {
   beforeEach(() => {
     devices.isUsable = true;
+    room.isUnreachable = false;
+    onlineManager.setOnline(true);
+    getInterviewRoom.mockReset().mockImplementation(readRoom);
     media.resume.mockClear();
     media.stop.mockClear();
     callScreens.mounts = 0;
@@ -136,7 +143,7 @@ describe('InterviewRoomPage', () => {
     // Arrange: the call that ended turned them off.
     renderRoom('Open');
     fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
-    await screen.findByText('call screen');
+    await waitFor(() => expect(callScreens.mounts).toBe(1));
     let finishOpening!: (areOpen: boolean) => void;
     media.resume.mockReturnValueOnce(new Promise((resolve) => (finishOpening = resolve)));
 
@@ -189,6 +196,42 @@ describe('InterviewRoomPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
 
     expect(await screen.findByText(shown)).toBeInTheDocument();
+  });
+
+  it('should say so when the room cannot be read', async () => {
+    room.isUnreachable = true;
+
+    renderRoom('Open');
+
+    expect(await screen.findByText('interviewRoom.errorTitle')).toBeInTheDocument();
+  });
+
+  it('should stay in the call when the room cannot be read again after a change of network', async () => {
+    renderRoom('Open');
+    fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
+    await screen.findByText('call screen');
+    room.isUnreachable = true;
+
+    act(() => onlineManager.setOnline(false));
+    act(() => onlineManager.setOnline(true));
+    await waitFor(() => expect(getInterviewRoom).toHaveBeenCalledTimes(2));
+    await act(async () => undefined);
+
+    expect(screen.getByText('call screen')).toBeInTheDocument();
+    expect(callScreens.mounts).toBe(1);
+  });
+
+  it('should wait for the network on the way back to the lobby', async () => {
+    renderRoom('Open');
+    fireEvent.click(await screen.findByRole('button', { name: 'interviewRoom.join' }));
+    await screen.findByText('call screen');
+    act(() => onlineManager.setOnline(false));
+
+    fireEvent.click(screen.getByRole('button', { name: 'back to lobby' }));
+    expect(screen.queryByText('call screen')).toBeNull();
+    act(() => onlineManager.setOnline(true));
+
+    expect(await screen.findByRole('button', { name: 'interviewRoom.join' })).toBeInTheDocument();
   });
 
   it('should turn the devices off on the way back to the lobby', async () => {

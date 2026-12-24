@@ -119,7 +119,8 @@ export function InterviewRoomPage() {
     );
   }
 
-  if (query.isLoading) {
+  // Not isLoading: with no network the request waits, and there is nothing to show yet.
+  if (query.isPending) {
     return (
       <RoomShell>
         <Skeleton className="h-40 w-full" />
@@ -127,7 +128,9 @@ export function InterviewRoomPage() {
     );
   }
 
-  if (query.isError) {
+  // Only when there was never an answer. The room is read again when a phone changes networks, and a failure
+  // then must not take the place of a running call.
+  if (query.isLoadingError) {
     const notFound = query.error instanceof AxiosError && query.error.response?.status === 404;
     return (
       <RoomShell>

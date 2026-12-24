@@ -50,16 +50,18 @@ const refreshPromises: Record<'company' | 'candidate', Promise<string> | null> =
   candidate: null,
 };
 
+type SessionKind = keyof typeof refreshPromises;
+
 /* Tabs share the refresh cookie, so they take turns, each redeeming the one the tab before it got.
    Without the Web Locks API a tab refreshes on its own, as before. */
-function refreshAccessToken(kind: 'company' | 'candidate'): Promise<string> {
+function refreshAccessToken(kind: SessionKind): Promise<string> {
   if (!('locks' in navigator)) {
     return redeemRefreshCookie(kind);
   }
   return navigator.locks.request(`ats-refresh-${kind}`, () => redeemRefreshCookie(kind));
 }
 
-function redeemRefreshCookie(kind: 'company' | 'candidate'): Promise<string> {
+function redeemRefreshCookie(kind: SessionKind): Promise<string> {
   const isCompany = kind === 'company';
   const endpoint = isCompany ? REFRESH_ENDPOINT : CANDIDATE_REFRESH_ENDPOINT;
 
@@ -72,6 +74,17 @@ function redeemRefreshCookie(kind: 'company' | 'candidate'): Promise<string> {
     }
     return response.data.accessToken;
   });
+}
+
+/* Forgets this identity and fires its event, so AuthProvider routes to login. */
+function endSession(kind: SessionKind) {
+  if (kind === 'company') {
+    tokenStore.clear();
+    window.dispatchEvent(new Event(AUTH_LOGOUT_EVENT));
+  } else {
+    tokenStore.clearCandidateToken();
+    window.dispatchEvent(new Event(AUTH_CANDIDATE_LOGOUT_EVENT));
+  }
 }
 
 apiClient.interceptors.response.use(
@@ -113,14 +126,8 @@ apiClient.interceptors.response.use(
       original.headers.Authorization = `Bearer ${newAccessToken}`;
       return apiClient(original);
     } catch (refreshError) {
-      // Refresh failed: clear this identity and fire its event so AuthProvider routes to login.
-      if (sessionKind === 'company') {
-        tokenStore.clear();
-        window.dispatchEvent(new Event(AUTH_LOGOUT_EVENT));
-      } else {
-        tokenStore.clearCandidateToken();
-        window.dispatchEvent(new Event(AUTH_CANDIDATE_LOGOUT_EVENT));
-      }
+      // Only a 401 ends the session. No network or a busy server passes, and the next request tries again.
+      if ((refreshError as AxiosError).response?.status === HTTP_UNAUTHORIZED) endSession(sessionKind);
       return Promise.reject(refreshError);
     }
   },
