@@ -13,6 +13,9 @@ public sealed class CoturnRelayTests : IClassFixture<CoturnContainerFixture>
     // One client would need ten seconds for them, so several ask side by side.
     private const int ClientsSideBySide = 7;
     private const string AddressesPerClient = "6";
+    // More than half of user-quota for each credential.
+    private const int ClientsPerCredential = 10;
+    private const string QuotaUsedUp = "error 486";
 
     private readonly CoturnContainerFixture _coturn;
 
@@ -41,9 +44,47 @@ public sealed class CoturnRelayTests : IClassFixture<CoturnContainerFixture>
 
         Assert.All(outputs, output =>
         {
-            Assert.DoesNotContain("error 486", output); // The quota is used up.
+            Assert.DoesNotContain(QuotaUsedUp, output);
             Assert.Matches("tot_recv_msgs=[1-9]", output);
         });
+    }
+
+    [Fact]
+    public async Task asking_for_another_credential_should_get_a_person_no_more_addresses()
+    {
+        var (person, room) = (NewPerson(), Guid.NewGuid());
+
+        var outputs = await UseAtOnceAsync(
+            Issue(CoturnContainerFixture.Secret, DateTime.UtcNow.AddHours(1), person, room),
+            Issue(CoturnContainerFixture.Secret, DateTime.UtcNow.AddHours(2), person, room));
+
+        Assert.Contains(outputs, output => output.Contains(QuotaUsedUp));
+    }
+
+    [Fact]
+    public async Task one_person_should_not_use_up_the_addresses_of_another()
+    {
+        var room = Guid.NewGuid();
+
+        var outputs = await UseAtOnceAsync(
+            Issue(CoturnContainerFixture.Secret, DateTime.UtcNow.AddHours(1), NewPerson(), room),
+            Issue(CoturnContainerFixture.Secret, DateTime.UtcNow.AddHours(1), NewPerson(), room));
+
+        Assert.All(outputs, output => Assert.DoesNotContain(QuotaUsedUp, output));
+    }
+
+    // It crosses the network in the clear with every call to the relay.
+    [Fact]
+    public void the_username_should_not_say_who_it_is_or_link_two_of_their_interviews()
+    {
+        var person = NewPerson();
+        var expiresAtUtc = DateTime.UtcNow.AddHours(1);
+
+        var first = Issue(CoturnContainerFixture.Secret, expiresAtUtc, person, Guid.NewGuid()).Username;
+        var second = Issue(CoturnContainerFixture.Secret, expiresAtUtc, person, Guid.NewGuid()).Username;
+
+        Assert.DoesNotContain(person.UserId.ToString("N"), first);
+        Assert.NotEqual(first, second);
     }
 
     [Fact]
@@ -101,7 +142,18 @@ public sealed class CoturnRelayTests : IClassFixture<CoturnContainerFixture>
         Assert.Matches("error (403|440)", output);
     }
 
+    private Task<string[]> UseAtOnceAsync(params InterviewRoomRelayCredential[] credentials) =>
+        Task.WhenAll(credentials
+            .SelectMany(credential => Enumerable.Repeat(credential, ClientsPerCredential))
+            .Select(credential => _coturn.RunClientAsync(credential, "-y", "-m", AddressesPerClient)));
+
+    private static InterviewRoomCaller NewPerson() => new(InterviewRoomRole.Candidate, Guid.NewGuid(), TenantId: null);
+
     private static InterviewRoomRelayCredential Issue(string secret, DateTime expiresAtUtc) =>
+        Issue(secret, expiresAtUtc, NewPerson(), Guid.NewGuid());
+
+    private static InterviewRoomRelayCredential Issue(
+        string secret, DateTime expiresAtUtc, InterviewRoomCaller person, Guid interviewId) =>
         new CoturnRelayCredentials(Options.Create(new TurnOptions { Secret = secret, Urls = ["turn:turn.test:3478"] }))
-            .Issue(Guid.NewGuid(), expiresAtUtc);
+            .Issue(person, interviewId, expiresAtUtc);
 }

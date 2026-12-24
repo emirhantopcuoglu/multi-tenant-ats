@@ -11,4 +11,6 @@ public static class RateLimitPolicies
     public const string PublicAsset = "public-asset";
 
     public const string SessionRefresh = "session-refresh";
+
+    public const string CallConnection = "call-connection";
 }

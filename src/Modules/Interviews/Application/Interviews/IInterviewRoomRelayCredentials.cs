@@ -6,5 +6,5 @@ public sealed record InterviewRoomRelayCredential(IReadOnlyList<string> Urls, st
 // The relay checks a credential on its own, so nothing is stored.
 public interface IInterviewRoomRelayCredentials
 {
-    InterviewRoomRelayCredential Issue(Guid sessionId, DateTime expiresAtUtc);
+    InterviewRoomRelayCredential Issue(InterviewRoomCaller caller, Guid interviewId, DateTime expiresAtUtc);
 }

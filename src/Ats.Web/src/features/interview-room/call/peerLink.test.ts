@@ -80,7 +80,11 @@ class FakePeerConnection {
 
 const camera = { kind: 'video' } as MediaStreamTrack;
 const microphone = { kind: 'audio' } as MediaStreamTrack;
-const offer = { type: 'offer' as const, sdp: 'remote offer' };
+const offerWith = (...slots: string[]) => ({
+  type: 'offer' as const,
+  sdp: slots.map((kind) => `m=${kind} 9 UDP/TLS/RTP/SAVPF 96\r\na=mid:0\r\n`).join(''),
+});
+const offer = offerWith('audio', 'video');
 const answer = { type: 'answer' as const, sdp: 'remote answer' };
 const candidate = { candidate: 'candidate:1', sdpMid: '0', sdpMLineIndex: 0, usernameFragment: null };
 
@@ -138,6 +142,18 @@ describe('createPeerLink', () => {
     expect([audio.direction, video.direction]).toEqual(['sendrecv', 'sendrecv']);
     expect(video.sender.replaceTrack).toHaveBeenCalledWith(camera);
     expect(polite.sendDescription).toHaveBeenCalledWith({ type: 'answer', sdp: 'local answer' });
+  });
+
+  // Each slot would get its own copy of the picture to encode.
+  it('should refuse an offer that asks for more than one picture', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const polite = options(true);
+    const link = createPeerLink(polite);
+
+    await link.acceptDescription(offerWith('audio', 'video', 'video'));
+
+    expect(FakePeerConnection.last.remoteDescription).toBeNull();
+    expect(polite.sendDescription).not.toHaveBeenCalled();
   });
 
   it('should hold a candidate that arrives before its description', async () => {

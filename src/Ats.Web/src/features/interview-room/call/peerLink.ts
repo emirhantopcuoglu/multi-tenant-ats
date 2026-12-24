@@ -46,6 +46,11 @@ export function ignoresOffer(
   return !isPolite && isCollision;
 }
 
+/* Every slot gets its own copy of the picture to encode, so an offer can't ask for more than the app's two. */
+function hasTooManySlots(description: SignalDescription): boolean {
+  return (description.sdp.match(/^m=/gm) ?? []).length > KINDS.length;
+}
+
 /* One connection to one other participant, through the relay only. The impolite side opens it with an
    audio and a video slot, so a new pair needs no settling; offers that cross later are settled by
    ignoresOffer. Turning a device off or switching it swaps the track and needs no new offer. When the
@@ -162,6 +167,10 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
 
   return {
     async acceptDescription(description) {
+      if (hasTooManySlots(description)) {
+        console.warn('Interview room: a description with too many slots was refused');
+        return;
+      }
       // An offer that went out twice may be answered twice.
       if (description.type === 'answer' && connection.signalingState !== 'have-local-offer') return;
       isIgnoringOffer = ignoresOffer(options.isPolite, description, isMakingOffer, connection.signalingState);
