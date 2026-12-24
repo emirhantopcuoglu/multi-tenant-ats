@@ -10,6 +10,7 @@ import { canRejoin, type CallEnd } from './callEnd';
 import type { CallPeer } from './callSession';
 import { DeviceNotes } from './DeviceNotes';
 import { EndForEveryoneDialog } from './EndForEveryoneDialog';
+import { keepPlaying } from './keepPlaying';
 import { useCall } from './useCall';
 import { useScreenWakeLock } from './useScreenWakeLock';
 
@@ -183,6 +184,7 @@ function StreamVideo({ stream, speakerId, className }: StreamVideoProps) {
   useEffect(() => {
     if (videoRef.current) videoRef.current.srcObject = stream;
   }, [stream]);
+  useEffect(() => keepPlaying(videoRef.current!), []);
   useEffect(() => {
     playThrough(videoRef.current!, speakerId).catch((error) =>
       console.warn('Interview room: the chosen speaker could not be used', error),
