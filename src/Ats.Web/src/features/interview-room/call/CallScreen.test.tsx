@@ -33,6 +33,7 @@ const peer = (changes: Partial<CallPeer> = {}): CallPeer => ({
   connectionState: 'connected',
   isPicturePaused: false,
   isOwnPicturePaused: false,
+  quality: 'good',
   ...changes,
 });
 const joinedWith = (...peers: CallPeer[]): CallState => ({ status: 'joined', peers, isReconnecting: false });
@@ -205,6 +206,27 @@ describe('CallScreen', () => {
 
     expect(interviewerTile()).toHaveTextContent('interviewRoom.lobby.cameraOff');
     expect(interviewerTile()).not.toHaveTextContent('interviewRoom.call.picturePaused');
+  });
+
+  it('should show a good connection as a sign, and say in words when it is not', () => {
+    const { rerenderCall } = renderCall(joinedWith(peer()));
+    expect(within(interviewerTile()).getByRole('img', { name: 'interviewRoom.call.quality.good' })).toBeVisible();
+
+    for (const quality of ['weak', 'bad'] as const) {
+      rerenderCall(joinedWith(peer({ quality })));
+      expect(within(interviewerTile()).getByText(`interviewRoom.call.quality.${quality}`)).toBeVisible();
+      expect(within(interviewerTile()).queryByRole('img')).toBeNull();
+    }
+  });
+
+  it.each<[string, Partial<CallPeer>]>([
+    ['before it knows', { quality: null }],
+    ['while there is no link', { quality: 'bad', connectionState: 'disconnected' }],
+  ])('should say nothing about the connection %s', (_, changes) => {
+    renderCall(joinedWith(peer(changes)));
+
+    expect(within(interviewerTile()).queryByRole('img')).toBeNull();
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.call.quality');
   });
 
   it('should tell the person when nobody gets their picture', () => {

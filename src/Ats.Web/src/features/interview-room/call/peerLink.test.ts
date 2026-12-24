@@ -109,6 +109,7 @@ function options(isPolite: boolean) {
     onRemoteStream: vi.fn(),
     onConnectionStateChange: vi.fn(),
     onPicturePauses: vi.fn(),
+    onQualityChange: vi.fn(),
   } satisfies PeerLinkOptions;
 }
 
@@ -372,6 +373,43 @@ describe('createPeerLink', () => {
 
       expect(last.getStats).toHaveBeenCalledTimes(1);
       expect(own.onPicturePauses).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('how good the line is', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    /* The voice as the browser counts it, a second at a time; `missing` is the share it had to make up. */
+    function hear(connection: FakePeerConnection) {
+      let [played, madeUp] = [0, 0];
+      return async (seconds: number, missing: number) => {
+        for (let second = 0; second < seconds; second++) {
+          played += 48_000;
+          madeUp += 48_000 * missing;
+          const voice = { type: 'inbound-rtp', kind: 'audio', timestamp: 0 };
+          connection.stats = new Map([['voice', { ...voice, totalSamplesReceived: played, concealedSamples: madeUp }]]);
+          await vi.advanceTimersByTimeAsync(SAMPLE_EVERY_MS);
+        }
+      };
+    }
+
+    it('should say so once it knows, also with the camera off, and then only when it changes', async () => {
+      const own = { ...options(false), localTracks: { audio: microphone, video: null } };
+      createPeerLink(own as never);
+      const voiceFor = hear(FakePeerConnection.last);
+
+      await voiceFor(5, 0);
+      expect(own.onQualityChange).not.toHaveBeenCalled();
+
+      await voiceFor(5, 0);
+      expect(own.onQualityChange.mock.calls).toEqual([['good']]);
+
+      await voiceFor(5, 0.5);
+      expect(own.onQualityChange).toHaveBeenLastCalledWith('bad');
+
+      await voiceFor(5, 0);
+      expect(own.onQualityChange).toHaveBeenLastCalledWith('good');
     });
   });
 

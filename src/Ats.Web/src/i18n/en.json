@@ -1009,6 +1009,11 @@
       "peerSharing": "Sharing their screen",
       "ownSharing": "You're sharing your screen",
       "shareFailed": "Your screen couldn't be shared. Try again.",
+      "quality": {
+        "good": "Good connection",
+        "weak": "Weak connection",
+        "bad": "Very weak connection"
+      },
       "endForEveryone": "End the call for everyone",
       "endDialog": {
         "title": "End the call for everyone?",

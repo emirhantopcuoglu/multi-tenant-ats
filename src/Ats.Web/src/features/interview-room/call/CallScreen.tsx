@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mic, MicOff, MonitorUp, MonitorX, PhoneOff, Power, Video, VideoOff } from 'lucide-react';
+import { Mic, MicOff, MonitorUp, MonitorX, PhoneOff, Power, SignalHigh, Video, VideoOff } from 'lucide-react';
 import { Button, Card } from '@/components/ui';
 import { cn, focusRing } from '@/lib/cn';
 import type { MediaKind } from '../lobby/deviceChoice';
@@ -139,6 +139,8 @@ function RemoteTile({ peer, speakerId, className }: RemoteTileProps) {
   const role = t(`interviewRoom.call.role.${peer.role}`);
   // Dropped is about their connection to the server: their picture may still be coming through.
   const isConnecting = peer.isConnected && peer.connectionState !== 'connected';
+  // Without a link there is nothing to judge, and the tile already says so.
+  const quality = peer.connectionState === 'connected' ? peer.quality : null;
   const noPictureNote = !peer.isCameraOn && !peer.isSharingScreen
     ? t('interviewRoom.lobby.cameraOff')
     : peer.isPicturePaused
@@ -167,7 +169,22 @@ function RemoteTile({ peer, speakerId, className }: RemoteTileProps) {
         <p className="flex max-w-full flex-wrap gap-x-1.5 rounded-md bg-black/60 px-2 py-0.5">
           {peer.name && <span className="max-w-full truncate font-medium">{peer.name}</span>}
           <span className={cn('shrink-0', peer.name && 'text-white/70')}>{role}</span>
+          {quality === 'good' && (
+            <span role="img" aria-label={t('interviewRoom.call.quality.good')} title={t('interviewRoom.call.quality.good')}>
+              <SignalHigh size={14} />
+            </span>
+          )}
         </p>
+        {(quality === 'weak' || quality === 'bad') && (
+          <p
+            className={cn(
+              'rounded-md px-2 py-0.5 leading-tight',
+              quality === 'weak' ? 'bg-warning-bg text-warning' : 'bg-danger text-white',
+            )}
+          >
+            {t(`interviewRoom.call.quality.${quality}`)}
+          </p>
+        )}
         {peer.isSharingScreen && (
           <p className="rounded-md bg-black/60 px-2 py-0.5">{t('interviewRoom.call.peerSharing')}</p>
         )}

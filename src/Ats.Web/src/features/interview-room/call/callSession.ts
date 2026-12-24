@@ -1,6 +1,7 @@
 import type { RelayCredential } from '../interviewRoomApi';
 import type { MediaKind } from '../lobby/deviceChoice';
 import { callEndOf, callEndOfRemoval, errorCodeOf, isWorthRetrying, type CallEnd } from './callEnd';
+import type { LineQuality } from './lineQuality';
 import type { PeerLink, PeerLinkOptions } from './peerLink';
 import type { RoomHub, RoomHubEvents, RoomParticipant, RoomParticipants, SeatClaim } from './roomHub';
 import { applyRoster, EMPTY_ROSTER, isPolite, othersIn, type Roster } from './roster';
@@ -11,15 +12,18 @@ export interface CallPeer extends RoomParticipant {
   // Stopped for now because the line between the two has no room for it: theirs, and ours to them.
   isPicturePaused: boolean;
   isOwnPicturePaused: boolean;
+  // Null in the first seconds, before there is enough to judge by.
+  quality: LineQuality | null;
 }
 
-type LinkMedia = Pick<CallPeer, 'stream' | 'connectionState' | 'isPicturePaused' | 'isOwnPicturePaused'>;
+type LinkMedia = Omit<CallPeer, keyof RoomParticipant>;
 
 const NEW_LINK_MEDIA: LinkMedia = {
   stream: null,
   connectionState: 'new',
   isPicturePaused: false,
   isOwnPicturePaused: false,
+  quality: null,
 };
 
 export type CallState =
@@ -264,6 +268,7 @@ export class CallSession {
       onConnectionStateChange: (connectionState) => this.updateMedia(sessionId, { connectionState }),
       onPicturePauses: ({ isOwnPaused, isTheirsPaused }) =>
         this.updateMedia(sessionId, { isPicturePaused: isTheirsPaused, isOwnPicturePaused: isOwnPaused }),
+      onQualityChange: (quality) => this.updateMedia(sessionId, { quality }),
     };
   }
 

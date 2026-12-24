@@ -1,4 +1,5 @@
 import type { MediaKind } from '../lobby/deviceChoice';
+import { keepRecent, qualityOf, voiceSampleOf, type LineQuality, type VoiceSample } from './lineQuality';
 import { lineSampleOf, NEW_PICTURE_GUARD, watchLine } from './pictureGuard';
 import type { SignalCandidate, SignalDescription } from './roomHub';
 
@@ -18,6 +19,7 @@ export interface PeerLinkOptions {
   onRemoteStream(stream: MediaStream): void;
   onConnectionStateChange(state: RTCPeerConnectionState): void;
   onPicturePauses(pauses: PicturePauses): void;
+  onQualityChange(quality: LineQuality): void;
 }
 
 export interface PeerLink {
@@ -130,10 +132,15 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
 
   const pictureSlot = () => connection.getTransceivers().find((transceiver) => kindOf(transceiver) === 'video');
 
-  const stopWatching = watchPicture(connection, () => localTracks.video !== null, (isPaused) => {
+  const watchPicture = pictureWatcher((isPaused) => {
     isPicturePaused = isPaused;
     void sendLocalTracks();
     tellPicturePauses();
+  });
+  const watchVoice = voiceWatcher(options.onQualityChange);
+  const stopWatching = watchStats(connection, (stats) => {
+    watchVoice(stats);
+    if (localTracks.video !== null) watchPicture(stats);
   });
 
   async function sendLocalTracks() {
@@ -225,18 +232,34 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
   };
 }
 
-/* Says when the picture has to stop for the line's sake, and when it may be tried again. */
-function watchPicture(connection: RTCPeerConnection, hasPicture: () => boolean, onChange: (isPaused: boolean) => void) {
-  let guard = NEW_PICTURE_GUARD;
+function watchStats(connection: RTCPeerConnection, onStats: (stats: RTCStatsReport) => void) {
   const timer = setInterval(async () => {
-    if (!hasPicture()) return;
     const stats = await connection.getStats();
-    if (connection.signalingState === 'closed') return;
+    if (connection.signalingState !== 'closed') onStats(stats);
+  }, SAMPLE_EVERY_MS);
+  return () => clearInterval(timer);
+}
+
+/* Says when the picture has to stop for the line's sake, and when it may be tried again. */
+function pictureWatcher(onChange: (isPaused: boolean) => void) {
+  let guard = NEW_PICTURE_GUARD;
+  return (stats: RTCStatsReport) => {
     const wasPaused = guard.isPaused;
     guard = watchLine(guard, lineSampleOf(stats), performance.now());
     if (guard.isPaused !== wasPaused) onChange(guard.isPaused);
-  }, SAMPLE_EVERY_MS);
-  return () => clearInterval(timer);
+  };
+}
+
+function voiceWatcher(onChange: (quality: LineQuality) => void) {
+  let samples: VoiceSample[] = [];
+  let quality: LineQuality | null = null;
+  return (stats: RTCStatsReport) => {
+    samples = keepRecent(samples, voiceSampleOf(stats));
+    const next = qualityOf(samples);
+    if (next === null || next === quality) return;
+    quality = next;
+    onChange(next);
+  };
 }
 
 async function limitBitrate(sender: RTCRtpSender, bitsPerSecond: number) {

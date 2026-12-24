@@ -1009,6 +1009,11 @@
       "peerSharing": "Ekranını paylaşıyor",
       "ownSharing": "Ekranını paylaşıyorsun",
       "shareFailed": "Ekran paylaşılamadı. Tekrar dene.",
+      "quality": {
+        "good": "Bağlantı iyi",
+        "weak": "Bağlantı zayıf",
+        "bad": "Bağlantı çok zayıf"
+      },
       "endForEveryone": "Görüşmeyi herkes için bitir",
       "endDialog": {
         "title": "Görüşme herkes için bitirilsin mi?",
