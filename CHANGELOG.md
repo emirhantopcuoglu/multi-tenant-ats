@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.23.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.22.0...v0.23.0) (2026-12-24)
+
+
+### Features
+
+* **interviews:** add a connection test to the interview room lobby ([#428](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/428)) ([66b6ec4](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/66b6ec4ace9b32f8367524a9f5fadb1b672c8695))
+* **interviews:** add a lobby with a device check to the interview room ([#427](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/427)) ([f39b898](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/f39b898e4310efe55f36759ae058602145e1fb95))
+* **interviews:** add a TURN relay for interview room calls ([#421](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/421)) ([53b286d](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/53b286db55a1abaefd654026c7c33d82554ae719))
+* **interviews:** add room access rules and a single-use join ticket ([#419](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/419)) ([d6cd583](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/d6cd583d454cddc62a88ef48027118651c7f74af))
+* **interviews:** add room entry points and link emails to My interviews ([#426](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/426)) ([29ec8e6](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/29ec8e68f47065d535a0cd6a64049a42850201b0))
+* **interviews:** add the signaling hub for interview room calls ([#420](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/420)) ([cba2d1e](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/cba2d1e43a1efe9e86d685d366fbb0e1ba3de494))
+* **interviews:** add the video call screen to the interview room ([#429](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/429)) ([3655616](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/3655616f35684c100b2ea2b1ea615d1ae1bdfe0c))
+* **interviews:** ask before moving a call to another tab ([#432](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/432)) ([4a2c1a5](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/4a2c1a530fdd6477715ad16e7f145a60292c787a))
+* **interviews:** hold a dropped seat and reconnect the call ([#431](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/431)) ([34624a8](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/34624a8b1ec9d1119273784b6416e9d6ffcd378b))
+* **interviews:** let an interviewer end the call for everyone ([#434](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/434)) ([47f9b47](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/47f9b4774648f1b632a32dac36874cf726a68519))
+* **interviews:** limit an interview panel to three interviewers ([#418](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/418)) ([26814d5](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/26814d5af2eff1f78119b1d95f04bc4275b1f754))
+* **interviews:** put the voice first on a weak line ([#437](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/437)) ([0b23294](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/0b23294dd3db5a3a66df1cc577efaac6b16cd4af))
+* **interviews:** send people out of a call when their interview changes ([#433](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/433)) ([4ca3e0f](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/4ca3e0f408adfc48feb7a5261fa1f2fbf14fedbe))
+* **interviews:** show names in the call ([#439](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/439)) ([d74c7a5](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/d74c7a5f09f243ce89d9da37640c811b6b06515f))
+* **interviews:** use the chosen speaker and keep the screen on ([#442](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/442)) ([f74dbc0](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/f74dbc0f079680009c0fa309538f04be78036c9f))
+
+
+### Bug Fixes
+
+* **interviews:** bring a call back after a network or relay outage ([#438](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/438)) ([e6b5014](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/e6b5014c4bc49884353a4e68f816dc85450f9899))
+* **interviews:** keep the company's request limit out of the call ([#441](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/441)) ([4200700](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/42007005861c73e46da024c885ee8eea94f01f99))
+* **interviews:** keep the upload limit right when people join together ([#444](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/444)) ([6d39a97](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/6d39a975a7aa01bdfc5911e5c3d1df5e36a34573))
+* **interviews:** limit what one person can ask of the call ([#440](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/440)) ([093ad70](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/093ad7074b7d5b23e0e3deb689d52403748fcc42))
+* **interviews:** prefer UDP over TCP when a call connects ([#446](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/446)) ([6435e2e](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/6435e2e679c5e5604bc1bd90fe00b924f1998e27))
+* **interviews:** show camera state and job title, and release devices ([#436](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/436)) ([65ae81d](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/65ae81d15149727047db0800e39fa0732a445b2e))
+* **interviews:** start the other side again when it is paused ([#448](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/448)) ([fa11192](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/fa11192e6d39e7d2f0c32d5d287c1c020e57852f))
+* **web:** keep the call and the session through a failed request ([#443](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/443)) ([73f6bee](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/73f6bee72795c8e5ba6fbd1fb9395ef3774b92ca))
+* **web:** say in plain words how good the connection is ([#447](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/447)) ([55beacd](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/55beacd124a1e0eb1af66680ea568d4e8f21809c))
+
 ## [0.22.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.21.0...v0.22.0) (2026-12-16)
 
 
