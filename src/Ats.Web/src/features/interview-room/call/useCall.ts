@@ -34,5 +34,9 @@ export function useCall(
   useEffect(() => sessionRef.current?.setLocalTrack('video', tracks.video), [tracks.video]);
   useEffect(() => sessionRef.current?.setSharedScreen(sharedScreen), [sharedScreen]);
 
-  return { state, leave: () => sessionRef.current?.leave() };
+  return {
+    state,
+    leave: () => sessionRef.current?.leave(),
+    sendChat: (text: string) => sessionRef.current?.sendChat(text),
+  };
 }

@@ -1,5 +1,6 @@
 import type { RelayCredential } from '../interviewRoomApi';
 import type { MediaKind } from '../lobby/deviceChoice';
+import { addMessage, type ChatMessage } from './chatLog';
 import { callEndOf, callEndOfRemoval, errorCodeOf, isWorthRetrying, type CallEnd } from './callEnd';
 import type { LineQuality } from './lineQuality';
 import type { PeerLink, PeerLinkOptions } from './peerLink';
@@ -28,7 +29,7 @@ const NEW_LINK_MEDIA: LinkMedia = {
 
 export type CallState =
   | { status: 'connecting' }
-  | { status: 'joined'; peers: CallPeer[]; isReconnecting: boolean }
+  | { status: 'joined'; peers: CallPeer[]; messages: ChatMessage[]; isReconnecting: boolean }
   | { status: 'ended'; reason: CallEnd };
 
 export interface CallSessionDeps {
@@ -65,6 +66,7 @@ export class CallSession {
   private ownSessionId: string | null = null;
   private relay: RelayCredential | null = null;
   private roster: Roster = EMPTY_ROSTER;
+  private messages: ChatMessage[] = [];
   private renewTimer: ReturnType<typeof setTimeout> | undefined;
   private connectAttempt = 0;
   // Since the last Joined, so a connection that opens and drops again can't retry for ever.
@@ -105,6 +107,16 @@ export class CallSession {
     this.sharedScreen = track;
     this.sendTrack('video');
     this.tellSharingScreen();
+  }
+
+  sendChat(text: string) {
+    for (const link of this.links.values()) link.sendChat(text);
+    this.addToChat(null, text);
+  }
+
+  private addToChat(sender: ChatMessage['sender'], text: string) {
+    this.messages = addMessage(this.messages, { sender, text, at: new Date() });
+    this.publish();
   }
 
   private sendTrack(kind: MediaKind) {
@@ -269,7 +281,14 @@ export class CallSession {
       onPicturePauses: ({ isOwnPaused, isTheirsPaused }) =>
         this.updateMedia(sessionId, { isPicturePaused: isTheirsPaused, isOwnPicturePaused: isOwnPaused }),
       onQualityChange: (quality) => this.updateMedia(sessionId, { quality }),
+      onChatMessage: (text) => this.receiveChat(sessionId, text),
     };
+  }
+
+  // Named by whose link it came through, so nobody can write as someone else.
+  private receiveChat(sessionId: string, text: string) {
+    const sender = othersIn(this.roster, this.ownSessionId!).find((other) => other.sessionId === sessionId);
+    if (sender) this.addToChat({ name: sender.name, role: sender.role }, text);
   }
 
   private closeLink(sessionId: string) {
@@ -290,7 +309,7 @@ export class CallSession {
       ...participant,
       ...(this.media.get(participant.sessionId) ?? NEW_LINK_MEDIA),
     }));
-    this.deps.onChange({ status: 'joined', peers, isReconnecting: this.isReconnecting });
+    this.deps.onChange({ status: 'joined', peers, messages: this.messages, isReconnecting: this.isReconnecting });
   }
 
   // A refused renewal closes the connection from the server side; a failed request is tried again soon.

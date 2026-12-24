@@ -298,6 +298,41 @@ test('a shared screen comes in place of the camera, and the camera is back after
   expect(await devicesOn(candidate)).toEqual(['audio', 'video']);
 });
 
+test('they write to each other in the call, and the server sees none of it', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const { roomToken, candidate, interviewer } = await signInBoth(browser, request, baseURL!);
+  const sentToServer: string[] = [];
+  for (const page of [candidate, interviewer]) {
+    page.on('websocket', (socket) => socket.on('framesent', ({ payload }) => sentToServer.push(payload.toString())));
+  }
+  await joinBoth(roomToken, candidate, interviewer);
+  const write = async (page: Page, text: string) => {
+    await page.getByRole('textbox', { name: 'Write a message' }).fill(text);
+    await page.getByRole('textbox', { name: 'Write a message' }).press('Enter');
+  };
+  const code = 'const total = 1;\n<b>not bold</b>';
+
+  await interviewer.getByRole('button', { name: 'Open the chat' }).click();
+  await write(interviewer, code);
+  await candidate.getByRole('button', { name: 'Open the chat, 1 new' }).click();
+  const received = candidate.getByRole('log').getByRole('listitem');
+  await expect(received).toContainText('Selin Kaya');
+  expect(await received.innerText()).toContain(code);
+  await write(candidate, 'thanks');
+  await expect(interviewer.getByRole('log').getByText('thanks')).toBeVisible();
+
+  await candidate.reload();
+  await candidate.getByRole('button', { name: 'Join the call' }).click();
+  await candidate.getByRole('button', { name: 'Open the chat' }).click();
+  await expectLiveMedia(candidate.getByRole('region', { name: 'Interviewer' }));
+  await expect(received).toHaveCount(0);
+  await write(interviewer, 'welcome back');
+  await expect(received).toContainText('welcome back');
+
+  expect(sentToServer.length).toBeGreaterThan(0);
+  for (const text of ['const total', 'thanks', 'welcome back']) expect(sentToServer.join()).not.toContain(text);
+});
+
 test('having the link is not enough to get in', async ({ browser, request, baseURL }) => {
   test.setTimeout(120_000);
   const booked = await bookOpenInterview(request, baseURL!);

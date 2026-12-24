@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mic, MicOff, MonitorUp, MonitorX, PhoneOff, Power, SignalHigh, Video, VideoOff } from 'lucide-react';
+import { MessageSquare, Mic, MicOff, MonitorUp, MonitorX, PhoneOff, Power, SignalHigh, Video, VideoOff } from 'lucide-react';
 import { Button, Card } from '@/components/ui';
 import { cn, focusRing } from '@/lib/cn';
 import type { MediaKind } from '../lobby/deviceChoice';
@@ -9,10 +9,12 @@ import type { LocalMedia } from '../lobby/useLocalMedia';
 import { canRejoin, type CallEnd } from './callEnd';
 import type { CallPeer } from './callSession';
 import { CallNote } from './CallNote';
+import { ChatPanel } from './ChatPanel';
 import { DeviceNotes } from './DeviceNotes';
 import { EndForEveryoneDialog } from './EndForEveryoneDialog';
 import { keepPlaying } from './keepPlaying';
 import { useCall } from './useCall';
+import { useChatPanel, type ChatPanelState } from './useChatPanel';
 import { useScreenShare, type ScreenShare } from './useScreenShare';
 import { useScreenWakeLock } from './useScreenWakeLock';
 
@@ -24,6 +26,8 @@ const GRID_AROUND_SCREEN = cn(
   'landscape:grid-cols-[minmax(0,1fr)_8rem] landscape:grid-rows-3 landscape:lg:grid-cols-[minmax(0,1fr)_12rem]',
 );
 const SHARED_SCREEN = 'order-first portrait:col-span-3 landscape:row-span-3';
+
+const MOST_UNREAD_SHOWN = 9;
 
 interface CallScreenProps {
   roomToken: string;
@@ -48,6 +52,8 @@ export function CallScreen({
   const { t } = useTranslation();
   const screenShare = useScreenShare();
   const call = useCall(roomToken, media.tracks, screenShare.track, isMovingHere);
+  const messages = call.state.status === 'joined' ? call.state.messages : [];
+  const chat = useChatPanel(messages);
   const hasEnded = call.state.status === 'ended';
   useScreenWakeLock(!hasEnded);
   const { stop: stopMedia } = media;
@@ -86,40 +92,52 @@ export function CallScreen({
 
   return (
     <div className="flex h-dvh flex-col bg-black text-white">
-      <main className="relative flex min-h-0 flex-1 p-3">
-        {isReconnecting && (
-          <p
-            role="status"
-            className="absolute inset-x-3 top-3 z-10 rounded-lg bg-warning-bg px-3 py-2 text-center text-sm text-warning"
-          >
-            {t('interviewRoom.call.reconnecting')}
-          </p>
+      <div className="relative flex min-h-0 flex-1">
+        <main className="relative flex min-w-0 flex-1 p-3">
+          {isReconnecting && (
+            <p
+              role="status"
+              className="absolute inset-x-3 top-3 z-10 rounded-lg bg-warning-bg px-3 py-2 text-center text-sm text-warning"
+            >
+              {t('interviewRoom.call.reconnecting')}
+            </p>
+          )}
+          {note !== null && <p className="m-auto text-sm text-white/70">{note}</p>}
+          {peers.length > 0 && (
+            // Side by side only on a wide screen; with three others the own picture takes the free fourth place.
+            <div
+              className={cn(
+                'grid min-h-0 flex-1 gap-3',
+                sharingPeer ? GRID_AROUND_SCREEN : peers.length > 1 && 'landscape:grid-cols-2',
+              )}
+            >
+              {peers.map((peer) => (
+                // Moved with CSS alone: a tile that is made anew would cut the person's voice.
+                <RemoteTile
+                  key={peer.sessionId}
+                  peer={peer}
+                  speakerId={media.speakerId}
+                  className={peer === sharingPeer ? SHARED_SCREEN : undefined}
+                />
+              ))}
+            </div>
+          )}
+          <SelfView track={media.tracks.video} isSharingScreen={screenShare.track !== null} isPaused={isSeenByNobody} />
+        </main>
+        {chat.isOpen && (
+          <ChatPanel
+            messages={messages}
+            draft={chat.draft}
+            isAlone={peers.length === 0}
+            onDraftChange={chat.setDraft}
+            onSend={call.sendChat}
+          />
         )}
-        {note !== null && <p className="m-auto text-sm text-white/70">{note}</p>}
-        {peers.length > 0 && (
-          // Side by side only on a wide screen; with three others the own picture takes the free fourth place.
-          <div
-            className={cn(
-              'grid min-h-0 flex-1 gap-3',
-              sharingPeer ? GRID_AROUND_SCREEN : peers.length > 1 && 'landscape:grid-cols-2',
-            )}
-          >
-            {peers.map((peer) => (
-              // Moved with CSS alone: a tile that is made anew would cut the person's voice.
-              <RemoteTile
-                key={peer.sessionId}
-                peer={peer}
-                speakerId={media.speakerId}
-                className={peer === sharingPeer ? SHARED_SCREEN : undefined}
-              />
-            ))}
-          </div>
-        )}
-        <SelfView track={media.tracks.video} isSharingScreen={screenShare.track !== null} isPaused={isSeenByNobody} />
-      </main>
+      </div>
       <CallControls
         media={media}
         screenShare={screenShare}
+        chat={chat}
         isOtherSharing={sharingPeer !== undefined}
         roomToken={canEndForEveryone ? roomToken : null}
         onLeave={leave}
@@ -261,13 +279,14 @@ function StreamVideo({ stream, speakerId, className }: StreamVideoProps) {
 interface CallControlsProps {
   media: LocalMedia;
   screenShare: ScreenShare;
+  chat: ChatPanelState;
   isOtherSharing: boolean;
   // Set only for someone allowed to end the call for everyone.
   roomToken: string | null;
   onLeave(): void;
 }
 
-function CallControls({ media, screenShare, isOtherSharing, roomToken, onLeave }: CallControlsProps) {
+function CallControls({ media, screenShare, chat, isOtherSharing, roomToken, onLeave }: CallControlsProps) {
   const { t } = useTranslation();
   const [isConfirmingEnd, setIsConfirmingEnd] = useState(false);
   const toggle = (kind: MediaKind) => void media.setEnabled(kind, media.tracks[kind] === null);
@@ -296,6 +315,7 @@ function CallControls({ media, screenShare, isOtherSharing, roomToken, onLeave }
           {isCameraOn ? <Video size={20} /> : <VideoOff size={20} />}
         </ControlButton>
         {screenShare.isSupported && <ShareButton screenShare={screenShare} isOtherSharing={isOtherSharing} />}
+        <ChatButton chat={chat} />
         <ControlButton label={t('interviewRoom.call.leave')} isDanger onClick={onLeave}>
           <PhoneOff size={20} />
         </ControlButton>
@@ -333,6 +353,27 @@ function ShareButton({ screenShare, isOtherSharing }: { screenShare: ScreenShare
       onClick={() => void screenShare.start()}
     >
       <MonitorUp size={20} />
+    </ControlButton>
+  );
+}
+
+function ChatButton({ chat }: { chat: ChatPanelState }) {
+  const { t } = useTranslation();
+  const label = chat.isOpen
+    ? t('interviewRoom.call.chat.close')
+    : chat.unread > 0
+      ? t('interviewRoom.call.chat.openUnread', { count: chat.unread })
+      : t('interviewRoom.call.chat.open');
+  return (
+    <ControlButton label={label} isMarked={chat.isOpen} onClick={chat.toggle}>
+      <span className="relative">
+        <MessageSquare size={20} />
+        {chat.unread > 0 && (
+          <span className="absolute -top-3 -right-3.5 min-w-5 rounded-full bg-danger px-1 text-center text-xs leading-5 font-medium text-white">
+            {chat.unread > MOST_UNREAD_SHOWN ? `${MOST_UNREAD_SHOWN}+` : chat.unread}
+          </span>
+        )}
+      </span>
     </ControlButton>
   );
 }
