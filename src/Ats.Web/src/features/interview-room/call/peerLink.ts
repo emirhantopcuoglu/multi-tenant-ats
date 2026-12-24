@@ -67,6 +67,7 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
   let pathTimer: ReturnType<typeof setTimeout> | undefined;
   let isPicturePaused = false;
   let pictureLimitBps: number | null = null;
+  let limiting = Promise.resolve();
 
   // The server drops what is sent to someone whose connection is down, so an offer goes out again until
   // it is answered.
@@ -136,9 +137,13 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
     await applyPictureLimit();
   }
 
-  async function applyPictureLimit() {
-    const sender = pictureSlot()?.sender;
-    if (sender !== undefined && pictureLimitBps !== null) await limitBitrate(sender, pictureLimitBps);
+  // One after another, each with the newest limit: Chrome refuses a change that overlaps the one before.
+  function applyPictureLimit(): Promise<void> {
+    limiting = limiting.then(async () => {
+      const sender = pictureSlot()?.sender;
+      if (sender !== undefined && pictureLimitBps !== null) await limitBitrate(sender, pictureLimitBps);
+    });
+    return limiting;
   }
 
   function tellPicturePauses() {
