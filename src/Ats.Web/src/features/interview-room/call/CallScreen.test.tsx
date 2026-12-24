@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/components/ui';
 import type { LocalMedia } from '../lobby/useLocalMedia';
@@ -9,6 +9,7 @@ import { CallScreen } from './CallScreen';
 import type { CallPeer, CallState } from './callSession';
 import type { ChatMessage } from './chatLog';
 import { RESUME_AFTER_MS } from './keepPlaying';
+import { CHECK_EVERY_MS, STUCK_CHECKS } from './stuckPlayer';
 import { useCall } from './useCall';
 import { useScreenShare, type ScreenShare } from './useScreenShare';
 import { useScreenWakeLock } from './useScreenWakeLock';
@@ -158,6 +159,24 @@ describe('CallScreen', () => {
     vi.advanceTimersByTime(RESUME_AFTER_MS);
 
     expect(video.play).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+  });
+
+  it('should build a player that got stuck anew, with the same stream', () => {
+    vi.useFakeTimers();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const stream = new MediaStream();
+    renderCall(joinedWith(peer({ stream })));
+    const stuck = interviewerTile().querySelector('video')!;
+    Object.assign(stuck, { getVideoPlaybackQuality: () => ({ totalVideoFrames: 0 }) });
+    Object.defineProperty(stuck, 'readyState', { value: 4 });
+
+    act(() => void vi.advanceTimersByTime(STUCK_CHECKS * CHECK_EVERY_MS));
+
+    const rebuilt = interviewerTile().querySelector('video')!;
+    expect(rebuilt).not.toBe(stuck);
+    expect(rebuilt.srcObject).toBe(stream);
+    warn.mockRestore();
     vi.useRealTimers();
   });
 
