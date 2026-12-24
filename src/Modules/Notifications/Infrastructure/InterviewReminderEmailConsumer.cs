@@ -17,7 +17,7 @@ public sealed class InterviewReminderEmailConsumer
     private readonly IEmailTextProvider _emailText;
     private readonly ICandidateAccountReader _candidateAccounts;
     private readonly IIdempotencyGuard _idempotencyGuard;
-    private readonly InterviewRoomOptions _roomOptions;
+    private readonly InterviewEmailOptions _emailOptions;
     private readonly ILogger<InterviewReminderEmailConsumer> _logger;
 
     public InterviewReminderEmailConsumer(
@@ -25,14 +25,14 @@ public sealed class InterviewReminderEmailConsumer
         IEmailTextProvider emailText,
         ICandidateAccountReader candidateAccounts,
         IIdempotencyGuard idempotencyGuard,
-        IOptions<InterviewRoomOptions> roomOptions,
+        IOptions<InterviewEmailOptions> emailOptions,
         ILogger<InterviewReminderEmailConsumer> logger)
     {
         _emailSender = emailSender;
         _emailText = emailText;
         _candidateAccounts = candidateAccounts;
         _idempotencyGuard = idempotencyGuard;
-        _roomOptions = roomOptions.Value;
+        _emailOptions = emailOptions.Value;
         _logger = logger;
     }
 
@@ -68,10 +68,9 @@ public sealed class InterviewReminderEmailConsumer
         var scheduledAt = InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language);
 
         // Starting-soon goes out when the room opens, so it says "join now". Phone screens have no room.
-        var joinLine = message.RoomToken is { } roomToken
+        var joinLine = message.RoomToken is not null
             ? InterviewEmailFormatting.JoinLine(
-                _roomOptions.BaseUrl,
-                roomToken,
+                _emailOptions.CandidateInterviewsUrl,
                 isStartingSoon ? EmailTextKeys.Interview.JoinLineNow : EmailTextKeys.Interview.JoinLine,
                 _emailText,
                 language)

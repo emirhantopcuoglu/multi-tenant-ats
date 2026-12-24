@@ -119,7 +119,7 @@ public static class EmailTextKeys
         // A .NET date pattern; field order and the clock format are language choices.
         public const string DateFormat = "interview.dateFormat";
 
-        // {0} room URL, used twice (href and link text).
+        // {0} the My interviews URL, used twice (href and link text).
         public const string JoinLine = "interview.joinLine";
         public const string JoinLineUnchanged = "interview.joinLineUnchanged";
 

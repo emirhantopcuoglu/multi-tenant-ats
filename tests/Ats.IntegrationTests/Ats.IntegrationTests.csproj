@@ -23,6 +23,11 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
+  <!-- The relay tests start coturn with the files docker-compose mounts. -->
+  <ItemGroup>
+    <None Include="..\..\infra\coturn\*" LinkBase="coturn" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\Modules\Applications\Application\Ats.Modules.Applications.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Applications\Infrastructure\Ats.Modules.Applications.Infrastructure.csproj" />

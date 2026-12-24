@@ -114,7 +114,7 @@ jobs:
       # Nothing here starts the server setup, so this only checks that its files parse.
       - name: Check the production compose file and Caddyfile
         run: |
-          for name in POSTGRES_PASSWORD MINIO_ROOT_PASSWORD RABBITMQ_PASSWORD GRAFANA_ADMIN_PASSWORD; do
+          for name in POSTGRES_PASSWORD MINIO_ROOT_PASSWORD RABBITMQ_PASSWORD GRAFANA_ADMIN_PASSWORD TURN_SECRET; do
             export "$name=$(openssl rand -hex 16)"
           done
           SITE_DOMAIN=ats.example.test MINIO_ROOT_USER=ats \
@@ -127,7 +127,8 @@ jobs:
         env:
           PER_IP_PERMIT_LIMIT: 1000
           SESSION_REFRESH_PERMIT_LIMIT: 1000
-        run: docker compose --profile app up -d --build api web
+          INTERVIEW_MINIMUM_LEAD_MINUTES: 0
+        run: docker compose --profile app up -d --build api web coturn
 
       - name: Wait for /health/ready
         run: |
@@ -137,12 +138,21 @@ jobs:
           done
           exit 1
 
-      # The CSP's API origin is filled in when nginx starts, so check the header it actually sends.
-      - name: Check the web app's Content-Security-Policy
+      # The CSP's API origins are filled in when nginx starts, so check the headers it actually sends.
+      - name: Check the web app's CSP and Permissions-Policy
         run: |
           headers="$(curl -fsSI http://localhost:8080/)"
           echo "$headers"
-          echo "$headers" | grep -i "^content-security-policy: default-src 'self'; script-src 'self';.*img-src 'self' http://localhost:5236;.*connect-src 'self' http://localhost:5236;"
+          echo "$headers" | grep -i "^content-security-policy: default-src 'self'; script-src 'self';.*img-src 'self' http://localhost:5236;.*connect-src 'self' http://localhost:5236 ws://localhost:5236;"
+          echo "$headers" | grep -i "^permissions-policy: camera=(self), microphone=(self), geolocation=()"
+
+      # The relay as compose starts it, signing in with the secret compose gave it.
+      - name: Check the call relay
+        run: |
+          output="$(docker compose exec -T coturn sh -c \
+            'timeout 10 turnutils_uclient -y -c -n 3 -W "$TURN_SECRET" -u ci "$(hostname -i)"' 2>&1)"
+          echo "$output"
+          echo "$output" | grep -E "tot_recv_msgs=[1-9]"
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -170,7 +180,7 @@ jobs:
 
       - name: Show logs
         if: failure()
-        run: docker compose --profile app logs migrate api web
+        run: docker compose --profile app logs migrate api web coturn
 
   # Lints, tests, type-checks and builds the React SPA. Independent of the .NET jobs (no `needs`), so
   # it runs in parallel and gives the frontend its own pass/fail signal.

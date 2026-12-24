@@ -9,16 +9,26 @@ namespace Ats.Modules.Interviews.Application.Interviews;
 public sealed record InterviewListItemDto(
     Guid Id, Guid ApplicationId, string CandidateName, string Type, DateTime ScheduledAtUtc,
     int DurationMinutes, string Status, IReadOnlyList<Guid> InterviewerUserIds,
-    bool IsAwaitingOutcome);
+    bool IsAwaitingOutcome, InterviewRoomWindowDto? Room);
 
 // The Can* flags drive the UI buttons, so the client doesn't re-derive them from the clock.
 public sealed record InterviewDetailDto(
     Guid Id, Guid ApplicationId, string Type, DateTime ScheduledAtUtc, int DurationMinutes,
-    string Status, string? Notes, IReadOnlyList<Guid> InterviewerUserIds, string? RoomToken,
+    string Status, string? Notes, IReadOnlyList<Guid> InterviewerUserIds, InterviewRoomWindowDto? Room,
     bool IsAwaitingOutcome, bool CanReschedule, bool CanCancel, bool CanComplete,
     bool CanMarkNoShow, bool CanReassignInterviewers, bool CanReceiveFeedback,
     // CancellationNote is fine here: this DTO is company-side only.
     string? CancellationReason, string? CancellationNote, string? NoShowParty);
+
+// When new joins are allowed; the page counts down to it. Null for phone screens. Only panel members
+// get in; the room endpoints check.
+public sealed record InterviewRoomWindowDto(string Token, DateTime OpensAtUtc, DateTime ClosesAtUtc)
+{
+    public static InterviewRoomWindowDto? For(Interview interview) =>
+        interview.RoomToken is { } token
+            ? new InterviewRoomWindowDto(token, interview.RoomOpensAtUtc, interview.RoomClosesAtUtc)
+            : null;
+}
 
 // Upcoming and AwaitingOutcome are both Scheduled, split by the clock.
 public enum InterviewListFilter { Upcoming, AwaitingOutcome, Completed, Cancelled, NoShow }
@@ -89,7 +99,7 @@ public sealed class ListInterviewsHandler
             .Select(i => new InterviewListItemDto(
                 i.Id, i.ApplicationId, candidateNames.GetValueOrDefault(i.ApplicationId, string.Empty),
                 i.Type.ToString(), i.ScheduledAtUtc, i.DurationMinutes, i.Status.ToString(),
-                i.InterviewerUserIds.ToList(), i.IsAwaitingOutcome(nowUtc)))
+                i.InterviewerUserIds.ToList(), i.IsAwaitingOutcome(nowUtc), InterviewRoomWindowDto.For(i)))
             .ToList();
 
         return Result.Success(new PagedResult<InterviewListItemDto>(items, page, pageSize, totalCount));
@@ -116,7 +126,7 @@ public sealed class GetInterviewByIdHandler : IQueryHandler<GetInterviewByIdQuer
         return Result.Success(new InterviewDetailDto(
             interview.Id, interview.ApplicationId, interview.Type.ToString(), interview.ScheduledAtUtc,
             interview.DurationMinutes, interview.Status.ToString(),
-            interview.Notes, interview.InterviewerUserIds.ToList(), interview.RoomToken,
+            interview.Notes, interview.InterviewerUserIds.ToList(), InterviewRoomWindowDto.For(interview),
             interview.IsAwaitingOutcome(nowUtc),
             interview.CanReschedule(nowUtc), interview.CanCancel(nowUtc),
             interview.CanComplete(nowUtc), interview.CanMarkNoShow(nowUtc),

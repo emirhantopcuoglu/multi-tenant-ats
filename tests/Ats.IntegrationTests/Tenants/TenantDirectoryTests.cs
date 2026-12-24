@@ -1,6 +1,7 @@
 using Ats.IntegrationTests.Shared;
 using Ats.Modules.Tenants.Domain;
 using Ats.Modules.Tenants.Infrastructure;
+using Ats.Shared.Contracts.Tenants;
 using Ats.Shared.Kernel;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Ats.IntegrationTests.Tenants;
 
-// GetTenantUserIdsAsync returns exactly that tenant's members, without ICurrentTenant.
+// The user lookups answer for exactly the given tenant, without ICurrentTenant.
 [Collection("Integration")]
 public sealed class TenantDirectoryTests : IAsyncLifetime
 {
@@ -66,6 +67,53 @@ public sealed class TenantDirectoryTests : IAsyncLifetime
 
         // Assert
         Assert.Empty(ids);
+    }
+
+    [Fact]
+    public async Task should_find_an_active_member_of_the_tenant_by_name()
+    {
+        var tenantId = await SeedTenantAsync("Acme Inc", "acme-active");
+        var userId = await SeedUserAsync(tenantId, "member@acme.test", "Mem", "Ber");
+
+        Assert.Equal(new ActiveTenantUser(userId, "Mem", "Ber"), await GetActiveUserAsync(tenantId, userId));
+    }
+
+    [Fact]
+    public async Task should_not_find_a_deactivated_user()
+    {
+        var tenantId = await SeedTenantAsync("Acme Inc", "acme-deactivated");
+        var userId = await SeedUserAsync(tenantId, "former@acme.test", "For", "Mer");
+        await DeactivateAsync(userId);
+
+        Assert.Null(await GetActiveUserAsync(tenantId, userId));
+    }
+
+    [Fact]
+    public async Task should_not_find_a_user_through_another_tenant()
+    {
+        var tenantId = await SeedTenantAsync("Acme Inc", "acme-member");
+        var otherTenantId = await SeedTenantAsync("Globex", "globex-other");
+        var userId = await SeedUserAsync(tenantId, "member@acme.test", "Mem", "Ber");
+
+        Assert.Null(await GetActiveUserAsync(otherTenantId, userId));
+    }
+
+    private async Task<ActiveTenantUser?> GetActiveUserAsync(Guid tenantId, Guid userId)
+    {
+        await using var provider = BuildProvider();
+        using var scope = provider.CreateScope();
+        var directory = new TenantDirectory(scope.ServiceProvider.GetRequiredService<TenantsDbContext>());
+        return await directory.GetActiveUserAsync(tenantId, userId);
+    }
+
+    private async Task DeactivateAsync(Guid userId)
+    {
+        await using var provider = BuildProvider();
+        using var scope = provider.CreateScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        user!.DeactivatedAtUtc = DateTime.UtcNow;
+        Assert.True((await userManager.UpdateAsync(user)).Succeeded);
     }
 
     private async Task<Guid> SeedTenantAsync(string companyName, string slug)

@@ -71,12 +71,13 @@ dotnet test tests/Ats.IntegrationTests   # needs Docker
 cd src/Ats.Web && npm test
 ```
 
-End-to-end tests run a browser against the Docker stack; the load test runs k6 against the public pages
-and fails above 1% errors or a 500 ms 95th percentile. Both send everything from one IP, so they raise
-the rate limits:
+End-to-end tests run a browser against the Docker stack and restart its relay and API at the end; the load
+test runs k6 against the public pages and fails above 1% errors or a 500 ms 95th percentile. Both send
+everything from one IP, so they raise the rate limits:
 
 ```bash
-PER_IP_PERMIT_LIMIT=1000 SESSION_REFRESH_PERMIT_LIMIT=1000 docker compose --profile app up -d --build api web
+PER_IP_PERMIT_LIMIT=1000 SESSION_REFRESH_PERMIT_LIMIT=1000 INTERVIEW_MINIMUM_LEAD_MINUTES=0 \
+  docker compose --profile app up -d --build api web coturn
 cd src/Ats.Web && npx playwright install chromium && npm run e2e
 
 PUBLIC_READ_PERMIT_LIMIT=1000000 docker compose --profile app up -d --build api
@@ -85,14 +86,15 @@ docker run --rm -i -e BASE_URL=http://host.docker.internal:5236 grafana/k6:2.3.0
 
 ## Deploying
 
-The stack runs on one Linux server with `docker-compose.prod.yml` on top of the base file. Caddy is the
-only public service: it serves the web app on the domain, the API on `api.<domain>` and signed CV links
-on `files.<domain>`, with Let's Encrypt certificates. Databases have no published port; dashboards listen
-on the server's loopback. It is meant for a demo: no backups, no rollback.
+The stack runs on one Linux server with `docker-compose.prod.yml` on top of the base file. Caddy serves
+the web app on the domain, the API on `api.<domain>` and signed CV links on `files.<domain>`, with
+Let's Encrypt certificates. The only other public service is coturn on port 3478, which relays interview
+calls. Databases have no published port; dashboards listen on the server's loopback. It is meant for a
+demo: no backups, no rollback.
 
 You need a Linux VM with 4 GB+ RAM (Oracle Cloud's free Ampere VM works; every image has an ARM build),
-Docker with Compose 2.24.4+, TCP 80/443 and UDP 443 open, and the domain plus its `api.` and `files.`
-subdomains pointing at the server. Then, on the server:
+Docker with Compose 2.24.4+, TCP 80/443, UDP 443 and TCP/UDP 3478 open, and the domain plus its `api.`
+and `files.` subdomains pointing at the server. Then, on the server:
 
 ```bash
 git clone <this repository> ats && cd ats
@@ -111,5 +113,5 @@ Dashboards are reached through SSH tunnels to the same ports: Grafana 3000, Seq 
 Prometheus 9090, RabbitMQ 15672, MinIO console 9001, Mailpit 8025. They sign in with the values in
 `.env` (Grafana's user is `admin`).
 
-To update, run `git pull && docker compose up -d --build`, plus `docker compose restart caddy` when
-`infra/caddy/Caddyfile` changed.
+To update, run `git pull && docker compose up -d --build`, plus `docker compose restart <service>` for
+a service whose files under `infra/` changed, e.g. `caddy` after a Caddyfile edit.

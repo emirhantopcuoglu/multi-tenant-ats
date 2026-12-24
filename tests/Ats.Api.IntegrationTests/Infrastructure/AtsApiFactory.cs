@@ -40,6 +40,8 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private const string CertificatePassword = "integration-tests";
 
     public const string SpaOrigin = "https://spa.test";
+    public const string TurnSecret = "integration-tests-only-turn-secret-0123456789";
+    public const string TurnUrl = "turn:turn.test:3478?transport=udp";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16").Build();
     private readonly MongoDbContainer _mongo = new MongoDbBuilder("mongo:7").Build();
@@ -97,7 +99,14 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         using var scope = Services.CreateScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var email = $"{role.ToLowerInvariant()}-{Guid.NewGuid():N}@acme.test";
-        var user = new ApplicationUser { UserName = email, Email = email, TenantId = tenantId };
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            FirstName = "Selin",
+            LastName = "Kaya",
+            TenantId = tenantId
+        };
         var created = await userManager.CreateAsync(user);
         if (!created.Succeeded)
             throw new InvalidOperationException(string.Join("; ", created.Errors.Select(e => e.Description)));
@@ -193,7 +202,9 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         ["CandidateEmailChange:ConfirmBaseUrl"] = $"{SpaOrigin}/candidate/confirm-email",
         ["CandidatePasswordReset:ResetBaseUrl"] = $"{SpaOrigin}/candidate/reset-password",
         ["CandidateEmailVerification:ConfirmBaseUrl"] = $"{SpaOrigin}/candidate/verify-email",
-        ["InterviewRoom:BaseUrl"] = $"{SpaOrigin}/interview-room",
+        ["InterviewEmail:CandidateInterviewsUrl"] = $"{SpaOrigin}/candidate/interviews",
+        ["Turn:Secret"] = TurnSecret,
+        ["Turn:Urls:0"] = TurnUrl,
         // The authorization sweeps send one request per endpoint as the same user; no test here is
         // about the per-user budget.
         ["RateLimiting:PerUserPermitLimit"] = "1000"

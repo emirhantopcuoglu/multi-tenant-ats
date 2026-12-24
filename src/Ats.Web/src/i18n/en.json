@@ -6,6 +6,7 @@
     "cancel": "Cancel",
     "openMenu": "Open menu",
     "accountMenu": "Account menu",
+    "close": "Close",
     "closeMenu": "Close menu",
     "signOut": "Sign out",
     "viewCareers": "View careers page",
@@ -537,6 +538,8 @@
       "timeRequired": "Pick a time.",
       "duration": "Duration",
       "interviewers": "Interviewers",
+      "interviewersLimit": "You can pick up to {{count}} interviewers.",
+      "interviewersOverLimit": "This panel has {{selected}} interviewers; it can have at most {{count}}.",
       "loadingUsers": "Loading team…",
       "noUsers": "No team members found.",
       "notes": "Notes",
@@ -557,8 +560,7 @@
       "complete": "Mark completed",
       "noShow": "No-show",
       "cancel": "Cancel",
-      "reassign": "Change interviewers",
-      "joinRoom": "Join room"
+      "reassign": "Change interviewers"
     },
     "detail": {
       "back": "Back to interviews",
@@ -762,9 +764,7 @@
     "interviews": {
       "title": "My interviews",
       "subtitle": "Every interview scheduled across your applications.",
-      "empty": "You don't have any interviews scheduled yet.",
-      "openRoom": "Open room",
-      "phone": "Phone interview"
+      "empty": "You don't have any interviews scheduled yet."
     },
     "col": {
       "position": "Position",
@@ -930,7 +930,8 @@
     "notFoundBody": "This link is invalid, or you don't have access to this interview.",
     "errorTitle": "Something went wrong",
     "errorBody": "Couldn't load this interview room. Please try again.",
-    "openBody": "The room is open. Live video isn't available yet — check back soon.",
+    "openBody": "The room is open. Join the call when you're ready.",
+    "join": "Join the call",
     "tooEarlyBody": "The room opens at {{time}}.",
     "endedBody": "This interview has already ended.",
     "unavailableBody": "This interview is no longer scheduled.",
@@ -939,6 +940,93 @@
       "Open": "Open",
       "Ended": "Ended",
       "Unavailable": "Unavailable"
+    },
+    "entry": {
+      "join": "Join room",
+      "opensIn": "Room opens {{when}}",
+      "opensAt": "Room opens at {{time}}",
+      "closed": "Room closed",
+      "phone": "Phone interview",
+      "testDevices": "Test your devices"
+    },
+    "lobby": {
+      "title": "Device check",
+      "intro": "Try your camera, microphone and speaker before the interview. Nobody sees or hears you.",
+      "start": "Test camera and microphone",
+      "starting": "Starting the camera…",
+      "retry": "Try again",
+      "camera": "Camera",
+      "microphone": "Microphone",
+      "speaker": "Speaker",
+      "cameraOff": "Camera off",
+      "cameraTurnOn": "Turn camera on",
+      "cameraTurnOff": "Turn camera off",
+      "micTurnOn": "Turn microphone on",
+      "micTurnOff": "Turn microphone off",
+      "micLevel": "Microphone level",
+      "micHint": "The bar should move when you speak.",
+      "playTone": "Play test sound",
+      "toneFailed": "Couldn't play the sound.",
+      "unnamedDevice": "Device {{number}}",
+      "unsupported": "This browser can't reach a camera or microphone. Use a current Chrome, Edge, Firefox or Safari.",
+      "error": {
+        "denied": "{{device}} access was blocked. Allow it from the camera icon in the address bar and try again.",
+        "notFound": "{{device}} not found. Check that it is connected and try again.",
+        "inUse": "{{device}} may be open in another app. Close that app and try again.",
+        "unknown": "{{device}} couldn't be started."
+      }
+    },
+    "network": {
+      "title": "Connection test",
+      "intro": "Shows whether your internet is good enough for a video call. It takes a few seconds.",
+      "start": "Test your connection",
+      "checking": "Testing…",
+      "again": "Test again",
+      "failed": "The test could not start. Reload the page and try again.",
+      "unsupported": "This browser does not support video calls. Use a recent version of Chrome, Edge, Firefox or Safari.",
+      "result": {
+        "good": "Your connection is good for the call.",
+        "slow": "The connection is slow, so there may be some stutter.",
+        "blocked": "This network can't connect to the call. Try another network."
+      }
+    },
+    "call": {
+      "connecting": "Connecting to the call…",
+      "waiting": "Waiting for the others to join…",
+      "peerConnecting": "Connecting…",
+      "peerDropped": "Their connection dropped. Waiting for them…",
+      "picturePaused": "Weak connection, so the picture is paused. The voice goes on.",
+      "ownPicturePaused": "Weak connection: they hear you but can't see you.",
+      "reconnecting": "Your connection dropped. Reconnecting…",
+      "you": "You",
+      "leave": "Leave the call",
+      "rejoin": "Join again",
+      "moveHere": "Move here",
+      "backToLobby": "Back to the lobby",
+      "endForEveryone": "End the call for everyone",
+      "endDialog": {
+        "title": "End the call for everyone?",
+        "description": "Everyone is sent out and the room closes. You can record the outcome and your feedback on the interview's page.",
+        "confirm": "End for everyone",
+        "failed": "The call couldn't be ended. Try again."
+      },
+      "role": {
+        "Candidate": "Candidate",
+        "Interviewer": "Interviewer"
+      },
+      "ended": {
+        "left": "You left the call.",
+        "full": "The room is full: at most one candidate and three interviewers at a time.",
+        "notOpen": "The room isn't open right now.",
+        "notFound": "You can't join this call.",
+        "unavailable": "The call can't be reached right now. Try again shortly.",
+        "elsewhere": "You're in this call in another tab or on another device. Moving it here closes it there.",
+        "lost": "You lost the connection to the call.",
+        "cancelled": "This interview was cancelled.",
+        "rescheduled": "The interview moved to another time. You can come back when the room opens then.",
+        "ended": "The interview has ended.",
+        "removedFromPanel": "You're no longer on this interview's panel."
+      }
     }
   },
   "candidateSettings": {

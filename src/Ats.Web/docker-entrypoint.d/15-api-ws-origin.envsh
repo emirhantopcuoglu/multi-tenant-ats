@@ -1,0 +1,2 @@
+# The call hub is on the API's host over ws(s), and a CSP http(s) source doesn't cover ws(s).
+export API_WS_ORIGIN="ws${API_ORIGIN#http}"

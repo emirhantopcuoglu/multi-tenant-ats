@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Checkbox, Field, Input, Modal, Select, Textarea, useToast } from '@/components/ui';
-import { fullName, useUsers } from '@/features/users/useUsers';
+import { Button, Field, Input, Modal, Select, Textarea, useToast } from '@/components/ui';
 import { toApiError } from '@/lib/problemDetails';
 import {
   DEFAULT_INTERVIEW_DURATION,
@@ -11,6 +10,7 @@ import {
 } from '@/types/enums';
 import { useScheduleInterview } from '../useInterviews';
 import { MINIMUM_LEAD_MINUTES, isSlotTooSoon, toScheduledAt } from '../scheduleValidation';
+import { InterviewerPicker } from './InterviewerPicker';
 
 interface ScheduleInterviewModalProps {
   open: boolean;
@@ -42,7 +42,6 @@ export function ScheduleInterviewModal({
   const { t } = useTranslation();
   const { toast } = useToast();
   const schedule = useScheduleInterview();
-  const usersQuery = useUsers();
 
   const [type, setType] = useState<InterviewType>(INTERVIEW_TYPES[0]);
   const [date, setDate] = useState('');
@@ -202,22 +201,7 @@ export function ScheduleInterviewModal({
 
         <div className="space-y-1.5">
           <span className="block text-sm font-medium text-text">{t('interviews.form.interviewers')}</span>
-          <div className="space-y-2 rounded-lg border border-border p-3">
-            {usersQuery.isLoading ? (
-              <p className="text-sm text-text-muted">{t('interviews.form.loadingUsers')}</p>
-            ) : (usersQuery.data?.length ?? 0) === 0 ? (
-              <p className="text-sm text-text-muted">{t('interviews.form.noUsers')}</p>
-            ) : (
-              usersQuery.data?.map((user) => (
-                <Checkbox
-                  key={user.id}
-                  label={fullName(user)}
-                  checked={interviewerUserIds.includes(user.id)}
-                  onChange={() => toggleInterviewer(user.id)}
-                />
-              ))
-            )}
-          </div>
+          <InterviewerPicker selectedIds={interviewerUserIds} onToggle={toggleInterviewer} />
         </div>
 
         <Field label={t('interviews.form.notes')}>

@@ -31,13 +31,11 @@ public static partial class InterviewEmailFormatting
     // The pattern is a zero-width lookaround, so the replacement is a plain space.
     public static string HumanizeType(string value) => PascalCaseBoundary().Replace(value, " ");
 
-    // Each email passes its own wording key; only the link is shared.
+    // Each email passes its own wording key; only the link is shared. It points at My interviews, never
+    // the room, so a forwarded email carries no room address.
     public static string JoinLine(
-        string baseUrl, string roomToken, string textKey, IEmailTextProvider emailText, string language)
-    {
-        var url = $"{baseUrl}/{WebUtility.HtmlEncode(roomToken)}";
-        return emailText.Get(textKey, language, url);
-    }
+        string candidateInterviewsUrl, string textKey, IEmailTextProvider emailText, string language) =>
+        emailText.Get(textKey, language, WebUtility.HtmlEncode(candidateInterviewsUrl));
 
     [GeneratedRegex("(?<=[a-z])(?=[A-Z])")]
     private static partial Regex PascalCaseBoundary();

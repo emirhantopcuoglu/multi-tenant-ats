@@ -136,6 +136,7 @@ builder.Services.AddSingleton<IFileStorage, MinioFileStorage>();
 builder.Services.AddHostedService<StorageInitializer>();
 
 builder.AddIdentityAndAuthorization();
+builder.AddInterviewRoomCalls();
 builder.AddDataProtectionKeys();
 
 builder.AddObservability(redisConnection);
@@ -210,6 +211,7 @@ app.UseRateLimiter();
 app.UseMiddleware<TenantClaimResolutionMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
+app.MapInterviewRoomHub();
 
 // No checks: only confirms the process is up.
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });

@@ -22,6 +22,8 @@ public class InterviewLifecycleTests
     private static DateTime AfterStart(Interview i) => i.ScheduledAtUtc.AddMinutes(1);
     private static DateTime AfterEnd(Interview i) => i.EndsAtUtc.AddMinutes(1);
 
+    private static Guid[] Panel(int size) => Enumerable.Range(0, size).Select(_ => Guid.NewGuid()).ToArray();
+
     // ---- Creation ----
 
     [Fact]
@@ -77,6 +79,35 @@ public class InterviewLifecycleTests
     }
 
     [Fact]
+    public void Schedule_should_accept_a_full_panel()
+    {
+        var interview = Interview.Schedule(
+            Guid.NewGuid(), InterviewType.Final, Now.AddDays(1), 30, Panel(Interview.MaxInterviewers), Now);
+
+        Assert.Equal(Interview.MaxInterviewers, interview.InterviewerUserIds.Count);
+    }
+
+    [Fact]
+    public void Schedule_should_throw_when_the_panel_is_over_the_limit()
+    {
+        var act = () => Interview.Schedule(
+            Guid.NewGuid(), InterviewType.Final, Now.AddDays(1), 30, Panel(Interview.MaxInterviewers + 1), Now);
+
+        Assert.Throws<ArgumentException>(act);
+    }
+
+    [Fact]
+    public void Schedule_should_count_people_not_entries_against_the_panel_limit()
+    {
+        var panel = Panel(Interview.MaxInterviewers);
+
+        var interview = Interview.Schedule(
+            Guid.NewGuid(), InterviewType.Final, Now.AddDays(1), 30, [.. panel, panel[0]], Now);
+
+        Assert.Equal(Interview.MaxInterviewers, interview.InterviewerUserIds.Count);
+    }
+
+    [Fact]
     public void Schedule_should_throw_when_in_the_past()
     {
         var act = () => Interview.Schedule(
@@ -90,7 +121,7 @@ public class InterviewLifecycleTests
     {
         // Nominally in the future, but too soon to be real: the invitation would arrive after the
         // candidate was meant to join.
-        var tooSoon = Now.AddMinutes(Interview.MinimumLeadMinutes - 1);
+        var tooSoon = Now.AddMinutes(Interview.DefaultMinimumLeadMinutes - 1);
 
         var act = () => Interview.Schedule(
             Guid.NewGuid(), InterviewType.Technical, tooSoon, 30, OneInterviewer, Now);
@@ -99,9 +130,20 @@ public class InterviewLifecycleTests
     }
 
     [Fact]
+    public void Schedule_should_accept_a_slot_inside_the_default_lead_when_the_lead_is_lowered()
+    {
+        var soon = Now.AddMinutes(1);
+
+        var interview = Interview.Schedule(
+            Guid.NewGuid(), InterviewType.Technical, soon, 30, OneInterviewer, Now, minimumLeadMinutes: 0);
+
+        Assert.Equal(soon, interview.ScheduledAtUtc);
+    }
+
+    [Fact]
     public void Schedule_should_accept_a_slot_exactly_at_the_minimum_lead_time()
     {
-        var earliest = Now.AddMinutes(Interview.MinimumLeadMinutes);
+        var earliest = Now.AddMinutes(Interview.DefaultMinimumLeadMinutes);
 
         var interview = Interview.Schedule(
             Guid.NewGuid(), InterviewType.Technical, earliest, 30, OneInterviewer, Now);
@@ -464,6 +506,18 @@ public class InterviewLifecycleTests
     }
 
     [Fact]
+    public void ReassignInterviewers_should_throw_when_the_panel_is_over_the_limit()
+    {
+        var interview = ScheduleValid();
+        var original = interview.InterviewerUserIds.ToList();
+
+        Assert.Throws<ArgumentException>(() => interview.ReassignInterviewers(
+            Panel(Interview.MaxInterviewers + 1), BeforeStart(interview)));
+
+        Assert.Equal(original, interview.InterviewerUserIds);
+    }
+
+    [Fact]
     public void ReassignInterviewers_should_throw_once_the_start_time_has_passed()
     {
         // After the fact the interview either happened with these people or did not happen at all;
@@ -622,5 +676,89 @@ public class InterviewLifecycleTests
         interview.Cancel(InterviewCancellationReason.Other, null, BeforeStart(interview));
 
         Assert.False(interview.IsRoomOpen(interview.ScheduledAtUtc));
+    }
+
+    // Ending the call for everyone: the room closes, the interview still waits for its outcome.
+
+    [Fact]
+    public void EndRoom_should_close_the_room_at_once_and_leave_the_outcome_open()
+    {
+        var interview = ScheduleValid();
+        var endedAt = AfterStart(interview);
+
+        interview.EndRoom(endedAt);
+
+        Assert.Equal(endedAt, interview.RoomEndedAtUtc);
+        Assert.Equal(endedAt, interview.RoomClosesAtUtc);
+        Assert.Equal(endedAt, interview.RoomStayUntilUtc);
+        Assert.False(interview.IsRoomOpen(endedAt));
+        Assert.Equal(InterviewStatus.Scheduled, interview.Status);
+        Assert.True(interview.IsAwaitingOutcome(AfterEnd(interview)));
+    }
+
+    [Fact]
+    public void EndRoom_should_be_allowed_from_the_rooms_opening_to_its_stay_limit()
+    {
+        var atOpening = ScheduleValid();
+        var atLimit = ScheduleValid();
+
+        atOpening.EndRoom(atOpening.RoomOpensAtUtc);
+        atLimit.EndRoom(atLimit.RoomStayUntilUtc);
+
+        Assert.True(atOpening.IsRoomEnded);
+        Assert.True(atLimit.IsRoomEnded);
+    }
+
+    [Fact]
+    public void EndRoom_should_refuse_a_call_that_cannot_be_in_progress()
+    {
+        var interview = ScheduleValid();
+
+        Assert.Throws<InvalidOperationException>(() => interview.EndRoom(interview.RoomOpensAtUtc.AddTicks(-1)));
+        Assert.Throws<InvalidOperationException>(() => interview.EndRoom(interview.RoomStayUntilUtc.AddTicks(1)));
+        Assert.False(interview.IsRoomEnded);
+    }
+
+    [Fact]
+    public void EndRoom_should_keep_the_time_it_was_first_ended()
+    {
+        var interview = ScheduleValid();
+        var first = AfterStart(interview);
+
+        interview.EndRoom(first);
+        interview.EndRoom(first.AddMinutes(1));
+
+        Assert.Equal(first, interview.RoomEndedAtUtc);
+    }
+
+    [Fact]
+    public void EndRoom_should_refuse_an_interview_that_already_has_its_outcome()
+    {
+        var interview = ScheduleValid();
+        interview.Complete(AfterStart(interview));
+
+        Assert.Throws<InvalidOperationException>(() => interview.EndRoom(AfterStart(interview)));
+    }
+
+    [Fact]
+    public void EndRoom_should_refuse_a_phone_screen()
+    {
+        var interview = Interview.Schedule(
+            Guid.NewGuid(), InterviewType.PhoneScreen, Now.AddDays(1), 30, OneInterviewer, Now);
+
+        Assert.Throws<InvalidOperationException>(() => interview.EndRoom(interview.ScheduledAtUtc));
+    }
+
+    [Fact]
+    public void Reschedule_should_open_the_room_again_at_the_new_time()
+    {
+        // Ended in the minutes before the start, which is the only time a reschedule is still allowed.
+        var interview = ScheduleValid();
+        interview.EndRoom(interview.RoomOpensAtUtc);
+
+        interview.Reschedule(Now.AddDays(2), Duration, interview.RoomOpensAtUtc);
+
+        Assert.Null(interview.RoomEndedAtUtc);
+        Assert.True(interview.IsRoomOpen(interview.ScheduledAtUtc));
     }
 }

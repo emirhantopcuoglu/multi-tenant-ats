@@ -66,7 +66,7 @@ describe('isSlotTooSoon', () => {
   });
 
   it('mirrors the domain constant', () => {
-    // Interview.MinimumLeadMinutes carries the same 15 on the server. The duplication is deliberate
+    // Interview.DefaultMinimumLeadMinutes carries the same 15 on the server. The duplication is deliberate
     // and unavoidable, so this asserts the number rather than trusting a comment to keep it honest.
     expect(MINIMUM_LEAD_MINUTES).toBe(15);
   });

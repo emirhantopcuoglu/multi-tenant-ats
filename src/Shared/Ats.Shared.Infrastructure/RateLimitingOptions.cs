@@ -16,6 +16,9 @@ public sealed class RateLimitingOptions
     // Session refresh, per client IP. Every page load refreshes, and there is no password to guess.
     public int SessionRefreshPermitLimit { get; init; } = 60;
 
+    // New call connections, per client IP. Each looks its ticket up in Redis before anyone is signed in.
+    public int CallConnectionPermitLimit { get; init; } = 60;
+
     public int PerUserPermitLimit { get; init; } = 60;
 
     public int PerTenantPermitLimit { get; init; } = 100;

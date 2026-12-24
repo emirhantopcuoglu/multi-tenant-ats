@@ -87,4 +87,12 @@ public sealed class TenantDirectory : ITenantDirectory
             .Select(u => u.Id)
             .ToListAsync(cancellationToken);
     }
+
+    // DeactivatedAtUtc rather than IsActive: IsActive is computed and has no SQL translation.
+    public Task<ActiveTenantUser?> GetActiveUserAsync(
+        Guid tenantId, Guid userId, CancellationToken cancellationToken = default) =>
+        _db.Users
+            .Where(u => u.Id == userId && u.TenantId == tenantId && u.DeactivatedAtUtc == null)
+            .Select(u => new ActiveTenantUser(u.Id, u.FirstName, u.LastName))
+            .FirstOrDefaultAsync(cancellationToken);
 }

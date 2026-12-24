@@ -91,8 +91,8 @@ public static class IdentityAndAuthorizationExtensions
             builder.Configuration.GetSection(CandidatePasswordResetOptions.SectionName));
         builder.Services.Configure<CandidateEmailVerificationOptions>(
             builder.Configuration.GetSection(CandidateEmailVerificationOptions.SectionName));
-        builder.Services.Configure<InterviewRoomOptions>(
-            builder.Configuration.GetSection(InterviewRoomOptions.SectionName));
+        builder.Services.Configure<InterviewEmailOptions>(
+            builder.Configuration.GetSection(InterviewEmailOptions.SectionName));
         builder.Services.AddSingleton<IPasswordHasher<CandidateAccount>, PasswordHasher<CandidateAccount>>();
         builder.Services.AddScoped<ICandidatePasswordHasher, CandidatePasswordHasher>();
         builder.Services.AddScoped<ICandidateTokenService, CandidateTokenService>();

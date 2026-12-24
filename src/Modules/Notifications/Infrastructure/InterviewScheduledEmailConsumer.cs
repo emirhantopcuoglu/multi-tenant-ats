@@ -16,7 +16,7 @@ public sealed class InterviewScheduledEmailConsumer
     private readonly IEmailTextProvider _emailText;
     private readonly ICandidateAccountReader _candidateAccounts;
     private readonly IIdempotencyGuard _idempotencyGuard;
-    private readonly InterviewRoomOptions _roomOptions;
+    private readonly InterviewEmailOptions _emailOptions;
     private readonly ILogger<InterviewScheduledEmailConsumer> _logger;
 
     public InterviewScheduledEmailConsumer(
@@ -24,14 +24,14 @@ public sealed class InterviewScheduledEmailConsumer
         IEmailTextProvider emailText,
         ICandidateAccountReader candidateAccounts,
         IIdempotencyGuard idempotencyGuard,
-        IOptions<InterviewRoomOptions> roomOptions,
+        IOptions<InterviewEmailOptions> emailOptions,
         ILogger<InterviewScheduledEmailConsumer> logger)
     {
         _emailSender = emailSender;
         _emailText = emailText;
         _candidateAccounts = candidateAccounts;
         _idempotencyGuard = idempotencyGuard;
-        _roomOptions = roomOptions.Value;
+        _emailOptions = emailOptions.Value;
         _logger = logger;
     }
 
@@ -64,10 +64,10 @@ public sealed class InterviewScheduledEmailConsumer
         var interviewType = InterviewEmailFormatting.TypeName(message.InterviewType, _emailText, language);
         var scheduledAt = InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language);
 
-        // Phone screens have no room link.
-        var joinLine = message.RoomToken is { } roomToken
+        // Phone screens have no room.
+        var joinLine = message.RoomToken is not null
             ? InterviewEmailFormatting.JoinLine(
-                _roomOptions.BaseUrl, roomToken, EmailTextKeys.Interview.JoinLine,
+                _emailOptions.CandidateInterviewsUrl, EmailTextKeys.Interview.JoinLine,
                 _emailText, language)
             : _emailText.Get(EmailTextKeys.Interview.PhoneLineScheduled, language);
 

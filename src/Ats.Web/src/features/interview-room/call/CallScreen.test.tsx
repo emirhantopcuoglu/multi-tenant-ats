@@ -1,0 +1,297 @@
+// @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastProvider } from '@/components/ui';
+import type { LocalMedia } from '../lobby/useLocalMedia';
+import type { CallEnd } from './callEnd';
+import { CallScreen } from './CallScreen';
+import type { CallPeer, CallState } from './callSession';
+import { RESUME_AFTER_MS } from './keepPlaying';
+import { useCall } from './useCall';
+import { useScreenWakeLock } from './useScreenWakeLock';
+
+/* i18next is stubbed; `t` returns the key. */
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
+}));
+vi.mock('./useCall', () => ({ useCall: vi.fn() }));
+vi.mock('./useScreenWakeLock', () => ({ useScreenWakeLock: vi.fn() }));
+vi.mock('../interviewRoomApi', () => ({ endRoomForEveryone: vi.fn() }));
+const leave = vi.fn();
+
+const peer = (changes: Partial<CallPeer> = {}): CallPeer => ({
+  sessionId: 'a',
+  role: 'Interviewer',
+  name: 'Selin Kaya',
+  isConnected: true,
+  isCameraOn: true,
+  stream: null,
+  connectionState: 'connected',
+  isPicturePaused: false,
+  isOwnPicturePaused: false,
+  ...changes,
+});
+const joinedWith = (...peers: CallPeer[]): CallState => ({ status: 'joined', peers, isReconnecting: false });
+const interviewerTile = () =>
+  screen.getByRole('region', { name: 'Selin Kaya (interviewRoom.call.role.Interviewer)' });
+const camera = { kind: 'video' } as MediaStreamTrack;
+
+function renderCall(
+  state: CallState,
+  tracks: LocalMedia['tracks'] = { audio: null, video: null },
+  canEndForEveryone = false,
+  devices: Partial<LocalMedia> = {},
+) {
+  vi.mocked(useCall).mockReturnValue({ state, leave });
+  const media = {
+    tracks,
+    errors: { audio: null, video: null },
+    speakerId: null,
+    setEnabled: vi.fn(),
+    dismissError: vi.fn(),
+    stop: vi.fn(),
+    ...devices,
+  } as unknown as LocalMedia;
+  const onLeave = vi.fn();
+  const onRejoin = vi.fn();
+  const onMoveHere = vi.fn();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ToastProvider>
+        <CallScreen
+          roomToken="room-token"
+          media={media}
+          isMovingHere={false}
+          canEndForEveryone={canEndForEveryone}
+          onLeave={onLeave}
+          onRejoin={onRejoin}
+          onMoveHere={onMoveHere}
+        />
+      </ToastProvider>
+    </QueryClientProvider>,
+  );
+  return { media, onLeave, onRejoin, onMoveHere };
+}
+
+describe('CallScreen', () => {
+  beforeAll(() => {
+    // jsdom has no MediaStream; the self view only wraps the track in one.
+    globalThis.MediaStream ??= class {} as unknown as typeof MediaStream;
+  });
+  beforeEach(() => {
+    leave.mockReset();
+  });
+
+  it('should say it is waiting while nobody else is in the room', () => {
+    renderCall({ status: 'joined', peers: [], isReconnecting: false });
+
+    expect(screen.getByText('interviewRoom.call.waiting')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('should show each other participant under their name and role', () => {
+    renderCall(
+      joinedWith(
+        peer(),
+        peer({ sessionId: 'b', name: 'Deniz Aksoy', role: 'Candidate', connectionState: 'connecting' }),
+      ),
+    );
+
+    const candidateTile = screen.getByRole('region', { name: 'Deniz Aksoy (interviewRoom.call.role.Candidate)' });
+    expect(within(interviewerTile()).getByText('Selin Kaya')).toBeVisible();
+    expect(within(interviewerTile()).getByText('interviewRoom.call.role.Interviewer')).toBeVisible();
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.call.peerConnecting');
+    expect(candidateTile).toHaveTextContent('interviewRoom.call.peerConnecting');
+  });
+
+  it("should show the server's role for someone whose own name claims another one", () => {
+    renderCall(joinedWith(peer({ role: 'Candidate', name: 'Interviewer' })));
+
+    const tile = screen.getByRole('region', { name: 'Interviewer (interviewRoom.call.role.Candidate)' });
+    expect(within(tile).getByText('interviewRoom.call.role.Candidate')).toBeVisible();
+  });
+
+  it('should show just the role of someone without a name', () => {
+    renderCall(joinedWith(peer({ name: '' })));
+
+    expect(screen.getByRole('region', { name: 'interviewRoom.call.role.Interviewer' })).toBeInTheDocument();
+  });
+
+  it("should play the other person's voice from their tile", () => {
+    renderCall(joinedWith(peer()));
+
+    expect(interviewerTile().querySelector('video')?.muted).toBe(false);
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.lobby.cameraOff');
+  });
+
+  it('should start it again when the browser pauses it', () => {
+    vi.useFakeTimers();
+    renderCall(joinedWith(peer()));
+    const video = interviewerTile().querySelector('video')!;
+    video.play = vi.fn(async () => undefined);
+
+    fireEvent.pause(video);
+    vi.advanceTimersByTime(RESUME_AFTER_MS);
+
+    expect(video.play).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+  });
+
+  it('should play it through the speaker chosen in the lobby', () => {
+    const setSinkId = vi.fn(async () => undefined);
+    Object.defineProperty(HTMLMediaElement.prototype, 'setSinkId', { value: setSinkId, configurable: true });
+
+    renderCall(joinedWith(peer()), undefined, false, { speakerId: 'headset' });
+
+    expect(setSinkId).toHaveBeenLastCalledWith('headset');
+    expect(setSinkId.mock.contexts).toContain(interviewerTile().querySelector('video'));
+    Reflect.deleteProperty(HTMLMediaElement.prototype, 'setSinkId');
+  });
+
+  it('should say why the own camera did not open, until the person closes the note', () => {
+    const { media } = renderCall(joinedWith(peer()), undefined, false, { errors: { audio: null, video: 'inUse' } });
+    const note = screen.getByRole('alert');
+    expect(note).toHaveTextContent('interviewRoom.lobby.error.inUse');
+
+    fireEvent.click(within(note).getByRole('button', { name: 'common.close' }));
+
+    expect(media.dismissError).toHaveBeenCalledWith('video');
+  });
+
+  it('should keep the screen on during the call and let it go dark afterwards', () => {
+    renderCall(joinedWith(peer()));
+    expect(useScreenWakeLock).toHaveBeenLastCalledWith(true);
+
+    renderCall({ status: 'ended', reason: 'ended' });
+    expect(useScreenWakeLock).toHaveBeenLastCalledWith(false);
+  });
+
+  it('should say a camera is off rather than show its last picture, and keep the voice', () => {
+    renderCall(joinedWith(peer({ isCameraOn: false })));
+
+    expect(interviewerTile()).toHaveTextContent('interviewRoom.lobby.cameraOff');
+    expect(interviewerTile().querySelector('video')?.muted).toBe(false);
+  });
+
+  it('should say the picture is paused rather than look frozen, and keep the voice', () => {
+    renderCall(joinedWith(peer({ isPicturePaused: true })));
+
+    expect(interviewerTile()).toHaveTextContent('interviewRoom.call.picturePaused');
+    expect(interviewerTile().querySelector('video')?.muted).toBe(false);
+  });
+
+  it('should say the camera is off when it is, even if the picture was paused before', () => {
+    renderCall(joinedWith(peer({ isPicturePaused: true, isCameraOn: false })));
+
+    expect(interviewerTile()).toHaveTextContent('interviewRoom.lobby.cameraOff');
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.call.picturePaused');
+  });
+
+  it('should tell the person when nobody gets their picture', () => {
+    renderCall(joinedWith(peer({ isOwnPicturePaused: true })), { audio: null, video: camera });
+
+    expect(screen.getByRole('status')).toHaveTextContent('interviewRoom.call.ownPicturePaused');
+  });
+
+  it.each<[string, CallPeer[], MediaStreamTrack | null]>([
+    ['someone still sees them', [peer({ isOwnPicturePaused: true }), peer({ sessionId: 'b' })], camera],
+    ['their camera is off', [peer({ isOwnPicturePaused: true })], null],
+    ['they are alone', [], camera],
+  ])('should not say so while %s', (_, peers, video) => {
+    renderCall(joinedWith(...peers), { audio: null, video });
+
+    expect(screen.queryByText('interviewRoom.call.ownPicturePaused')).toBeNull();
+  });
+
+  it('should only say it is connecting until the link is up', () => {
+    renderCall(joinedWith(peer({ isCameraOn: false, connectionState: 'connecting' })));
+
+    expect(interviewerTile()).toHaveTextContent('interviewRoom.call.peerConnecting');
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.lobby.cameraOff');
+  });
+
+  it('should keep the tile of someone whose connection dropped and say they are awaited', () => {
+    renderCall(joinedWith(peer({ isConnected: false, connectionState: 'disconnected' })));
+
+    expect(interviewerTile()).toHaveTextContent('interviewRoom.call.peerDropped');
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.call.peerConnecting');
+  });
+
+  it('should say when its own connection is coming back', () => {
+    renderCall({ status: 'joined', peers: [], isReconnecting: true });
+
+    expect(screen.getByRole('status')).toHaveTextContent('interviewRoom.call.reconnecting');
+  });
+
+  it('should leave the call and go back to the lobby', () => {
+    const { onLeave } = renderCall(joinedWith());
+
+    fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.leave' }));
+
+    expect(leave).toHaveBeenCalled();
+    expect(onLeave).toHaveBeenCalled();
+  });
+
+  it('should keep the devices on while the call is running', () => {
+    const { media } = renderCall(joinedWith(peer()));
+
+    expect(media.stop).not.toHaveBeenCalled();
+  });
+
+  it.each<CallEnd>(['ended', 'lost', 'elsewhere'])('should turn the devices off when the call ends (%s)', (reason) => {
+    const { media } = renderCall({ status: 'ended', reason });
+
+    expect(media.stop).toHaveBeenCalled();
+  });
+
+  it('should turn the microphone off from the call', () => {
+    const microphone = { kind: 'audio' } as MediaStreamTrack;
+    const { media } = renderCall({ status: 'joined', peers: [], isReconnecting: false }, { audio: microphone, video: null });
+
+    fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.lobby.micTurnOff' }));
+
+    expect(media.setEnabled).toHaveBeenCalledWith('audio', false);
+  });
+
+  it('should let an interviewer end the call for everyone, after asking', () => {
+    renderCall({ status: 'joined', peers: [], isReconnecting: false }, undefined, true);
+    expect(screen.queryByText('interviewRoom.call.endDialog.title')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.endForEveryone' }));
+
+    expect(screen.getByText('interviewRoom.call.endDialog.title')).toBeInTheDocument();
+  });
+
+  it('should not offer the candidate a way to end the call for the others', () => {
+    renderCall({ status: 'joined', peers: [], isReconnecting: false });
+
+    expect(screen.queryByRole('button', { name: 'interviewRoom.call.endForEveryone' })).toBeNull();
+  });
+
+  it('should explain why the call ended and offer to join again', () => {
+    const { onRejoin } = renderCall({ status: 'ended', reason: 'full' });
+
+    expect(screen.getByText('interviewRoom.call.ended.full')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.rejoin' }));
+    expect(onRejoin).toHaveBeenCalled();
+  });
+
+  it('should offer to move the call here when it is open in another tab', () => {
+    const { onRejoin, onMoveHere } = renderCall({ status: 'ended', reason: 'elsewhere' });
+
+    expect(screen.getByText('interviewRoom.call.ended.elsewhere')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.moveHere' }));
+    expect(onMoveHere).toHaveBeenCalled();
+    expect(onRejoin).not.toHaveBeenCalled();
+  });
+
+  it('should say why the person was sent out and not offer a way back into the call', () => {
+    const { onLeave } = renderCall({ status: 'ended', reason: 'cancelled' });
+
+    expect(screen.getByText('interviewRoom.call.ended.cancelled')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'interviewRoom.call.rejoin' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.backToLobby' }));
+    expect(onLeave).toHaveBeenCalled();
+  });
+});

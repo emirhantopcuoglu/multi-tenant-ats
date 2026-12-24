@@ -3,6 +3,7 @@ using Ats.Modules.Applications.Application.Applications;
 using Ats.Modules.Applications.Infrastructure;
 using Ats.Modules.CandidateAccounts.Infrastructure;
 using Ats.Modules.Interviews.Application;
+using Ats.Modules.Interviews.Application.Interviews;
 using Ats.Modules.Interviews.Infrastructure;
 using Ats.Modules.Jobs.Application;
 using Ats.Modules.Jobs.Infrastructure;
@@ -81,6 +82,13 @@ public static class PersistenceExtensions
 
         builder.Services.AddScoped<IInterviewsDbContext>(sp => sp.GetRequiredService<InterviewsDbContext>());
         builder.Services.AddInterviewsApplication();
+        builder.Services.AddOptions<InterviewSchedulingOptions>()
+            .Bind(builder.Configuration.GetSection(InterviewSchedulingOptions.SectionName))
+            .Validate(
+                options => options.MinimumLeadMinutes >= 0,
+                "InterviewScheduling:MinimumLeadMinutes must not be negative.")
+            .ValidateOnStart();
+        builder.Services.AddSingleton<IInterviewRoomTicketStore, RedisInterviewRoomTicketStore>();
 
         // No tenant or audit interceptors: nothing here is ITenantScoped or IAuditable.
         builder.Services.AddDbContext<CandidateAccountsDbContext>(options =>

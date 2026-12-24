@@ -6,6 +6,7 @@
     "cancel": "İptal",
     "openMenu": "Menüyü aç",
     "accountMenu": "Hesap menüsü",
+    "close": "Kapat",
     "closeMenu": "Menüyü kapat",
     "signOut": "Çıkış yap",
     "viewCareers": "Kariyer sayfasını görüntüle",
@@ -537,6 +538,8 @@
       "timeRequired": "Bir saat seç.",
       "duration": "Süre",
       "interviewers": "Görüşmeciler",
+      "interviewersLimit": "En fazla {{count}} görüşmeci seçebilirsin.",
+      "interviewersOverLimit": "Panelde {{selected}} görüşmeci var, en fazla {{count}} olabilir.",
       "loadingUsers": "Ekip yükleniyor…",
       "noUsers": "Ekip üyesi bulunamadı.",
       "notes": "Notlar",
@@ -557,8 +560,7 @@
       "complete": "Tamamlandı işaretle",
       "noShow": "Gelmedi",
       "cancel": "İptal et",
-      "reassign": "Görüşmecileri değiştir",
-      "joinRoom": "Odaya katıl"
+      "reassign": "Görüşmecileri değiştir"
     },
     "detail": {
       "back": "Mülakatlara dön",
@@ -762,9 +764,7 @@
     "interviews": {
       "title": "Mülakatlarım",
       "subtitle": "Tüm başvuruların genelinde planlanan mülakatlar.",
-      "empty": "Henüz planlanmış bir mülakatın yok.",
-      "openRoom": "Odayı aç",
-      "phone": "Telefon görüşmesi"
+      "empty": "Henüz planlanmış bir mülakatın yok."
     },
     "col": {
       "position": "Pozisyon",
@@ -930,7 +930,8 @@
     "notFoundBody": "Bu link geçersiz veya bu mülakata erişimin yok.",
     "errorTitle": "Bir şeyler ters gitti",
     "errorBody": "Mülakat odası yüklenemedi. Lütfen tekrar dene.",
-    "openBody": "Oda açık. Canlı görüntü henüz aktif değil — yakında kullanıma açılacak.",
+    "openBody": "Oda açık. Hazır olduğunda görüşmeye katılabilirsin.",
+    "join": "Görüşmeye katıl",
     "tooEarlyBody": "Oda {{time}} tarihinde açılacak.",
     "endedBody": "Bu mülakat sona erdi.",
     "unavailableBody": "Bu mülakat artık planlı değil.",
@@ -939,6 +940,93 @@
       "Open": "Açık",
       "Ended": "Sona erdi",
       "Unavailable": "Kullanılamıyor"
+    },
+    "entry": {
+      "join": "Odaya katıl",
+      "opensIn": "Oda {{when}} açılacak",
+      "opensAt": "Oda {{time}} tarihinde açılacak",
+      "closed": "Oda kapandı",
+      "phone": "Telefon görüşmesi",
+      "testDevices": "Cihazını test et"
+    },
+    "lobby": {
+      "title": "Cihaz testi",
+      "intro": "Görüşmeden önce kameranı, mikrofonunu ve hoparlörünü dene. Görüntün ve sesin kimseye gitmez.",
+      "start": "Kamerayı ve mikrofonu dene",
+      "starting": "Kamera açılıyor…",
+      "retry": "Tekrar dene",
+      "camera": "Kamera",
+      "microphone": "Mikrofon",
+      "speaker": "Hoparlör",
+      "cameraOff": "Kamera kapalı",
+      "cameraTurnOn": "Kamerayı aç",
+      "cameraTurnOff": "Kamerayı kapat",
+      "micTurnOn": "Mikrofonu aç",
+      "micTurnOff": "Mikrofonu kapat",
+      "micLevel": "Mikrofon seviyesi",
+      "micHint": "Konuştuğunda çubuk hareket etmeli.",
+      "playTone": "Sesi dene",
+      "toneFailed": "Ses çalınamadı.",
+      "unnamedDevice": "Cihaz {{number}}",
+      "unsupported": "Bu tarayıcı kameraya ve mikrofona erişemiyor. Güncel bir Chrome, Edge, Firefox ya da Safari kullan.",
+      "error": {
+        "denied": "{{device}} için izin verilmedi. Adres çubuğundaki kamera simgesinden izin verip tekrar dene.",
+        "notFound": "{{device}} bulunamadı. Bağlı olduğundan emin ol ve tekrar dene.",
+        "inUse": "{{device}} başka bir uygulamada açık olabilir. O uygulamayı kapatıp tekrar dene.",
+        "unknown": "{{device}} açılamadı."
+      }
+    },
+    "network": {
+      "title": "Bağlantı testi",
+      "intro": "İnternetinin görüntülü görüşmeye yetip yetmediğini gösterir. Birkaç saniye sürer.",
+      "start": "Bağlantıyı test et",
+      "checking": "Test ediliyor…",
+      "again": "Tekrar test et",
+      "failed": "Test başlatılamadı. Sayfayı yenileyip tekrar dene.",
+      "unsupported": "Bu tarayıcı görüntülü görüşmeyi desteklemiyor. Chrome, Edge, Firefox ya da Safari'nin güncel sürümünü kullan.",
+      "result": {
+        "good": "Bağlantın görüşme için uygun.",
+        "slow": "Bağlantı yavaş, takılmalar yaşanabilir.",
+        "blocked": "Bu ağdan görüşmeye bağlanılamıyor. Başka bir ağ deneyin."
+      }
+    },
+    "call": {
+      "connecting": "Görüşmeye bağlanılıyor…",
+      "waiting": "Diğer katılımcılar bekleniyor…",
+      "peerConnecting": "Bağlanıyor…",
+      "peerDropped": "Bağlantısı koptu, bekleniyor…",
+      "picturePaused": "Bağlantı zayıf, görüntü duraklatıldı. Ses devam ediyor.",
+      "ownPicturePaused": "Bağlantı zayıf: sesin gidiyor, görüntün durdu.",
+      "reconnecting": "Bağlantın koptu, yeniden bağlanılıyor…",
+      "you": "Sen",
+      "leave": "Görüşmeden ayrıl",
+      "rejoin": "Tekrar katıl",
+      "moveHere": "Buraya taşı",
+      "backToLobby": "Lobiye dön",
+      "endForEveryone": "Görüşmeyi herkes için bitir",
+      "endDialog": {
+        "title": "Görüşme herkes için bitirilsin mi?",
+        "description": "Herkes görüşmeden çıkarılır ve oda kapanır. Sonucu ve değerlendirmeni mülakat detayından girebilirsin.",
+        "confirm": "Herkes için bitir",
+        "failed": "Görüşme bitirilemedi. Tekrar dene."
+      },
+      "role": {
+        "Candidate": "Aday",
+        "Interviewer": "Görüşmeci"
+      },
+      "ended": {
+        "left": "Görüşmeden ayrıldın.",
+        "full": "Oda dolu. Aynı anda en fazla bir aday ve üç görüşmeci olabilir.",
+        "notOpen": "Oda şu an açık değil.",
+        "notFound": "Bu görüşmeye katılamazsın.",
+        "unavailable": "Şu an görüşmeye bağlanılamıyor. Biraz sonra tekrar dene.",
+        "elsewhere": "Bu görüşmeye başka bir sekmeden ya da cihazdan bağlısın. Buraya taşırsan oradaki kapanır.",
+        "lost": "Görüşmeyle bağlantın koptu.",
+        "cancelled": "Bu görüşme iptal edildi.",
+        "rescheduled": "Görüşmenin saati değişti. Yeni saatte oda açılınca tekrar girebilirsin.",
+        "ended": "Görüşme sona erdi.",
+        "removedFromPanel": "Artık bu görüşmenin panelinde değilsin."
+      }
     }
   },
   "candidateSettings": {

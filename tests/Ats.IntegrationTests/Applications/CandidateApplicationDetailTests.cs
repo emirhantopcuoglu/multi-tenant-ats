@@ -113,8 +113,10 @@ public sealed class CandidateApplicationDetailTests
         }
 
         var scheduledAt = DateTime.UtcNow.AddDays(3);
+        var room = new CandidateInterviewRoomWindow(
+            "room-token", scheduledAt.AddMinutes(-10), scheduledAt.AddMinutes(75));
         var interview = new CandidateInterviewInfo(
-            Guid.NewGuid(), application.Id, "Technical", scheduledAt, 60, "Scheduled", "room-token");
+            Guid.NewGuid(), application.Id, "Technical", scheduledAt, 60, "Scheduled", room);
 
         // Act
         await using var readDb = NewDb(tenant);
@@ -133,12 +135,15 @@ public sealed class CandidateApplicationDetailTests
         Assert.Equal("Technical", scheduledInterview.Type);
         Assert.Equal(scheduledAt, scheduledInterview.ScheduledAtUtc);
         Assert.Equal("Scheduled", scheduledInterview.Status);
-        // The room token must survive the projection so this card can show the join link.
-        Assert.Equal("room-token", scheduledInterview.RoomToken);
+        // The room window must survive the projection so this card can count down and show the join button.
+        Assert.NotNull(scheduledInterview.Room);
+        Assert.Equal("room-token", scheduledInterview.Room.Token);
+        Assert.Equal(room.OpensAtUtc, scheduledInterview.Room.OpensAtUtc);
+        Assert.Equal(room.ClosesAtUtc, scheduledInterview.Room.ClosesAtUtc);
     }
 
     [Fact]
-    public async Task should_carry_a_null_room_token_for_a_phone_screen()
+    public async Task should_carry_no_room_for_a_phone_screen()
     {
         // Separate from the test above, which a hard-coded token would also pass.
         var accountId = Guid.NewGuid();
@@ -160,7 +165,7 @@ public sealed class CandidateApplicationDetailTests
 
         var interview = new CandidateInterviewInfo(
             Guid.NewGuid(), application.Id, "PhoneScreen", DateTime.UtcNow.AddDays(1), 30,
-            "Scheduled", RoomToken: null);
+            "Scheduled", Room: null);
 
         await using var readDb = NewDb(tenant);
         var handler = new GetCandidateApplicationDetailHandler(
@@ -173,7 +178,7 @@ public sealed class CandidateApplicationDetailTests
             new GetCandidateApplicationDetailQuery(accountId, application.Id), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
-        Assert.Null(Assert.Single(result.Value.Interviews).RoomToken);
+        Assert.Null(Assert.Single(result.Value.Interviews).Room);
     }
 
     [Fact]
@@ -673,6 +678,13 @@ internal sealed class FakeTenantDirectory : ITenantDirectory
     public Task<IReadOnlyCollection<Guid>> GetTenantUserIdsAsync(
         Guid tenantId, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyCollection<Guid>>([]);
+
+    // The tenant is ignored here; TenantDirectoryTests cover it against the real table.
+    public List<ActiveTenantUser> ActiveUsers { get; } = [];
+
+    public Task<ActiveTenantUser?> GetActiveUserAsync(
+        Guid tenantId, Guid userId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(ActiveUsers.SingleOrDefault(user => user.Id == userId));
 }
 
 internal sealed class FakeInterviewDirectory : IInterviewDirectory

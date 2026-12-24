@@ -66,9 +66,9 @@
 
   "interview.dateFormat": "d MMMM yyyy dddd, HH:mm 'UTC'",
 
-  "interview.joinLine": "<p>Mülakat odası açıldığında buradan katılabilirsiniz: <a href=\"{0}\">{0}</a></p>",
-  "interview.joinLineUnchanged": "<p>Mülakat odası bağlantınız değişmedi: <a href=\"{0}\">{0}</a></p>",
-  "interview.joinLineNow": "<p>Mülakat odası açıldı — buradan katılabilirsiniz: <a href=\"{0}\">{0}</a></p>",
+  "interview.joinLine": "<p>Oda açıldığında Mülakatlarım sayfasından katılabilirsiniz: <a href=\"{0}\">{0}</a></p>",
+  "interview.joinLineUnchanged": "<p>Odaya yine Mülakatlarım sayfasından katılabilirsiniz: <a href=\"{0}\">{0}</a></p>",
+  "interview.joinLineNow": "<p>Mülakat odası açıldı. Mülakatlarım sayfasından katılabilirsiniz: <a href=\"{0}\">{0}</a></p>",
 
   "interview.phoneLine.scheduled": "<p>Bu bir telefon mülakatı — görüşmeci planlanan saatte sizi arayacak.</p>",
   "interview.phoneLine.rescheduled": "<p>Bu bir telefon mülakatı — görüşmeci yeni saatte sizi arayacak.</p>",

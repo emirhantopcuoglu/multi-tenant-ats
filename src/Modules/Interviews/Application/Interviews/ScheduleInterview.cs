@@ -4,6 +4,7 @@ using Ats.Shared.Contracts.Applications;
 using Ats.Shared.Kernel;
 using FluentValidation;
 using MediatR;
+using Microsoft.Extensions.Options;
 
 namespace Ats.Modules.Interviews.Application.Interviews;
 
@@ -17,20 +18,22 @@ public sealed record ScheduleInterviewCommand(
 
 public sealed class ScheduleInterviewValidator : AbstractValidator<ScheduleInterviewCommand>
 {
-    public ScheduleInterviewValidator()
+    public ScheduleInterviewValidator(IOptions<InterviewSchedulingOptions> options)
     {
+        var minimumLeadMinutes = options.Value.MinimumLeadMinutes;
         RuleFor(x => x.ApplicationId).NotEmpty();
         RuleFor(x => x.Type).IsInEnum();
         RuleFor(x => x.ScheduledAtUtc)
-            .GreaterThanOrEqualTo(_ => DateTime.UtcNow.AddMinutes(Interview.MinimumLeadMinutes))
-            .WithMessage(
-                $"The interview must be scheduled at least {Interview.MinimumLeadMinutes} minutes ahead.");
+            .GreaterThanOrEqualTo(_ => DateTime.UtcNow.AddMinutes(minimumLeadMinutes))
+            .WithMessage($"The interview must be scheduled at least {minimumLeadMinutes} minutes ahead.");
         RuleFor(x => x.DurationMinutes)
             .Must(Interview.AllowedDurationMinutes.Contains)
             .WithMessage("Duration must be one of the allowed presets.");
         RuleFor(x => x.Notes).MaximumLength(5000);
         RuleFor(x => x.InterviewerUserIds)
-            .NotEmpty().WithMessage("At least one interviewer is required.");
+            .NotEmpty().WithMessage("At least one interviewer is required.")
+            .Must(ids => ids is null || Interview.IsWithinPanelLimit(ids))
+            .WithMessage($"An interview can have at most {Interview.MaxInterviewers} interviewers.");
         RuleForEach(x => x.InterviewerUserIds).NotEmpty();
     }
 }
@@ -41,17 +44,20 @@ public sealed class ScheduleInterviewHandler : ICommandHandler<ScheduleInterview
     private readonly IApplicationDirectory _applications;
     private readonly IPublisher _publisher;
     private readonly ICurrentTenant _currentTenant;
+    private readonly InterviewSchedulingOptions _scheduling;
 
     public ScheduleInterviewHandler(
         IInterviewsDbContext db,
         IApplicationDirectory applications,
         IPublisher publisher,
-        ICurrentTenant currentTenant)
+        ICurrentTenant currentTenant,
+        IOptions<InterviewSchedulingOptions> scheduling)
     {
         _db = db;
         _applications = applications;
         _publisher = publisher;
         _currentTenant = currentTenant;
+        _scheduling = scheduling.Value;
     }
 
     public async Task<Result<Guid>> Handle(ScheduleInterviewCommand command, CancellationToken ct)
@@ -79,7 +85,7 @@ public sealed class ScheduleInterviewHandler : ICommandHandler<ScheduleInterview
             // The validator already reports these as 400s; the entity guards them anyway.
             interview = Interview.Schedule(
                 command.ApplicationId, command.Type, command.ScheduledAtUtc, command.DurationMinutes,
-                command.InterviewerUserIds, DateTime.UtcNow, command.Notes);
+                command.InterviewerUserIds, DateTime.UtcNow, command.Notes, _scheduling.MinimumLeadMinutes);
         }
         catch (ArgumentException ex)
         {

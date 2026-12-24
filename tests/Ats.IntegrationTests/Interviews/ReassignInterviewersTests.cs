@@ -3,6 +3,7 @@ using Ats.Modules.Interviews.Application;
 using Ats.Modules.Interviews.Application.Interviews;
 using Ats.Modules.Interviews.Domain;
 using Ats.Modules.Interviews.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ats.IntegrationTests.Interviews;
 
@@ -13,6 +14,7 @@ public sealed class ReassignInterviewersTests
     private static readonly DateTime BaseTime = DateTime.UtcNow.AddDays(2).Date.AddHours(15);
 
     private readonly PostgresContainerFixture _fixture;
+    private readonly RecordingRoomRecheck _room = new();
 
     public ReassignInterviewersTests(PostgresContainerFixture fixture)
     {
@@ -32,6 +34,7 @@ public sealed class ReassignInterviewersTests
         await using var db = NewDb(tenant);
         var reloaded = await db.Interviews.FindAsync(interview.Id);
         Assert.Equal([replacement], reloaded!.InterviewerUserIds);
+        Assert.Equal([(interview.Id, InterviewRoomRemoval.RemovedFromPanel)], _room.Rechecks);
     }
 
     [Fact]
@@ -65,6 +68,7 @@ public sealed class ReassignInterviewersTests
 
         Assert.False(result.IsSuccess);
         Assert.Equal(InterviewErrors.InterviewerConflict.Code, result.Error.Code);
+        Assert.Empty(_room.Rechecks);
     }
 
     [Fact]
@@ -79,6 +83,45 @@ public sealed class ReassignInterviewersTests
         var result = await ReassignAsync(tenant, interview.Id, [interviewer]);
 
         Assert.True(result.IsSuccess);
+    }
+
+    [Fact]
+    public async Task should_refuse_a_panel_over_the_limit_and_keep_the_old_one()
+    {
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var original = Guid.NewGuid();
+        var interview = await SeedInterviewAsync(tenant, BaseTime, [original]);
+        var oversized = Enumerable.Range(0, Interview.MaxInterviewers + 1).Select(_ => Guid.NewGuid()).ToList();
+
+        var result = await ReassignAsync(tenant, interview.Id, oversized);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal("interview.invalid_operation", result.Error.Code);
+        await using var db = NewDb(tenant);
+        var reloaded = await db.Interviews.FindAsync(interview.Id);
+        Assert.Equal([original], reloaded!.InterviewerUserIds);
+    }
+
+    [Fact]
+    public async Task should_let_a_panel_booked_before_the_limit_shrink_to_it()
+    {
+        // The domain can no longer build such a panel, so the row is widened directly, as it would
+        // have been stored before the limit existed.
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var interview = await SeedInterviewAsync(tenant, BaseTime, [Guid.NewGuid()]);
+        var legacyPanel = Enumerable.Range(0, Interview.MaxInterviewers + 1).Select(_ => Guid.NewGuid()).ToArray();
+        await using (var db = NewDb(tenant))
+        {
+            await db.Database.ExecuteSqlAsync(
+                $"UPDATE interviews.\"Interviews\" SET \"InterviewerUserIds\" = {legacyPanel} WHERE \"Id\" = {interview.Id}");
+        }
+
+        var result = await ReassignAsync(tenant, interview.Id, legacyPanel[..Interview.MaxInterviewers]);
+
+        Assert.True(result.IsSuccess);
+        await using var verify = NewDb(tenant);
+        var reloaded = await verify.Interviews.FindAsync(interview.Id);
+        Assert.Equal(legacyPanel[..Interview.MaxInterviewers], reloaded!.InterviewerUserIds);
     }
 
     [Fact]
@@ -108,7 +151,7 @@ public sealed class ReassignInterviewersTests
         FixedTenant tenant, Guid interviewId, IReadOnlyList<Guid> interviewerUserIds)
     {
         await using var db = NewDb(tenant);
-        var handler = new ReassignInterviewersHandler(db);
+        var handler = new ReassignInterviewersHandler(db, _room);
         return await handler.Handle(
             new ReassignInterviewersCommand(interviewId, interviewerUserIds), CancellationToken.None);
     }

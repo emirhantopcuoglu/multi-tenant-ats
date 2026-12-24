@@ -70,14 +70,24 @@ public static class RateLimitingExtensions
                     rateLimitingOptions.SessionRefreshPermitLimit,
                     rateLimitWindow));
 
+            // Signed in with a ticket rather than a session, so the per-user budget doesn't see these.
+            options.AddPolicy(RateLimitPolicies.CallConnection, httpContext =>
+                FailOpenRedisFixedWindow(
+                    httpContext,
+                    $"call:{httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"}",
+                    rateLimitingOptions.CallConnectionPermitLimit,
+                    rateLimitWindow));
+
             // Authenticated requests must fit both the tenant and the user budget. Anonymous ones get NoLimiter
             // here and rely on the per-IP policy.
             options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
                 PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
                 {
                     var tenantId = httpContext.User.FindFirstValue("tenant_id");
-                    return string.IsNullOrEmpty(tenantId)
-                        ? RateLimitPartition.GetNoLimiter("unauthenticated")
+                    var isExempt = httpContext.GetEndpoint()?.Metadata
+                        .GetMetadata<ExemptFromTenantRateLimitAttribute>() is not null;
+                    return isExempt || string.IsNullOrEmpty(tenantId)
+                        ? RateLimitPartition.GetNoLimiter("no-tenant-limit")
                         : FailOpenRedisFixedWindow(
                             httpContext, $"tenant:{tenantId}", rateLimitingOptions.PerTenantPermitLimit, rateLimitWindow);
                 }),

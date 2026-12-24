@@ -5,6 +5,7 @@ using Ats.Shared.Kernel;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Ats.Modules.Interviews.Application.Interviews;
 
@@ -14,13 +15,13 @@ public sealed record RescheduleInterviewCommand(
 
 public sealed class RescheduleInterviewValidator : AbstractValidator<RescheduleInterviewCommand>
 {
-    public RescheduleInterviewValidator()
+    public RescheduleInterviewValidator(IOptions<InterviewSchedulingOptions> options)
     {
+        var minimumLeadMinutes = options.Value.MinimumLeadMinutes;
         RuleFor(x => x.InterviewId).NotEmpty();
         RuleFor(x => x.ScheduledAtUtc)
-            .GreaterThanOrEqualTo(_ => DateTime.UtcNow.AddMinutes(Interview.MinimumLeadMinutes))
-            .WithMessage(
-                $"The interview must be scheduled at least {Interview.MinimumLeadMinutes} minutes ahead.");
+            .GreaterThanOrEqualTo(_ => DateTime.UtcNow.AddMinutes(minimumLeadMinutes))
+            .WithMessage($"The interview must be scheduled at least {minimumLeadMinutes} minutes ahead.");
         RuleFor(x => x.DurationMinutes)
             .Must(Interview.AllowedDurationMinutes.Contains)
             .WithMessage("Duration must be one of the allowed presets.");
@@ -33,17 +34,23 @@ public sealed class RescheduleInterviewHandler : ICommandHandler<RescheduleInter
     private readonly IApplicationDirectory _applications;
     private readonly IPublisher _publisher;
     private readonly ICurrentTenant _currentTenant;
+    private readonly InterviewSchedulingOptions _scheduling;
+    private readonly IInterviewRoomAccessRecheck _room;
 
     public RescheduleInterviewHandler(
         IInterviewsDbContext db,
         IApplicationDirectory applications,
         IPublisher publisher,
-        ICurrentTenant currentTenant)
+        ICurrentTenant currentTenant,
+        IOptions<InterviewSchedulingOptions> scheduling,
+        IInterviewRoomAccessRecheck room)
     {
         _db = db;
         _applications = applications;
         _publisher = publisher;
         _currentTenant = currentTenant;
+        _scheduling = scheduling.Value;
+        _room = room;
     }
 
     public async Task<Result<bool>> Handle(RescheduleInterviewCommand command, CancellationToken ct)
@@ -70,7 +77,8 @@ public sealed class RescheduleInterviewHandler : ICommandHandler<RescheduleInter
 
         try
         {
-            interview.Reschedule(command.ScheduledAtUtc, command.DurationMinutes, DateTime.UtcNow);
+            interview.Reschedule(
+                command.ScheduledAtUtc, command.DurationMinutes, DateTime.UtcNow, _scheduling.MinimumLeadMinutes);
         }
         catch (InvalidOperationException ex)
         {
@@ -82,6 +90,7 @@ public sealed class RescheduleInterviewHandler : ICommandHandler<RescheduleInter
         }
 
         await _db.SaveChangesAsync(ct);
+        await _room.RecheckAsync(interview, InterviewRoomRemoval.Rescheduled);
 
         // Published after the save (no outbox in this module). A missing application only skips the
         // notification.
@@ -102,12 +111,13 @@ public sealed class RescheduleInterviewHandler : ICommandHandler<RescheduleInter
     }
 }
 
-// Shared by complete and no-show. Reschedule and cancel take parameters and raise events.
+// Shared by complete and no-show, which both end the interview. Reschedule and cancel take parameters
+// and raise events.
 internal static class InterviewTransition
 {
     // One clock read per request, so the guard and the timestamps agree.
     public static async Task<Result<bool>> ApplyAsync(
-        IInterviewsDbContext db, Guid interviewId,
+        IInterviewsDbContext db, IInterviewRoomAccessRecheck room, Guid interviewId,
         Action<Domain.Interview, DateTime> transition, CancellationToken ct)
     {
         var interview = await db.Interviews.FirstOrDefaultAsync(i => i.Id == interviewId, ct);
@@ -124,6 +134,7 @@ internal static class InterviewTransition
         }
 
         await db.SaveChangesAsync(ct);
+        await room.RecheckAsync(interview, InterviewRoomRemoval.Ended);
         return Result.Success(true);
     }
 }
@@ -150,17 +161,20 @@ public sealed class CancelInterviewHandler : ICommandHandler<CancelInterviewComm
     private readonly IApplicationDirectory _applications;
     private readonly IPublisher _publisher;
     private readonly ICurrentTenant _currentTenant;
+    private readonly IInterviewRoomAccessRecheck _room;
 
     public CancelInterviewHandler(
         IInterviewsDbContext db,
         IApplicationDirectory applications,
         IPublisher publisher,
-        ICurrentTenant currentTenant)
+        ICurrentTenant currentTenant,
+        IInterviewRoomAccessRecheck room)
     {
         _db = db;
         _applications = applications;
         _publisher = publisher;
         _currentTenant = currentTenant;
+        _room = room;
     }
 
     public async Task<Result<bool>> Handle(CancelInterviewCommand command, CancellationToken ct)
@@ -183,6 +197,7 @@ public sealed class CancelInterviewHandler : ICommandHandler<CancelInterviewComm
         }
 
         await _db.SaveChangesAsync(ct);
+        await _room.RecheckAsync(interview, InterviewRoomRemoval.Cancelled);
 
         // Looked up after the save; it only feeds the notification.
         var application = await _applications.GetForSchedulingAsync(interview.ApplicationId, ct);
@@ -212,10 +227,16 @@ public sealed class CompleteInterviewValidator : AbstractValidator<CompleteInter
 public sealed class CompleteInterviewHandler : ICommandHandler<CompleteInterviewCommand, bool>
 {
     private readonly IInterviewsDbContext _db;
-    public CompleteInterviewHandler(IInterviewsDbContext db) => _db = db;
+    private readonly IInterviewRoomAccessRecheck _room;
+
+    public CompleteInterviewHandler(IInterviewsDbContext db, IInterviewRoomAccessRecheck room)
+    {
+        _db = db;
+        _room = room;
+    }
 
     public Task<Result<bool>> Handle(CompleteInterviewCommand command, CancellationToken ct) =>
-        InterviewTransition.ApplyAsync(_db, command.InterviewId, (i, now) => i.Complete(now), ct);
+        InterviewTransition.ApplyAsync(_db, _room, command.InterviewId, (i, now) => i.Complete(now), ct);
 }
 
 public sealed record MarkInterviewNoShowCommand(Guid InterviewId, NoShowParty Party) : ICommand<bool>;
@@ -232,11 +253,17 @@ public sealed class MarkInterviewNoShowValidator : AbstractValidator<MarkIntervi
 public sealed class MarkInterviewNoShowHandler : ICommandHandler<MarkInterviewNoShowCommand, bool>
 {
     private readonly IInterviewsDbContext _db;
-    public MarkInterviewNoShowHandler(IInterviewsDbContext db) => _db = db;
+    private readonly IInterviewRoomAccessRecheck _room;
+
+    public MarkInterviewNoShowHandler(IInterviewsDbContext db, IInterviewRoomAccessRecheck room)
+    {
+        _db = db;
+        _room = room;
+    }
 
     public Task<Result<bool>> Handle(MarkInterviewNoShowCommand command, CancellationToken ct) =>
         InterviewTransition.ApplyAsync(
-            _db, command.InterviewId, (i, now) => i.MarkNoShow(command.Party, now), ct);
+            _db, _room, command.InterviewId, (i, now) => i.MarkNoShow(command.Party, now), ct);
 }
 
 // Separate from reschedule: changing who and changing when are different operations.
@@ -249,7 +276,9 @@ public sealed class ReassignInterviewersValidator : AbstractValidator<ReassignIn
     {
         RuleFor(x => x.InterviewId).NotEmpty();
         RuleFor(x => x.InterviewerUserIds)
-            .NotEmpty().WithMessage("At least one interviewer is required.");
+            .NotEmpty().WithMessage("At least one interviewer is required.")
+            .Must(ids => ids is null || Interview.IsWithinPanelLimit(ids))
+            .WithMessage($"An interview can have at most {Interview.MaxInterviewers} interviewers.");
         RuleForEach(x => x.InterviewerUserIds).NotEmpty();
     }
 }
@@ -257,8 +286,13 @@ public sealed class ReassignInterviewersValidator : AbstractValidator<ReassignIn
 public sealed class ReassignInterviewersHandler : ICommandHandler<ReassignInterviewersCommand, bool>
 {
     private readonly IInterviewsDbContext _db;
+    private readonly IInterviewRoomAccessRecheck _room;
 
-    public ReassignInterviewersHandler(IInterviewsDbContext db) => _db = db;
+    public ReassignInterviewersHandler(IInterviewsDbContext db, IInterviewRoomAccessRecheck room)
+    {
+        _db = db;
+        _room = room;
+    }
 
     public async Task<Result<bool>> Handle(ReassignInterviewersCommand command, CancellationToken ct)
     {
@@ -287,6 +321,7 @@ public sealed class ReassignInterviewersHandler : ICommandHandler<ReassignInterv
         }
 
         await _db.SaveChangesAsync(ct);
+        await _room.RecheckAsync(interview, InterviewRoomRemoval.RemovedFromPanel);
 
         // No event: no contract carries interviewer names, and interviewers get no notifications.
         return Result.Success(true);

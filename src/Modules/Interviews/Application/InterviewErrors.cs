@@ -32,4 +32,25 @@ public static class InterviewErrors
 
     public static readonly Error CandidateConflict =
         new("interview.candidate_conflict", "The candidate already has another interview at this time.");
+
+    // 409: the caller is a participant, but the room is not open now. GET on the room says why.
+    public static readonly Error RoomNotOpen =
+        new("interview.room_not_open", "The interview room is not open.");
+
+    // 409: every seat for the caller's role is taken.
+    public static readonly Error RoomFull =
+        new("interview.room_full", "The interview room is full.");
+
+    // Refused by the hub: the caller is in the call in another tab or on another device. Joining again
+    // with the move flag closes that one.
+    public static readonly Error RoomJoinedElsewhere =
+        new("interview.room_joined_elsewhere", "You are already in this call in another tab or on another device.");
+
+    // 403: the caller is in the room but not on the panel, so the call isn't theirs to end.
+    public static readonly Error RoomEndNotAllowed =
+        new("interview.room_end_not_allowed", "Only an interviewer can end the call for everyone.");
+
+    // 503: the ticket store is down. Entry is refused rather than allowed unchecked.
+    public static readonly Error RoomTicketUnavailable =
+        new("interview.room_ticket_unavailable", "The interview room can't be joined right now. Please try again shortly.");
 }

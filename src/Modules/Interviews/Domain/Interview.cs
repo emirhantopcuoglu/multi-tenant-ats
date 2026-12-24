@@ -7,16 +7,24 @@ namespace Ats.Modules.Interviews.Domain;
 public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
 {
     public const int RoomOpenLeadMinutes = 10;
+
+    // Joining ends 15 minutes after the scheduled end; a call that runs over may go on until 60.
     public const int RoomCloseGraceMinutes = 15;
+    public const int RoomStayGraceMinutes = 60;
 
     // The second reminder has no constant: it is due when the room opens.
     public const int DayBeforeReminderLeadHours = 24;
 
-    // Longer than RoomOpenLeadMinutes, so a new interview's room is never already open.
-    public const int MinimumLeadMinutes = 15;
+    // Longer than RoomOpenLeadMinutes, so a new interview's room isn't open yet. The end-to-end tests
+    // set 0 to get a room that opens at once; a reminder that is already due is then skipped.
+    public const int DefaultMinimumLeadMinutes = 15;
 
     // The web form mirrors this list.
     public static readonly IReadOnlyList<int> AllowedDurationMinutes = [10, 15, 20, 30, 45, 60];
+
+    // The video room is a peer-to-peer mesh: everyone sends their video to everyone else, so each
+    // interviewer adds one more upload stream on the candidate's device. The web form mirrors this.
+    public const int MaxInterviewers = 3;
 
     private readonly List<Guid> _interviewerUserIds = new();
 
@@ -42,6 +50,9 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
     public string? CancellationNote { get; private set; }
 
     public NoShowParty? NoShowParty { get; private set; }
+
+    // Set when an interviewer ends the call for everyone. The interview itself still needs an outcome.
+    public DateTime? RoomEndedAtUtc { get; private set; }
 
     // Null when no reminder is owed. Storing the due time lets the sweep use one indexed "due <= now"
     // query and clear it by nulling it.
@@ -77,16 +88,14 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
     // nowUtc is a parameter so the time rules can be unit tested.
     public static Interview Schedule(
         Guid applicationId, InterviewType type, DateTime scheduledAtUtc, int durationMinutes,
-        IReadOnlyCollection<Guid> interviewerUserIds, DateTime nowUtc, string? notes = null)
+        IReadOnlyCollection<Guid> interviewerUserIds, DateTime nowUtc, string? notes = null,
+        int minimumLeadMinutes = DefaultMinimumLeadMinutes)
     {
         if (applicationId == Guid.Empty)
             throw new ArgumentException("ApplicationId is required.", nameof(applicationId));
-        if (interviewerUserIds is null || interviewerUserIds.Count == 0)
-            throw new ArgumentException("At least one interviewer is required.", nameof(interviewerUserIds));
-        if (interviewerUserIds.Any(id => id == Guid.Empty))
-            throw new ArgumentException("Interviewer ids must not be empty.", nameof(interviewerUserIds));
 
-        EnsureSlotIsBookable(scheduledAtUtc, durationMinutes, nowUtc, nameof(scheduledAtUtc));
+        EnsureValidPanel(interviewerUserIds);
+        EnsureSlotIsBookable(scheduledAtUtc, durationMinutes, nowUtc, minimumLeadMinutes, nameof(scheduledAtUtc));
 
         return new Interview(
             Guid.NewGuid(), applicationId, type, scheduledAtUtc, durationMinutes,
@@ -94,13 +103,18 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
     }
 
     // Only before the start time. After that, mark it no-show and book a new one.
-    public void Reschedule(DateTime newScheduledAtUtc, int newDurationMinutes, DateTime nowUtc)
+    public void Reschedule(
+        DateTime newScheduledAtUtc, int newDurationMinutes, DateTime nowUtc,
+        int minimumLeadMinutes = DefaultMinimumLeadMinutes)
     {
         EnsurePending("rescheduled", nowUtc);
-        EnsureSlotIsBookable(newScheduledAtUtc, newDurationMinutes, nowUtc, nameof(newScheduledAtUtc));
+        EnsureSlotIsBookable(
+            newScheduledAtUtc, newDurationMinutes, nowUtc, minimumLeadMinutes, nameof(newScheduledAtUtc));
 
         ScheduledAtUtc = newScheduledAtUtc;
         DurationMinutes = newDurationMinutes;
+        // A new time is a new call.
+        RoomEndedAtUtc = null;
 
         // Reminders are recomputed for the new time.
         ScheduleReminders(nowUtc);
@@ -138,14 +152,25 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
         ClearReminders();
     }
 
+    // Only while someone could be in the call. A second interviewer ending it too changes nothing.
+    public void EndRoom(DateTime nowUtc)
+    {
+        EnsureScheduled("ended for everyone");
+        if (RoomToken is null)
+            throw new InvalidOperationException("An interview without a room cannot be ended for everyone.");
+        // Before the time check: ending brought the stay limit forward to the first end.
+        if (IsRoomEnded)
+            return;
+        if (nowUtc < RoomOpensAtUtc || nowUtc > RoomStayUntilUtc)
+            throw new InvalidOperationException("Only a call that can be in progress can be ended for everyone.");
+
+        RoomEndedAtUtc = nowUtc;
+    }
+
     // Only before the start time, so the record of who interviewed can't be rewritten.
     public void ReassignInterviewers(IReadOnlyCollection<Guid> interviewerUserIds, DateTime nowUtc)
     {
-        if (interviewerUserIds is null || interviewerUserIds.Count == 0)
-            throw new ArgumentException("At least one interviewer is required.", nameof(interviewerUserIds));
-        if (interviewerUserIds.Any(id => id == Guid.Empty))
-            throw new ArgumentException("Interviewer ids must not be empty.", nameof(interviewerUserIds));
-
+        EnsureValidPanel(interviewerUserIds);
         EnsurePending("reassigned", nowUtc);
 
         _interviewerUserIds.Clear();
@@ -180,15 +205,24 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
     private bool IsUnderway(DateTime nowUtc) =>
         Status == InterviewStatus.Scheduled && HasStarted(nowUtc);
 
-    // Computed on read, so nothing needs updating on reschedule.
+    // Computed on read, so nothing needs updating on reschedule. Ending the call for everyone brings the
+    // close and the stay limit forward to that moment.
     public DateTime RoomOpensAtUtc => ScheduledAtUtc.AddMinutes(-RoomOpenLeadMinutes);
 
-    public DateTime RoomClosesAtUtc => EndsAtUtc.AddMinutes(RoomCloseGraceMinutes);
+    public DateTime RoomClosesAtUtc => EarlierOfEnd(EndsAtUtc.AddMinutes(RoomCloseGraceMinutes));
+
+    public DateTime RoomStayUntilUtc => EarlierOfEnd(EndsAtUtc.AddMinutes(RoomStayGraceMinutes));
+
+    public bool IsRoomEnded => RoomEndedAtUtc is not null;
 
     public bool IsRoomOpen(DateTime nowUtc) =>
         RoomToken is not null
         && Status == InterviewStatus.Scheduled
+        && !IsRoomEnded
         && nowUtc >= RoomOpensAtUtc && nowUtc <= RoomClosesAtUtc;
+
+    private DateTime EarlierOfEnd(DateTime scheduledUtc) =>
+        RoomEndedAtUtc is { } endedUtc && endedUtc < scheduledUtc ? endedUtc : scheduledUtc;
 
 
     // Called for every reminder the sweep picks up, sent or not, so the row leaves the index.
@@ -226,20 +260,37 @@ public sealed class Interview : ITenantScoped, IAuditable, ISoftDeletable
 
     public static bool UsesRoom(InterviewType type) => type != InterviewType.PhoneScreen;
 
+    // Counts people, not entries: duplicates are dropped before the panel is stored.
+    public static bool IsWithinPanelLimit(IEnumerable<Guid> interviewerUserIds) =>
+        interviewerUserIds.Distinct().Count() <= MaxInterviewers;
+
     // Completed, or the scheduled end has passed.
     public bool CanReceiveFeedback(DateTime nowUtc) =>
         Status == InterviewStatus.Completed || IsAwaitingOutcome(nowUtc);
 
     private static void EnsureSlotIsBookable(
-        DateTime scheduledAtUtc, int durationMinutes, DateTime nowUtc, string timeParameterName)
+        DateTime scheduledAtUtc, int durationMinutes, DateTime nowUtc, int minimumLeadMinutes,
+        string timeParameterName)
     {
-        if (scheduledAtUtc < nowUtc.AddMinutes(MinimumLeadMinutes))
+        if (scheduledAtUtc < nowUtc.AddMinutes(minimumLeadMinutes))
             throw new ArgumentException(
-                $"An interview must be scheduled at least {MinimumLeadMinutes} minutes ahead.",
+                $"An interview must be scheduled at least {minimumLeadMinutes} minutes ahead.",
                 timeParameterName);
         if (!AllowedDurationMinutes.Contains(durationMinutes))
             throw new ArgumentException(
                 "Duration must be one of the allowed presets.", nameof(durationMinutes));
+    }
+
+    // Interviews booked before the limit existed keep their larger panel; only a new panel is checked.
+    private static void EnsureValidPanel(IReadOnlyCollection<Guid> interviewerUserIds)
+    {
+        if (interviewerUserIds is null || interviewerUserIds.Count == 0)
+            throw new ArgumentException("At least one interviewer is required.", nameof(interviewerUserIds));
+        if (interviewerUserIds.Any(id => id == Guid.Empty))
+            throw new ArgumentException("Interviewer ids must not be empty.", nameof(interviewerUserIds));
+        if (!IsWithinPanelLimit(interviewerUserIds))
+            throw new ArgumentException(
+                $"An interview can have at most {MaxInterviewers} interviewers.", nameof(interviewerUserIds));
     }
 
     private void EnsurePending(string action, DateTime nowUtc)

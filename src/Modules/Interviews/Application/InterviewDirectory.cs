@@ -27,15 +27,13 @@ public sealed class InterviewDirectory : IInterviewDirectory
     {
         // Explicit tenant: the caller runs across tenants and has already checked this application
         // belongs to tenantId.
-        return await _db.Interviews
+        var interviews = await _db.Interviews
             .AsNoTracking()
             .IgnoreQueryFilters()
             .Where(i => i.TenantId == tenantId && i.ApplicationId == applicationId && !i.IsDeleted)
             .OrderBy(i => i.ScheduledAtUtc)
-            .Select(i => new CandidateInterviewInfo(
-                i.Id, i.ApplicationId, i.Type.ToString(), i.ScheduledAtUtc, i.DurationMinutes,
-                i.Status.ToString(), i.RoomToken))
             .ToListAsync(cancellationToken);
+        return interviews.Select(ToCandidateInfo).ToList();
     }
 
     public async Task<IReadOnlyList<CandidateInterviewInfo>> GetForApplicationsAsync(
@@ -45,14 +43,20 @@ public sealed class InterviewDirectory : IInterviewDirectory
             return [];
 
         // No tenant filter: the caller already resolved these ids to one candidate's applications.
-        return await _db.Interviews
+        var interviews = await _db.Interviews
             .AsNoTracking()
             .IgnoreQueryFilters()
             .Where(i => applicationIds.Contains(i.ApplicationId) && !i.IsDeleted)
             .OrderBy(i => i.ScheduledAtUtc)
-            .Select(i => new CandidateInterviewInfo(
-                i.Id, i.ApplicationId, i.Type.ToString(), i.ScheduledAtUtc, i.DurationMinutes,
-                i.Status.ToString(), i.RoomToken))
             .ToListAsync(cancellationToken);
+        return interviews.Select(ToCandidateInfo).ToList();
     }
+
+    // Mapped in memory: the room times are computed properties EF can't translate.
+    private static CandidateInterviewInfo ToCandidateInfo(Interview interview) =>
+        new(interview.Id, interview.ApplicationId, interview.Type.ToString(), interview.ScheduledAtUtc,
+            interview.DurationMinutes, interview.Status.ToString(),
+            interview.RoomToken is { } token
+                ? new CandidateInterviewRoomWindow(token, interview.RoomOpensAtUtc, interview.RoomClosesAtUtc)
+                : null);
 }

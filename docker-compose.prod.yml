@@ -1,9 +1,9 @@
 # The demo server, on top of docker-compose.yml. .env.prod.example sets COMPOSE_FILE and
 # COMPOSE_PROFILES, so `docker compose up -d --build` picks up both files and the app.
 #
-# Caddy is the only service with a public port: it serves the web app on SITE_DOMAIN, the API on
-# api.SITE_DOMAIN and the signed CV links on files.SITE_DOMAIN, over HTTPS. The databases have no port
-# at all; the dashboards listen on the server's loopback, for an SSH tunnel.
+# Caddy and the call relay are the only services with a public port. Caddy serves the web app on
+# SITE_DOMAIN, the API on api.SITE_DOMAIN and the signed CV links on files.SITE_DOMAIN, over HTTPS. The
+# databases have no port at all; the dashboards listen on the server's loopback, for an SSH tunnel.
 # Docker's published ports skip the host firewall, so a port left on 0.0.0.0 here would be open.
 #
 # Compose stops before starting anything if a ${VAR:?} below is unset in .env. `!reset` and
@@ -60,7 +60,10 @@ services:
       CandidatePasswordReset__ResetBaseUrl: https://${SITE_DOMAIN}/candidate/reset-password
       CandidateEmailVerification__ConfirmBaseUrl: https://${SITE_DOMAIN}/candidate/verify-email
       EmailConfirmation__ConfirmBaseUrl: https://${SITE_DOMAIN}/confirm-email
-      InterviewRoom__BaseUrl: https://${SITE_DOMAIN}/interview-room
+      InterviewEmail__CandidateInterviewsUrl: https://${SITE_DOMAIN}/candidate/interviews
+      Turn__Secret: ${TURN_SECRET:?}
+      Turn__Urls__0: turn:${SITE_DOMAIN}:3478?transport=udp
+      Turn__Urls__1: turn:${SITE_DOMAIN}:3478?transport=tcp
       # Mailpit until SMTP_HOST is set, so the demo seed can read the confirmation links.
       Email__Host: ${SMTP_HOST:-mailpit}
       Email__Port: ${SMTP_PORT:-1025}
@@ -109,6 +112,16 @@ services:
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?}
     ports: !override
       - "127.0.0.1:15672:15672"  # management UI
+
+  # UDP for calls, TCP for networks that block UDP.
+  coturn:
+    restart: unless-stopped
+    environment:
+      TURN_SECRET: ${TURN_SECRET:?}
+      TURN_REALM: ${SITE_DOMAIN:?}
+    ports: !override
+      - "3478:3478/udp"
+      - "3478:3478/tcp"
 
   # The seed script reads the inbox on 8025.
   mailpit:
