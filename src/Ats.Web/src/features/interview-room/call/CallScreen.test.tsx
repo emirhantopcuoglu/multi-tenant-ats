@@ -7,6 +7,7 @@ import type { LocalMedia } from '../lobby/useLocalMedia';
 import type { CallEnd } from './callEnd';
 import { CallScreen } from './CallScreen';
 import type { CallPeer, CallState } from './callSession';
+import { RESUME_AFTER_MS } from './keepPlaying';
 import { useCall } from './useCall';
 import { useScreenWakeLock } from './useScreenWakeLock';
 
@@ -122,6 +123,19 @@ describe('CallScreen', () => {
 
     expect(interviewerTile().querySelector('video')?.muted).toBe(false);
     expect(interviewerTile()).not.toHaveTextContent('interviewRoom.lobby.cameraOff');
+  });
+
+  it('should start it again when the browser pauses it', () => {
+    vi.useFakeTimers();
+    renderCall(joinedWith(peer()));
+    const video = interviewerTile().querySelector('video')!;
+    video.play = vi.fn(async () => undefined);
+
+    fireEvent.pause(video);
+    vi.advanceTimersByTime(RESUME_AFTER_MS);
+
+    expect(video.play).toHaveBeenCalledOnce();
+    vi.useRealTimers();
   });
 
   it('should play it through the speaker chosen in the lobby', () => {
