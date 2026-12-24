@@ -76,6 +76,14 @@ public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
             await InterviewRoomBroadcast.ParticipantsChangedAsync(Clients, roster);
     }
 
+    // A shared screen takes the camera's place in the call, so the others can't tell the two apart.
+    public async Task SetSharingScreen(bool isSharingScreen)
+    {
+        var roster = _seats.SetSharingScreen(Context.ConnectionId, isSharingScreen);
+        if (roster is not null)
+            await InterviewRoomBroadcast.ParticipantsChangedAsync(Clients, roster);
+    }
+
     // A ticket that isn't valid for this connection only leaves the access as it was; a failed check
     // closes the connection.
     public async Task<bool> RenewAccess(string ticket)

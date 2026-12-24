@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/components/ui';
 import type { LocalMedia } from '../lobby/useLocalMedia';
 import type { CallEnd } from './callEnd';
 import { CallScreen } from './CallScreen';
 import type { CallPeer, CallState } from './callSession';
+import type { ChatMessage } from './chatLog';
 import { RESUME_AFTER_MS } from './keepPlaying';
+import { CHECK_EVERY_MS, STUCK_CHECKS } from './stuckPlayer';
 import { useCall } from './useCall';
+import { useScreenShare, type ScreenShare } from './useScreenShare';
 import { useScreenWakeLock } from './useScreenWakeLock';
 
 /* i18next is stubbed; `t` returns the key. */
@@ -16,9 +19,11 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 vi.mock('./useCall', () => ({ useCall: vi.fn() }));
+vi.mock('./useScreenShare', () => ({ useScreenShare: vi.fn() }));
 vi.mock('./useScreenWakeLock', () => ({ useScreenWakeLock: vi.fn() }));
 vi.mock('../interviewRoomApi', () => ({ endRoomForEveryone: vi.fn() }));
 const leave = vi.fn();
+const sendChat = vi.fn();
 
 const peer = (changes: Partial<CallPeer> = {}): CallPeer => ({
   sessionId: 'a',
@@ -26,13 +31,24 @@ const peer = (changes: Partial<CallPeer> = {}): CallPeer => ({
   name: 'Selin Kaya',
   isConnected: true,
   isCameraOn: true,
+  isSharingScreen: false,
   stream: null,
   connectionState: 'connected',
   isPicturePaused: false,
   isOwnPicturePaused: false,
+  quality: 'good',
   ...changes,
 });
-const joinedWith = (...peers: CallPeer[]): CallState => ({ status: 'joined', peers, isReconnecting: false });
+const joinedWith = (...peers: CallPeer[]): CallState => ({ status: 'joined', peers, messages: [], isReconnecting: false });
+const shareWith = (changes: Partial<ScreenShare> = {}): ScreenShare => ({
+  isSupported: true,
+  track: null,
+  hasFailed: false,
+  start: vi.fn(async () => undefined),
+  stop: vi.fn(),
+  dismissError: vi.fn(),
+  ...changes,
+});
 const interviewerTile = () =>
   screen.getByRole('region', { name: 'Selin Kaya (interviewRoom.call.role.Interviewer)' });
 const camera = { kind: 'video' } as MediaStreamTrack;
@@ -43,7 +59,7 @@ function renderCall(
   canEndForEveryone = false,
   devices: Partial<LocalMedia> = {},
 ) {
-  vi.mocked(useCall).mockReturnValue({ state, leave });
+  vi.mocked(useCall).mockReturnValue({ state, leave, sendChat });
   const media = {
     tracks,
     errors: { audio: null, video: null },
@@ -56,8 +72,9 @@ function renderCall(
   const onLeave = vi.fn();
   const onRejoin = vi.fn();
   const onMoveHere = vi.fn();
-  render(
-    <QueryClientProvider client={new QueryClient()}>
+  const queryClient = new QueryClient();
+  const callScreen = () => (
+    <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <CallScreen
           roomToken="room-token"
@@ -69,9 +86,14 @@ function renderCall(
           onMoveHere={onMoveHere}
         />
       </ToastProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
-  return { media, onLeave, onRejoin, onMoveHere };
+  const { rerender } = render(callScreen());
+  const rerenderCall = (nextState: CallState) => {
+    vi.mocked(useCall).mockReturnValue({ state: nextState, leave, sendChat });
+    rerender(callScreen());
+  };
+  return { media, onLeave, onRejoin, onMoveHere, rerenderCall };
 }
 
 describe('CallScreen', () => {
@@ -81,10 +103,12 @@ describe('CallScreen', () => {
   });
   beforeEach(() => {
     leave.mockReset();
+    sendChat.mockReset();
+    vi.mocked(useScreenShare).mockReturnValue(shareWith());
   });
 
   it('should say it is waiting while nobody else is in the room', () => {
-    renderCall({ status: 'joined', peers: [], isReconnecting: false });
+    renderCall({ status: 'joined', peers: [], messages: [], isReconnecting: false });
 
     expect(screen.getByText('interviewRoom.call.waiting')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -138,6 +162,24 @@ describe('CallScreen', () => {
     vi.useRealTimers();
   });
 
+  it('should build a player that got stuck anew, with the same stream', () => {
+    vi.useFakeTimers();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const stream = new MediaStream();
+    renderCall(joinedWith(peer({ stream })));
+    const stuck = interviewerTile().querySelector('video')!;
+    Object.assign(stuck, { getVideoPlaybackQuality: () => ({ totalVideoFrames: 0 }) });
+    Object.defineProperty(stuck, 'readyState', { value: 4 });
+
+    act(() => void vi.advanceTimersByTime(STUCK_CHECKS * CHECK_EVERY_MS));
+
+    const rebuilt = interviewerTile().querySelector('video')!;
+    expect(rebuilt).not.toBe(stuck);
+    expect(rebuilt.srcObject).toBe(stream);
+    warn.mockRestore();
+    vi.useRealTimers();
+  });
+
   it('should play it through the speaker chosen in the lobby', () => {
     const setSinkId = vi.fn(async () => undefined);
     Object.defineProperty(HTMLMediaElement.prototype, 'setSinkId', { value: setSinkId, configurable: true });
@@ -188,6 +230,27 @@ describe('CallScreen', () => {
     expect(interviewerTile()).not.toHaveTextContent('interviewRoom.call.picturePaused');
   });
 
+  it('should show a good connection as a sign, and say in words when it is not', () => {
+    const { rerenderCall } = renderCall(joinedWith(peer()));
+    expect(within(interviewerTile()).getByRole('img', { name: 'interviewRoom.call.quality.good' })).toBeVisible();
+
+    for (const quality of ['weak', 'bad'] as const) {
+      rerenderCall(joinedWith(peer({ quality })));
+      expect(within(interviewerTile()).getByText(`interviewRoom.call.quality.${quality}`)).toBeVisible();
+      expect(within(interviewerTile()).queryByRole('img')).toBeNull();
+    }
+  });
+
+  it.each<[string, Partial<CallPeer>]>([
+    ['before it knows', { quality: null }],
+    ['while there is no link', { quality: 'bad', connectionState: 'disconnected' }],
+  ])('should say nothing about the connection %s', (_, changes) => {
+    renderCall(joinedWith(peer(changes)));
+
+    expect(within(interviewerTile()).queryByRole('img')).toBeNull();
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.call.quality');
+  });
+
   it('should tell the person when nobody gets their picture', () => {
     renderCall(joinedWith(peer({ isOwnPicturePaused: true })), { audio: null, video: camera });
 
@@ -219,7 +282,7 @@ describe('CallScreen', () => {
   });
 
   it('should say when its own connection is coming back', () => {
-    renderCall({ status: 'joined', peers: [], isReconnecting: true });
+    renderCall({ status: 'joined', peers: [], messages: [], isReconnecting: true });
 
     expect(screen.getByRole('status')).toHaveTextContent('interviewRoom.call.reconnecting');
   });
@@ -245,17 +308,168 @@ describe('CallScreen', () => {
     expect(media.stop).toHaveBeenCalled();
   });
 
+  describe('sharing a screen', () => {
+    const useShare = (changes: Partial<ScreenShare>) => {
+      const share = shareWith(changes);
+      vi.mocked(useScreenShare).mockReturnValue(share);
+      return share;
+    };
+    const button = (name: string) => screen.getByRole('button', { name: `interviewRoom.call.${name}` });
+
+    it('should start and stop with the same button, and hand the screen to the call', () => {
+      const share = useShare({});
+      const { rerenderCall } = renderCall(joinedWith(peer()), { audio: null, video: camera });
+      fireEvent.click(button('share'));
+      expect(share.start).toHaveBeenCalled();
+
+      const track = { kind: 'video' } as MediaStreamTrack;
+      const sharing = useShare({ track });
+      rerenderCall(joinedWith(peer()));
+      expect(vi.mocked(useCall).mock.lastCall?.[2]).toBe(track);
+      expect(screen.getByText('interviewRoom.call.ownSharing')).toBeVisible();
+
+      fireEvent.click(button('stopSharing'));
+      expect(sharing.stop).toHaveBeenCalled();
+    });
+
+    it('should not be offered where the browser has no way to do it', () => {
+      useShare({ isSupported: false });
+      renderCall(joinedWith(peer()));
+
+      expect(screen.queryByRole('button', { name: 'interviewRoom.call.share' })).toBeNull();
+    });
+
+    it('should wait while someone else is sharing', () => {
+      renderCall(joinedWith(peer({ isSharingScreen: true })));
+
+      expect(button('otherSharing')).toBeDisabled();
+    });
+
+    it('should show the screen of someone whose camera is off, and say what it is', () => {
+      renderCall(joinedWith(peer({ isSharingScreen: true, isCameraOn: false })));
+
+      expect(interviewerTile()).toHaveTextContent('interviewRoom.call.peerSharing');
+      expect(interviewerTile()).not.toHaveTextContent('interviewRoom.lobby.cameraOff');
+    });
+
+    it('should keep every voice playing while the tiles change places', () => {
+      const other = peer({ sessionId: 'b', name: 'Deniz Aksoy', role: 'Candidate' });
+      const { rerenderCall } = renderCall(joinedWith(peer(), other));
+      const videosBefore = [...document.querySelectorAll('video')];
+
+      rerenderCall(joinedWith(peer(), { ...other, isSharingScreen: true }));
+
+      expect([...document.querySelectorAll('video')]).toEqual(videosBefore);
+      expect(videosBefore.every((video) => video.isConnected)).toBe(true);
+    });
+
+    it('should say when it failed, until the person closes the note', () => {
+      const share = useShare({ hasFailed: true });
+      renderCall(joinedWith(peer()));
+      const note = screen.getByRole('alert');
+      expect(note).toHaveTextContent('interviewRoom.call.shareFailed');
+
+      fireEvent.click(within(note).getByRole('button', { name: 'common.close' }));
+
+      expect(share.dismissError).toHaveBeenCalled();
+    });
+
+    it('should stop when the call ends', () => {
+      const share = useShare({ track: { kind: 'video' } as MediaStreamTrack });
+      renderCall({ status: 'ended', reason: 'ended' });
+
+      expect(share.stop).toHaveBeenCalled();
+    });
+  });
+
   it('should turn the microphone off from the call', () => {
     const microphone = { kind: 'audio' } as MediaStreamTrack;
-    const { media } = renderCall({ status: 'joined', peers: [], isReconnecting: false }, { audio: microphone, video: null });
+    const { media } = renderCall({ status: 'joined', peers: [], messages: [], isReconnecting: false }, { audio: microphone, video: null });
 
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.lobby.micTurnOff' }));
 
     expect(media.setEnabled).toHaveBeenCalledWith('audio', false);
   });
 
+  describe('the chat', () => {
+    const chat = {
+      button: (name: 'open' | 'openUnread' | 'close') =>
+        screen.getByRole('button', { name: `interviewRoom.call.chat.${name}` }),
+      field: () => screen.getByRole('textbox', { name: 'interviewRoom.call.chat.write' }),
+      write: (text: string) => fireEvent.change(chat.field(), { target: { value: text } }),
+    };
+    const from = (id: number, text: string, sender: ChatMessage['sender'] = { name: 'Selin Kaya', role: 'Interviewer' }) =>
+      ({ id, sender, text, at: new Date(2026, 0, 5, 14, 30) }) satisfies ChatMessage;
+    const callWith = (...messages: ChatMessage[]): CallState =>
+      ({ status: 'joined', peers: [peer()], messages, isReconnecting: false });
+
+    it('should count what others wrote while it was closed, until it is opened', () => {
+      const { rerenderCall } = renderCall(callWith(from(1, 'merhaba'), from(2, 'selam', null)));
+      expect(chat.button('openUnread')).toHaveTextContent('1');
+
+      fireEvent.click(chat.button('openUnread'));
+      rerenderCall(callWith(from(1, 'merhaba'), from(2, 'selam', null), from(3, 'görüldü')));
+      expect(chat.button('close')).toHaveTextContent('');
+      fireEvent.click(chat.button('close'));
+      expect(chat.button('open')).toHaveTextContent('');
+
+      rerenderCall(callWith(from(3, 'görüldü'), from(4, 'yeni')));
+      expect(chat.button('openUnread')).toHaveTextContent('1');
+    });
+
+    it('should show who wrote what, with the role the server gave them', () => {
+      renderCall(callWith(from(1, 'merhaba', { name: 'Interviewer', role: 'Candidate' }), from(2, 'selam', null)));
+      fireEvent.click(chat.button('openUnread'));
+
+      const [theirs, own] = within(screen.getByRole('log')).getAllByRole('listitem');
+      expect(theirs).toHaveTextContent(/^InterviewerinterviewRoom\.call\.role\.Candidate.*merhaba$/);
+      expect(own).toHaveTextContent(/^interviewRoom\.call\.you.*selam$/);
+    });
+
+    it('should send with Enter or the button, trimmed, and empty the field', () => {
+      renderCall(callWith());
+      fireEvent.click(chat.button('open'));
+
+      chat.write('  merhaba ');
+      fireEvent.keyDown(chat.field(), { key: 'Enter' });
+      expect(sendChat).toHaveBeenLastCalledWith('merhaba');
+      expect(chat.field()).toHaveValue('');
+
+      chat.write('selam');
+      fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.chat.send' }));
+      expect(sendChat).toHaveBeenLastCalledWith('selam');
+    });
+
+    it('should not send on a new line, while a word is still being composed, or when there is nothing to send', () => {
+      renderCall(callWith());
+      fireEvent.click(chat.button('open'));
+
+      chat.write('   ');
+      fireEvent.keyDown(chat.field(), { key: 'Enter' });
+      chat.write('merhaba');
+      fireEvent.keyDown(chat.field(), { key: 'Enter', shiftKey: true });
+      fireEvent.keyDown(chat.field(), { key: 'Enter', isComposing: true });
+
+      expect(sendChat).not.toHaveBeenCalled();
+    });
+
+    it('should keep a half-written message when nobody is there to read it or the chat is closed', () => {
+      const { rerenderCall } = renderCall(callWith());
+      fireEvent.click(chat.button('open'));
+      chat.write('merhaba');
+
+      rerenderCall({ status: 'joined', peers: [], messages: [], isReconnecting: false });
+      fireEvent.keyDown(chat.field(), { key: 'Enter' });
+      expect(sendChat).not.toHaveBeenCalled();
+
+      fireEvent.click(chat.button('close'));
+      fireEvent.click(chat.button('open'));
+      expect(chat.field()).toHaveValue('merhaba');
+    });
+  });
+
   it('should let an interviewer end the call for everyone, after asking', () => {
-    renderCall({ status: 'joined', peers: [], isReconnecting: false }, undefined, true);
+    renderCall({ status: 'joined', peers: [], messages: [], isReconnecting: false }, undefined, true);
     expect(screen.queryByText('interviewRoom.call.endDialog.title')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.endForEveryone' }));
@@ -264,7 +478,7 @@ describe('CallScreen', () => {
   });
 
   it('should not offer the candidate a way to end the call for the others', () => {
-    renderCall({ status: 'joined', peers: [], isReconnecting: false });
+    renderCall({ status: 'joined', peers: [], messages: [], isReconnecting: false });
 
     expect(screen.queryByRole('button', { name: 'interviewRoom.call.endForEveryone' })).toBeNull();
   });

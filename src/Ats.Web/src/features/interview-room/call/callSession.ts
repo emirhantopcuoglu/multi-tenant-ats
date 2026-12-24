@@ -1,6 +1,8 @@
 import type { RelayCredential } from '../interviewRoomApi';
 import type { MediaKind } from '../lobby/deviceChoice';
+import { addMessage, type ChatMessage } from './chatLog';
 import { callEndOf, callEndOfRemoval, errorCodeOf, isWorthRetrying, type CallEnd } from './callEnd';
+import type { LineQuality } from './lineQuality';
 import type { PeerLink, PeerLinkOptions } from './peerLink';
 import type { RoomHub, RoomHubEvents, RoomParticipant, RoomParticipants, SeatClaim } from './roomHub';
 import { applyRoster, EMPTY_ROSTER, isPolite, othersIn, type Roster } from './roster';
@@ -11,20 +13,23 @@ export interface CallPeer extends RoomParticipant {
   // Stopped for now because the line between the two has no room for it: theirs, and ours to them.
   isPicturePaused: boolean;
   isOwnPicturePaused: boolean;
+  // Null in the first seconds, before there is enough to judge by.
+  quality: LineQuality | null;
 }
 
-type LinkMedia = Pick<CallPeer, 'stream' | 'connectionState' | 'isPicturePaused' | 'isOwnPicturePaused'>;
+type LinkMedia = Omit<CallPeer, keyof RoomParticipant>;
 
 const NEW_LINK_MEDIA: LinkMedia = {
   stream: null,
   connectionState: 'new',
   isPicturePaused: false,
   isOwnPicturePaused: false,
+  quality: null,
 };
 
 export type CallState =
   | { status: 'connecting' }
-  | { status: 'joined'; peers: CallPeer[]; isReconnecting: boolean }
+  | { status: 'joined'; peers: CallPeer[]; messages: ChatMessage[]; isReconnecting: boolean }
   | { status: 'ended'; reason: CallEnd };
 
 export interface CallSessionDeps {
@@ -51,6 +56,7 @@ const wait = (delayMs: number) => new Promise<void>((resolve) => setTimeout(reso
 export class CallSession {
   private readonly deps: CallSessionDeps;
   private readonly localTracks: LocalTracks;
+  private sharedScreen: MediaStreamTrack | null = null;
   private readonly isMovingHere: boolean;
   private readonly links = new Map<string, PeerLink>();
   private readonly media = new Map<string, LinkMedia>();
@@ -60,6 +66,7 @@ export class CallSession {
   private ownSessionId: string | null = null;
   private relay: RelayCredential | null = null;
   private roster: Roster = EMPTY_ROSTER;
+  private messages: ChatMessage[] = [];
   private renewTimer: ReturnType<typeof setTimeout> | undefined;
   private connectAttempt = 0;
   // Since the last Joined, so a connection that opens and drops again can't retry for ever.
@@ -90,10 +97,36 @@ export class CallSession {
 
   setLocalTrack(kind: MediaKind, track: MediaStreamTrack | null) {
     this.localTracks[kind] = track;
-    for (const link of this.links.values()) void link.setLocalTrack(kind, track);
+    this.sendTrack(kind);
     if (kind !== 'video') return;
     this.watchCamera(track);
     this.tellCameraState();
+  }
+
+  setSharedScreen(track: MediaStreamTrack | null) {
+    this.sharedScreen = track;
+    this.sendTrack('video');
+    this.tellSharingScreen();
+  }
+
+  sendChat(text: string) {
+    for (const link of this.links.values()) link.sendChat(text);
+    this.addToChat(null, text);
+  }
+
+  private addToChat(sender: ChatMessage['sender'], text: string) {
+    this.messages = addMessage(this.messages, { sender, text, at: new Date() });
+    this.publish();
+  }
+
+  private sendTrack(kind: MediaKind) {
+    const track = this.sentTracks()[kind];
+    for (const link of this.links.values()) void link.setLocalTrack(kind, track);
+  }
+
+  // One picture per person: a second one would halve what the upload leaves for each.
+  private sentTracks(): LocalTracks {
+    return { ...this.localTracks, video: this.sharedScreen ?? this.localTracks.video };
   }
 
   // Each connection gets its own handlers, so a late close from one that was replaced changes nothing.
@@ -144,6 +177,7 @@ export class CallSession {
     this.updateRoster(room);
     this.scheduleRenewal(RENEW_INTERVAL_MS);
     this.tellCameraState();
+    this.tellSharingScreen();
   }
 
   // A phone stops the camera while the person is in another app, and starts it again later.
@@ -154,13 +188,22 @@ export class CallSession {
 
   // WebRTC doesn't tell the others that a camera went off: they would keep looking at its last picture.
   private readonly tellCameraState = () => {
-    if (this.ownSessionId === null || this.hasEnded) return;
     const { video } = this.localTracks;
     const isCameraOn = video !== null && !video.muted;
-    void this.hub
-      ?.then((hub) => hub.setCameraOn(isCameraOn))
-      .catch((error) => console.warn('Interview room: the others were not told about the camera', error));
+    this.tellOthers((hub) => hub.setCameraOn(isCameraOn));
   };
+
+  private tellSharingScreen() {
+    const isSharingScreen = this.sharedScreen !== null;
+    this.tellOthers((hub) => hub.setSharingScreen(isSharingScreen));
+  }
+
+  private tellOthers(message: (hub: RoomHub) => Promise<void>) {
+    if (this.ownSessionId === null || this.hasEnded) return;
+    void this.hub
+      ?.then(message)
+      .catch((error) => console.warn('Interview room: the others were not told about the picture', error));
+  }
 
   // Only the connection to the server dropped: the links and their media carry on while it comes back,
   // and what they send meanwhile waits for the new connection.
@@ -228,7 +271,7 @@ export class CallSession {
     return {
       iceServers: [this.relay!],
       isPolite: isPolite(ownSessionId, sessionId),
-      localTracks: { ...this.localTracks },
+      localTracks: this.sentTracks(),
       sendDescription: async (description) =>
         this.hub?.then((hub) => hub.sendDescription(sessionId, description)).catch(report),
       sendCandidate: (candidate) =>
@@ -237,7 +280,15 @@ export class CallSession {
       onConnectionStateChange: (connectionState) => this.updateMedia(sessionId, { connectionState }),
       onPicturePauses: ({ isOwnPaused, isTheirsPaused }) =>
         this.updateMedia(sessionId, { isPicturePaused: isTheirsPaused, isOwnPicturePaused: isOwnPaused }),
+      onQualityChange: (quality) => this.updateMedia(sessionId, { quality }),
+      onChatMessage: (text) => this.receiveChat(sessionId, text),
     };
+  }
+
+  // Named by whose link it came through, so nobody can write as someone else.
+  private receiveChat(sessionId: string, text: string) {
+    const sender = othersIn(this.roster, this.ownSessionId!).find((other) => other.sessionId === sessionId);
+    if (sender) this.addToChat({ name: sender.name, role: sender.role }, text);
   }
 
   private closeLink(sessionId: string) {
@@ -258,7 +309,7 @@ export class CallSession {
       ...participant,
       ...(this.media.get(participant.sessionId) ?? NEW_LINK_MEDIA),
     }));
-    this.deps.onChange({ status: 'joined', peers, isReconnecting: this.isReconnecting });
+    this.deps.onChange({ status: 'joined', peers, messages: this.messages, isReconnecting: this.isReconnecting });
   }
 
   // A refused renewal closes the connection from the server side; a failed request is tried again soon.

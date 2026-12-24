@@ -1003,6 +1003,28 @@
       "rejoin": "Join again",
       "moveHere": "Move here",
       "backToLobby": "Back to the lobby",
+      "share": "Share your screen",
+      "stopSharing": "Stop sharing",
+      "otherSharing": "Someone else is sharing their screen",
+      "peerSharing": "Sharing their screen",
+      "ownSharing": "You're sharing your screen",
+      "shareFailed": "Your screen couldn't be shared. Try again.",
+      "chat": {
+        "title": "Chat",
+        "open": "Open the chat",
+        "openUnread": "Open the chat, {{count}} new",
+        "close": "Close the chat",
+        "messages": "Messages",
+        "notKept": "Only people in the call right now see the messages. They aren't saved and are gone once you leave.",
+        "write": "Write a message",
+        "alone": "Wait for someone to join before writing",
+        "send": "Send"
+      },
+      "quality": {
+        "good": "Good connection",
+        "weak": "Weak connection",
+        "bad": "Very weak connection"
+      },
       "endForEveryone": "End the call for everyone",
       "endDialog": {
         "title": "End the call for everyone?",

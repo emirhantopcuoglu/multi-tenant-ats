@@ -1,4 +1,6 @@
 import type { MediaKind } from '../lobby/deviceChoice';
+import { chatChannel } from './chatChannel';
+import { keepRecent, qualityOf, voiceSampleOf, type LineQuality, type VoiceSample } from './lineQuality';
 import { lineSampleOf, NEW_PICTURE_GUARD, watchLine } from './pictureGuard';
 import type { SignalCandidate, SignalDescription } from './roomHub';
 
@@ -18,6 +20,8 @@ export interface PeerLinkOptions {
   onRemoteStream(stream: MediaStream): void;
   onConnectionStateChange(state: RTCPeerConnectionState): void;
   onPicturePauses(pauses: PicturePauses): void;
+  onQualityChange(quality: LineQuality): void;
+  onChatMessage(text: string): void;
 }
 
 export interface PeerLink {
@@ -25,6 +29,7 @@ export interface PeerLink {
   acceptCandidate(candidate: SignalCandidate): Promise<void>;
   setLocalTrack(kind: MediaKind, track: MediaStreamTrack | null): Promise<void>;
   setPictureLimit(bitsPerSecond: number): Promise<void>;
+  sendChat(text: string): void;
   close(): void;
 }
 
@@ -53,11 +58,11 @@ export function ignoresOffer(
 
 /* Every slot gets its own copy of the picture to encode, so an offer can't ask for more than the app's two. */
 function hasTooManySlots(description: SignalDescription): boolean {
-  return (description.sdp.match(/^m=/gm) ?? []).length > KINDS.length;
+  return (description.sdp.match(/^m=(?:audio|video) /gm) ?? []).length > KINDS.length;
 }
 
 /* One connection to one other participant, through the relay only. The impolite side opens it with an
-   audio and a video slot, so a new pair needs no settling; offers that cross later are settled by
+   audio and a video slot and the chat, so a new pair needs no settling; offers that cross later are settled by
    ignoresOffer. Turning a device off or switching it swaps the track and needs no new offer. When the
    path is lost (another network, a relay hiccup), the impolite side asks for a new one until there is one.
    When the line has no room for the picture, it stops for a while so the voice gets through. */
@@ -130,10 +135,15 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
 
   const pictureSlot = () => connection.getTransceivers().find((transceiver) => kindOf(transceiver) === 'video');
 
-  const stopWatching = watchPicture(connection, () => localTracks.video !== null, (isPaused) => {
+  const watchPicture = pictureWatcher((isPaused) => {
     isPicturePaused = isPaused;
     void sendLocalTracks();
     tellPicturePauses();
+  });
+  const watchVoice = voiceWatcher(options.onQualityChange);
+  const stopWatching = watchStats(connection, (stats) => {
+    watchVoice(stats);
+    if (localTracks.video !== null) watchPicture(stats);
   });
 
   async function sendLocalTracks() {
@@ -174,7 +184,11 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
     }
   }
 
+  const chat = chatChannel(options.onChatMessage);
+  connection.ondatachannel = ({ channel }) => chat.use(channel);
+
   if (!options.isPolite) {
+    chat.use(connection.createDataChannel('chat'));
     for (const kind of KINDS) connection.addTransceiver(kind, { direction: 'sendrecv' });
     void sendLocalTracks();
     pathTimer = setTimeout(askForPath, RETRY_EVERY_MS);
@@ -216,6 +230,7 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
       pictureLimitBps = bitsPerSecond;
       await applyPictureLimit();
     },
+    sendChat: chat.send,
     close: () => {
       clearTimeout(offerTimer);
       clearTimeout(pathTimer);
@@ -225,18 +240,34 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
   };
 }
 
-/* Says when the picture has to stop for the line's sake, and when it may be tried again. */
-function watchPicture(connection: RTCPeerConnection, hasPicture: () => boolean, onChange: (isPaused: boolean) => void) {
-  let guard = NEW_PICTURE_GUARD;
+function watchStats(connection: RTCPeerConnection, onStats: (stats: RTCStatsReport) => void) {
   const timer = setInterval(async () => {
-    if (!hasPicture()) return;
     const stats = await connection.getStats();
-    if (connection.signalingState === 'closed') return;
+    if (connection.signalingState !== 'closed') onStats(stats);
+  }, SAMPLE_EVERY_MS);
+  return () => clearInterval(timer);
+}
+
+/* Says when the picture has to stop for the line's sake, and when it may be tried again. */
+function pictureWatcher(onChange: (isPaused: boolean) => void) {
+  let guard = NEW_PICTURE_GUARD;
+  return (stats: RTCStatsReport) => {
     const wasPaused = guard.isPaused;
     guard = watchLine(guard, lineSampleOf(stats), performance.now());
     if (guard.isPaused !== wasPaused) onChange(guard.isPaused);
-  }, SAMPLE_EVERY_MS);
-  return () => clearInterval(timer);
+  };
+}
+
+function voiceWatcher(onChange: (quality: LineQuality) => void) {
+  let samples: VoiceSample[] = [];
+  let quality: LineQuality | null = null;
+  return (stats: RTCStatsReport) => {
+    samples = keepRecent(samples, voiceSampleOf(stats));
+    const next = qualityOf(samples);
+    if (next === null || next === quality) return;
+    quality = next;
+    onChange(next);
+  };
 }
 
 async function limitBitrate(sender: RTCRtpSender, bitsPerSecond: number) {

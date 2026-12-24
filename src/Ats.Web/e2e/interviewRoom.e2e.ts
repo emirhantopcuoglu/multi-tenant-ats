@@ -270,6 +270,96 @@ test('three interviewers and a candidate who join at once all see and hear each 
   for (const tile of tilesOf(callers)) await expectNewFrames(tile);
 });
 
+test('a shared screen comes in place of the camera, and the camera is back afterwards', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const { roomToken, candidate, interviewer } = await signInBoth(browser, request, baseURL!);
+  const [interviewerTile, candidateTile] = await joinBoth(roomToken, candidate, interviewer);
+  const pictureWidth = () =>
+    videoIn(candidateTile).evaluate((element) => (element as unknown as PlayingVideo).videoWidth);
+  const cameraWidth = await pictureWidth();
+
+  await candidate.getByRole('button', { name: 'Turn camera off' }).click();
+  await candidate.getByRole('button', { name: 'Share your screen' }).click();
+
+  await expect(candidate.getByText("You're sharing your screen")).toBeVisible();
+  await expect(candidateTile.getByText('Sharing their screen')).toBeVisible();
+  await expect(candidateTile.getByText('Camera off')).toBeHidden();
+  await expect.poll(pictureWidth, { timeout: 20_000 }).not.toBe(cameraWidth);
+  await expectNewFrames(candidateTile);
+  await expect(interviewer.getByRole('button', { name: 'Someone else is sharing their screen' })).toBeDisabled();
+
+  await candidate.getByRole('button', { name: 'Turn camera on' }).click();
+  await candidate.getByRole('button', { name: 'Stop sharing' }).click();
+
+  await expect(candidateTile.getByText('Sharing their screen')).toBeHidden();
+  await expect.poll(pictureWidth, { timeout: 20_000 }).toBe(cameraWidth);
+  await expectNewFrames(candidateTile);
+  await expectNewFrames(interviewerTile);
+  expect(await devicesOn(candidate)).toEqual(['audio', 'video']);
+});
+
+/* Runs in the page. The first player with a voice never starts, as happens now and then on a phone. */
+function breakFirstPlayer() {
+  const player = (globalThis as unknown as { HTMLMediaElement: { prototype: PlayingVideo } }).HTMLMediaElement.prototype;
+  const stream = Object.getOwnPropertyDescriptor(player, 'srcObject')!;
+  let isBroken = false;
+  Object.defineProperty(player, 'srcObject', {
+    ...stream,
+    set(this: { muted: boolean; autoplay: boolean }, value: unknown) {
+      if (!this.muted && !isBroken) {
+        this.autoplay = false;
+        isBroken = true;
+      }
+      stream.set!.call(this, value);
+    },
+  });
+}
+
+test('a picture that never starts is noticed and brought back', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const { roomToken, candidate, interviewer } = await signInBoth(browser, request, baseURL!);
+  await candidate.addInitScript(breakFirstPlayer);
+
+  const tiles = await joinBoth(roomToken, candidate, interviewer);
+
+  for (const tile of tiles) await expectNewFrames(tile);
+});
+
+test('they write to each other in the call, and the server sees none of it', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const { roomToken, candidate, interviewer } = await signInBoth(browser, request, baseURL!);
+  const sentToServer: string[] = [];
+  for (const page of [candidate, interviewer]) {
+    page.on('websocket', (socket) => socket.on('framesent', ({ payload }) => sentToServer.push(payload.toString())));
+  }
+  await joinBoth(roomToken, candidate, interviewer);
+  const write = async (page: Page, text: string) => {
+    await page.getByRole('textbox', { name: 'Write a message' }).fill(text);
+    await page.getByRole('textbox', { name: 'Write a message' }).press('Enter');
+  };
+  const code = 'const total = 1;\n<b>not bold</b>';
+
+  await interviewer.getByRole('button', { name: 'Open the chat' }).click();
+  await write(interviewer, code);
+  await candidate.getByRole('button', { name: 'Open the chat, 1 new' }).click();
+  const received = candidate.getByRole('log').getByRole('listitem');
+  await expect(received).toContainText('Selin Kaya');
+  expect(await received.innerText()).toContain(code);
+  await write(candidate, 'thanks');
+  await expect(interviewer.getByRole('log').getByText('thanks')).toBeVisible();
+
+  await candidate.reload();
+  await candidate.getByRole('button', { name: 'Join the call' }).click();
+  await candidate.getByRole('button', { name: 'Open the chat' }).click();
+  await expectLiveMedia(candidate.getByRole('region', { name: 'Interviewer' }));
+  await expect(received).toHaveCount(0);
+  await write(interviewer, 'welcome back');
+  await expect(received).toContainText('welcome back');
+
+  expect(sentToServer.length).toBeGreaterThan(0);
+  for (const text of ['const total', 'thanks', 'welcome back']) expect(sentToServer.join()).not.toContain(text);
+});
+
 test('having the link is not enough to get in', async ({ browser, request, baseURL }) => {
   test.setTimeout(120_000);
   const booked = await bookOpenInterview(request, baseURL!);
@@ -351,10 +441,17 @@ test('on a line too narrow for both, the picture stops for a while and the voice
   const candidateTile = interviewer.getByRole('region', { name: 'Candidate' });
   await expectLiveMedia(interviewerTile);
   await expectLiveMedia(candidateTile);
+  const tiles = [interviewerTile, candidateTile];
+  const goodSign = (tile: Locator) => tile.getByRole('img', { name: 'Good connection' });
+  for (const tile of tiles) await expect(goodSign(tile)).toBeVisible({ timeout: 20_000 });
 
   // Room for a voice and nothing else.
   line.limitUpload(60);
 
+  // Until the picture has made way, the voice has gaps too. The one speaking hears nothing of that.
+  await Promise.all(
+    tiles.map((tile) => expect(tile.getByText(/^(Weak|Very weak) connection$/)).toBeVisible({ timeout: 20_000 })),
+  );
   const pausedNote = 'Weak connection, so the picture is paused. The voice goes on.';
   await expect(candidateTile.getByText(pausedNote)).toBeVisible({ timeout: 30_000 });
   await expect(candidate.getByText("Weak connection: they hear you but can't see you.")).toBeVisible();
@@ -365,6 +462,7 @@ test('on a line too narrow for both, the picture stops for a while and the voice
   line.limitUpload(Infinity);
   await expect(candidateTile.getByText(pausedNote)).toBeHidden({ timeout: 30_000 });
   await expectNewFrames(candidateTile);
+  for (const tile of tiles) await expect(goodSign(tile)).toBeVisible({ timeout: 20_000 });
   line.close();
 });
 
