@@ -51,6 +51,7 @@ const wait = (delayMs: number) => new Promise<void>((resolve) => setTimeout(reso
 export class CallSession {
   private readonly deps: CallSessionDeps;
   private readonly localTracks: LocalTracks;
+  private sharedScreen: MediaStreamTrack | null = null;
   private readonly isMovingHere: boolean;
   private readonly links = new Map<string, PeerLink>();
   private readonly media = new Map<string, LinkMedia>();
@@ -90,10 +91,26 @@ export class CallSession {
 
   setLocalTrack(kind: MediaKind, track: MediaStreamTrack | null) {
     this.localTracks[kind] = track;
-    for (const link of this.links.values()) void link.setLocalTrack(kind, track);
+    this.sendTrack(kind);
     if (kind !== 'video') return;
     this.watchCamera(track);
     this.tellCameraState();
+  }
+
+  setSharedScreen(track: MediaStreamTrack | null) {
+    this.sharedScreen = track;
+    this.sendTrack('video');
+    this.tellSharingScreen();
+  }
+
+  private sendTrack(kind: MediaKind) {
+    const track = this.sentTracks()[kind];
+    for (const link of this.links.values()) void link.setLocalTrack(kind, track);
+  }
+
+  // One picture per person: a second one would halve what the upload leaves for each.
+  private sentTracks(): LocalTracks {
+    return { ...this.localTracks, video: this.sharedScreen ?? this.localTracks.video };
   }
 
   // Each connection gets its own handlers, so a late close from one that was replaced changes nothing.
@@ -144,6 +161,7 @@ export class CallSession {
     this.updateRoster(room);
     this.scheduleRenewal(RENEW_INTERVAL_MS);
     this.tellCameraState();
+    this.tellSharingScreen();
   }
 
   // A phone stops the camera while the person is in another app, and starts it again later.
@@ -154,13 +172,22 @@ export class CallSession {
 
   // WebRTC doesn't tell the others that a camera went off: they would keep looking at its last picture.
   private readonly tellCameraState = () => {
-    if (this.ownSessionId === null || this.hasEnded) return;
     const { video } = this.localTracks;
     const isCameraOn = video !== null && !video.muted;
-    void this.hub
-      ?.then((hub) => hub.setCameraOn(isCameraOn))
-      .catch((error) => console.warn('Interview room: the others were not told about the camera', error));
+    this.tellOthers((hub) => hub.setCameraOn(isCameraOn));
   };
+
+  private tellSharingScreen() {
+    const isSharingScreen = this.sharedScreen !== null;
+    this.tellOthers((hub) => hub.setSharingScreen(isSharingScreen));
+  }
+
+  private tellOthers(message: (hub: RoomHub) => Promise<void>) {
+    if (this.ownSessionId === null || this.hasEnded) return;
+    void this.hub
+      ?.then(message)
+      .catch((error) => console.warn('Interview room: the others were not told about the picture', error));
+  }
 
   // Only the connection to the server dropped: the links and their media carry on while it comes back,
   // and what they send meanwhile waits for the new connection.
@@ -228,7 +255,7 @@ export class CallSession {
     return {
       iceServers: [this.relay!],
       isPolite: isPolite(ownSessionId, sessionId),
-      localTracks: { ...this.localTracks },
+      localTracks: this.sentTracks(),
       sendDescription: async (description) =>
         this.hub?.then((hub) => hub.sendDescription(sessionId, description)).catch(report),
       sendCandidate: (candidate) =>

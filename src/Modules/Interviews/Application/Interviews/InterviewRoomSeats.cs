@@ -15,7 +15,8 @@ public sealed record InterviewRoomSeat(
     Action Abort,
     DateTime AccessExpiresAtUtc,
     DateTime? HeldUntilUtc = null,
-    bool IsCameraOn = false)
+    bool IsCameraOn = false,
+    bool IsSharingScreen = false)
 {
     public bool IsConnected => ConnectionId is not null;
 }
@@ -71,10 +72,11 @@ public sealed class InterviewRoomSeats
                 return Result.Failure<InterviewRoomSeatTaken>(InterviewErrors.RoomJoinedElsewhere);
 
             var sessionId = isResuming ? current!.SessionId : Guid.NewGuid();
-            // The media of a resumed session never stopped, so its camera is as the others last heard.
+            // The media of a resumed session never stopped, so its picture is as the others last heard.
             var seat = new InterviewRoomSeat(
                 sessionId, interviewId, caller, callerName, connectionId, abort, accessExpiresAtUtc,
-                IsCameraOn: isResuming && current!.IsCameraOn);
+                IsCameraOn: isResuming && current!.IsCameraOn,
+                IsSharingScreen: isResuming && current!.IsSharingScreen);
             if (current is null)
                 Add(seat);
             else
@@ -174,18 +176,11 @@ public sealed class InterviewRoomSeats
         }
     }
 
-    // Null when nothing changed, so the room only hears about real changes.
-    public InterviewRoomRoster? SetCameraOn(string connectionId, bool isCameraOn)
-    {
-        lock (_gate)
-        {
-            if (!_seatsByConnection.TryGetValue(connectionId, out var seat) || seat.IsCameraOn == isCameraOn)
-                return null;
+    public InterviewRoomRoster? SetCameraOn(string connectionId, bool isCameraOn) =>
+        Change(connectionId, seat => seat with { IsCameraOn = isCameraOn });
 
-            Replace(seat, seat with { IsCameraOn = isCameraOn });
-            return RosterOf(seat.InterviewId);
-        }
-    }
+    public InterviewRoomRoster? SetSharingScreen(string connectionId, bool isSharingScreen) =>
+        Change(connectionId, seat => seat with { IsSharingScreen = isSharingScreen });
 
     // The seats stay until their connections report closed, and Drop holds them then.
     public void CloseExpired(DateTime nowUtc)
@@ -197,6 +192,23 @@ public sealed class InterviewRoomSeats
         // Outside the lock: closing a connection runs SignalR code that comes back here to drop the seat.
         foreach (var seat in expired)
             seat.Abort();
+    }
+
+    // Null when nothing changed, so the room only hears about real changes.
+    private InterviewRoomRoster? Change(string connectionId, Func<InterviewRoomSeat, InterviewRoomSeat> change)
+    {
+        lock (_gate)
+        {
+            if (!_seatsByConnection.TryGetValue(connectionId, out var seat))
+                return null;
+
+            var changed = change(seat);
+            if (changed == seat)
+                return null;
+
+            Replace(seat, changed);
+            return RosterOf(seat.InterviewId);
+        }
     }
 
     // Someone already in, connected or held, only needs to be allowed to stay; a newcomer needs the room

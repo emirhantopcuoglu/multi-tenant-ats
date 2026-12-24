@@ -13,6 +13,7 @@ const candidate = {
   name: 'Deniz Aksoy',
   isConnected: true,
   isCameraOn: false,
+  isSharingScreen: false,
 };
 const interviewer = { ...candidate, sessionId: 'a-interviewer', role: 'Interviewer' as const, name: 'Selin Kaya' };
 

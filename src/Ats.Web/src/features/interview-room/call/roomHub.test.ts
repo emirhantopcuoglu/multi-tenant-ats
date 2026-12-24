@@ -137,6 +137,7 @@ describe('connectToRoom', () => {
     await room.sendDescription('session-2', offer);
     await room.sendIceCandidate('session-2', candidate);
     await room.setCameraOn(false);
+    await room.setSharingScreen(true);
     await room.leave();
 
     // Assert
@@ -144,6 +145,7 @@ describe('connectToRoom', () => {
     expect(hub.connection.invoke).toHaveBeenCalledWith('SendDescription', 'session-2', offer);
     expect(hub.connection.invoke).toHaveBeenCalledWith('SendIceCandidate', 'session-2', candidate);
     expect(hub.connection.invoke).toHaveBeenCalledWith('SetCameraOn', false);
+    expect(hub.connection.invoke).toHaveBeenCalledWith('SetSharingScreen', true);
     expect(hub.connection.invoke).toHaveBeenCalledWith('Leave');
   });
 });

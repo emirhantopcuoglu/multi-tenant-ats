@@ -354,28 +354,48 @@ public sealed class InterviewRoomSeatsTests
     }
 
     [Fact]
-    public void should_keep_the_camera_state_through_a_drop_and_a_return_with_the_same_session()
+    public void should_tell_the_room_about_a_shared_screen_and_leave_the_camera_state_alone()
+    {
+        var joined = Take(Candidate(), "conn-1", Open).Value;
+        _seats.SetCameraOn("conn-1", true);
+
+        var sharing = Assert.Single(_seats.SetSharingScreen("conn-1", true)!.Seats);
+        var stillSharing = _seats.SetSharingScreen("conn-1", true);
+        var stopped = Assert.Single(_seats.SetSharingScreen("conn-1", false)!.Seats);
+
+        Assert.False(joined.Seat.IsSharingScreen);
+        Assert.True(sharing is { IsSharingScreen: true, IsCameraOn: true });
+        Assert.Null(stillSharing);
+        Assert.True(stopped is { IsSharingScreen: false, IsCameraOn: true });
+    }
+
+    [Fact]
+    public void should_keep_the_picture_state_through_a_drop_and_a_return_with_the_same_session()
     {
         var caller = Candidate();
         var first = Take(caller, "conn-1", Open).Value.Seat;
         _seats.SetCameraOn("conn-1", true);
+        _seats.SetSharingScreen("conn-1", true);
 
         var held = Assert.Single(_seats.Drop("conn-1", NowUtc)!.Seats);
         var back = Take(caller, "conn-2", Open, resumeSessionId: first.SessionId).Value.Seat;
 
-        Assert.True(held.IsCameraOn);
-        Assert.True(back.IsCameraOn);
+        Assert.True(held is { IsCameraOn: true, IsSharingScreen: true });
+        Assert.True(back is { IsCameraOn: true, IsSharingScreen: true });
     }
 
     [Fact]
-    public void should_not_carry_the_camera_state_over_to_a_new_session()
+    public void should_not_carry_the_picture_state_over_to_a_new_session()
     {
-        // Another tab or a reloaded page: its camera may well be off.
+        // Another tab or a reloaded page: its camera may well be off, and it shares no screen.
         var caller = Candidate();
         Take(caller, "old-tab", Open);
         _seats.SetCameraOn("old-tab", true);
+        _seats.SetSharingScreen("old-tab", true);
 
-        Assert.False(Take(caller, "new-tab", Open, isMovingHere: true).Value.Seat.IsCameraOn);
+        var moved = Take(caller, "new-tab", Open, isMovingHere: true).Value.Seat;
+
+        Assert.True(moved is { IsCameraOn: false, IsSharingScreen: false });
     }
 
     [Fact]

@@ -1003,6 +1003,12 @@
       "rejoin": "Tekrar katıl",
       "moveHere": "Buraya taşı",
       "backToLobby": "Lobiye dön",
+      "share": "Ekranını paylaş",
+      "stopSharing": "Paylaşımı durdur",
+      "otherSharing": "Şu an başkası ekranını paylaşıyor",
+      "peerSharing": "Ekranını paylaşıyor",
+      "ownSharing": "Ekranını paylaşıyorsun",
+      "shareFailed": "Ekran paylaşılamadı. Tekrar dene.",
       "endForEveryone": "Görüşmeyi herkes için bitir",
       "endDialog": {
         "title": "Görüşme herkes için bitirilsin mi?",
