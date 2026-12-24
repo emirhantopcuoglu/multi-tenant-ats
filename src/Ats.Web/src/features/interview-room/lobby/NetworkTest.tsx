@@ -1,13 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button, Card } from '@/components/ui';
-import { checkNetwork, type NetworkCheckResult, type NetworkVerdict } from './networkCheck';
+import { checkNetwork, type NetworkVerdict } from './networkCheck';
 import { canUseRelay } from './relayLoopback';
 
 const VERDICT_TONE: Record<NetworkVerdict, string> = {
   good: 'text-success',
   slow: 'text-warning',
-  tcpOnly: 'text-warning',
   blocked: 'text-danger',
 };
 
@@ -28,7 +27,7 @@ export function NetworkTest({ roomToken }: { roomToken: string }) {
         <p className="text-sm text-danger">{t('interviewRoom.network.unsupported')}</p>
       ) : (
         <>
-          {check.isSuccess && <NetworkResult result={check.data} />}
+          {check.isSuccess && <NetworkResult verdict={check.data} />}
           {check.isError && <p className="text-sm text-danger">{t('interviewRoom.network.failed')}</p>}
           <Button
             variant={hasRun ? 'secondary' : 'primary'}
@@ -47,11 +46,11 @@ export function NetworkTest({ roomToken }: { roomToken: string }) {
   );
 }
 
-function NetworkResult({ result }: { result: NetworkCheckResult }) {
+function NetworkResult({ verdict }: { verdict: NetworkVerdict }) {
   const { t } = useTranslation();
   return (
-    <p role="status" className={`text-sm ${VERDICT_TONE[result.verdict]}`}>
-      {t(`interviewRoom.network.result.${result.verdict}`, { ms: result.roundTripMs })}
+    <p role="status" className={`text-sm ${VERDICT_TONE[verdict]}`}>
+      {t(`interviewRoom.network.result.${verdict}`)}
     </p>
   );
 }

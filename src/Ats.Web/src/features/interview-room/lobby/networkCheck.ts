@@ -2,12 +2,7 @@ import { getNetworkCheckRelay } from '../interviewRoomApi';
 import { pingThroughRelay } from './relayLoopback';
 
 export type RelayTransport = 'udp' | 'tcp';
-export type NetworkVerdict = 'good' | 'slow' | 'tcpOnly' | 'blocked';
-
-export interface NetworkCheckResult {
-  verdict: NetworkVerdict;
-  roundTripMs: number | null;
-}
+export type NetworkVerdict = 'good' | 'slow' | 'blocked';
 
 // UDP first: it is what a call uses when it can. TCP gets through more firewalls but lags more.
 const TRANSPORTS: RelayTransport[] = ['udp', 'tcp'];
@@ -20,23 +15,22 @@ export function urlsForTransport(urls: string[], transport: RelayTransport): str
   return urls.filter((url) => (new URLSearchParams(url.split('?')[1]).get('transport') ?? 'udp') === transport);
 }
 
-export function verdictOf(transport: RelayTransport, loopbackTimesMs: number[]): NetworkCheckResult {
+export function verdictOf(loopbackTimesMs: number[]): NetworkVerdict {
   // Each ping goes to the relay and back twice: once out to the echo side, once on the way home.
-  const roundTripMs = Math.round(medianOf(loopbackTimesMs) / 2);
-  if (transport === 'tcp') return { verdict: 'tcpOnly', roundTripMs };
-  return { verdict: roundTripMs > SLOW_ROUND_TRIP_MS ? 'slow' : 'good', roundTripMs };
+  const roundTripMs = medianOf(loopbackTimesMs) / 2;
+  return roundTripMs > SLOW_ROUND_TRIP_MS ? 'slow' : 'good';
 }
 
 /* TCP is tried only when UDP fails, since a call would use UDP whenever it works. */
-export async function checkNetwork(roomToken: string): Promise<NetworkCheckResult> {
+export async function checkNetwork(roomToken: string): Promise<NetworkVerdict> {
   const relay = await getNetworkCheckRelay(roomToken);
   for (const transport of TRANSPORTS) {
     const urls = urlsForTransport(relay.urls, transport);
     if (urls.length === 0) continue;
     const times = await pingThroughRelay({ urls, username: relay.username, credential: relay.credential });
-    if (times !== null) return verdictOf(transport, times);
+    if (times !== null) return verdictOf(times);
   }
-  return { verdict: 'blocked', roundTripMs: null };
+  return 'blocked';
 }
 
 function medianOf(values: number[]): number {

@@ -36,12 +36,12 @@ describe('NetworkTest', () => {
   });
 
   it('should show the verdict for this room once the test is done', async () => {
-    check.mockResolvedValue({ verdict: 'tcpOnly', roundTripMs: 30 });
+    check.mockResolvedValue('slow');
     renderCheck();
 
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.network.start' }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('interviewRoom.network.result.tcpOnly');
+    expect(await screen.findByRole('status')).toHaveTextContent('interviewRoom.network.result.slow');
     expect(check).toHaveBeenCalledWith('room-token');
     expect(screen.getByRole('button', { name: 'interviewRoom.network.again' })).toBeEnabled();
   });

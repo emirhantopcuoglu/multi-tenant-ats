@@ -951,7 +951,7 @@
     },
     "lobby": {
       "title": "Cihaz testi",
-      "intro": "Görüşmeden önce kameranı, mikrofonunu ve hoparlörünü dene. Bu test sunucuya bağlanmaz; görüntün ve sesin kimseye gitmez.",
+      "intro": "Görüşmeden önce kameranı, mikrofonunu ve hoparlörünü dene. Görüntün ve sesin kimseye gitmez.",
       "start": "Kamerayı ve mikrofonu dene",
       "starting": "Kamera açılıyor…",
       "retry": "Tekrar dene",
@@ -978,17 +978,16 @@
     },
     "network": {
       "title": "Bağlantı testi",
-      "intro": "Görüşme sunucusuna ulaşıp ulaşamadığını ve gecikmeyi ölçer. Birkaç saniye sürer.",
+      "intro": "İnternetinin görüntülü görüşmeye yetip yetmediğini gösterir. Birkaç saniye sürer.",
       "start": "Bağlantıyı test et",
       "checking": "Test ediliyor…",
       "again": "Tekrar test et",
       "failed": "Test başlatılamadı. Sayfayı yenileyip tekrar dene.",
       "unsupported": "Bu tarayıcı görüntülü görüşmeyi desteklemiyor. Chrome, Edge, Firefox ya da Safari'nin güncel sürümünü kullan.",
       "result": {
-        "good": "Bağlantın iyi. Gecikme: {{ms}} ms.",
-        "slow": "Bağlantı var ama yavaş ({{ms}} ms). Görüntü takılabilir; mümkünse kabloya ya da modeme yakın bir yere geç.",
-        "tcpOnly": "Bağlantı var, ama ağın hızlı yolu (UDP) kapalı; görüşme daha yavaş yoldan (TCP) yapılacak. Gecikme: {{ms}} ms. Kurum ağındaysan BT ekibinden 3478 UDP portunu açmasını isteyebilirsin.",
-        "blocked": "Görüşme sunucusuna ulaşılamadı. Başka bir ağ dene, örneğin telefonunun internet paylaşımı. Kurum ağındaysan BT ekibinden 3478 portunu açmasını iste."
+        "good": "Bağlantın görüşme için uygun.",
+        "slow": "Bağlantı yavaş, takılmalar yaşanabilir.",
+        "blocked": "Bu ağdan görüşmeye bağlanılamıyor. Başka bir ağ deneyin."
       }
     },
     "call": {

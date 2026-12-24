@@ -201,8 +201,7 @@ test('a candidate and an interviewer see and hear each other through the relay',
   await candidate.getByRole('button', { name: 'Join room' }).click();
   await expect(candidate.getByRole('heading', { name: 'Backend Developer' })).toBeVisible();
   await candidate.getByRole('button', { name: 'Test your connection' }).click();
-  // Any connected result. With camera access, Chrome on Windows can't reach a relay on localhost over UDP.
-  await expect(candidate.getByRole('status')).toHaveText(/^(Your connection is good|You are connected)/, { timeout: 30_000 });
+  await expect(candidate.getByRole('status')).toHaveText('Your connection is good for the call.', { timeout: 30_000 });
   await candidate.getByRole('button', { name: 'Join the call' }).click();
   await expect(candidate.getByText('Waiting for the others to join…')).toBeVisible();
 
