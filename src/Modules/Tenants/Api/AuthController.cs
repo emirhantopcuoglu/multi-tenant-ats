@@ -129,8 +129,10 @@ public sealed class AuthController : ControllerBase
             : BadRequest(new { result.Error.Code, result.Error.Message });
     }
 
+    // Every page asks for it first, the interview room too.
     [HttpGet("me")]
     [Authorize]
+    [ExemptFromTenantRateLimit]
     public async Task<IActionResult> Me()
     {
         if (_currentUser.UserId is not { } userId)

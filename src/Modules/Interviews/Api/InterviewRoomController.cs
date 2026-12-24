@@ -12,6 +12,7 @@ namespace Ats.Modules.Interviews.Api;
 // Open to both token types; the handlers check that the caller holds the seat their token asks for.
 [ApiController]
 [Authorize]
+[ExemptFromTenantRateLimit]
 [Route("api/v{version:apiVersion}/interview-room")]
 [ApiVersion("1.0")]
 public sealed class InterviewRoomController : ControllerBase
