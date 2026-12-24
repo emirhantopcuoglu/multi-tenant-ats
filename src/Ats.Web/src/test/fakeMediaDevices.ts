@@ -43,18 +43,23 @@ export interface FakeMediaDevices {
   removeEventListener: ReturnType<typeof vi.fn>;
   /* Every track handed out, in order. */
   opened: FakeTrack[];
+  /* Ids that are no longer plugged in. */
+  unplugged: Set<string>;
   /* For each request, the tracks that were still running when it was made. */
   runningAtEachCall: FakeTrack[][];
 }
 
-function deviceIdOf(constraint: DeviceConstraint, fallback: string): string {
+function deviceIdOf(constraint: DeviceConstraint, fallback: string, unplugged: Set<string>): string {
   if (typeof constraint !== 'object') return fallback;
-  return constraint.deviceId.exact ?? constraint.deviceId.ideal ?? fallback;
+  const { exact, ideal } = constraint.deviceId;
+  if (exact !== undefined && unplugged.has(exact)) throw new DOMException('', 'OverconstrainedError');
+  return exact ?? (ideal !== undefined && !unplugged.has(ideal) ? ideal : fallback);
 }
 
 /* By default every request succeeds; `fail` makes requests for a kind reject with a DOMException. */
 export function installFakeMediaDevices(fail: Partial<Record<'video' | 'audio', string>> = {}): FakeMediaDevices {
   const opened: FakeTrack[] = [];
+  const unplugged = new Set<string>();
   const runningAtEachCall: FakeTrack[][] = [];
   const getUserMedia = vi.fn(async (constraints: Constraints) => {
     runningAtEachCall.push(opened.filter((track) => !track.isStopped));
@@ -62,8 +67,8 @@ export function installFakeMediaDevices(fail: Partial<Record<'video' | 'audio', 
       if (constraints[kind] && fail[kind]) throw new DOMException('', fail[kind]);
     }
     const tracks: FakeTrack[] = [];
-    if (constraints.video) tracks.push(new FakeTrack('video', deviceIdOf(constraints.video, 'camera-1')));
-    if (constraints.audio) tracks.push(new FakeTrack('audio', deviceIdOf(constraints.audio, 'mic-1')));
+    if (constraints.video) tracks.push(new FakeTrack('video', deviceIdOf(constraints.video, 'camera-1', unplugged)));
+    if (constraints.audio) tracks.push(new FakeTrack('audio', deviceIdOf(constraints.audio, 'mic-1', unplugged)));
     opened.push(...tracks);
     return {
       getTracks: () => tracks,
@@ -77,6 +82,8 @@ export function installFakeMediaDevices(fail: Partial<Record<'video' | 'audio', 
       { kind: 'videoinput', deviceId: 'camera-2', label: 'Back camera', groupId: 'b' },
       { kind: 'audioinput', deviceId: 'mic-1', label: 'Built-in mic', groupId: 'a' },
       { kind: 'audioinput', deviceId: 'mic-2', label: 'Headset mic', groupId: 'c' },
+      { kind: 'audiooutput', deviceId: 'speaker-1', label: 'Built-in speaker', groupId: 'a' },
+      { kind: 'audiooutput', deviceId: 'speaker-2', label: 'Headset', groupId: 'c' },
     ] as MediaDeviceInfo[],
   );
   const devices: FakeMediaDevices = {
@@ -85,6 +92,7 @@ export function installFakeMediaDevices(fail: Partial<Record<'video' | 'audio', 
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
     opened,
+    unplugged,
     runningAtEachCall,
   };
   Object.defineProperty(navigator, 'mediaDevices', { value: devices, configurable: true });

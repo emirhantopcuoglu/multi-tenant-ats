@@ -4,11 +4,14 @@ import { Mic, MicOff, PhoneOff, Power, Video, VideoOff } from 'lucide-react';
 import { Button, Card } from '@/components/ui';
 import { cn, focusRing } from '@/lib/cn';
 import type { MediaKind } from '../lobby/deviceChoice';
+import { playThrough } from '../lobby/speakerTest';
 import type { LocalMedia } from '../lobby/useLocalMedia';
 import { canRejoin, type CallEnd } from './callEnd';
 import type { CallPeer } from './callSession';
+import { DeviceNotes } from './DeviceNotes';
 import { EndForEveryoneDialog } from './EndForEveryoneDialog';
 import { useCall } from './useCall';
+import { useScreenWakeLock } from './useScreenWakeLock';
 
 interface CallScreenProps {
   roomToken: string;
@@ -33,6 +36,7 @@ export function CallScreen({
   const { t } = useTranslation();
   const call = useCall(roomToken, media.tracks, isMovingHere);
   const hasEnded = call.state.status === 'ended';
+  useScreenWakeLock(!hasEnded);
   const { stop: stopMedia } = media;
   // Whatever ended the call, nobody is watching any more.
   useEffect(() => {
@@ -79,7 +83,7 @@ export function CallScreen({
           // Side by side only on a wide screen; with three others the own picture takes the free fourth place.
           <div className={cn('grid min-h-0 flex-1 gap-3', peers.length > 1 && 'landscape:grid-cols-2')}>
             {peers.map((peer) => (
-              <RemoteTile key={peer.sessionId} peer={peer} />
+              <RemoteTile key={peer.sessionId} peer={peer} speakerId={media.speakerId} />
             ))}
           </div>
         )}
@@ -90,7 +94,7 @@ export function CallScreen({
   );
 }
 
-function RemoteTile({ peer }: { peer: CallPeer }) {
+function RemoteTile({ peer, speakerId }: { peer: CallPeer; speakerId: string | null }) {
   const { t } = useTranslation();
   const role = t(`interviewRoom.call.role.${peer.role}`);
   // Dropped is about their connection to the server: their picture may still be coming through.
@@ -106,7 +110,7 @@ function RemoteTile({ peer }: { peer: CallPeer }) {
       className="relative min-h-0 overflow-hidden rounded-xl bg-neutral-900"
     >
       {/* Not muted: this element also plays the other person's voice. */}
-      <StreamVideo stream={peer.stream} className="h-full w-full object-contain" />
+      <StreamVideo stream={peer.stream} speakerId={speakerId} className="h-full w-full object-contain" />
       {isConnecting && (
         <p className="absolute inset-0 flex items-center justify-center text-sm text-white/70">
           {t('interviewRoom.call.peerConnecting')}
@@ -168,11 +172,22 @@ function TrackVideo({ track }: { track: MediaStreamTrack }) {
   return <video ref={videoRef} autoPlay muted playsInline className="h-full w-full -scale-x-100 object-cover" />;
 }
 
-function StreamVideo({ stream, className }: { stream: MediaStream | null; className: string }) {
+interface StreamVideoProps {
+  stream: MediaStream | null;
+  speakerId: string | null;
+  className: string;
+}
+
+function StreamVideo({ stream, speakerId, className }: StreamVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     if (videoRef.current) videoRef.current.srcObject = stream;
   }, [stream]);
+  useEffect(() => {
+    playThrough(videoRef.current!, speakerId).catch((error) =>
+      console.warn('Interview room: the chosen speaker could not be used', error),
+    );
+  }, [speakerId]);
   return <video ref={videoRef} autoPlay playsInline className={className} />;
 }
 
@@ -191,36 +206,39 @@ function CallControls({ media, roomToken, onLeave }: CallControlsProps) {
   const isCameraOn = media.tracks.video !== null;
 
   return (
-    <footer className="flex justify-center gap-3 p-4">
-      <ControlButton
-        label={t(isMicOn ? 'interviewRoom.lobby.micTurnOff' : 'interviewRoom.lobby.micTurnOn')}
-        isOff={!isMicOn}
-        onClick={() => toggle('audio')}
-      >
-        {isMicOn ? <Mic size={20} /> : <MicOff size={20} />}
-      </ControlButton>
-      <ControlButton
-        label={t(isCameraOn ? 'interviewRoom.lobby.cameraTurnOff' : 'interviewRoom.lobby.cameraTurnOn')}
-        isOff={!isCameraOn}
-        onClick={() => toggle('video')}
-      >
-        {isCameraOn ? <Video size={20} /> : <VideoOff size={20} />}
-      </ControlButton>
-      <ControlButton label={t('interviewRoom.call.leave')} isDanger onClick={onLeave}>
-        <PhoneOff size={20} />
-      </ControlButton>
-      {roomToken !== null && (
-        <>
-          <ControlButton
-            label={t('interviewRoom.call.endForEveryone')}
-            isDanger
-            onClick={() => setIsConfirmingEnd(true)}
-          >
-            <Power size={20} />
-          </ControlButton>
-          <EndForEveryoneDialog roomToken={roomToken} open={isConfirmingEnd} onOpenChange={setIsConfirmingEnd} />
-        </>
-      )}
+    <footer className="space-y-3 p-4">
+      <DeviceNotes media={media} />
+      <div className="flex justify-center gap-3">
+        <ControlButton
+          label={t(isMicOn ? 'interviewRoom.lobby.micTurnOff' : 'interviewRoom.lobby.micTurnOn')}
+          isOff={!isMicOn}
+          onClick={() => toggle('audio')}
+        >
+          {isMicOn ? <Mic size={20} /> : <MicOff size={20} />}
+        </ControlButton>
+        <ControlButton
+          label={t(isCameraOn ? 'interviewRoom.lobby.cameraTurnOff' : 'interviewRoom.lobby.cameraTurnOn')}
+          isOff={!isCameraOn}
+          onClick={() => toggle('video')}
+        >
+          {isCameraOn ? <Video size={20} /> : <VideoOff size={20} />}
+        </ControlButton>
+        <ControlButton label={t('interviewRoom.call.leave')} isDanger onClick={onLeave}>
+          <PhoneOff size={20} />
+        </ControlButton>
+        {roomToken !== null && (
+          <>
+            <ControlButton
+              label={t('interviewRoom.call.endForEveryone')}
+              isDanger
+              onClick={() => setIsConfirmingEnd(true)}
+            >
+              <Power size={20} />
+            </ControlButton>
+            <EndForEveryoneDialog roomToken={roomToken} open={isConfirmingEnd} onOpenChange={setIsConfirmingEnd} />
+          </>
+        )}
+      </div>
     </footer>
   );
 }

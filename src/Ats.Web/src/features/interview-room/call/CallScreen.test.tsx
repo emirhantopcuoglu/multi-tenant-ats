@@ -8,12 +8,14 @@ import type { CallEnd } from './callEnd';
 import { CallScreen } from './CallScreen';
 import type { CallPeer, CallState } from './callSession';
 import { useCall } from './useCall';
+import { useScreenWakeLock } from './useScreenWakeLock';
 
 /* i18next is stubbed; `t` returns the key. */
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 vi.mock('./useCall', () => ({ useCall: vi.fn() }));
+vi.mock('./useScreenWakeLock', () => ({ useScreenWakeLock: vi.fn() }));
 vi.mock('../interviewRoomApi', () => ({ endRoomForEveryone: vi.fn() }));
 const leave = vi.fn();
 
@@ -38,9 +40,18 @@ function renderCall(
   state: CallState,
   tracks: LocalMedia['tracks'] = { audio: null, video: null },
   canEndForEveryone = false,
+  devices: Partial<LocalMedia> = {},
 ) {
   vi.mocked(useCall).mockReturnValue({ state, leave });
-  const media = { tracks, setEnabled: vi.fn(), stop: vi.fn() } as unknown as LocalMedia;
+  const media = {
+    tracks,
+    errors: { audio: null, video: null },
+    speakerId: null,
+    setEnabled: vi.fn(),
+    dismissError: vi.fn(),
+    stop: vi.fn(),
+    ...devices,
+  } as unknown as LocalMedia;
   const onLeave = vi.fn();
   const onRejoin = vi.fn();
   const onMoveHere = vi.fn();
@@ -111,6 +122,35 @@ describe('CallScreen', () => {
 
     expect(interviewerTile().querySelector('video')?.muted).toBe(false);
     expect(interviewerTile()).not.toHaveTextContent('interviewRoom.lobby.cameraOff');
+  });
+
+  it('should play it through the speaker chosen in the lobby', () => {
+    const setSinkId = vi.fn(async () => undefined);
+    Object.defineProperty(HTMLMediaElement.prototype, 'setSinkId', { value: setSinkId, configurable: true });
+
+    renderCall(joinedWith(peer()), undefined, false, { speakerId: 'headset' });
+
+    expect(setSinkId).toHaveBeenLastCalledWith('headset');
+    expect(setSinkId.mock.contexts).toContain(interviewerTile().querySelector('video'));
+    Reflect.deleteProperty(HTMLMediaElement.prototype, 'setSinkId');
+  });
+
+  it('should say why the own camera did not open, until the person closes the note', () => {
+    const { media } = renderCall(joinedWith(peer()), undefined, false, { errors: { audio: null, video: 'inUse' } });
+    const note = screen.getByRole('alert');
+    expect(note).toHaveTextContent('interviewRoom.lobby.error.inUse');
+
+    fireEvent.click(within(note).getByRole('button', { name: 'common.close' }));
+
+    expect(media.dismissError).toHaveBeenCalledWith('video');
+  });
+
+  it('should keep the screen on during the call and let it go dark afterwards', () => {
+    renderCall(joinedWith(peer()));
+    expect(useScreenWakeLock).toHaveBeenLastCalledWith(true);
+
+    renderCall({ status: 'ended', reason: 'ended' });
+    expect(useScreenWakeLock).toHaveBeenLastCalledWith(false);
   });
 
   it('should say a camera is off rather than show its last picture, and keep the voice', () => {

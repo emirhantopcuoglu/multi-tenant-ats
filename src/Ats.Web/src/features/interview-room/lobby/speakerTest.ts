@@ -1,12 +1,16 @@
 const TONE_HZ = 440;
 const TONE_SECONDS = 0.8;
 const TONE_VOLUME = 0.2;
-
-type AudioWithSink = HTMLAudioElement & { setSinkId?: (sinkId: string) => Promise<void> };
+const DEFAULT_SPEAKER = '';
 
 /* Safari and older Firefox can't pick an output, so the speaker list is hidden there. */
 export function canChooseSpeaker(): boolean {
   return typeof HTMLMediaElement !== 'undefined' && 'setSinkId' in HTMLMediaElement.prototype;
+}
+
+/* Null is the system's default output. */
+export async function playThrough(element: HTMLMediaElement, speakerId: string | null): Promise<void> {
+  if (canChooseSpeaker()) await element.setSinkId(speakerId ?? DEFAULT_SPEAKER);
 }
 
 /* A short tone, generated here so the page needs no sound file. It goes through an audio element
@@ -22,10 +26,10 @@ export async function playTestTone(speakerId: string | null): Promise<void> {
   gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + TONE_SECONDS);
   oscillator.connect(gain).connect(output);
 
-  const audio: AudioWithSink = new Audio();
+  const audio = new Audio();
   audio.srcObject = output.stream;
   try {
-    if (speakerId !== null && audio.setSinkId) await audio.setSinkId(speakerId);
+    await playThrough(audio, speakerId);
     await audio.play();
     oscillator.start();
     oscillator.stop(context.currentTime + TONE_SECONDS);

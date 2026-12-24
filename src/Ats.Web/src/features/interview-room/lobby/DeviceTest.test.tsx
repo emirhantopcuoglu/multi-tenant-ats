@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { installFakeMediaDevices, removeFakeMediaDevices } from '@/test/fakeMediaDevices';
 import { DeviceTest } from './DeviceTest';
 import { useLocalMedia } from './useLocalMedia';
@@ -54,6 +54,34 @@ describe('DeviceTest', () => {
 
     expect(await screen.findByRole('button', { name: 'interviewRoom.lobby.retry' })).toBeInTheDocument();
     expect(screen.getAllByText('interviewRoom.lobby.error.denied')).toHaveLength(2);
+  });
+
+  describe('in a browser that can choose the speaker', () => {
+    beforeAll(() => {
+      Object.defineProperty(HTMLMediaElement.prototype, 'setSinkId', { value: vi.fn(), configurable: true });
+    });
+    afterAll(() => Reflect.deleteProperty(HTMLMediaElement.prototype, 'setSinkId'));
+
+    it('should keep the chosen speaker for the call', async () => {
+      installFakeMediaDevices();
+      function Page() {
+        const media = useLocalMedia();
+        return (
+          <>
+            <DeviceTest media={media} />
+            <output>{media.speakerId}</output>
+          </>
+        );
+      }
+      render(<Page />);
+      fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.lobby.start' }));
+      const speaker = await screen.findByLabelText('interviewRoom.lobby.speaker');
+
+      fireEvent.change(speaker, { target: { value: 'speaker-2' } });
+
+      expect(speaker).toHaveValue('speaker-2');
+      expect(screen.getByRole('status')).toHaveTextContent('speaker-2');
+    });
   });
 
   it('should turn the preview off with the camera', async () => {

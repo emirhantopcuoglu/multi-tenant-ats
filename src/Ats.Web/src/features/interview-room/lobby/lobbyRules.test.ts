@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { devicesOfKind, pickDeviceId } from './deviceChoice';
+import { devicesOfKind } from './deviceChoice';
 import { mediaErrorKind } from './mediaErrors';
 import { LEVEL_STEPS, levelFromSamples } from './micLevel';
 
@@ -60,14 +60,5 @@ describe('device choice', () => {
   it('should list only the devices of one kind that can be picked', () => {
     expect(devicesOfKind(devices, 'audio').map((d) => d.deviceId)).toEqual(['mic']);
     expect(devicesOfKind(devices, 'speaker').map((d) => d.deviceId)).toEqual(['speaker']);
-  });
-
-  it('should keep the chosen device while it is still plugged in', () => {
-    expect(pickDeviceId(devices, 'video', 'back')).toBe('back');
-  });
-
-  it('should fall back to the first device when the chosen one is gone', () => {
-    expect(pickDeviceId(devices, 'video', 'unplugged')).toBe('front');
-    expect(pickDeviceId([], 'video', 'unplugged')).toBeNull();
   });
 });

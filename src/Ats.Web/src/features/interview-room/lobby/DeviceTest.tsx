@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Field, Select } from '@/components/ui';
-import { devicesOfKind, pickDeviceId, type MediaKind } from './deviceChoice';
-import { canUseMediaDevices, type MediaErrorKind } from './mediaErrors';
+import { devicesOfKind, type MediaKind } from './deviceChoice';
+import { DeviceErrorText } from './DeviceErrorText';
+import { canUseMediaDevices } from './mediaErrors';
 import { canChooseSpeaker, playTestTone } from './speakerTest';
 import type { LocalMedia } from './useLocalMedia';
 import { useMicLevel } from './useMicLevel';
+
+const KINDS: MediaKind[] = ['video', 'audio'];
 
 /* Runs only in the browser: no ticket, no server connection, nothing leaves the page. The page owns
    the media, so the call goes on with the devices chosen here. */
@@ -37,8 +40,16 @@ function DeviceControls({ media }: { media: LocalMedia }) {
     <div className="space-y-4">
       <CameraPreview track={media.tracks.video} isStarting={media.status === 'starting'} />
       <MicLevel track={media.tracks.audio} />
-      <DeviceError kind="video" error={media.errors.video} />
-      <DeviceError kind="audio" error={media.errors.audio} />
+      {KINDS.map((kind) => {
+        const error = media.errors[kind];
+        return (
+          error !== null && (
+            <p key={kind} className="text-sm text-danger">
+              <DeviceErrorText kind={kind} error={error} />
+            </p>
+          )
+        );
+      })}
       {media.status === 'ready' && bothFailed ? (
         <Button variant="secondary" onClick={() => void media.start()}>
           {t('interviewRoom.lobby.retry')}
@@ -93,20 +104,13 @@ function MicLevel({ track }: { track: MediaStreamTrack | null }) {
   );
 }
 
-function DeviceError({ kind, error }: { kind: MediaKind; error: MediaErrorKind | null }) {
-  const { t } = useTranslation();
-  if (error === null) return null;
-  const device = kind === 'video' ? t('interviewRoom.lobby.camera') : t('interviewRoom.lobby.microphone');
-  return <p className="text-sm text-danger">{t(`interviewRoom.lobby.error.${error}`, { device })}</p>;
-}
-
 function DevicePickers({ media }: { media: LocalMedia }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <KindPicker media={media} kind="video" />
       <KindPicker media={media} kind="audio" />
       {/* Without output choice the tone still checks that the default speaker works. */}
-      {canChooseSpeaker() ? <SpeakerPicker devices={media.devices} /> : <ToneButton speakerId={null} />}
+      {canChooseSpeaker() ? <SpeakerPicker media={media} /> : <ToneButton speakerId={null} />}
     </div>
   );
 }
@@ -146,11 +150,9 @@ function KindPicker({ media, kind }: { media: LocalMedia; kind: MediaKind }) {
   );
 }
 
-function SpeakerPicker({ devices }: { devices: MediaDeviceInfo[] }) {
+function SpeakerPicker({ media }: { media: LocalMedia }) {
   const { t } = useTranslation();
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  const options = devicesOfKind(devices, 'speaker');
-  const speakerId = pickDeviceId(devices, 'speaker', chosenId);
+  const options = devicesOfKind(media.devices, 'speaker');
 
   return (
     <div className="space-y-2">
@@ -158,9 +160,9 @@ function SpeakerPicker({ devices }: { devices: MediaDeviceInfo[] }) {
         {({ id }) => (
           <Select
             id={id}
-            value={speakerId ?? ''}
+            value={media.speakerId ?? options[0]?.deviceId ?? ''}
             disabled={options.length === 0}
-            onChange={(event) => setChosenId(event.target.value)}
+            onChange={(event) => media.selectSpeaker(event.target.value)}
           >
             {options.map((device, index) => (
               <option key={device.deviceId} value={device.deviceId}>
@@ -170,7 +172,7 @@ function SpeakerPicker({ devices }: { devices: MediaDeviceInfo[] }) {
           </Select>
         )}
       </Field>
-      <ToneButton speakerId={speakerId} />
+      <ToneButton speakerId={media.speakerId} />
     </div>
   );
 }
