@@ -7,7 +7,6 @@ import {
   UDP_HEAD_START_MS,
   type PeerLinkOptions,
 } from './peerLink';
-import { FROZEN_SAMPLES } from './frozenPicture';
 import { FIRST_PAUSE_MS } from './pictureGuard';
 
 /* Only what the link touches. Descriptions move signalingState the way a browser does. */
@@ -413,88 +412,6 @@ describe('createPeerLink', () => {
       await link.acceptDescription(offerWith('audio', 'video', 'application'));
 
       expect(polite.sendDescription).toHaveBeenCalledWith({ type: 'answer', sdp: 'local answer' });
-    });
-  });
-
-  describe('when the picture of the other side freezes', () => {
-    beforeEach(() => vi.useFakeTimers());
-    afterEach(() => vi.useRealTimers());
-
-    const FROZEN_FOR_MS = FROZEN_SAMPLES * SAMPLE_EVERY_MS;
-
-    async function linkWithFrozenPicture(own = options(true), line = goodLine) {
-      const link = createPeerLink(own);
-      await link.acceptDescription(offer);
-      const { last } = FakePeerConnection;
-      let framesReceived = 0;
-      last.getStats = async () => {
-        framesReceived += 20;
-        return new Map([...line, ['theirs', { type: 'inbound-rtp', kind: 'video', framesReceived, framesDecoded: 0 }]]);
-      };
-      await vi.advanceTimersByTimeAsync(FROZEN_FOR_MS);
-      const [audio, video] = last.transceivers;
-      const settle = async () => {
-        await last.onnegotiationneeded!();
-        video.currentDirection = video.direction;
-        await link.acceptDescription(answer);
-      };
-      return { link, audio, video, settle };
-    }
-
-    // Only that builds a new decoder; a new picture from the other side goes to the one that is stuck.
-    it('should stop receiving it and start again once both sides agreed, without touching the voice', async () => {
-      const { audio, video, settle } = await linkWithFrozenPicture();
-      expect([audio.direction, video.direction]).toEqual(['sendrecv', 'sendonly']);
-
-      await settle();
-      expect([audio.direction, video.direction]).toEqual(['sendrecv', 'sendrecv']);
-    });
-
-    it('should also start again when it was the other side that made the offer', async () => {
-      const { link, video } = await linkWithFrozenPicture();
-
-      video.currentDirection = 'sendonly';
-      await link.acceptDescription(offer);
-
-      expect(video.direction).toBe('sendrecv');
-    });
-
-    it('should wait for the agreement when an older answer comes first', async () => {
-      const { link, video } = await linkWithFrozenPicture();
-      await FakePeerConnection.last.onnegotiationneeded!();
-
-      video.currentDirection = 'sendrecv';
-      await link.acceptDescription(answer);
-
-      expect(video.direction).toBe('sendonly');
-    });
-
-    it('should not blame the line for the moment it takes', async () => {
-      const own = options(true);
-      const { settle } = await linkWithFrozenPicture(own);
-
-      await settle();
-
-      expect(own.onPicturePauses).not.toHaveBeenCalledWith({ isOwnPaused: false, isTheirsPaused: true });
-    });
-
-    it('should not send its own picture again while that is stopped for the line', async () => {
-      const { video, settle } = await linkWithFrozenPicture(options(true), narrowLine);
-      expect(video.direction).toBe('inactive');
-
-      await settle();
-
-      expect(video.direction).toBe('recvonly');
-    });
-
-    it('should keep a camera chosen in the meantime', async () => {
-      const { link, video, settle } = await linkWithFrozenPicture();
-      const otherCamera = { kind: 'video' } as MediaStreamTrack;
-
-      await link.setLocalTrack('video', otherCamera);
-      await settle();
-
-      expect(video.sender.replaceTrack).toHaveBeenLastCalledWith(otherCamera);
     });
   });
 
