@@ -11,7 +11,7 @@ class FakeTransceiver {
   readonly sender = {
     replaceTrack: vi.fn(async () => undefined),
     getParameters: () => ({ transactionId: 't', encodings: [{ active: true }] }),
-    setParameters: vi.fn(async () => undefined),
+    setParameters: vi.fn(async (_parameters: RTCRtpSendParameters): Promise<void> => undefined),
   };
 
   constructor(kind: string, direction: RTCRtpTransceiverDirection) {
@@ -205,6 +205,26 @@ describe('createPeerLink', () => {
 
     expect(video.sender.setParameters).toHaveBeenLastCalledWith(limitedTo(600_000));
     expect(audio.sender.setParameters).not.toHaveBeenCalled();
+  });
+
+  // Several people joining together change the share faster than a browser applies it.
+  it('should end up with the newest share when it changes while the last one is still being applied', async () => {
+    const link = createPeerLink(options(true));
+    await link.acceptDescription(offer);
+    const [, video] = FakePeerConnection.last.transceivers;
+    let applied = 0;
+    let isApplying = false;
+    video.sender.setParameters = vi.fn(async ({ encodings }: RTCRtpSendParameters) => {
+      if (isApplying) throw new DOMException('Read before the last change was applied', 'InvalidStateError');
+      isApplying = true;
+      await new Promise((resolve) => setTimeout(resolve));
+      isApplying = false;
+      applied = encodings[0].maxBitrate!;
+    });
+
+    await Promise.all([1_200_000, 600_000, 400_000].map((limit) => link.setPictureLimit(limit)));
+
+    expect(applied).toBe(400_000);
   });
 
   it('should tell when the other side stopped its picture, and when it is back', async () => {
