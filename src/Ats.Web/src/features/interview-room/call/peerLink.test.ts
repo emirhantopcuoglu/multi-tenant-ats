@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPeerLink, ICE_RESTART_DELAY_MS, RETRY_EVERY_MS, SAMPLE_EVERY_MS, type PeerLinkOptions } from './peerLink';
+import {
+  createPeerLink,
+  ICE_RESTART_DELAY_MS,
+  RETRY_EVERY_MS,
+  SAMPLE_EVERY_MS,
+  UDP_HEAD_START_MS,
+  type PeerLinkOptions,
+} from './peerLink';
 import { FIRST_PAUSE_MS } from './pictureGuard';
 
 /* Only what the link touches. Descriptions move signalingState the way a browser does. */
@@ -33,7 +40,7 @@ class FakePeerConnection {
   localDescription: { type: string; sdp: string } | null = null;
   remoteDescription: { type: string; sdp: string } | null = null;
   onnegotiationneeded: (() => Promise<void>) | null = null;
-  onicecandidate: unknown = null;
+  onicecandidate: ((event: { candidate: object | null }) => void) | null = null;
   ontrack: ((event: { track: MediaStreamTrack }) => void) | null = null;
   onconnectionstatechange: (() => void) | null = null;
 
@@ -52,6 +59,10 @@ class FakePeerConnection {
 
   async getStats() {
     return this.stats;
+  }
+
+  finds(priority: number | undefined) {
+    this.onicecandidate?.({ candidate: { priority, toJSON: () => candidate } });
   }
 
   becomes(state: RTCPeerConnectionState) {
@@ -164,6 +175,45 @@ describe('createPeerLink', () => {
 
     await link.acceptDescription(offer);
     expect(FakePeerConnection.last.addIceCandidate).toHaveBeenCalledWith(candidate);
+  });
+
+  describe('with a way to the relay over UDP and over TCP', () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    // As Chrome, Firefox and an old browser without the field report it.
+    it.each([41_885_439, 92_217_087, undefined])('should offer it at once over UDP (priority %s)', (priority) => {
+      const own = options(false);
+      createPeerLink(own);
+
+      FakePeerConnection.last.finds(priority);
+
+      expect(own.sendCandidate).toHaveBeenCalledWith(candidate);
+    });
+
+    // As Chrome reports TCP and TLS; Firefox gives TCP the second one.
+    it.each([25_108_223, 8_331_007])('should give UDP a head start over TCP (priority %s)', (priority) => {
+      const own = options(false);
+      createPeerLink(own);
+
+      FakePeerConnection.last.finds(priority);
+      vi.advanceTimersByTime(UDP_HEAD_START_MS - 1);
+      expect(own.sendCandidate).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+
+      expect(own.sendCandidate).toHaveBeenCalledWith(candidate);
+    });
+
+    it('should offer nothing more once the link is closed', () => {
+      const own = options(false);
+      const link = createPeerLink(own);
+      FakePeerConnection.last.finds(25_108_223);
+
+      link.close();
+      vi.advanceTimersByTime(UDP_HEAD_START_MS);
+
+      expect(own.sendCandidate).not.toHaveBeenCalled();
+    });
   });
 
   it('should keep its own offer when the other side offers at the same time', async () => {
