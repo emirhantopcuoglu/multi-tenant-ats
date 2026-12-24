@@ -34,6 +34,11 @@ export const ICE_RESTART_DELAY_MS = 3_000;
 // Time for one try to work, and soon enough after the network is back.
 export const RETRY_EVERY_MS = 5_000;
 export const SAMPLE_EVERY_MS = 1_000;
+// The browser stops looking once a path works. A lost packet can make UDP the later one, and a call left on
+// TCP holds its voice up with every loss.
+export const UDP_HEAD_START_MS = 1_000;
+// Browsers rank a relay they reach over UDP here or higher, and over TCP lower.
+const UDP_RELAY_RANK = 2;
 
 /* The polite side gives way to a crossing offer; the impolite side ignores it and keeps its own. */
 export function ignoresOffer(
@@ -97,7 +102,12 @@ export function createPeerLink(options: PeerLinkOptions): PeerLink {
     }
   };
   connection.onicecandidate = ({ candidate }) => {
-    if (candidate) options.sendCandidate(toCandidateSignal(candidate));
+    if (!candidate) return;
+    const send = () => {
+      if (connection.signalingState !== 'closed') options.sendCandidate(toCandidateSignal(candidate));
+    };
+    if (isOverTcp(candidate)) setTimeout(send, UDP_HEAD_START_MS);
+    else send();
   };
   // A new stream for each new track, so a video element given it picks that track up for sure. A picture
   // back from a pause is a track it already has, and a new stream would cut the voice.
@@ -237,6 +247,11 @@ async function limitBitrate(sender: RTCRtpSender, bitsPerSecond: number) {
   } catch (error) {
     console.warn('Interview room: the picture could not be limited', error);
   }
+}
+
+/* Told by the top byte of the priority, the only sign of it that every browser gives. */
+function isOverTcp({ priority }: RTCIceCandidate): boolean {
+  return typeof priority === 'number' && priority >>> 24 < UDP_RELAY_RANK;
 }
 
 function kindOf(transceiver: RTCRtpTransceiver): MediaKind {
