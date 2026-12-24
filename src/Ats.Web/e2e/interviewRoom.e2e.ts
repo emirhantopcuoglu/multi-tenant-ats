@@ -298,6 +298,33 @@ test('a shared screen comes in place of the camera, and the camera is back after
   expect(await devicesOn(candidate)).toEqual(['audio', 'video']);
 });
 
+/* Runs in the page. The first player with a voice never starts, as happens now and then on a phone. */
+function breakFirstPlayer() {
+  const player = (globalThis as unknown as { HTMLMediaElement: { prototype: PlayingVideo } }).HTMLMediaElement.prototype;
+  const stream = Object.getOwnPropertyDescriptor(player, 'srcObject')!;
+  let isBroken = false;
+  Object.defineProperty(player, 'srcObject', {
+    ...stream,
+    set(this: { muted: boolean; autoplay: boolean }, value: unknown) {
+      if (!this.muted && !isBroken) {
+        this.autoplay = false;
+        isBroken = true;
+      }
+      stream.set!.call(this, value);
+    },
+  });
+}
+
+test('a picture that never starts is noticed and brought back', async ({ browser, request, baseURL }) => {
+  test.setTimeout(120_000);
+  const { roomToken, candidate, interviewer } = await signInBoth(browser, request, baseURL!);
+  await candidate.addInitScript(breakFirstPlayer);
+
+  const tiles = await joinBoth(roomToken, candidate, interviewer);
+
+  for (const tile of tiles) await expectNewFrames(tile);
+});
+
 test('they write to each other in the call, and the server sees none of it', async ({ browser, request, baseURL }) => {
   test.setTimeout(120_000);
   const { roomToken, candidate, interviewer } = await signInBoth(browser, request, baseURL!);

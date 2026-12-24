@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MessageSquare, Mic, MicOff, MonitorUp, MonitorX, PhoneOff, Power, SignalHigh, Video, VideoOff } from 'lucide-react';
 import { Button, Card } from '@/components/ui';
@@ -13,6 +13,7 @@ import { ChatPanel } from './ChatPanel';
 import { DeviceNotes } from './DeviceNotes';
 import { EndForEveryoneDialog } from './EndForEveryoneDialog';
 import { keepPlaying } from './keepPlaying';
+import { watchPlayer } from './stuckPlayer';
 import { useCall } from './useCall';
 import { useChatPanel, type ChatPanelState } from './useChatPanel';
 import { useScreenShare, type ScreenShare } from './useScreenShare';
@@ -262,12 +263,22 @@ interface StreamVideoProps {
   className: string;
 }
 
-function StreamVideo({ stream, speakerId, className }: StreamVideoProps) {
+function StreamVideo(props: StreamVideoProps) {
+  const [rebuilds, setRebuilds] = useState(0);
+  const rebuild = useCallback(() => {
+    console.warn('Interview room: a player got stuck and is built anew');
+    setRebuilds((count) => count + 1);
+  }, []);
+  return <StreamPlayer key={rebuilds} {...props} onStuck={rebuild} />;
+}
+
+function StreamPlayer({ stream, speakerId, className, onStuck }: StreamVideoProps & { onStuck(): void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     if (videoRef.current) videoRef.current.srcObject = stream;
   }, [stream]);
   useEffect(() => keepPlaying(videoRef.current!), []);
+  useEffect(() => watchPlayer(videoRef.current!, onStuck), [onStuck]);
   useEffect(() => {
     playThrough(videoRef.current!, speakerId).catch((error) =>
       console.warn('Interview room: the chosen speaker could not be used', error),
