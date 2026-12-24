@@ -5,7 +5,9 @@ using Ats.Modules.Interviews.Api.Authorization;
 using Ats.Modules.Interviews.Application.Interviews;
 using Ats.Modules.Interviews.Infrastructure;
 using Ats.Shared.Infrastructure;
+using Ats.Shared.Kernel;
 using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR;
 
 namespace Ats.Api.Extensions;
 
@@ -24,8 +26,10 @@ public static class InterviewRoomCallExtensions
         var corsOptions = builder.Configuration
             .GetSection(CorsOptions.SectionName).Get<CorsOptions>() ?? new CorsOptions();
 
-        // Enums as names, like the REST API.
+        builder.Services.AddSingleton<InterviewRoomMessageLimit>();
         builder.Services.AddSignalR()
+            .AddHubOptions<InterviewRoomHub>(options => options.AddFilter<InterviewRoomMessageLimit>())
+            // Enums as names, like the REST API.
             .AddJsonProtocol(options =>
                 options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -63,7 +67,8 @@ public static class InterviewRoomCallExtensions
     // has them.
     public static IEndpointRouteBuilder MapInterviewRoomHub(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapHub<InterviewRoomHub>(HubPath, options => options.Transports = HttpTransportType.WebSockets);
+        endpoints.MapHub<InterviewRoomHub>(HubPath, options => options.Transports = HttpTransportType.WebSockets)
+            .RequireRateLimiting(RateLimitPolicies.CallConnection);
         return endpoints;
     }
 }

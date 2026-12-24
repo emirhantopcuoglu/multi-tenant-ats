@@ -20,16 +20,29 @@ public sealed class TurnOptions
 // the shared secret, so the relay refuses it once that time has passed.
 public sealed class CoturnRelayCredentials : IInterviewRoomRelayCredentials
 {
-    private readonly TurnOptions _options;
+    private readonly byte[] _secret;
+    private readonly string[] _urls;
 
-    public CoturnRelayCredentials(IOptions<TurnOptions> options) => _options = options.Value;
+    public CoturnRelayCredentials(IOptions<TurnOptions> options)
+    {
+        _secret = Encoding.UTF8.GetBytes(options.Value.Secret);
+        _urls = options.Value.Urls;
+    }
 
-    public InterviewRoomRelayCredential Issue(Guid sessionId, DateTime expiresAtUtc)
+    public InterviewRoomRelayCredential Issue(InterviewRoomCaller caller, Guid interviewId, DateTime expiresAtUtc)
     {
         var expiresAt = (long)(expiresAtUtc - DateTime.UnixEpoch).TotalSeconds;
-        var username = string.Create(CultureInfo.InvariantCulture, $"{expiresAt}:{sessionId:N}");
+        var username = string.Create(CultureInfo.InvariantCulture, $"{expiresAt}:{QuotaName(caller, interviewId)}");
         // coturn's format fixes SHA-1; HMAC doesn't depend on SHA-1's broken collision resistance.
-        var signature = HMACSHA1.HashData(Encoding.UTF8.GetBytes(_options.Secret), Encoding.UTF8.GetBytes(username));
-        return new InterviewRoomRelayCredential(_options.Urls, username, Convert.ToBase64String(signature));
+        var signature = HMACSHA1.HashData(_secret, Encoding.UTF8.GetBytes(username));
+        return new InterviewRoomRelayCredential(_urls, username, Convert.ToBase64String(signature));
+    }
+
+    // coturn counts user-quota by what follows the expiry, so asking for more credentials gets nobody more
+    // addresses. Hashed, because the username crosses the network in the clear.
+    private string QuotaName(InterviewRoomCaller caller, Guid interviewId)
+    {
+        var person = Encoding.UTF8.GetBytes($"{interviewId:N}:{caller.Role}:{caller.UserId:N}");
+        return Convert.ToHexStringLower(HMACSHA256.HashData(_secret, person));
     }
 }

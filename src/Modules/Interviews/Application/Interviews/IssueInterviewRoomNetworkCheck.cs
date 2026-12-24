@@ -38,6 +38,6 @@ public sealed class IssueInterviewRoomNetworkCheckHandler
         if (decision.State is not (InterviewRoomState.TooEarly or InterviewRoomState.Open))
             return Result.Failure<InterviewRoomRelayCredential>(InterviewErrors.RoomNotOpen);
 
-        return Result.Success(_relay.Issue(Guid.NewGuid(), nowUtc + CredentialLifetime));
+        return Result.Success(_relay.Issue(command.Caller, facts.Interview.Id, nowUtc + CredentialLifetime));
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
@@ -15,13 +16,16 @@ using Ats.Modules.Interviews.Application;
 using Ats.Modules.Interviews.Application.Interviews;
 using Ats.Modules.Interviews.Domain;
 using Ats.Modules.Tenants.Domain;
+using Ats.Shared.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Serilog.Events;
 using static Ats.Api.IntegrationTests.Interviews.InterviewRoomApiSetup;
 
@@ -70,7 +74,7 @@ public sealed class InterviewRoomHubTests
 
         var expiresAt = (long)(room.StayUntilUtc - DateTime.UnixEpoch).TotalSeconds;
         Assert.Equal([AtsApiFactory.TurnUrl], joined.Relay.Urls);
-        Assert.Equal($"{expiresAt}:{joined.SessionId:N}", joined.Relay.Username);
+        Assert.StartsWith($"{expiresAt}:", joined.Relay.Username);
         var signature = HMACSHA1.HashData(
             Encoding.UTF8.GetBytes(AtsApiFactory.TurnSecret), Encoding.UTF8.GetBytes(joined.Relay.Username));
         Assert.Equal(Convert.ToBase64String(signature), joined.Relay.Credential);
@@ -155,6 +159,64 @@ public sealed class InterviewRoomHubTests
             nameof(InterviewRoomHub.SendDescription), call.InterviewerSession, new SessionDescription("rollback", "v=0")));
 
         Assert.Contains("interview.room_message_invalid", error.Message);
+    }
+
+    [Fact]
+    public async Task many_messages_at_once_should_get_through_up_to_the_limit()
+    {
+        await using var call = await JoinBothAsync(await NewRoomAsync());
+
+        await SendCandidatesAsync(call.Candidate, InterviewRoomMessageLimit.Burst, call.InterviewerSession);
+
+        for (var i = 0; i < InterviewRoomMessageLimit.Burst; i++)
+            await call.Interviewer.NextAsync<Relayed>();
+        Assert.Equal(HubConnectionState.Connected, call.Candidate.Connection.State);
+    }
+
+    [Fact]
+    public async Task someone_flooding_the_call_should_be_cut_off_and_only_them()
+    {
+        await using var call = await JoinBothAsync(await NewRoomAsync());
+
+        await SendCandidatesAsync(call.Candidate, 2 * InterviewRoomMessageLimit.Burst);
+
+        await call.Candidate.Closed.WaitAsync(WaitLimit);
+        var change = await call.Interviewer.NextAsync<RoomParticipants>();
+        Assert.Contains(CandidateSeat(call.CandidateSession, isConnected: false), change.Participants);
+        // Still with their whole allowance; the last call fails if that got them cut off too.
+        await SendCandidatesAsync(call.Interviewer, InterviewRoomMessageLimit.Burst - 1);
+        await call.Interviewer.Connection.InvokeAsync(nameof(InterviewRoomHub.SetCameraOn), true);
+    }
+
+    [Fact]
+    public async Task connecting_again_should_be_no_fresh_start_for_someone_cut_off()
+    {
+        var room = await NewRoomAsync();
+        await using var first = await JoinAsync(await IssueTicketAsync(room.Candidate, room.Token));
+        await SendCandidatesAsync(first, 2 * InterviewRoomMessageLimit.Burst);
+        await first.Closed.WaitAsync(WaitLimit);
+
+        await using var second = await JoinAsync(await IssueTicketAsync(room.Candidate, room.Token));
+        await SendCandidatesAsync(second, InterviewRoomMessageLimit.Burst);
+
+        await second.Closed.WaitAsync(WaitLimit);
+    }
+
+    // SignalR still handles what had arrived before it hung up.
+    [Fact]
+    public async Task cutting_someone_off_should_take_one_line_in_the_log()
+    {
+        var log = new CapturingLogger();
+        await using var factory = _factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddSingleton<ILogger<InterviewRoomMessageLimit>>(log)));
+        var room = await NewRoomAsync();
+        await using var candidate = await JoinAsync(
+            await IssueTicketAsync(room.Candidate, room.Token), factory.Server, LocalBaseAddress);
+
+        await SendCandidatesAsync(candidate, 2 * InterviewRoomMessageLimit.Burst);
+
+        await candidate.Closed.WaitAsync(WaitLimit);
+        Assert.Single(log.Lines);
     }
 
     [Fact]
@@ -290,6 +352,22 @@ public sealed class InterviewRoomHubTests
 
         await using var candidate = await JoinAsync(ticket);
         await candidate.NextAsync<Joined>();
+    }
+
+    [Fact]
+    public async Task handshakes_should_be_limited_per_ip()
+    {
+        var clientIp = ExternalClientIpStartupFilter.NextClientIp();
+        var limit = _factory.Services.GetRequiredService<IConfiguration>()
+            .GetSection(RateLimitingOptions.SectionName).Get<RateLimitingOptions>()!.CallConnectionPermitLimit;
+
+        for (var i = 0; i < limit; i++)
+            await AssertRefusedAsync(
+                _factory.Server, "ws://localhost", "not-a-ticket", AtsApiFactory.SpaOrigin, clientIp: clientIp);
+
+        await AssertRefusedAsync(
+            _factory.Server, "ws://localhost", "not-a-ticket", AtsApiFactory.SpaOrigin,
+            HttpStatusCode.TooManyRequests, clientIp);
     }
 
     // No other transport, so the ticket never has to travel in more than one request.
@@ -557,6 +635,16 @@ public sealed class InterviewRoomHubTests
         return new Call(candidate, candidateSession, interviewer, interviewerSession);
     }
 
+    // Without a session of someone in the room, they reach nobody.
+    private static async Task SendCandidatesAsync(CallClient sender, int count, Guid? toSessionId = null)
+    {
+        var candidate = new IceCandidate("candidate:1 1 udp 2122260223 203.0.113.7 49152 typ relay", "0", 0, "f00d");
+        var messages = Enumerable.Range(0, count).Select(_ => sender.Connection.SendAsync(
+            nameof(InterviewRoomHub.SendIceCandidate), toSessionId ?? Guid.NewGuid(), candidate));
+        // The ones still on their way when the server hangs up fail.
+        await Task.WhenAny(Task.WhenAll(messages));
+    }
+
     private Task<CallClient> JoinAsync(string ticket, Guid? resumeSessionId = null, bool isMovingHere = false) =>
         JoinAsync(ticket, _factory.Server, LocalBaseAddress, resumeSessionId, isMovingHere);
 
@@ -600,24 +688,28 @@ public sealed class InterviewRoomHubTests
     private static string HubUrl(string baseAddress, string ticket) =>
         $"{baseAddress}{InterviewRoomCallExtensions.HubPath}?{InterviewRoomTicketAuthenticationHandler.TicketQueryKey}={ticket}";
 
+    // Each from its own address, so the tests don't use up each other's limit.
     private static async ValueTask<WebSocket> HandshakeAsync(
-        TestServer server, Uri uri, string? origin, CancellationToken cancellationToken)
+        TestServer server, Uri uri, string? origin, CancellationToken cancellationToken, string? clientIp = null)
     {
         var client = server.CreateWebSocketClient();
         client.ConfigureRequest = request =>
         {
             if (origin is not null)
                 request.Headers.Origin = origin;
+            request.Headers[ExternalClientIpStartupFilter.ClientIpHeader] =
+                clientIp ?? ExternalClientIpStartupFilter.NextClientIp();
         };
         return await client.ConnectAsync(uri, cancellationToken);
     }
 
     private static async Task AssertRefusedAsync(
-        TestServer server, string webSocketBaseAddress, string ticket, string? origin)
+        TestServer server, string webSocketBaseAddress, string ticket, string? origin,
+        HttpStatusCode status = HttpStatusCode.Unauthorized, string? clientIp = null)
     {
         var refusal = await Assert.ThrowsAsync<InvalidOperationException>(() => HandshakeAsync(
-            server, new Uri(HubUrl(webSocketBaseAddress, ticket)), origin, CancellationToken.None).AsTask());
-        Assert.Equal("Incomplete handshake, status code: 401", refusal.Message);
+            server, new Uri(HubUrl(webSocketBaseAddress, ticket)), origin, CancellationToken.None, clientIp).AsTask());
+        Assert.Equal($"Incomplete handshake, status code: {(int)status}", refusal.Message);
     }
 
     private sealed record Room(
@@ -638,6 +730,19 @@ public sealed class InterviewRoomHubTests
             await Candidate.DisposeAsync();
             await Interviewer.DisposeAsync();
         }
+    }
+
+    private sealed class CapturingLogger : ILogger<InterviewRoomMessageLimit>
+    {
+        public ConcurrentQueue<string> Lines { get; } = new();
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter) => Lines.Enqueue(formatter(state, exception));
     }
 
     // One browser tab in the call, keeping what it is sent in order.

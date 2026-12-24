@@ -54,8 +54,8 @@ public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
         var (seat, replaced, roster) = taken.Value;
         // Their other tab or device, which they agreed to leave, or a dead connection of this one.
         replaced?.Abort();
-        // Past the stay limit the relay refuses its next refresh, so the call ends even if a browser stays.
-        var relay = _relay.Issue(seat.SessionId, facts.Interview.RoomStayUntilUtc);
+        // Past the stay limit the relay gives out no new address for it, and the sweeper closes this connection.
+        var relay = _relay.Issue(seat.Caller, seat.InterviewId, facts.Interview.RoomStayUntilUtc);
         await Clients.Caller.Joined(seat.SessionId, InterviewRoomBroadcast.ToParticipants(roster), relay);
         await InterviewRoomBroadcast.ParticipantsChangedAsync(Clients, roster, exceptConnectionId: seat.ConnectionId);
     }

@@ -23,13 +23,15 @@ public sealed class IssueInterviewRoomNetworkCheckTests
     public async Task should_issue_a_one_minute_credential_before_the_room_opens()
     {
         var (interview, applications) = await SeedAsync(DateTime.UtcNow.AddDays(1));
+        var candidate = InterviewRoomSetup.Candidate(_candidateAccountId);
         var before = DateTime.UtcNow;
 
-        var result = await IssueAsync(applications, interview, InterviewRoomSetup.Candidate(_candidateAccountId));
+        var result = await IssueAsync(applications, interview, candidate);
 
         Assert.True(result.IsSuccess);
-        var expiresAtUtc = Assert.Single(_relay.Issued).ExpiresAtUtc;
-        Assert.InRange(expiresAtUtc, before.AddSeconds(60), DateTime.UtcNow.AddSeconds(60));
+        var issued = Assert.Single(_relay.Issued);
+        Assert.Equal((candidate, interview.Id), (issued.Caller, issued.InterviewId));
+        Assert.InRange(issued.ExpiresAtUtc, before.AddSeconds(60), DateTime.UtcNow.AddSeconds(60));
     }
 
     [Fact]
@@ -117,11 +119,11 @@ public sealed class IssueInterviewRoomNetworkCheckTests
 
     private sealed class RecordingRelayCredentials : IInterviewRoomRelayCredentials
     {
-        public List<(Guid SessionId, DateTime ExpiresAtUtc)> Issued { get; } = [];
+        public List<(InterviewRoomCaller Caller, Guid InterviewId, DateTime ExpiresAtUtc)> Issued { get; } = [];
 
-        public InterviewRoomRelayCredential Issue(Guid sessionId, DateTime expiresAtUtc)
+        public InterviewRoomRelayCredential Issue(InterviewRoomCaller caller, Guid interviewId, DateTime expiresAtUtc)
         {
-            Issued.Add((sessionId, expiresAtUtc));
+            Issued.Add((caller, interviewId, expiresAtUtc));
             return new InterviewRoomRelayCredential(["turn:turn.test:3478"], "user", "credential");
         }
     }
