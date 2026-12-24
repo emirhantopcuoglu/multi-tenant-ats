@@ -2,15 +2,10 @@ import type { RelayCredential } from '../interviewRoomApi';
 import type { MediaKind } from '../lobby/deviceChoice';
 import { callEndOf, callEndOfRemoval, errorCodeOf, isWorthRetrying, type CallEnd } from './callEnd';
 import type { PeerLink, PeerLinkOptions } from './peerLink';
-import type { RoomHub, RoomHubEvents, RoomParticipants, RoomRole, SeatClaim } from './roomHub';
+import type { RoomHub, RoomHubEvents, RoomParticipant, RoomParticipants, SeatClaim } from './roomHub';
 import { applyRoster, EMPTY_ROSTER, isPolite, othersIn, type Roster } from './roster';
 
-export interface CallPeer {
-  sessionId: string;
-  role: RoomRole;
-  // False while their connection to the server is down; their media may still be coming through.
-  isConnected: boolean;
-  isCameraOn: boolean;
+export interface CallPeer extends RoomParticipant {
   stream: MediaStream | null;
   connectionState: RTCPeerConnectionState;
   // Stopped for now because the line between the two has no room for it: theirs, and ours to them.
@@ -248,12 +243,9 @@ export class CallSession {
 
   private publish() {
     if (this.ownSessionId === null || this.hasEnded) return;
-    const peers = othersIn(this.roster, this.ownSessionId).map(({ sessionId, role, isConnected, isCameraOn }) => ({
-      sessionId,
-      role,
-      isConnected,
-      isCameraOn,
-      ...(this.media.get(sessionId) ?? NEW_LINK_MEDIA),
+    const peers = othersIn(this.roster, this.ownSessionId).map((participant) => ({
+      ...participant,
+      ...(this.media.get(participant.sessionId) ?? NEW_LINK_MEDIA),
     }));
     this.deps.onChange({ status: 'joined', peers, isReconnecting: this.isReconnecting });
   }

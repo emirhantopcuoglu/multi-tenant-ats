@@ -76,7 +76,8 @@ export function CallScreen({
         )}
         {note !== null && <p className="m-auto text-sm text-white/70">{note}</p>}
         {peers.length > 0 && (
-          <div className={cn('grid min-h-0 flex-1 gap-3', peers.length > 1 && 'sm:grid-cols-2')}>
+          // Side by side only on a wide screen; with three others the own picture takes the free fourth place.
+          <div className={cn('grid min-h-0 flex-1 gap-3', peers.length > 1 && 'landscape:grid-cols-2')}>
             {peers.map((peer) => (
               <RemoteTile key={peer.sessionId} peer={peer} />
             ))}
@@ -91,6 +92,7 @@ export function CallScreen({
 
 function RemoteTile({ peer }: { peer: CallPeer }) {
   const { t } = useTranslation();
+  const role = t(`interviewRoom.call.role.${peer.role}`);
   // Dropped is about their connection to the server: their picture may still be coming through.
   const isConnecting = peer.isConnected && peer.connectionState !== 'connected';
   const noPictureNote = !peer.isCameraOn
@@ -100,7 +102,7 @@ function RemoteTile({ peer }: { peer: CallPeer }) {
       : null;
   return (
     <section
-      aria-label={t(`interviewRoom.call.role.${peer.role}`)}
+      aria-label={peer.name ? `${peer.name} (${role})` : role}
       className="relative min-h-0 overflow-hidden rounded-xl bg-neutral-900"
     >
       {/* Not muted: this element also plays the other person's voice. */}
@@ -116,14 +118,16 @@ function RemoteTile({ peer }: { peer: CallPeer }) {
           {noPictureNote}
         </p>
       )}
-      {!peer.isConnected && (
-        <p className="absolute inset-x-2 top-2 rounded-md bg-black/70 px-2 py-1 text-center text-xs">
-          {t('interviewRoom.call.peerDropped')}
+      {/* At the top, where the own picture never covers it. */}
+      <div className="absolute inset-x-2 top-2 flex flex-col items-start gap-1 text-xs">
+        <p className="flex max-w-full gap-1.5 rounded-md bg-black/60 px-2 py-0.5">
+          {peer.name && <span className="truncate font-medium">{peer.name}</span>}
+          <span className={cn('shrink-0', peer.name && 'text-white/70')}>{role}</span>
         </p>
-      )}
-      <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs">
-        {t(`interviewRoom.call.role.${peer.role}`)}
-      </span>
+        {!peer.isConnected && (
+          <p className="rounded-md bg-black/70 px-2 py-1">{t('interviewRoom.call.peerDropped')}</p>
+        )}
+      </div>
     </section>
   );
 }
@@ -131,7 +135,7 @@ function RemoteTile({ peer }: { peer: CallPeer }) {
 function SelfView({ track, isPaused }: { track: MediaStreamTrack | null; isPaused: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className="absolute right-5 bottom-5 aspect-video w-28 overflow-hidden rounded-lg border border-white/20 bg-neutral-800 sm:w-48">
+    <div className="absolute right-5 bottom-5 aspect-video w-28 overflow-hidden rounded-lg border border-white/20 bg-neutral-800 lg:w-48">
       {track ? (
         <TrackVideo track={track} />
       ) : (
@@ -142,7 +146,7 @@ function SelfView({ track, isPaused }: { track: MediaStreamTrack | null; isPause
       {track && isPaused ? (
         <p
           role="status"
-          className="absolute inset-0 flex items-center justify-center bg-black/75 px-1.5 text-center text-[11px] leading-tight sm:text-xs"
+          className="absolute inset-0 flex items-center justify-center bg-black/75 px-1.5 text-center text-[11px] leading-tight lg:text-xs"
         >
           {t('interviewRoom.call.ownPicturePaused')}
         </p>

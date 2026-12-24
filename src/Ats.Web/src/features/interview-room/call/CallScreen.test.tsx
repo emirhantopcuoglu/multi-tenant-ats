@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/components/ui';
 import type { LocalMedia } from '../lobby/useLocalMedia';
@@ -20,6 +20,7 @@ const leave = vi.fn();
 const peer = (changes: Partial<CallPeer> = {}): CallPeer => ({
   sessionId: 'a',
   role: 'Interviewer',
+  name: 'Selin Kaya',
   isConnected: true,
   isCameraOn: true,
   stream: null,
@@ -29,7 +30,8 @@ const peer = (changes: Partial<CallPeer> = {}): CallPeer => ({
   ...changes,
 });
 const joinedWith = (...peers: CallPeer[]): CallState => ({ status: 'joined', peers, isReconnecting: false });
-const interviewerTile = () => screen.getByRole('region', { name: 'interviewRoom.call.role.Interviewer' });
+const interviewerTile = () =>
+  screen.getByRole('region', { name: 'Selin Kaya (interviewRoom.call.role.Interviewer)' });
 const camera = { kind: 'video' } as MediaStreamTrack;
 
 function renderCall(
@@ -65,7 +67,9 @@ describe('CallScreen', () => {
     // jsdom has no MediaStream; the self view only wraps the track in one.
     globalThis.MediaStream ??= class {} as unknown as typeof MediaStream;
   });
-  beforeEach(() => leave.mockReset());
+  beforeEach(() => {
+    leave.mockReset();
+  });
 
   it('should say it is waiting while nobody else is in the room', () => {
     renderCall({ status: 'joined', peers: [], isReconnecting: false });
@@ -74,13 +78,32 @@ describe('CallScreen', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
-  it('should show each other participant under their role', () => {
-    renderCall(joinedWith(peer(), peer({ sessionId: 'b', role: 'Candidate', connectionState: 'connecting' })));
-
-    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.call.peerConnecting');
-    expect(screen.getByRole('region', { name: 'interviewRoom.call.role.Candidate' })).toHaveTextContent(
-      'interviewRoom.call.peerConnecting',
+  it('should show each other participant under their name and role', () => {
+    renderCall(
+      joinedWith(
+        peer(),
+        peer({ sessionId: 'b', name: 'Deniz Aksoy', role: 'Candidate', connectionState: 'connecting' }),
+      ),
     );
+
+    const candidateTile = screen.getByRole('region', { name: 'Deniz Aksoy (interviewRoom.call.role.Candidate)' });
+    expect(within(interviewerTile()).getByText('Selin Kaya')).toBeVisible();
+    expect(within(interviewerTile()).getByText('interviewRoom.call.role.Interviewer')).toBeVisible();
+    expect(interviewerTile()).not.toHaveTextContent('interviewRoom.call.peerConnecting');
+    expect(candidateTile).toHaveTextContent('interviewRoom.call.peerConnecting');
+  });
+
+  it("should show the server's role for someone whose own name claims another one", () => {
+    renderCall(joinedWith(peer({ role: 'Candidate', name: 'Interviewer' })));
+
+    const tile = screen.getByRole('region', { name: 'Interviewer (interviewRoom.call.role.Candidate)' });
+    expect(within(tile).getByText('interviewRoom.call.role.Candidate')).toBeVisible();
+  });
+
+  it('should show just the role of someone without a name', () => {
+    renderCall(joinedWith(peer({ name: '' })));
+
+    expect(screen.getByRole('region', { name: 'interviewRoom.call.role.Interviewer' })).toBeInTheDocument();
   });
 
   it("should play the other person's voice from their tile", () => {

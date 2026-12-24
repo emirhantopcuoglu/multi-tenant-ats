@@ -12,9 +12,15 @@ import type { PeerLink, PeerLinkOptions } from './peerLink';
 import type { RoomHub, RoomHubEvents, RoomParticipant, SeatClaim } from './roomHub';
 
 const relay = { urls: ['turn:turn.test:3478'], username: 'u', credential: 'c' };
-const me: RoomParticipant = { sessionId: 'session-b', role: 'Candidate', isConnected: true, isCameraOn: false };
-const interviewer: RoomParticipant = { ...me, sessionId: 'session-a', role: 'Interviewer' };
-const otherInterviewer: RoomParticipant = { ...me, sessionId: 'session-c', role: 'Interviewer' };
+const me: RoomParticipant = {
+  sessionId: 'session-b',
+  role: 'Candidate',
+  name: 'Deniz Aksoy',
+  isConnected: true,
+  isCameraOn: false,
+};
+const interviewer: RoomParticipant = { ...me, sessionId: 'session-a', role: 'Interviewer', name: 'Selin Kaya' };
+const otherInterviewer: RoomParticipant = { ...me, sessionId: 'session-c', role: 'Interviewer', name: 'Mert Demir' };
 const camera = { kind: 'video' } as MediaStreamTrack;
 const offer = { type: 'offer' as const, sdp: 'sdp' };
 
@@ -104,7 +110,13 @@ describe('CallSession', () => {
 
     expect(call.links).toHaveLength(2);
     expect(call.links[0].options.iceServers).toEqual([relay]);
-    expect(call.last()).toMatchObject({ status: 'joined', peers: [{ sessionId: 'session-a' }, { sessionId: 'session-c' }] });
+    expect(call.last()).toMatchObject({
+      status: 'joined',
+      peers: [
+        { sessionId: 'session-a', role: 'Interviewer', name: 'Selin Kaya' },
+        { sessionId: 'session-c', role: 'Interviewer', name: 'Mert Demir' },
+      ],
+    });
   });
 
   it('should settle who gives way by comparing session ids', async () => {

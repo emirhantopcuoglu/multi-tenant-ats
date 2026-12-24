@@ -6,6 +6,8 @@ export type RoomRole = 'Candidate' | 'Interviewer';
 export interface RoomParticipant {
   sessionId: string;
   role: RoomRole;
+  // Chosen by the person, and may be empty; the role comes from the server.
+  name: string;
   // False while the server holds the seat for someone whose connection dropped.
   isConnected: boolean;
   isCameraOn: boolean;

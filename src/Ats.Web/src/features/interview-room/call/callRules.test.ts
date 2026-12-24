@@ -7,8 +7,14 @@ import { applyRoster, EMPTY_ROSTER, isPolite, othersIn } from './roster';
 
 vi.mock('../interviewRoomApi', () => ({ issueRoomTicket: vi.fn() }));
 
-const candidate = { sessionId: 'b-candidate', role: 'Candidate' as const, isConnected: true, isCameraOn: false };
-const interviewer = { ...candidate, sessionId: 'a-interviewer', role: 'Interviewer' as const };
+const candidate = {
+  sessionId: 'b-candidate',
+  role: 'Candidate' as const,
+  name: 'Deniz Aksoy',
+  isConnected: true,
+  isCameraOn: false,
+};
+const interviewer = { ...candidate, sessionId: 'a-interviewer', role: 'Interviewer' as const, name: 'Selin Kaya' };
 
 describe('applyRoster', () => {
   it('should ignore a list older than the one it has', () => {

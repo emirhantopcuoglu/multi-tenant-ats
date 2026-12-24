@@ -5,6 +5,7 @@ using Ats.Modules.Interviews.Domain;
 using Ats.Modules.Interviews.Infrastructure;
 using Ats.Shared.Contracts.Applications;
 using Ats.Shared.Contracts.CandidateAccounts;
+using Ats.Shared.Contracts.Tenants;
 
 namespace Ats.IntegrationTests.Interviews;
 
@@ -42,14 +43,14 @@ internal static class InterviewRoomSetup
     // The fakes know only the caller's own account, active or not.
     public static InterviewRoomAccessLoader NewLoader(
         InterviewsDbContext db, FakeApplicationDirectory applications, InterviewRoomCaller caller,
-        bool isCallerActive = true)
+        bool isCallerActive = true, string firstName = "Selin", string lastName = "Kaya")
     {
         var candidateAccounts = new StubCandidateAccountReader(new CandidateAccountSummary(
-            caller.UserId, "candidate@acme.test", "Cand", "Idate", IsEmailVerified: true, isCallerActive,
+            caller.UserId, "candidate@acme.test", firstName, lastName, IsEmailVerified: true, isCallerActive,
             CvFileKey: null, CvFileName: null));
         var tenants = new FakeTenantDirectory(null);
         if (isCallerActive)
-            tenants.ActiveUserIds.Add(caller.UserId);
+            tenants.ActiveUsers.Add(new ActiveTenantUser(caller.UserId, firstName, lastName));
 
         return new InterviewRoomAccessLoader(db, applications, candidateAccounts, tenants);
     }

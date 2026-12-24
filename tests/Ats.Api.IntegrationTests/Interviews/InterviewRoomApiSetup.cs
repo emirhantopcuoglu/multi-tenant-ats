@@ -55,7 +55,7 @@ internal static class InterviewRoomApiSetup
         for (var i = 0; i < Interview.MaxInterviewers; i++)
             seats.TryTake(
                 interviewId, new InterviewRoomCaller(InterviewRoomRole.Interviewer, Guid.NewGuid(), tenantId),
-                $"elsewhere-{Guid.NewGuid()}", () => { }, open, DateTime.UtcNow.AddMinutes(15));
+                "Selin Kaya", $"elsewhere-{Guid.NewGuid()}", () => { }, open, DateTime.UtcNow.AddMinutes(15));
     }
 
     public static async Task<string> IssueTicketAsync(HttpClient client, string roomToken)

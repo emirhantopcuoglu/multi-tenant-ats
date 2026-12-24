@@ -44,7 +44,7 @@ public sealed class InterviewRoomHub : Hub<IInterviewRoomClient>
             throw new HubException(InterviewErrors.NotFound.Code);
 
         var taken = _seats.TryTake(
-            facts.Interview.Id, ticket.Caller, Context.ConnectionId, Context.Abort,
+            facts.Interview.Id, ticket.Caller, facts.CallerName, Context.ConnectionId, Context.Abort,
             InterviewRoomAccess.Evaluate(ticket.Caller, facts, nowUtc),
             InterviewRoomAccess.AccessExpiresAtUtc(facts.Interview, nowUtc),
             ClaimOf(Context.GetHttpContext()));
