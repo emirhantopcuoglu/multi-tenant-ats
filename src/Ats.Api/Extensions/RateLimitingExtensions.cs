@@ -84,8 +84,10 @@ public static class RateLimitingExtensions
                 PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
                 {
                     var tenantId = httpContext.User.FindFirstValue("tenant_id");
-                    return string.IsNullOrEmpty(tenantId)
-                        ? RateLimitPartition.GetNoLimiter("unauthenticated")
+                    var isExempt = httpContext.GetEndpoint()?.Metadata
+                        .GetMetadata<ExemptFromTenantRateLimitAttribute>() is not null;
+                    return isExempt || string.IsNullOrEmpty(tenantId)
+                        ? RateLimitPartition.GetNoLimiter("no-tenant-limit")
                         : FailOpenRedisFixedWindow(
                             httpContext, $"tenant:{tenantId}", rateLimitingOptions.PerTenantPermitLimit, rateLimitWindow);
                 }),
