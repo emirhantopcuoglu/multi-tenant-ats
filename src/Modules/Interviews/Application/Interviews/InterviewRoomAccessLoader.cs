@@ -8,6 +8,9 @@ namespace Ats.Modules.Interviews.Application.Interviews;
 // No ambient tenant: the token identifies the row, and InterviewRoomAccess then checks the caller.
 public sealed class InterviewRoomAccessLoader
 {
+    // Company users' names have no limit of their own, and this one goes out with every change in the room.
+    public const int MaxNameLength = 200;
+
     private readonly IInterviewsDbContext _db;
     private readonly IApplicationDirectory _applications;
     private readonly ICandidateAccountReader _candidateAccounts;
@@ -42,19 +45,28 @@ public sealed class InterviewRoomAccessLoader
         if (application is null)
             return null;
 
-        return new InterviewRoomFacts(interview, application, await IsActiveAsync(caller, ct));
+        var (isActive, name) = await ReadAccountAsync(caller, ct);
+        return new InterviewRoomFacts(interview, application, isActive, name);
     }
 
     // Read here rather than trusted from the sign-in: the call connection stays open long after it.
-    private async Task<bool> IsActiveAsync(InterviewRoomCaller caller, CancellationToken ct)
+    private async Task<(bool IsActive, string Name)> ReadAccountAsync(InterviewRoomCaller caller, CancellationToken ct)
     {
         if (caller.Role == InterviewRoomRole.Candidate)
         {
             var account = await _candidateAccounts.GetByIdAsync(caller.UserId, ct);
-            return account is { IsActive: true };
+            return account is { IsActive: true } ? (true, FullName(account.FirstName, account.LastName)) : (false, "");
         }
 
-        return caller.TenantId is { } tenantId
-               && await _tenants.IsActiveUserAsync(tenantId, caller.UserId, ct);
+        var user = caller.TenantId is { } tenantId
+            ? await _tenants.GetActiveUserAsync(tenantId, caller.UserId, ct)
+            : null;
+        return user is null ? (false, "") : (true, FullName(user.FirstName, user.LastName));
+    }
+
+    private static string FullName(string firstName, string lastName)
+    {
+        var name = $"{firstName} {lastName}".Trim();
+        return name.Length <= MaxNameLength ? name : name[..MaxNameLength];
     }
 }

@@ -11,8 +11,9 @@ public enum InterviewRoomState { TooEarly, Open, Ended, Unavailable }
 // TenantId is the company user's own tenant, from their token; null for a candidate.
 public sealed record InterviewRoomCaller(InterviewRoomRole Role, Guid UserId, Guid? TenantId);
 
+// CallerName is only for showing; the access rules don't read it.
 public sealed record InterviewRoomFacts(
-    Interview Interview, ApplicationForScheduling Application, bool IsCallerActive);
+    Interview Interview, ApplicationForScheduling Application, bool IsCallerActive, string CallerName);
 
 // HasAccess false is answered like a missing room, so a stranger learns nothing. State is about joining;
 // CanStay is for someone already in the call, who may stay past the joining window.

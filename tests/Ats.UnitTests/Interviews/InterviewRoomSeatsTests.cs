@@ -10,6 +10,7 @@ public sealed class InterviewRoomSeatsTests
     private static readonly DateTime NowUtc = new(2027, 3, 1, 10, 0, 0, DateTimeKind.Utc);
     private static readonly Guid InterviewId = Guid.NewGuid();
     private static readonly Guid TenantId = Guid.NewGuid();
+    private const string Name = "Selin Kaya";
 
     private static readonly InterviewRoomDecision Open = new(HasAccess: true, InterviewRoomState.Open, CanStay: true);
 
@@ -182,6 +183,19 @@ public sealed class InterviewRoomSeatsTests
     }
 
     [Fact]
+    public void should_find_the_seat_of_someone_whose_name_changed_meanwhile()
+    {
+        var caller = Candidate();
+        var first = Take(caller, "conn-1", Open, name: "Jane Doe").Value.Seat;
+        _seats.Drop("conn-1", NowUtc);
+
+        var back = Take(caller, "conn-2", Open, resumeSessionId: first.SessionId, name: "Jane Roe").Value;
+
+        Assert.Equal(first.SessionId, back.Seat.SessionId);
+        Assert.Equal("Jane Roe", Assert.Single(back.Roster.Seats).CallerName);
+    }
+
+    [Fact]
     public void should_start_a_new_session_for_a_return_that_does_not_name_the_held_one()
     {
         // A reload: the page lost its links, so the others must start theirs again too.
@@ -256,7 +270,8 @@ public sealed class InterviewRoomSeatsTests
         Take(interviewer, "interviewer", Open);
         _seats.Drop("interviewer", NowUtc);
         _seats.TryTake(
-            Guid.NewGuid(), Interviewer(), "elsewhere", () => { }, Open, NowUtc.AddMinutes(15), new InterviewRoomSeatClaim());
+            Guid.NewGuid(), Interviewer(), Name, "elsewhere", () => { }, Open, NowUtc.AddMinutes(15),
+            new InterviewRoomSeatClaim());
 
         Assert.Equal([candidate, interviewer], _seats.CallersIn(InterviewId));
     }
@@ -420,9 +435,9 @@ public sealed class InterviewRoomSeatsTests
     private Result<InterviewRoomSeatTaken> Take(
         InterviewRoomCaller caller, string connectionId, InterviewRoomDecision decision,
         DateTime? accessExpiresAtUtc = null, Action? abort = null, Guid? resumeSessionId = null,
-        bool isMovingHere = false) =>
+        bool isMovingHere = false, string name = Name) =>
         _seats.TryTake(
-            InterviewId, caller, connectionId, abort ?? (() => { }), decision,
+            InterviewId, caller, name, connectionId, abort ?? (() => { }), decision,
             accessExpiresAtUtc ?? NowUtc.AddMinutes(15), new InterviewRoomSeatClaim(resumeSessionId, isMovingHere));
 
     private static InterviewRoomCaller Candidate() => new(InterviewRoomRole.Candidate, Guid.NewGuid(), TenantId: null);

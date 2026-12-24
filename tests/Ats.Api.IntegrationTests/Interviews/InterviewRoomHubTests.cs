@@ -539,11 +539,12 @@ public sealed class InterviewRoomHubTests
             interview.RoomToken!, interview.Id, tenantId, candidate, interviewer, interviewerId, interview.RoomStayUntilUtc);
     }
 
+    // The names the factory gives its people.
     private static RoomParticipant CandidateSeat(Guid sessionId, bool isConnected = true) =>
-        new(sessionId, InterviewRoomRole.Candidate, isConnected, IsCameraOn: false);
+        new(sessionId, InterviewRoomRole.Candidate, "Jane Doe", isConnected, IsCameraOn: false);
 
     private static RoomParticipant InterviewerSeat(Guid sessionId) =>
-        new(sessionId, InterviewRoomRole.Interviewer, IsConnected: true, IsCameraOn: false);
+        new(sessionId, InterviewRoomRole.Interviewer, "Selin Kaya", IsConnected: true, IsCameraOn: false);
 
     // Both in, with the candidate's news of the interviewer already read, so each side's next message is new.
     private async Task<Call> JoinBothAsync(Room room)

@@ -117,7 +117,7 @@ public sealed class IssueInterviewRoomTicketTests
     // What a call connection does when it joins.
     private void SeatInRoom(Interview interview, InterviewRoomCaller caller) =>
         Assert.True(_seats.TryTake(
-            interview.Id, caller, Guid.NewGuid().ToString(), () => { },
+            interview.Id, caller, "Selin Kaya", Guid.NewGuid().ToString(), () => { },
             new InterviewRoomDecision(HasAccess: true, InterviewRoomState.Open, CanStay: true),
             DateTime.UtcNow.AddMinutes(15)).IsSuccess);
 

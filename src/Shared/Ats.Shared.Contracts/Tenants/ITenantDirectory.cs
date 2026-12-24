@@ -20,9 +20,12 @@ public interface ITenantDirectory
     Task<IReadOnlyCollection<Guid>> GetTenantUserIdsAsync(
         Guid tenantId, CancellationToken cancellationToken = default);
 
-    // False for a deactivated user, an unknown one, or one from another tenant.
-    Task<bool> IsActiveUserAsync(Guid tenantId, Guid userId, CancellationToken cancellationToken = default);
+    // Null for a deactivated user, an unknown one, or one from another tenant.
+    Task<ActiveTenantUser?> GetActiveUserAsync(
+        Guid tenantId, Guid userId, CancellationToken cancellationToken = default);
 }
+
+public sealed record ActiveTenantUser(Guid Id, string FirstName, string LastName);
 
 // LogoId is null for a company without a logo; it changes with every upload.
 public sealed record TenantSummary(Guid Id, string CompanyName, string Slug, string? LogoId = null);

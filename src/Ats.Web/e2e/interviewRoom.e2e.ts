@@ -179,8 +179,8 @@ test('a candidate and an interviewer see and hear each other through the relay',
   await interviewer.goto(`/interview-room/${booked.roomToken}`);
   await interviewer.getByRole('button', { name: 'Join the call' }).click();
 
-  const candidateTile = interviewer.getByRole('region', { name: 'Candidate' });
-  await expectLiveMedia(candidate.getByRole('region', { name: 'Interviewer' }));
+  const candidateTile = interviewer.getByRole('region', { name: 'Deniz Aksoy (Candidate)' });
+  await expectLiveMedia(candidate.getByRole('region', { name: 'Selin Kaya (Interviewer)' }));
   await expectLiveMedia(candidateTile);
   await expect(candidateTile.getByText('Camera off')).toBeHidden();
 

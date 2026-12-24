@@ -99,7 +99,14 @@ public class AtsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         using var scope = Services.CreateScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var email = $"{role.ToLowerInvariant()}-{Guid.NewGuid():N}@acme.test";
-        var user = new ApplicationUser { UserName = email, Email = email, TenantId = tenantId };
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            FirstName = "Selin",
+            LastName = "Kaya",
+            TenantId = tenantId
+        };
         var created = await userManager.CreateAsync(user);
         if (!created.Succeeded)
             throw new InvalidOperationException(string.Join("; ", created.Errors.Select(e => e.Description)));

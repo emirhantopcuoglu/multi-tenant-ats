@@ -680,11 +680,11 @@ internal sealed class FakeTenantDirectory : ITenantDirectory
         Task.FromResult<IReadOnlyCollection<Guid>>([]);
 
     // The tenant is ignored here; TenantDirectoryTests cover it against the real table.
-    public HashSet<Guid> ActiveUserIds { get; } = [];
+    public List<ActiveTenantUser> ActiveUsers { get; } = [];
 
-    public Task<bool> IsActiveUserAsync(
+    public Task<ActiveTenantUser?> GetActiveUserAsync(
         Guid tenantId, Guid userId, CancellationToken cancellationToken = default) =>
-        Task.FromResult(ActiveUserIds.Contains(userId));
+        Task.FromResult(ActiveUsers.SingleOrDefault(user => user.Id == userId));
 }
 
 internal sealed class FakeInterviewDirectory : IInterviewDirectory

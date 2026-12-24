@@ -5,10 +5,12 @@ namespace Ats.Modules.Interviews.Application.Interviews;
 
 // One per participant. SessionId is what the others see; Abort closes the connection. A seat whose
 // connection dropped has no ConnectionId and is kept until HeldUntilUtc, so its holder can come back.
+// The name is not part of Caller: a seat is found by its caller, and a name can change.
 public sealed record InterviewRoomSeat(
     Guid SessionId,
     Guid InterviewId,
     InterviewRoomCaller Caller,
+    string CallerName,
     string? ConnectionId,
     Action Abort,
     DateTime AccessExpiresAtUtc,
@@ -54,7 +56,7 @@ public sealed class InterviewRoomSeats
     // Naming the session of the caller's own seat resumes it, so the others' links to that session carry
     // on; anything else starts a new session. A seat still connected elsewhere moves only when asked to.
     public Result<InterviewRoomSeatTaken> TryTake(
-        Guid interviewId, InterviewRoomCaller caller, string connectionId, Action abort,
+        Guid interviewId, InterviewRoomCaller caller, string callerName, string connectionId, Action abort,
         InterviewRoomDecision decision, DateTime accessExpiresAtUtc, InterviewRoomSeatClaim? claim = null)
     {
         claim ??= new InterviewRoomSeatClaim();
@@ -71,7 +73,7 @@ public sealed class InterviewRoomSeats
             var sessionId = isResuming ? current!.SessionId : Guid.NewGuid();
             // The media of a resumed session never stopped, so its camera is as the others last heard.
             var seat = new InterviewRoomSeat(
-                sessionId, interviewId, caller, connectionId, abort, accessExpiresAtUtc,
+                sessionId, interviewId, caller, callerName, connectionId, abort, accessExpiresAtUtc,
                 IsCameraOn: isResuming && current!.IsCameraOn);
             if (current is null)
                 Add(seat);

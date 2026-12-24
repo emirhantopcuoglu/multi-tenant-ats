@@ -255,7 +255,7 @@ public sealed class InterviewRoomAccessTests
             new ApplicationForScheduling(
                 interview.ApplicationId, IsActive: true, Guid.NewGuid(), "Staff Engineer", Guid.NewGuid(),
                 candidateAccountId, "candidate@acme.test", "Cand"),
-            isCallerActive);
+            isCallerActive, "Selin Kaya");
 
     private static InterviewRoomState StateAt(InterviewRoomFacts facts, DateTime nowUtc) =>
         InterviewRoomAccess.Evaluate(Candidate(CandidateAccountId), facts, nowUtc).State;
