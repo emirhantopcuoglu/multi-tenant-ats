@@ -951,7 +951,7 @@
     },
     "lobby": {
       "title": "Device check",
-      "intro": "Try your camera, microphone and speaker before the interview. This check doesn't connect to the server; nobody sees or hears you.",
+      "intro": "Try your camera, microphone and speaker before the interview. Nobody sees or hears you.",
       "start": "Test camera and microphone",
       "starting": "Starting the camera…",
       "retry": "Try again",
@@ -978,17 +978,16 @@
     },
     "network": {
       "title": "Connection test",
-      "intro": "Checks that you can reach the call server and measures the delay. It takes a few seconds.",
+      "intro": "Shows whether your internet is good enough for a video call. It takes a few seconds.",
       "start": "Test your connection",
       "checking": "Testing…",
       "again": "Test again",
       "failed": "The test could not start. Reload the page and try again.",
       "unsupported": "This browser does not support video calls. Use a recent version of Chrome, Edge, Firefox or Safari.",
       "result": {
-        "good": "Your connection is good. Delay: {{ms}} ms.",
-        "slow": "You are connected, but slowly ({{ms}} ms). Video may stutter; if you can, use a cable or move closer to the router.",
-        "tcpOnly": "You are connected, but your network blocks the fast path (UDP), so the call will use the slower one (TCP). Delay: {{ms}} ms. On a company network, ask IT to open UDP port 3478.",
-        "blocked": "The call server could not be reached. Try another network, such as your phone's hotspot. On a company network, ask IT to open port 3478."
+        "good": "Your connection is good for the call.",
+        "slow": "The connection is slow, so there may be some stutter.",
+        "blocked": "This network can't connect to the call. Try another network."
       }
     },
     "call": {
