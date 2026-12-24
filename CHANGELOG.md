@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.24.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.23.0...v0.24.0) (2026-12-24)
+
+
+### Features
+
+* **interviews:** add a chat to the call ([#457](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/457)) ([48c7d48](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/48c7d48723195736083055b9983fc92048201914))
+* **interviews:** share a screen in the call ([#454](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/454)) ([df2bba2](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/df2bba22827594d1af4a5302d0c08a64c0d1a567))
+* **interviews:** show how good each connection is ([#455](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/455)) ([2748dce](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/2748dceee7815e59218e9019744cec4eb60b9cce))
+
+
+### Bug Fixes
+
+* **deps:** patch vulnerable axios ([#452](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/452)) ([c3e8adb](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/c3e8adb920b85f278a10d867d2c56ddb9a7837f1))
+* **interviews:** rebuild a video player that got stuck ([#458](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/458)) ([d40b01c](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/d40b01c0745e59bc93f986f493effd08d0544bc4))
+
 ## [0.23.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.22.0...v0.23.0) (2026-12-24)
 
 
