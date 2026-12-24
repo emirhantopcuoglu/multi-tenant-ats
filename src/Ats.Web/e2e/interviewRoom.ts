@@ -9,10 +9,17 @@ export interface Account {
   password: string;
 }
 
+export interface Person {
+  firstName: string;
+  lastName: string;
+}
+
 export interface BookedInterview {
   interviewId: string;
   roomToken: string;
   interviewer: Account;
+  // The rest of the panel, in the order they were asked for.
+  colleagues: Account[];
   candidate: Account;
   companyAccessToken: string;
 }
@@ -78,16 +85,51 @@ async function companyWithJob(request: APIRequestContext, webUrl: string, stamp:
   return { account, accessToken, companySlug: slug, jobSlug };
 }
 
-async function candidateWhoApplied(
-  request: APIRequestContext, webUrl: string, stamp: number, companySlug: string, jobSlug: string,
-) {
-  const account = { email: `deniz.aksoy.${stamp}@example.test`, password: PASSWORD };
+/* Joins the company the way a colleague does: invited by mail, signed up through its link. */
+export async function inviteColleague(
+  request: APIRequestContext, webUrl: string, companyAccessToken: string, person: Person, role: string,
+): Promise<Account> {
+  const account = { email: `${person.firstName}.${Date.now()}@example.test`.toLowerCase(), password: PASSWORD };
+  await expectOk(
+    await request.post(`${API_URL}/api/v1/invitations`, {
+      headers: bearer(companyAccessToken),
+      data: { email: account.email, role },
+    }),
+    'invite colleague',
+  );
+  const link = new URL(await linkFromLatestMail(request, account.email, `${webUrl}/accept-invitation`));
+  await expectOk(
+    await request.post(`${API_URL}/api/v1/invitations/accept`, {
+      data: { token: link.searchParams.get('token'), password: PASSWORD, preferredLanguage: 'en', ...person },
+    }),
+    'accept invitation',
+  );
+  return account;
+}
+
+async function companyUserId(request: APIRequestContext, account: Account): Promise<string> {
+  const { accessToken } = await body<{ accessToken: string }>(
+    await request.post(`${API_URL}/api/v1/auth/login`, { data: account }),
+    'company sign-in',
+  );
+  return userIdOf(accessToken);
+}
+
+export async function signUpCandidate(request: APIRequestContext, { firstName, lastName }: Person) {
+  const account = { email: `${firstName}.${lastName}.${Date.now()}@example.test`.toLowerCase(), password: PASSWORD };
   const { accessToken } = await body<{ accessToken: string }>(
     await request.post(`${API_URL}/api/v1/candidate/auth/register`, {
-      data: { firstName: 'Deniz', lastName: 'Aksoy', preferredLanguage: 'en', acceptedConsent: true, ...account },
+      data: { firstName, lastName, preferredLanguage: 'en', acceptedConsent: true, ...account },
     }),
     'candidate sign-up',
   );
+  return { account, accessToken };
+}
+
+async function candidateWhoApplied(
+  request: APIRequestContext, webUrl: string, companySlug: string, jobSlug: string,
+) {
+  const { account, accessToken } = await signUpCandidate(request, { firstName: 'Deniz', lastName: 'Aksoy' });
   const verify = new URL(await linkFromLatestMail(request, account.email, `${webUrl}/candidate/verify-email`));
   await expectOk(
     await request.post(`${API_URL}/api/v1/candidate/auth/verify-email`, {
@@ -109,13 +151,19 @@ async function candidateWhoApplied(
   return account;
 }
 
-/* A company, a published job, a candidate who applied and a video interview whose room is open now.
-   It starts in a few minutes, so it can still be cancelled or moved during the test.
+/* A company, a published job, a candidate who applied and a video interview whose room is open now, with
+   the company's owner and any colleagues on the panel. It starts in a few minutes, so it can still be
+   cancelled or moved during the test.
    The stack must allow booking with no lead time (InterviewScheduling:MinimumLeadMinutes = 0). */
-export async function bookOpenInterview(request: APIRequestContext, webUrl: string): Promise<BookedInterview> {
-  const stamp = Date.now();
-  const company = await companyWithJob(request, webUrl, stamp);
-  const candidate = await candidateWhoApplied(request, webUrl, stamp, company.companySlug, company.jobSlug);
+export async function bookOpenInterview(
+  request: APIRequestContext, webUrl: string, otherInterviewers: Person[] = [],
+): Promise<BookedInterview> {
+  const company = await companyWithJob(request, webUrl, Date.now());
+  const candidate = await candidateWhoApplied(request, webUrl, company.companySlug, company.jobSlug);
+  const colleagues: Account[] = [];
+  for (const person of otherInterviewers) {
+    colleagues.push(await inviteColleague(request, webUrl, company.accessToken, person, 'HiringManager'));
+  }
 
   const headers = bearer(company.accessToken);
   const { items } = await body<{ items: { id: string }[] }>(
@@ -128,7 +176,10 @@ export async function bookOpenInterview(request: APIRequestContext, webUrl: stri
       data: {
         applicationId: items[0].id, type: 'Technical', durationMinutes: 30,
         scheduledAtUtc: new Date(Date.now() + 5 * 60_000).toISOString(),
-        interviewerUserIds: [userIdOf(company.accessToken)],
+        interviewerUserIds: [
+          userIdOf(company.accessToken),
+          ...(await Promise.all(colleagues.map((account) => companyUserId(request, account)))),
+        ],
       },
     }),
     'schedule interview',
@@ -138,7 +189,7 @@ export async function bookOpenInterview(request: APIRequestContext, webUrl: stri
     'interview detail',
   );
   return {
-    interviewId: id, roomToken: room.token, interviewer: company.account, candidate,
+    interviewId: id, roomToken: room.token, interviewer: company.account, colleagues, candidate,
     companyAccessToken: company.accessToken,
   };
 }
