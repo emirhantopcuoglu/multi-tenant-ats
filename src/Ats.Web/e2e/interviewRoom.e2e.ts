@@ -379,10 +379,17 @@ test('on a line too narrow for both, the picture stops for a while and the voice
   const candidateTile = interviewer.getByRole('region', { name: 'Candidate' });
   await expectLiveMedia(interviewerTile);
   await expectLiveMedia(candidateTile);
+  const tiles = [interviewerTile, candidateTile];
+  const goodSign = (tile: Locator) => tile.getByRole('img', { name: 'Good connection' });
+  for (const tile of tiles) await expect(goodSign(tile)).toBeVisible({ timeout: 20_000 });
 
   // Room for a voice and nothing else.
   line.limitUpload(60);
 
+  // Until the picture has made way, the voice has gaps too. The one speaking hears nothing of that.
+  await Promise.all(
+    tiles.map((tile) => expect(tile.getByText(/^(Weak|Very weak) connection$/)).toBeVisible({ timeout: 20_000 })),
+  );
   const pausedNote = 'Weak connection, so the picture is paused. The voice goes on.';
   await expect(candidateTile.getByText(pausedNote)).toBeVisible({ timeout: 30_000 });
   await expect(candidate.getByText("Weak connection: they hear you but can't see you.")).toBeVisible();
@@ -393,6 +400,7 @@ test('on a line too narrow for both, the picture stops for a while and the voice
   line.limitUpload(Infinity);
   await expect(candidateTile.getByText(pausedNote)).toBeHidden({ timeout: 30_000 });
   await expectNewFrames(candidateTile);
+  for (const tile of tiles) await expect(goodSign(tile)).toBeVisible({ timeout: 20_000 });
   line.close();
 });
 

@@ -279,6 +279,16 @@ describe('CallSession', () => {
     });
   });
 
+  it('should pass on how good the line to each of the others is', async () => {
+    const call = setUp();
+    await call.session.start();
+    call.join([me, interviewer, otherInterviewer]);
+
+    call.links[1].options.onQualityChange('weak');
+
+    expect(call.last()).toMatchObject({ peers: [{ quality: null }, { quality: 'weak' }] });
+  });
+
   it('should tell the others whether its camera is on, on joining and when that changes', async () => {
     const call = setUp(undefined, false, camera);
     await call.session.start();
