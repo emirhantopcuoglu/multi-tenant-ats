@@ -9,6 +9,8 @@ const LEGACY_REFRESH_TOKEN_KEY = 'ats-refresh-token';
    only with credentials, and each refresh token is accepted once. Slow enough that tabs overlap. */
 function createServer() {
   const cookieJar = { refresh: 'refresh-0' };
+  // How the next refreshes fail: a status, or none when nothing gets through. The cookie stays as it was.
+  const outage: { status: number | 'network' | null } = { status: null };
   let issued = 0;
   const liveAccessTokens = new Set<string>();
 
@@ -25,6 +27,8 @@ function createServer() {
     await new Promise((resolve) => setTimeout(resolve, 5));
 
     if (config.url?.endsWith('/auth/refresh')) {
+      if (outage.status === 'network') throw Object.assign(new Error('Network Error'), { config });
+      if (outage.status !== null) return respond(config, outage.status, null);
       if (sentCookie !== cookieJar.refresh) return respond(config, 401, null);
       issued += 1;
       cookieJar.refresh = `refresh-${issued}`;
@@ -36,7 +40,7 @@ function createServer() {
     return respond(config, liveAccessTokens.has(bearer) ? 200 : 401, {});
   };
 
-  return { adapter, cookieJar };
+  return { adapter, cookieJar, outage };
 }
 
 /* A fresh module graph per tab: own access token and single-flight slot, shared storage. */
@@ -93,6 +97,39 @@ describe('apiClient refresh', () => {
 
     expect(response.status).toBe(200);
     expect(server.cookieJar.refresh).toBe('refresh-1');
+  });
+
+  // On a phone that changes networks in the middle of a call, for example.
+  it.each(['network', 429, 503] as const)('stays signed in when a refresh fails for now (%s)', async (status) => {
+    const server = createServer();
+    const tab = await openTab(server);
+    const signedOut = vi.fn();
+    window.addEventListener('auth:logout', signedOut);
+    server.outage.status = status;
+
+    await expect(tab.get('/api/v1/jobs')).rejects.toThrow();
+    server.outage.status = null;
+    const later = await tab.get('/api/v1/jobs');
+
+    expect(signedOut).not.toHaveBeenCalled();
+    expect(later.status).toBe(200);
+  });
+
+  it.each([
+    ['company', 'auth:logout'],
+    ['candidate', 'auth:candidate-logout'],
+  ])('signs out when the server refuses the %s session', async (kind, event) => {
+    localStorage.setItem(SESSION_KIND_KEY, kind);
+    const server = createServer();
+    const tab = await openTab(server);
+    const signedOut = vi.fn();
+    window.addEventListener(event, signedOut);
+    server.outage.status = 401;
+
+    await expect(tab.get('/api/v1/jobs')).rejects.toThrow('401');
+
+    expect(signedOut).toHaveBeenCalledOnce();
+    expect(localStorage.getItem(SESSION_KIND_KEY)).toBeNull();
   });
 
   // A script on the page can read localStorage, so no refresh token may end up there.
