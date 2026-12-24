@@ -71,6 +71,7 @@ export class CallSession {
     this.deps = deps;
     this.localTracks = { ...localTracks };
     this.isMovingHere = isMovingHere;
+    this.watchCamera(localTracks.video);
   }
 
   async start() {
@@ -90,7 +91,9 @@ export class CallSession {
   setLocalTrack(kind: MediaKind, track: MediaStreamTrack | null) {
     this.localTracks[kind] = track;
     for (const link of this.links.values()) void link.setLocalTrack(kind, track);
-    if (kind === 'video') this.tellCameraState();
+    if (kind !== 'video') return;
+    this.watchCamera(track);
+    this.tellCameraState();
   }
 
   // Each connection gets its own handlers, so a late close from one that was replaced changes nothing.
@@ -143,13 +146,21 @@ export class CallSession {
     this.tellCameraState();
   }
 
-  // WebRTC doesn't tell the others that a camera went off: they would keep looking at its last picture.
-  private tellCameraState() {
-    if (this.ownSessionId === null || this.hasEnded) return;
-    void this.hub
-      ?.then((hub) => hub.setCameraOn(this.localTracks.video !== null))
-      .catch((error) => console.warn('Interview room: the others were not told about the camera', error));
+  // A phone stops the camera while the person is in another app, and starts it again later.
+  private watchCamera(track: MediaStreamTrack | null) {
+    track?.addEventListener('mute', this.tellCameraState);
+    track?.addEventListener('unmute', this.tellCameraState);
   }
+
+  // WebRTC doesn't tell the others that a camera went off: they would keep looking at its last picture.
+  private readonly tellCameraState = () => {
+    if (this.ownSessionId === null || this.hasEnded) return;
+    const { video } = this.localTracks;
+    const isCameraOn = video !== null && !video.muted;
+    void this.hub
+      ?.then((hub) => hub.setCameraOn(isCameraOn))
+      .catch((error) => console.warn('Interview room: the others were not told about the camera', error));
+  };
 
   // Only the connection to the server dropped: the links and their media carry on while it comes back,
   // and what they send meanwhile waits for the new connection.

@@ -21,8 +21,19 @@ const me: RoomParticipant = {
 };
 const interviewer: RoomParticipant = { ...me, sessionId: 'session-a', role: 'Interviewer', name: 'Selin Kaya' };
 const otherInterviewer: RoomParticipant = { ...me, sessionId: 'session-c', role: 'Interviewer', name: 'Mert Demir' };
-const camera = { kind: 'video' } as MediaStreamTrack;
+const camera = fakeCamera();
 const offer = { type: 'offer' as const, sdp: 'sdp' };
+
+/* A camera the browser can stop for a while and give back. */
+function fakeCamera() {
+  const state = { kind: 'video', muted: false };
+  const track = Object.assign(new EventTarget(), state) as unknown as MediaStreamTrack & typeof state;
+  const setMuted = (isMuted: boolean) => {
+    track.muted = isMuted;
+    track.dispatchEvent(new Event(isMuted ? 'mute' : 'unmute'));
+  };
+  return Object.assign(track, { setMuted });
+}
 
 interface FakeLink extends PeerLink {
   options: PeerLinkOptions;
@@ -225,6 +236,39 @@ describe('CallSession', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(call.hub.setCameraOn.mock.calls).toEqual([[true], [false]]);
+  });
+
+  // A phone does this while the person is in another app; the others would look at a frozen face.
+  it.each(['on from the start', 'turned on during the call'])(
+    'should tell the others while the browser has stopped a camera that was %s',
+    async (when) => {
+      const phoneCamera = fakeCamera();
+      const isOnFromTheStart = when === 'on from the start';
+      const call = setUp(undefined, false, isOnFromTheStart ? phoneCamera : null);
+      await call.session.start();
+      call.join([me, interviewer]);
+      if (!isOnFromTheStart) call.session.setLocalTrack('video', phoneCamera);
+      await vi.advanceTimersByTimeAsync(0);
+      call.hub.setCameraOn.mockClear();
+
+      phoneCamera.setMuted(true);
+      phoneCamera.setMuted(false);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(call.hub.setCameraOn.mock.calls).toEqual([[false], [true]]);
+    },
+  );
+
+  it('should not say that a camera is on that the browser had stopped before the call', async () => {
+    const phoneCamera = fakeCamera();
+    phoneCamera.setMuted(true);
+    const call = setUp(undefined, false, phoneCamera);
+    await call.session.start();
+
+    call.join([me, interviewer]);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(call.hub.setCameraOn.mock.calls).toEqual([[false]]);
   });
 
   it('should say nothing about devices that are turned off because the call ended', async () => {

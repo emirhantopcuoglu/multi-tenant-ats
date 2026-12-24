@@ -6,6 +6,7 @@
     "cancel": "İptal",
     "openMenu": "Menüyü aç",
     "accountMenu": "Hesap menüsü",
+    "close": "Kapat",
     "closeMenu": "Menüyü kapat",
     "signOut": "Çıkış yap",
     "viewCareers": "Kariyer sayfasını görüntüle",
@@ -970,7 +971,7 @@
       "unsupported": "Bu tarayıcı kameraya ve mikrofona erişemiyor. Güncel bir Chrome, Edge, Firefox ya da Safari kullan.",
       "error": {
         "denied": "{{device}} için izin verilmedi. Adres çubuğundaki kamera simgesinden izin verip tekrar dene.",
-        "notFound": "{{device}} bulunamadı.",
+        "notFound": "{{device}} bulunamadı. Bağlı olduğundan emin ol ve tekrar dene.",
         "inUse": "{{device}} başka bir uygulamada açık olabilir. O uygulamayı kapatıp tekrar dene.",
         "unknown": "{{device}} açılamadı."
       }
