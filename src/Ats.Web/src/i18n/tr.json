@@ -1009,6 +1009,17 @@
       "peerSharing": "Ekranını paylaşıyor",
       "ownSharing": "Ekranını paylaşıyorsun",
       "shareFailed": "Ekran paylaşılamadı. Tekrar dene.",
+      "chat": {
+        "title": "Sohbet",
+        "open": "Sohbeti aç",
+        "openUnread": "Sohbeti aç, {{count}} yeni mesaj",
+        "close": "Sohbeti kapat",
+        "messages": "Mesajlar",
+        "notKept": "Mesajları sadece şu an görüşmede olanlar görür. Kaydedilmez, görüşmeden çıkınca silinir.",
+        "write": "Mesaj yaz",
+        "alone": "Yazmak için birinin katılmasını bekle",
+        "send": "Gönder"
+      },
       "quality": {
         "good": "Bağlantı iyi",
         "weak": "Bağlantı zayıf",

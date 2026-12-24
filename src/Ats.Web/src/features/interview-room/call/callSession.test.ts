@@ -92,6 +92,7 @@ function setUp(
           acceptCandidate: vi.fn(async () => undefined),
           setLocalTrack: vi.fn(async () => undefined),
           setPictureLimit: vi.fn(async () => undefined),
+          sendChat: vi.fn(),
           close: vi.fn(),
         };
         links.push(link);
@@ -115,6 +116,46 @@ function setUp(
 describe('CallSession', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
+
+  describe('the chat', () => {
+    const messagesIn = (state: CallState) => (state.status === 'joined' ? state.messages : null);
+
+    async function joined() {
+      const call = setUp();
+      await call.session.start();
+      call.join([me, interviewer, otherInterviewer]);
+      return call;
+    }
+
+    it('should send a message to everyone and show it as own', async () => {
+      const call = await joined();
+
+      call.session.sendChat('merhaba');
+
+      for (const link of call.links) expect(link.sendChat).toHaveBeenCalledExactlyOnceWith('merhaba');
+      expect(messagesIn(call.last())).toMatchObject([{ sender: null, text: 'merhaba' }]);
+    });
+
+    it('should name the sender by the link the message came through', async () => {
+      const call = await joined();
+
+      call.links[1].options.onChatMessage('Selin Kaya: merhaba');
+
+      expect(messagesIn(call.last())).toMatchObject([
+        { sender: { name: 'Mert Demir', role: 'Interviewer' }, text: 'Selin Kaya: merhaba' },
+      ]);
+    });
+
+    it('should keep the messages of someone who left, and take no more from them', async () => {
+      const call = await joined();
+      call.links[0].options.onChatMessage('görüşürüz');
+
+      call.events().participantsChanged({ version: 2, participants: [me, otherInterviewer] });
+      call.links[0].options.onChatMessage('hâlâ buradayım');
+
+      expect(messagesIn(call.last())).toMatchObject([{ sender: { name: 'Selin Kaya' }, text: 'görüşürüz' }]);
+    });
+  });
 
   it('should open one link per other participant, through the relay it was given', async () => {
     const call = setUp();
@@ -164,7 +205,7 @@ describe('CallSession', () => {
     expect(call.links[0].close).toHaveBeenCalled();
     expect(call.links).toHaveLength(1);
     expect(call.links[0].acceptDescription).not.toHaveBeenCalled();
-    expect(call.last()).toEqual({ status: 'joined', peers: [], isReconnecting: false });
+    expect(call.last()).toEqual({ status: 'joined', peers: [], messages: [], isReconnecting: false });
   });
 
   it('should take a message from someone the list does not show yet', async () => {

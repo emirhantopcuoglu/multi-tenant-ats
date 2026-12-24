@@ -7,12 +7,13 @@ import { connectToRoom, type RoomHubEvents } from './roomHub';
 import { useCall } from './useCall';
 
 const sessions = vi.hoisted(() => {
-  const created: { start: () => Promise<void>; leave: () => void; setLocalTrack: () => void; setSharedScreen: () => void; args: unknown[] }[] = [];
+  const created: { start: () => Promise<void>; leave: () => void; setLocalTrack: () => void; setSharedScreen: () => void; sendChat: () => void; args: unknown[] }[] = [];
   class FakeCallSession {
     start = vi.fn(async () => undefined);
     leave = vi.fn();
     setLocalTrack = vi.fn();
     setSharedScreen = vi.fn();
+    sendChat = vi.fn();
     args: unknown[];
     constructor(...args: unknown[]) {
       this.args = args;
@@ -61,6 +62,14 @@ describe('useCall', () => {
     expect(session.setLocalTrack).toHaveBeenCalledWith('video', camera);
     expect(session.setSharedScreen).toHaveBeenLastCalledWith(screen);
     expect(sessions.created).toHaveLength(1);
+  });
+
+  it('should hand a chat message to the running call', () => {
+    const { result } = renderHook(() => useCall('room-1', noTracks, null));
+
+    result.current.sendChat('merhaba');
+
+    expect(sessions.created[0].sendChat).toHaveBeenCalledWith('merhaba');
   });
 
   it('should hand the move choice to the call and what it claims to the connection', () => {
