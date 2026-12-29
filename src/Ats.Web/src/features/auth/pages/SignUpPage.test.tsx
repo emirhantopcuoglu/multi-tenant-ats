@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { AxiosError, type AxiosResponse } from 'axios';
 import { MemoryRouter, Route, Routes, useLocation, type InitialEntry } from 'react-router-dom';
@@ -121,7 +121,7 @@ describe('a candidate signing up', () => {
       password: 'a-long-test-password',
       acceptedConsent: true,
     });
-    expect(screen.getByTestId('address')).toHaveTextContent(from.pathname);
+    await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent(from.pathname));
   });
 
   it('should see next to the email that it already has an account', async () => {
