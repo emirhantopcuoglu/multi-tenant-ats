@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CompanyUser, CurrentUser } from '@/types/auth';
+import type { CandidateUser, CompanyUser, CurrentUser } from '@/types/auth';
 import type { PublicJobDetail } from '@/types/job';
 import { PublicApplyPage } from './PublicApplyPage';
 import { PublicJobDetailPage } from './PublicJobDetailPage';
@@ -26,18 +26,23 @@ vi.mock('@/app/auth/auth-context', () => ({
   }),
 }));
 vi.mock('./components/PublicLayout', () => ({
-  PublicLayout: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  PublicLayout: ({ heading, children }: { heading?: ReactNode; children: ReactNode }) => (
+    <div>
+      {heading}
+      {children}
+    </div>
+  ),
 }));
 vi.mock('@/components/Markdown', () => ({ Markdown: ({ children }: { children: string }) => <p>{children}</p> }));
 
 let job: PublicJobDetail;
 vi.mock('./usePublicJobs', () => ({
   usePublicJob: () => ({ isLoading: false, isError: false, data: job }),
-  usePublicJobs: () => ({ data: { items: [] } }),
 }));
 vi.mock('./usePublicCompany', () => ({ usePublicCompany: () => ({ data: undefined }) }));
+let appliedJobIds: Set<string> | undefined;
 vi.mock('@/features/candidates/useAppliedJobIds', () => ({
-  useAppliedJobIds: () => ({ isLoading: false, data: undefined }),
+  useAppliedJobIds: () => ({ isLoading: false, data: appliedJobIds }),
 }));
 let profilePhone: string | null = null;
 let profileLetter: string | null = null;
@@ -94,8 +99,20 @@ function renderAt(path: string) {
   );
 }
 
+const candidate: CandidateUser = {
+  kind: 'candidate',
+  id: 'candidate-1',
+  firstName: 'Ada',
+  lastName: 'Lovelace',
+  email: 'ada@example.test',
+  status: 'Active',
+  deletionDueAtUtc: null,
+  isEmailVerified: true,
+};
+
 beforeEach(() => {
   signedIn = null;
+  appliedJobIds = undefined;
   profilePhone = null;
   profileLetter = null;
   profileCv = null;
@@ -111,7 +128,7 @@ describe('a closed job', () => {
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
 
     expect(screen.getByRole('status')).toHaveTextContent('public.detail.closed');
-    expect(screen.queryByRole('button', { name: 'public.detail.apply' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'public.detail.apply' })).toBeNull();
   });
 
   it('should show the notice on the apply page instead of sending to sign-in', () => {
@@ -143,38 +160,59 @@ describe('a published job', () => {
     job = jobWithStatus('Published', 12);
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
 
-    expect(screen.getByText('public.detail.applicants:12')).toBeInTheDocument();
+    expect(screen.getByText(/public\.detail\.applicants:12/)).toBeInTheDocument();
   });
 
   it('should say so when nobody has applied yet', () => {
     job = jobWithStatus('Published', 0);
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
 
-    expect(screen.getByText('public.detail.noApplicants')).toBeInTheDocument();
+    expect(screen.getByText(/public\.detail\.noApplicants/)).toBeInTheDocument();
   });
 
   it('should offer the apply button and no notice', () => {
     job = jobWithStatus('Published');
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
 
-    expect(screen.getByRole('button', { name: 'public.detail.apply' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'public.detail.apply' })).toBeInTheDocument();
     expect(screen.queryByRole('status')).toBeNull();
+  });
+});
+
+describe('a candidate on the job page', () => {
+  beforeEach(() => {
+    job = jobWithStatus('Published');
+    signedIn = candidate;
+  });
+
+  it('should get the way to their applications once they applied', () => {
+    appliedJobIds = new Set(['job-1']);
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.getByRole('heading', { name: 'public.detail.applied' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'public.detail.viewApplications' })).toHaveAttribute(
+      'href',
+      '/candidate/applications',
+    );
+    expect(screen.queryByRole('link', { name: 'public.detail.apply' })).toBeNull();
+  });
+
+  it.each([
+    ['Frozen', 'public.apply.frozenAction', '/candidate/reactivate'],
+    ['PendingDeletion', 'public.apply.pendingDeletionAction', '/candidate/cancel-deletion'],
+  ] as const)('should have to bring back a %s account before applying', (status, action, href) => {
+    signedIn = { ...candidate, status };
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
+
+    expect(screen.getByRole('link', { name: action })).toHaveAttribute('href', href);
+    expect(screen.queryByRole('link', { name: 'public.detail.apply' })).toBeNull();
   });
 });
 
 describe('the apply form', () => {
   beforeEach(() => {
     job = jobWithStatus('Published');
-    signedIn = {
-      kind: 'candidate',
-      id: 'candidate-1',
-      firstName: 'Ada',
-      lastName: 'Lovelace',
-      email: 'ada@example.test',
-      status: 'Active',
-      deletionDueAtUtc: null,
-      isEmailVerified: true,
-    };
+    signedIn = candidate;
   });
 
   it("should start from the profile's phone number", () => {
@@ -266,9 +304,9 @@ describe('a company account', () => {
     signedIn = companyUser('pergel');
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
 
-    expect(screen.getByRole('button', { name: 'public.detail.ownJobApplications' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'public.detail.editJob' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'public.detail.apply' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'public.detail.ownJobApplications' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'public.detail.editJob' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'public.detail.apply' })).toBeNull();
   });
 
   it("should see a note instead of an apply button on another company's job", () => {
@@ -276,7 +314,7 @@ describe('a company account', () => {
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d');
 
     expect(screen.getByText('public.detail.companyCannotApply')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'public.detail.apply' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'public.detail.apply' })).toBeNull();
   });
 
   it('should not be sent to the candidate sign-in from the apply page', () => {
