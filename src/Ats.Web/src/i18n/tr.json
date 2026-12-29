@@ -753,25 +753,44 @@
     "linkSentHint": "{{email}} adresine gelen bağlantıyı açın.",
     "candidate": {
       "otherSideHint": "Şirket hesabı için “Şirket girişi” seçeneğini kullan.",
-      "tryLater": "Lütfen daha sonra tekrar dene.",
       "noAccount": "Hesabın yok mu?",
       "register": "Aday hesabı oluştur"
     },
     "company": {
       "otherSideHint": "Aday hesabı için “Aday girişi” seçeneğini kullanın.",
-      "tryLater": "Lütfen daha sonra tekrar deneyin.",
       "noAccount": "Şirket hesabınız yok mu?",
       "register": "Şirket hesabı oluştur"
+    }
+  },
+  "signUp": {
+    "title": "Hesap oluştur",
+    "passwordPlaceholder": "En az {{count}} karakter",
+    "passwordHint": "Büyük harf, küçük harf, rakam ve sembol içermelidir.",
+    "careersAddress": "Kariyer sayfanızın adresi: {{address}}",
+    "failed": "Hesap oluşturulamadı",
+    "emailTaken": "Bu e-posta adresiyle açılmış bir hesap var.",
+    "slugTaken": "Bu adres başka bir şirket tarafından kullanılıyor.",
+    "slugReserved": "Bu adres kullanılamaz.",
+    "consent": "Kişisel verilerimin başvurularım için işlenmesini ve CV'min, ilana ne kadar uyduğunun değerlendirilmesi için yurt dışındaki bir yapay zekâ servisine gönderilmesini kabul ediyorum.",
+    "consentRequired": "Hesap oluşturmak için bu onay gereklidir.",
+    "candidate": {
+      "slogan": "Kariyer yolculuğunda belirsizliğe yer yok.",
+      "pitch": "Başvurularını takip et, sürecine hâkim ol.",
+      "submit": "Aday hesabı oluştur",
+      "haveAccount": "Hesabın var mı?",
+      "signIn": "Giriş yap"
+    },
+    "company": {
+      "slogan": "Güveni işe alım sürecinizin bir parçası yapın.",
+      "pitch": "İşe alım süreçlerinizi kolayca yönetin, adaylarınızla güvene dayalı bir iletişim kurun.",
+      "submit": "Şirket hesabı oluştur",
+      "haveAccount": "Hesabınız var mı?",
+      "signIn": "Giriş yapın"
     }
   },
   "candidateAuth": {
     "brandHead": "İşi bul.\nHer başvurunu takip et.",
     "brandSub": "Açık pozisyonları ara, dakikalar içinde başvur, süreci tek yerden izle.",
-    "registerTitle": "Hesap oluştur",
-    "registerSub": "İlanlara başvur ve başvurularını takip et.",
-    "createBtn": "Ücretsiz hesap oluştur",
-    "haveAccount": "Zaten hesabın var mı?",
-    "signInLink": "Giriş yap",
     "publicSignIn": "Giriş yap",
     "publicRegister": "Hesap oluştur",
     "myApplications": "Başvurularım",
@@ -796,9 +815,7 @@
       "requestNew": "Yeni bağlantı isteyin",
       "doneTitle": "Şifre güncellendi",
       "doneBody": "Yeni şifrenizle giriş yapın. Diğer tüm oturumlar kapatıldı."
-    },
-    "consent": "Kişisel verilerimin başvurularım için işlenmesini ve CV'min, ilana ne kadar uyduğunun değerlendirilmesi için yurt dışındaki bir yapay zekâ servisine gönderilmesini kabul ediyorum.",
-    "consentRequired": "Hesap açmak için bu onay gerekli."
+    }
   },
   "candidatePortal": {
     "applicationsTitle": "Başvurularım",
@@ -1225,15 +1242,9 @@
     "signInBtn": "Giriş yap",
     "companyName": "Şirket adı",
     "workspaceUrl": "Çalışma alanı adresi",
-    "urlPreview": "Çalışma alanın şu adreste olacak:",
     "firstName": "Ad",
     "lastName": "Soyad",
     "slugPlaceholder": "sirketiniz",
-    "createBtn": "Çalışma alanı oluştur",
-    "haveAccount": "Zaten hesabın var mı?",
-    "signInLink": "Giriş yap",
-    "regTitle": "Çalışma alanını oluştur",
-    "regSub": "Dakikalar içinde işe almaya başla — kredi kartı gerekmez.",
     "pwHint": "En az 8 karakter.",
     "invTitle": "Davetini kabul et",
     "invSub": "Ekibe katılmak için adını ve bir parola belirle.",
@@ -1281,7 +1292,7 @@
     "required": "Bu alan zorunludur.",
     "email": "E-posta adresi geçerli değil.",
     "passwordMin": "Parola en az {{count}} karakter olmalı.",
-    "slugFormat": "Yalnızca küçük harf, rakam ve tire kullanın.",
+    "passwordCharacters": "Parola büyük harf, küçük harf, rakam ve sembol içermelidir.",
     "phone": "Geçerli bir telefon numarası gir.",
     "url": "http:// veya https:// ile başlayan tam bir URL girin.",
     "maxLength": "En fazla {{count}} karakter olmalı.",
@@ -1300,7 +1311,10 @@
     "emailInUse": "Bu e-posta ile bir kullanıcı zaten var.",
     "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
     "confirmationInvalid": "Bu onay bağlantısı geçersiz, süresi dolmuş veya kullanılmış.",
-    "consentRequired": "Hesap açmak için onay kutusunu işaretle."
+    "tryLater": {
+      "candidate": "Lütfen daha sonra tekrar dene.",
+      "company": "Lütfen daha sonra tekrar deneyin."
+    }
   },
   "form": {
     "department": "Departman",

@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button, Notice, useToast } from '@/components/ui';
 import { resendEmailConfirmation } from '../authApi';
-import type { Audience } from './AudienceSwitch';
+import type { Audience } from '../audience';
 
 export type SignInFailure = 'wrongCredentials' | 'emailNotConfirmed' | 'other';
 
@@ -25,7 +25,7 @@ export function SignInError({ audience, reason, email }: SignInErrorProps) {
       role="alert"
       title={reason === 'wrongCredentials' ? t('signIn.wrongCredentials') : t('signIn.failed')}
     >
-      {reason === 'wrongCredentials' ? t(`signIn.${audience}.otherSideHint`) : t(`signIn.${audience}.tryLater`)}
+      {reason === 'wrongCredentials' ? t(`signIn.${audience}.otherSideHint`) : t(`authError.tryLater.${audience}`)}
     </Notice>
   );
 }

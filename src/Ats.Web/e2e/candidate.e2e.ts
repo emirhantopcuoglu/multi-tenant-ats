@@ -11,7 +11,7 @@ test('a candidate can register and stays signed in after a reload', async ({ pag
   // The native box is visually hidden, so this clicks its label, as a person would.
   await page.getByText(/^I agree/).click();
   await expect(page.getByRole('checkbox', { name: /I agree/ })).toBeChecked();
-  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByRole('button', { name: 'Create candidate account' }).click();
 
   const myApplications = page.getByRole('link', { name: 'My applications' });
   await expect(myApplications).toBeVisible();

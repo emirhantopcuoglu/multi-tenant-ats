@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { cn } from '@/lib/cn';
 import { FieldCellContext, fieldCellClasses, flushCellClasses } from './controlClasses';
 
 interface FieldRenderProps {
@@ -13,11 +14,14 @@ interface FieldRenderProps {
    the label, error and aria attributes. */
 export function Field({
   label,
+  hint,
   error,
   isFlush = false,
   children,
 }: {
   label: ReactNode;
+  /* Always visible, under the control. */
+  hint?: ReactNode;
   error?: string;
   /* No border of its own; the row around it draws the lines. */
   isFlush?: boolean;
@@ -26,6 +30,8 @@ export function Field({
   const id = useId();
   const labelId = `${id}-label`;
   const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const describedById = cn(Boolean(hint) && hintId, Boolean(error) && errorId) || undefined;
 
   return (
     <div className={isFlush ? flushCellClasses : fieldCellClasses(Boolean(error))}>
@@ -33,8 +39,13 @@ export function Field({
         {label}
       </label>
       <FieldCellContext value={true}>
-        {children({ id, labelId, describedById: error ? errorId : undefined, invalid: Boolean(error) })}
+        {children({ id, labelId, describedById, invalid: Boolean(error) })}
       </FieldCellContext>
+      {hint && (
+        <p id={hintId} className="mt-0.5 wrap-break-word text-sm text-text-muted">
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={errorId} className="mt-1 text-sm font-semibold text-danger">
           {error}

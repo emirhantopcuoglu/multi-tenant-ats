@@ -62,7 +62,7 @@ public sealed class AuthService : IAuthService
 
         var slugTaken = await _db.Tenants.AnyAsync(t => t.Slug == normalizedSlug);
         if (slugTaken)
-            return Result.Failure(AuthErrors.RegistrationFailed($"Slug '{normalizedSlug}' is already taken."));
+            return Result.Failure(AuthErrors.SlugTaken);
 
         // Before the email check, so a weak password gets the same answer whether or not the email is taken.
         var passwordCheck = await ValidatePasswordAsync(password);

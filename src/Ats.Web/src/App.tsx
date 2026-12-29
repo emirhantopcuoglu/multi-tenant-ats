@@ -14,7 +14,7 @@ import { InterviewsPage } from '@/features/interviews/InterviewsPage';
 import { InterviewDetailPage } from '@/features/interviews/InterviewDetailPage';
 import { OverviewPage } from '@/features/dashboard/OverviewPage';
 import { SignInPage } from '@/features/auth/pages/SignInPage';
-import { RegisterPage } from '@/features/auth/pages/RegisterPage';
+import { SignUpPage } from '@/features/auth/pages/SignUpPage';
 import { AcceptInvitationPage } from '@/features/auth/pages/AcceptInvitationPage';
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
@@ -26,7 +26,6 @@ import { PublicJobDetailPage } from '@/features/public/PublicJobDetailPage';
 import { PublicNotFound } from '@/features/public/components/PublicNotFound';
 import { PublicApplyPage } from '@/features/public/PublicApplyPage';
 import { PlaygroundPage } from '@/features/playground/PlaygroundPage';
-import { CandidateRegisterPage } from '@/features/candidates/pages/CandidateRegisterPage';
 import { ConfirmEmailChangePage } from '@/features/candidates/pages/ConfirmEmailChangePage';
 import { CandidateForgotPasswordPage } from '@/features/candidates/pages/CandidateForgotPasswordPage';
 import { CandidateResetPasswordPage } from '@/features/candidates/pages/CandidateResetPasswordPage';
@@ -52,13 +51,13 @@ export default function App() {
       <Route path="/" element={<MarketplacePage />} />
 
       <Route path="/login" element={<SignInPage audience="company" />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/register" element={<SignUpPage audience="company" />} />
       <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
       {/* Both paths are reserved in SlugPolicy so a company slug can't shadow them. */}
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/candidate/login" element={<SignInPage audience="candidate" />} />
-      <Route path="/candidate/register" element={<CandidateRegisterPage />} />
+      <Route path="/candidate/register" element={<SignUpPage audience="candidate" />} />
       <Route path="/candidate/confirm-email" element={<ConfirmEmailChangePage />} />
       {/* Anonymous: opened from an email client with no session; the token is the credential. */}
       <Route path="/candidate/verify-email" element={<CandidateVerifyEmailPage />} />

@@ -2,25 +2,16 @@ import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link, useLocation, useNavigate, type To } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, FieldGroup, Input } from '@/components/ui';
+import { Button, Field, FieldGroup, Input, textLinkClasses } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
-import { cn, focusRing } from '@/lib/cn';
+import { cn } from '@/lib/cn';
 import { toApiError } from '@/lib/problemDetails';
+import { AUTH_PATHS, returnTarget, type Audience } from '../audience';
 import { AuthLayout } from '../components/AuthLayout';
-import { AudienceSwitch, type Audience } from '../components/AudienceSwitch';
+import { AudienceSwitch } from '../components/AudienceSwitch';
 import { SignInError, type SignInFailure } from '../components/SignInError';
-
-const PATHS = {
-  candidate: { forgotPassword: '/candidate/forgot-password', register: '/candidate/register' },
-  company: { forgotPassword: '/forgot-password', register: '/register' },
-} as const satisfies Record<Audience, unknown>;
-
-const linkClasses = cn(
-  'rounded-sm font-bold text-accent underline underline-offset-4 hover:decoration-2',
-  focusRing,
-);
 
 /* One page for both kinds of account. Both addresses render this component, so switching sides keeps
    what was typed. */
@@ -52,8 +43,7 @@ export function SignInPage({ audience }: { audience: Audience }) {
       setFailure({ audience, reason: toFailure(error), email: values.email });
       return;
     }
-    const from = (location.state as { from?: To } | null)?.from;
-    navigate(from ?? '/', { replace: true });
+    navigate(returnTarget(location.state), { replace: true });
   });
 
   return (
@@ -94,7 +84,7 @@ export function SignInPage({ audience }: { audience: Audience }) {
           </Field>
         </FieldGroup>
 
-        <Link to={PATHS[audience].forgotPassword} className={cn(linkClasses, 'justify-self-end')}>
+        <Link to={AUTH_PATHS[audience].forgotPassword} className={cn(textLinkClasses, 'justify-self-end')}>
           {t('signIn.forgotPassword')}
         </Link>
 
@@ -105,7 +95,7 @@ export function SignInPage({ audience }: { audience: Audience }) {
 
       <p>
         {t(`signIn.${audience}.noAccount`)}{' '}
-        <Link to={PATHS[audience].register} state={location.state} className={linkClasses}>
+        <Link to={AUTH_PATHS[audience].register} state={location.state} className={textLinkClasses}>
           {t(`signIn.${audience}.register`)}
         </Link>
       </p>

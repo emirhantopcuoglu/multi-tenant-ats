@@ -251,6 +251,21 @@ public sealed class EmailConfirmationTests
         Assert.Equal(1, await db.Tenants.IgnoreQueryFilters().CountAsync(t => t.Slug == slug));
     }
 
+    // The form shows this next to the address field, so it needs a code of its own.
+    [Fact]
+    public async Task registering_a_taken_slug_should_say_so()
+    {
+        await using var provider = BuildProvider();
+        var mail = new RecordingEmailSender();
+        var slug = NewSlug();
+        await RegisterAsync(provider, mail, NewEmail(), slug);
+
+        var second = await RegisterAsync(provider, mail, NewEmail(), slug);
+
+        Assert.True(second.IsFailure);
+        Assert.Equal("auth.slug_taken", second.Error.Code);
+    }
+
     // A different answer for a taken address would let anyone check who has a workspace.
     [Fact]
     public async Task registering_a_taken_email_should_look_like_success_and_mail_the_owner()

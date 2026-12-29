@@ -9,11 +9,19 @@ const turkishMap: Record<string, string> = {
   ç: 'c',
 };
 
+/* Keeps a hyphen at the end, otherwise nobody could type the next word. */
+export function slugifyWhileTyping(value: string): string {
+  return (
+    value
+      // Lower-casing İ gives two characters, and the second one would become a hyphen.
+      .replace(/İ/g, 'i')
+      .toLowerCase()
+      .replace(/[ışğüöç]/g, (char) => turkishMap[char] ?? char)
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-/, '')
+  );
+}
+
 export function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[ışğüöç]/g, (char) => turkishMap[char] ?? char)
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  return slugifyWhileTyping(value).replace(/-$/, '');
 }
