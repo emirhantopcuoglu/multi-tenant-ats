@@ -198,7 +198,7 @@ test('a candidate and an interviewer see and hear each other through the relay',
 
   const candidate = await signedInPage(browser, baseURL!, '/candidate/login', booked.candidate);
   await candidate.goto('/candidate/interviews');
-  await candidate.getByRole('button', { name: 'Join room' }).click();
+  await candidate.getByRole('link', { name: 'Join room' }).click();
   await expect(candidate.getByRole('heading', { name: 'Backend Developer' })).toBeVisible();
   await candidate.getByRole('button', { name: 'Test your connection' }).click();
   await expect(candidate.getByRole('status')).toHaveText('Your connection is good for the call.', { timeout: 30_000 });
