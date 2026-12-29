@@ -73,7 +73,7 @@ describe('CandidateCancelDeletionPage', () => {
   it('says the deletion can no longer be cancelled once the grace period is over', () => {
     renderWithDueDate(Date.now() - HOUR_MS);
 
-    expect(screen.getByText('cancelAccountDeletion.inProgressDescription')).toBeTruthy();
+    expect(screen.getByText('cancelAccountDeletion.inProgressText')).toBeTruthy();
     expect(cancelButton()).toBeNull();
   });
 });

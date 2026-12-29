@@ -7,7 +7,13 @@ import { AUTH_PATHS, type Audience } from '../audience';
 const AUDIENCES: Audience[] = ['candidate', 'company'];
 
 /* Each side has its own address, so a link can open the right one. */
-export function AudienceSwitch({ active, variant }: { active: Audience; variant: 'login' | 'register' }) {
+export function AudienceSwitch({
+  active,
+  variant,
+}: {
+  active: Audience;
+  variant: keyof (typeof AUTH_PATHS)[Audience];
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();

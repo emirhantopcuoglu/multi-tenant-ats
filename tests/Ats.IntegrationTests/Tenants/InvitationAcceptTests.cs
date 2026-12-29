@@ -57,10 +57,25 @@ public sealed class InvitationAcceptTests
         Assert.True(retry.IsSuccess, retry.IsFailure ? retry.Error.Message : "");
     }
 
-    private async Task<(string Email, string Token)> InviteAsync(string role)
+    [Fact]
+    public async Task accepting_should_say_so_when_the_address_already_has_an_account()
+    {
+        await using var provider = BuildProvider();
+        await EnsureRoleAsync(provider, Roles.Recruiter);
+        var (email, firstToken) = await InviteAsync(Roles.Recruiter);
+        var (_, secondToken) = await InviteAsync(Roles.Recruiter, email);
+        await AcceptAsync(provider, firstToken);
+
+        var second = await AcceptAsync(provider, secondToken);
+
+        Assert.Equal(InvitationErrors.EmailInUse.Code, second.Error.Code);
+        Assert.Equal(1, await UserCountAsync(email));
+    }
+
+    private async Task<(string Email, string Token)> InviteAsync(string role, string? address = null)
     {
         var tenantId = await SeedTenantAsync();
-        var email = $"invitee-{Guid.NewGuid():N}@acme.test";
+        var email = address ?? $"invitee-{Guid.NewGuid():N}@acme.test";
         var mail = new RecordingEmailSender();
         var tenant = new FixedTenant(tenantId);
         await using var db = new TenantsDbContext(

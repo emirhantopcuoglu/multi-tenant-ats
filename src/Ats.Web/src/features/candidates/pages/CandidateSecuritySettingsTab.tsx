@@ -157,7 +157,7 @@ function PasswordChangeCard() {
             ctx.addIssue({
               code: 'custom',
               path: ['confirmPassword'],
-              message: t('candidateSettings.security.passwordMismatch'),
+              message: t('validation.passwordMismatch'),
             });
           }
         }),

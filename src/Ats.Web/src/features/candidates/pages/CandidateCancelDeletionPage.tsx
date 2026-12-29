@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, Notice, useToast } from '@/components/ui';
-import { AuthLayout } from '@/features/auth/components/AuthLayout';
+import { AuthMessage } from '@/features/auth/components/AuthMessage';
 import { useAuth } from '@/app/auth/auth-context';
 import { useCancelCandidateAccountDeletion } from '../useCandidateAccount';
 
@@ -23,51 +23,51 @@ export function CandidateCancelDeletionPage() {
   // The nightly job erases the account some hours later, and the API refuses a cancel by then.
   if (dueAt.getTime() <= openedAtMs) {
     return (
-      <AuthLayout
+      <AuthMessage
+        audience="candidate"
+        slogan={t('accountStatus.slogan')}
         title={t('cancelAccountDeletion.inProgressTitle')}
-        subtitle={t('cancelAccountDeletion.inProgressDescription')}
+        text={t('cancelAccountDeletion.inProgressText')}
       >
-        <Button type="button" variant="ghost" className="w-full" onClick={() => void logout()}>
-          {t('cancelAccountDeletion.signOut')}
+        <Button variant="secondary" onClick={() => void logout()}>
+          {t('common.signOut')}
         </Button>
-      </AuthLayout>
+      </AuthMessage>
     );
   }
 
   const dueDate = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' }).format(dueAt);
 
   return (
-    <AuthLayout
+    <AuthMessage
+      audience="candidate"
+      slogan={t('accountStatus.slogan')}
       title={t('cancelAccountDeletion.title')}
-      subtitle={t('cancelAccountDeletion.description', { date: dueDate })}
-    >
-      <div className="space-y-4">
-        {cancelDeletion.isError && (
-          <Notice tone="danger" role="alert">
-            {t('cancelAccountDeletion.failed')}
+      text={t('cancelAccountDeletion.text', { date: dueDate })}
+      notice={
+        cancelDeletion.isError && (
+          <Notice tone="danger" role="alert" title={t('cancelAccountDeletion.failed')}>
+            {t('authError.tryLater.candidate')}
           </Notice>
-        )}
-
-        <Button
-          type="button"
-          className="w-full"
-          disabled={cancelDeletion.isPending}
-          onClick={() =>
-            cancelDeletion.mutate(undefined, {
-              onSuccess: () => {
-                toast({ title: t('cancelAccountDeletion.done'), tone: 'success' });
-                navigate('/candidate/settings', { replace: true });
-              },
-            })
-          }
-        >
-          {t('cancelAccountDeletion.confirm')}
-        </Button>
-
-        <Button type="button" variant="ghost" className="w-full" onClick={() => void logout()}>
-          {t('cancelAccountDeletion.signOut')}
-        </Button>
-      </div>
-    </AuthLayout>
+        )
+      }
+    >
+      <Button
+        disabled={cancelDeletion.isPending}
+        onClick={() =>
+          cancelDeletion.mutate(undefined, {
+            onSuccess: () => {
+              toast({ title: t('cancelAccountDeletion.done'), tone: 'success' });
+              navigate('/candidate/settings', { replace: true });
+            },
+          })
+        }
+      >
+        {t('cancelAccountDeletion.confirm')}
+      </Button>
+      <Button variant="ghost" onClick={() => void logout()}>
+        {t('common.signOut')}
+      </Button>
+    </AuthMessage>
   );
 }

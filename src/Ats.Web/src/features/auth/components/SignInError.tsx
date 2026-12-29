@@ -36,7 +36,7 @@ function EmailNotConfirmed({ email }: { email: string }) {
   const { toast } = useToast();
   const resend = useMutation({
     mutationFn: () => resendEmailConfirmation(email),
-    onError: () => toast({ title: t('auth.confirmEmail.resendError'), tone: 'danger' }),
+    onError: () => toast({ title: t('accountLink.sendFailed'), tone: 'danger' }),
   });
 
   if (resend.isSuccess) {

@@ -1,69 +1,76 @@
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Notice } from '@/components/ui';
+import { Button, buttonClasses, Notice } from '@/components/ui';
 import { toApiError } from '@/lib/problemDetails';
-import { AuthLayout } from '@/features/auth/components/AuthLayout';
+import { AUTH_PATHS } from '@/features/auth/audience';
+import { AuthMessage } from '@/features/auth/components/AuthMessage';
 import { useConfirmCandidateEmailChange } from '../useCandidateProfile';
 
-/* Its own message: a fresher link wouldn't help here. */
-const EMAIL_ALREADY_REGISTERED_CODE = 'candidate_profile.email_already_registered';
+/* Trying the same link again can't help with these. */
+const DEAD_ENDS = {
+  'candidate_profile.invalid_email_change_token': 'invalid',
+  'candidate_profile.email_already_registered': 'emailTaken',
+} as const;
 
 /* Anonymous. Confirmed by a button, not on mount: mail scanners open links and would otherwise
    spend the single-use token. */
 export function ConfirmEmailChangePage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const confirm = useConfirmCandidateEmailChange();
-
   const token = searchParams.get('token');
-
-  if (!token) {
-    return (
-      <AuthLayout title={t('confirmEmailChange.title')} subtitle={t('confirmEmailChange.missingToken')}>
-        <span />
-      </AuthLayout>
-    );
-  }
+  const slogan = t('emailConfirmation.slogan');
 
   if (confirm.isSuccess) {
     return (
-      <AuthLayout title={t('confirmEmailChange.success')} subtitle={t('confirmEmailChange.successHint')}>
-        <Button
-          type="button"
-          className="w-full"
-          onClick={() => navigate('/candidate/login', { replace: true })}
-        >
-          {t('confirmEmailChange.goToLogin')}
-        </Button>
-      </AuthLayout>
+      <AuthMessage
+        audience="candidate"
+        slogan={slogan}
+        title={t('confirmEmailChange.doneTitle')}
+        text={t('confirmEmailChange.doneText')}
+      >
+        <Link to={AUTH_PATHS.candidate.login} replace className={buttonClasses()}>
+          {t('auth.signInBtn')}
+        </Link>
+      </AuthMessage>
     );
   }
 
-  const errorMessage = confirm.isError
-    ? toApiError(confirm.error).code === EMAIL_ALREADY_REGISTERED_CODE
-      ? t('candidateSettings.security.emailTaken')
-      : t('confirmEmailChange.failed')
-    : null;
+  const errorCode = confirm.isError ? toApiError(confirm.error).code : undefined;
+  const deadEnd = token ? DEAD_ENDS[errorCode as keyof typeof DEAD_ENDS] : 'invalid';
+
+  if (!token || deadEnd) {
+    return (
+      <AuthMessage
+        audience="candidate"
+        slogan={slogan}
+        title={deadEnd === 'emailTaken' ? t('confirmEmailChange.emailTakenTitle') : t('accountLink.invalidTitle')}
+        text={t(`confirmEmailChange.${deadEnd}Text`)}
+      >
+        <Link to="/candidate/settings/security" className={buttonClasses()}>
+          {t('confirmEmailChange.goToSettings')}
+        </Link>
+      </AuthMessage>
+    );
+  }
 
   return (
-    <AuthLayout title={t('confirmEmailChange.title')} subtitle={t('confirmEmailChange.description')}>
-      <div className="space-y-4">
-        {errorMessage && (
-          <Notice tone="danger" role="alert">
-            {errorMessage}
+    <AuthMessage
+      audience="candidate"
+      slogan={slogan}
+      title={t('confirmEmailChange.title')}
+      text={t('confirmEmailChange.text')}
+      notice={
+        confirm.isError && (
+          <Notice tone="danger" role="alert" title={t('confirmEmailChange.failed')}>
+            {t('authError.tryLater.candidate')}
           </Notice>
-        )}
-
-        <Button
-          type="button"
-          className="w-full"
-          disabled={confirm.isPending}
-          onClick={() => confirm.mutate(token)}
-        >
-          {t('confirmEmailChange.confirm')}
-        </Button>
-      </div>
-    </AuthLayout>
+        )
+      }
+    >
+      <Button disabled={confirm.isPending} onClick={() => confirm.mutate(token)}>
+        {t('confirmEmailChange.confirm')}
+      </Button>
+    </AuthMessage>
   );
 }
