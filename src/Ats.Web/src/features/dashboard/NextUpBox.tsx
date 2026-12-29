@@ -5,7 +5,7 @@ import { Button, buttonClasses, Skeleton } from '@/components/ui';
 import { RoomLink } from '@/features/interview-room/RoomLink';
 import { RoomNote } from '@/features/interview-room/RoomNote';
 import { useRoomEntry } from '@/features/interview-room/useRoomEntry';
-import { fullName, useUserLookup } from '@/features/users/useUsers';
+import { useInterviewerNames } from '@/features/interviews/useInterviewerNames';
 import { cn } from '@/lib/cn';
 import { formatDayAndWeekday, formatTime, formatUpcomingDay } from '@/lib/formatDay';
 import type { InterviewListItem } from '@/types/interview';
@@ -101,7 +101,7 @@ export function NextUpError({ onRetry }: { onRetry: () => void }) {
       title={t('overview.next.loadError')}
       action={
         <Button variant="secondary" onClick={onRetry}>
-          {t('interviews.retry')}
+          {t('common.retry')}
         </Button>
       }
     />
@@ -134,8 +134,7 @@ function MyInterviewBox({ interview, count, isInProgress }: TodayProps) {
 
 function ColleagueInterviewBox({ interview, count, isInProgress }: TodayProps) {
   const { t } = useTranslation();
-  const users = useUserLookup();
-  const interviewers = interview.interviewerUserIds.flatMap((id) => users.get(id) ?? []);
+  const names = useInterviewerNames()(interview.interviewerUserIds);
 
   return (
     <TodayBox
@@ -143,8 +142,7 @@ function ColleagueInterviewBox({ interview, count, isInProgress }: TodayProps) {
       count={count}
       isInProgress={isInProgress}
       note={
-        interviewers.length > 0 &&
-        t('overview.next.interviewers', { count: interviewers.length, names: interviewers.map(fullName).join(', ') })
+        names && t('overview.next.interviewers', { count: interview.interviewerUserIds.length, names })
       }
       action={<DetailLink interviewId={interview.id} />}
     />

@@ -260,8 +260,7 @@
       "open": "Go to interview"
     },
     "outcome": {
-      "average": "Average rating",
-      "progress": "Evaluations received: {{submitted}} / {{expected}}"
+      "average": "Average rating"
     },
     "reject_modal": {
       "title": "Reject this application?",
@@ -589,11 +588,7 @@
   },
   "interviews": {
     "schedule": "Schedule interview",
-    "filterRange": "Filter by date",
-    "filterInterviewer": "Filter by interviewer",
-    "allInterviewers": "All interviewers",
     "range": {
-      "all": "All dates",
       "upcoming": "Upcoming",
       "next7": "Next 7 days",
       "past": "Past"
@@ -601,8 +596,7 @@
     "minutesShort": "{{count}} min",
     "rows_one": "{{count}} interview",
     "rows_other": "{{count}} interviews",
-    "loadError": "Couldn't load interviews.",
-    "retry": "Try again",
+    "loadError": "Could not load the interviews",
     "col": {
       "candidate": "Candidate",
       "type": "Type",
@@ -613,21 +607,19 @@
     },
     "empty": {
       "title": "No interviews yet",
-      "body": "Schedule an interview from a candidate's application to get started.",
-      "filtered": "No interviews match your filters."
+      "body": "Interviews are scheduled from the application page.",
+      "filtered": "No interviews match these filters."
     },
     "form": {
       "type": "Type",
-      "when": "Date & time",
       "date": "Date",
       "time": "Time",
       "dateRequired": "A date is required.",
       "timeRequired": "A time is required.",
       "duration": "Duration",
-      "interviewers": "Interviewers",
       "interviewersLimit": "Interviewers, up to {{count}}",
       "interviewersOverLimit": "{{selected}} interviewers selected. The limit is {{count}}.",
-      "loadingUsers": "Loading team…",
+      "loadingUsers": "Loading the team",
       "noUsers": "No team members found.",
       "notes": "Note",
       "notesPlaceholder": "Agenda, focus areas",
@@ -639,59 +631,59 @@
       "candidate": "The candidate has another interview at this time."
     },
     "reschedule": {
-      "title": "Reschedule interview",
-      "description": "Pick a new date, time, or duration.",
+      "title": "Reschedule the interview",
+      "description": "The candidate is emailed the new time.",
       "confirm": "Reschedule"
     },
     "action": {
       "reschedule": "Reschedule",
-      "complete": "Mark completed",
+      "complete": "Completed",
       "noShow": "No-show",
-      "cancel": "Cancel",
+      "cancel": "Cancel interview",
       "reassign": "Change interviewers"
     },
     "detail": {
+      "title": "Interview",
       "back": "Back to interviews",
-      "notFound": "This interview could not be found.",
-      "viewApplication": "View application"
+      "notFound": "Interview not found",
+      "loadError": "Could not load the interview",
+      "application": "Application",
+      "viewApplication": "View application",
+      "noInterviewers": "No interviewers selected.",
+      "you": "you"
     },
     "feedback": {
-      "title": "Your feedback",
+      "title": "Your evaluation",
       "rating": "Rating",
-      "ratingRequired": "Pick a rating.",
-      "stars_one": "{{count}} star",
-      "stars_other": "{{count}} stars",
+      "ratingRequired": "A rating is required.",
       "recommendation": "Recommendation",
-      "recommendationPlaceholder": "Select a recommendation…",
-      "recommendationRequired": "Pick a recommendation.",
-      "comments": "Comments",
-      "commentsPlaceholder": "What stood out, strengths, concerns…",
-      "submit": "Submit feedback",
-      "submitted": "Your feedback has been submitted.",
-      "toast": "Feedback submitted.",
-      "lockedNotYet": "You can submit feedback once the interview has taken place.",
-      "notEligible": "Feedback can't be submitted for this interview.",
-      "lockedNoOutcome": "This interview did not take place, so it cannot be evaluated.",
+      "recommendationRequired": "A recommendation is required.",
+      "comments": "Comment",
+      "commentsPlaceholder": "Strengths, concerns",
+      "submit": "Send evaluation",
+      "toast": "Evaluation sent.",
+      "alreadySent": "Your evaluation of this interview was already sent.",
+      "notEligible": "You cannot send an evaluation for this interview.",
+      "lockedNotYet": "You can send an evaluation once the interview is over. The others are shown after you send yours.",
+      "shownLater": "Evaluations are shown once the interview is over.",
+      "lockedNoOutcome": "Interviews that did not take place are not evaluated.",
       "panelTitle": "Evaluations",
-      "progress": "{{submitted}} of {{expected}} interviewers have submitted",
-      "average": "Average: {{rating}}",
-      "none": "No evaluations submitted yet.",
-      "withheld": "You can see the other interviewers’ evaluations once you have submitted your own. This keeps someone else’s score from influencing yours.",
-      "unknownInterviewer": "Unknown interviewer",
-      "ratingOf": "{{rating}} out of {{max}}"
+      "loadError": "Could not load the evaluations.",
+      "progress": "Evaluations received: {{submitted}} / {{expected}}",
+      "average": "Average {{rating}}",
+      "withheld": "Ratings are shown after you send your own evaluation.",
+      "unknownInterviewer": "Unknown interviewer"
     },
     "toast": {
       "scheduled": "Interview scheduled.",
       "rescheduled": "Interview rescheduled.",
       "cancelled": "Interview cancelled.",
-      "completed": "Marked as completed.",
-      "noShow": "Marked as no-show.",
+      "completed": "Interview completed.",
+      "noShow": "Attendance saved.",
       "error": "Could not complete the action. Please try again.",
-      "stale": "This page is out of date. Refresh and try again.",
+      "stale": "The interview has changed. The current details are shown.",
       "reassigned": "Interviewers updated."
     },
-    "filterState": "Filter by state",
-    "allStates": "All states",
     "state": {
       "Upcoming": "Upcoming",
       "AwaitingOutcome": "Awaiting outcome",
@@ -700,40 +692,51 @@
       "NoShow": "No-show"
     },
     "awaitingOutcome": {
-      "title": "This interview’s time has passed.",
-      "body": "Record what happened: mark it completed if it went ahead, or a no-show if someone did not attend."
+      "title": "The time of this interview has passed",
+      "body": "Record how it went.",
+      "missing": "No result has been recorded yet."
     },
     "cancel": {
-      "title": "Cancel interview",
-      "description": "The candidate will be emailed. The reason decides what that email says.",
+      "title": "Cancel this interview?",
       "reason": "Reason",
-      "reasonPlaceholder": "Choose a reason",
-      "reasonRequired": "Choose a reason.",
+      "reasonPlaceholder": "Select a reason",
+      "reasonRequired": "A reason is required.",
+      "emailHint": "The candidate is emailed.",
       "note": "Internal note",
-      "noteHint": "Visible to your team only. Never sent to the candidate.",
-      "notePlaceholder": "Short explanation for the record…",
+      "notePlaceholder": "Only your team sees it",
       "confirm": "Cancel interview",
       "effect": {
-        "Rescheduling": "Candidate is told: a new time is coming shortly.",
-        "CandidateRequested": "Candidate is told: cancelled at their request, let us know to rearrange.",
-        "CandidateWithdrew": "Candidate is told: cancelled following their withdrawal, thanks for their time.",
-        "PositionClosed": "Candidate is told: the position is closed, this will not be rearranged.",
-        "Other": "Candidate is told: we will be in touch if another time opens up."
+        "Rescheduling": "The candidate is emailed and told that a new time will follow.",
+        "CandidateRequested": "The candidate is emailed and told that it was cancelled at their request.",
+        "CandidateWithdrew": "The candidate is emailed and told that it was cancelled because they withdrew.",
+        "PositionClosed": "The candidate is emailed and told that the position is closed.",
+        "Other": "The candidate is emailed. No reason is given."
       }
     },
     "noShow": {
-      "title": "Mark as no-show",
-      "description": "Record which side did not attend. A candidate and an interviewer are not the same record.",
-      "party": "Who did not attend",
-      "partyPlaceholder": "Choose a side",
-      "partyRequired": "Choose which side did not attend.",
-      "confirm": "Mark as no-show"
+      "title": "Who did not attend?",
+      "partyRequired": "Please select one.",
+      "party": {
+        "Candidate": "Candidate",
+        "Interviewer": "Interviewer"
+      }
     },
     "reassign": {
       "title": "Change interviewers",
-      "description": "The date and time stay the same; only the panel changes.",
-      "confirm": "Save interviewers",
+      "description": "The date and time stay the same.",
+      "confirm": "Save",
       "atLeastOne": "At least one interviewer is required."
+    },
+    "filter": {
+      "date": "Date",
+      "allDates": "All dates",
+      "interviewer": "Interviewer"
+    },
+    "ended": {
+      "completed": "Interview completed",
+      "cancelled": "Interview cancelled",
+      "reason": "Reason: {{reason}}.",
+      "note": "Internal note: {{note}}"
     }
   },
   "employmentType": {
@@ -1140,9 +1143,7 @@
     "entry": {
       "join": "Join room",
       "opensIn": "Room opens {{when}}",
-      "opensAt": "Room opens at {{time}}",
       "closed": "Room closed",
-      "phone": "Phone interview",
       "testDevices": "Test your devices"
     },
     "lobby": {
@@ -1558,7 +1559,7 @@
     "ApplicationRejected": "Application rejected"
   },
   "noShowParty": {
-    "Candidate": "Candidate did not attend",
-    "Interviewer": "Interviewer did not attend"
+    "Candidate": "The candidate did not attend",
+    "Interviewer": "The interviewer did not attend"
   }
 }

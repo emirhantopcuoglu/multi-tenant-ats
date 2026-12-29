@@ -11,6 +11,13 @@ export function toScheduledAt(date: string, time: string): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
+/* Local YYYY-MM-DD and HH:mm for the native inputs. */
+export function toLocalParts(moment: Date): { date: string; time: string } {
+  const local = new Date(moment.getTime() - moment.getTimezoneOffset() * 60_000);
+  const [date, time] = local.toISOString().split('T');
+  return { date, time: time.slice(0, 5) };
+}
+
 export function isSlotTooSoon(scheduledAt: Date, now: number = Date.now()): boolean {
   return scheduledAt.getTime() < now + MINIMUM_LEAD_MINUTES * 60_000;
 }

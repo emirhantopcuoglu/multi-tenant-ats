@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Modal, Select, Textarea } from '@/components/ui';
+import { Button, Field, FieldGroup, Modal, Select, Textarea } from '@/components/ui';
 import {
   INTERVIEW_CANCELLATION_REASONS,
   type CancelInterviewRequest,
@@ -16,18 +16,12 @@ interface CancelInterviewModalProps {
 
 const MAX_NOTE_LENGTH = 500;
 
-/* The reason decides what the candidate's email says. The note is labelled internal: it never
-   leaves the company side. */
-export function CancelInterviewModal({
-  open,
-  onOpenChange,
-  submitting,
-  onConfirm,
-}: CancelInterviewModalProps) {
+/* The reason decides what the candidate's email says, so the form tells it. The note stays in the company. */
+export function CancelInterviewModal({ open, onOpenChange, submitting, onConfirm }: CancelInterviewModalProps) {
   const { t } = useTranslation();
   const [reason, setReason] = useState<SelectableInterviewCancellationReason | ''>('');
   const [note, setNote] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [hasError, setHasError] = useState(false);
 
   // Reset when the dialog opens. Done during render, not in an effect, so the old draft is never painted.
   const [prevOpen, setPrevOpen] = useState(open);
@@ -36,17 +30,13 @@ export function CancelInterviewModal({
     if (open) {
       setReason('');
       setNote('');
-      setError(null);
+      setHasError(false);
     }
   }
 
   const handleConfirm = () => {
-    if (!reason) {
-      setError(t('interviews.cancel.reasonRequired'));
-      return;
-    }
-
-    onConfirm({ reason, note: note.trim() || undefined });
+    if (reason) onConfirm({ reason, note: note.trim() || undefined });
+    else setHasError(true);
   };
 
   return (
@@ -54,10 +44,9 @@ export function CancelInterviewModal({
       open={open}
       onOpenChange={onOpenChange}
       title={t('interviews.cancel.title')}
-      description={t('interviews.cancel.description')}
       footer={
         <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>
             {t('common.cancel')}
           </Button>
           <Button variant="danger" onClick={handleConfirm} disabled={submitting}>
@@ -66,8 +55,12 @@ export function CancelInterviewModal({
         </>
       }
     >
-      <div className="space-y-4">
-        <Field label={t('interviews.cancel.reason')} error={error ?? undefined}>
+      <FieldGroup>
+        <Field
+          label={t('interviews.cancel.reason')}
+          hint={reason ? t(`interviews.cancel.effect.${reason}`) : t('interviews.cancel.emailHint')}
+          error={hasError ? t('interviews.cancel.reasonRequired') : undefined}
+        >
           {({ id, describedById, invalid }) => (
             <Select
               id={id}
@@ -76,7 +69,7 @@ export function CancelInterviewModal({
               value={reason}
               onChange={(event) => {
                 setReason(event.target.value as SelectableInterviewCancellationReason);
-                if (error) setError(null);
+                setHasError(false);
               }}
             >
               <option value="">{t('interviews.cancel.reasonPlaceholder')}</option>
@@ -88,30 +81,19 @@ export function CancelInterviewModal({
             </Select>
           )}
         </Field>
-
-        {/* Shows what the candidate will be told. */}
-        {reason && (
-          <p className="rounded-xl bg-divider/60 px-3 py-2 text-sm text-text-muted">
-            {t(`interviews.cancel.effect.${reason}`)}
-          </p>
-        )}
-
         <Field label={t('interviews.cancel.note')}>
           {({ id }) => (
-            <>
-              <Textarea
-                id={id}
-                rows={3}
-                maxLength={MAX_NOTE_LENGTH}
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-                placeholder={t('interviews.cancel.notePlaceholder')}
-              />
-              <p className="pt-1 text-xs text-text-muted">{t('interviews.cancel.noteHint')}</p>
-            </>
+            <Textarea
+              id={id}
+              rows={2}
+              maxLength={MAX_NOTE_LENGTH}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder={t('interviews.cancel.notePlaceholder')}
+            />
           )}
         </Field>
-      </div>
+      </FieldGroup>
     </Modal>
   );
 }

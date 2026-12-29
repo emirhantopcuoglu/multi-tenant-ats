@@ -1,127 +1,92 @@
 import { useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PageHeader } from '@/components/layout/PageHeader';
-import { Button, Card, EmptyState, Pagination } from '@/components/ui';
-import { useUsers } from '@/features/users/useUsers';
-import { isInterviewListFilter, type InterviewListFilter } from '@/types/interview';
-import { isDateRange, resolveDateRange, type DateRange } from './dateRange';
+import { FilterBar, FilterSelect } from '@/components/FilterBar';
+import { ListFooter } from '@/components/ListFooter';
+import { ListError, NoResults } from '@/components/ListStates';
+import { PanelPage } from '@/components/layout/PanelPage';
+import { EmptyState } from '@/components/ui';
+import { fullName, useUsers } from '@/features/users/useUsers';
+import { useUrlFilters } from '@/lib/useUrlFilters';
+import { INTERVIEW_LIST_FILTERS } from '@/types/interview';
+import { DATE_RANGES, resolveDateRange } from './dateRange';
 import { useInterviews } from './useInterviews';
-import { InterviewsToolbar } from './components/InterviewsToolbar';
 import { InterviewsTable, InterviewsTableSkeleton } from './components/InterviewsTable';
 
 const PAGE_SIZE = 20;
 
-/* Date range and interviewer filter live in the URL. Interviews are scheduled from an application,
-   not here. */
+/* Interviews are scheduled from an application, not here. */
 export function InterviewsPage() {
   const { t } = useTranslation();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const users = useUsers().data ?? [];
 
-  const pageParam = Number(searchParams.get('page'));
-  const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
-  const rangeParam = searchParams.get('range');
-  const range: DateRange = isDateRange(rangeParam) ? rangeParam : 'all';
+  const { searchParams, page, change } = useUrlFilters<'range' | 'state' | 'interviewer'>();
+  const range = DATE_RANGES.find((value) => value === searchParams.get('range')) ?? '';
+  const state = INTERVIEW_LIST_FILTERS.find((value) => value === searchParams.get('state')) ?? '';
   const interviewerId = searchParams.get('interviewer') ?? '';
-  const filterParam = searchParams.get('state');
-  const filter: InterviewListFilter | '' = isInterviewListFilter(filterParam) ? filterParam : '';
 
-  const updateParams = (mutate: (params: URLSearchParams) => void) => {
-    setSearchParams(
-      (previous) => {
-        const next = new URLSearchParams(previous);
-        mutate(next);
-        return next;
-      },
-      { replace: true },
-    );
-  };
-
-  const setRange = (value: DateRange) =>
-    updateParams((params) => {
-      if (value === 'all') params.delete('range');
-      else params.set('range', value);
-      params.delete('page');
-    });
-
-  const setInterviewer = (value: string) =>
-    updateParams((params) => {
-      if (value) params.set('interviewer', value);
-      else params.delete('interviewer');
-      params.delete('page');
-    });
-
-  const setFilter = (value: InterviewListFilter | '') =>
-    updateParams((params) => {
-      if (value) params.set('state', value);
-      else params.delete('state');
-      params.delete('page');
-    });
-
+  // The bounds hold the current time, so they are only worked out again for another range.
   const bounds = useMemo(() => resolveDateRange(range), [range]);
-
   const { data, isLoading, isError, refetch } = useInterviews({
     page,
     pageSize: PAGE_SIZE,
-    fromDate: bounds.fromDate,
-    toDate: bounds.toDate,
+    ...bounds,
     interviewerId: interviewerId || undefined,
-    filter: filter || undefined,
+    filter: state || undefined,
   });
 
-  const usersQuery = useUsers();
-  const interviews = data?.items ?? [];
-  const hasFilters = range !== 'all' || Boolean(interviewerId) || Boolean(filter);
-
-
   return (
-    <div className="space-y-5">
-      <PageHeader title={t('nav.interviews')} />
-      <InterviewsToolbar
-        range={range}
-        onRangeChange={setRange}
-        interviewerId={interviewerId}
-        onInterviewerChange={setInterviewer}
-        filter={filter}
-        onFilterChange={setFilter}
-        users={usersQuery.data ?? []}
-      />
+    <PanelPage title={t('nav.interviews')}>
+      <FilterBar
+        lead={
+          <FilterSelect
+            isLead
+            label={t('interviews.filter.date')}
+            allLabel={t('interviews.filter.allDates')}
+            value={range}
+            onChange={(value) => change({ range: value })}
+            choices={DATE_RANGES.map((value) => ({ value, label: t(`interviews.range.${value}`) }))}
+          />
+        }
+        activeFilterCount={[state, interviewerId].filter(Boolean).length}
+      >
+        <FilterSelect
+          label={t('interviews.col.status')}
+          value={state}
+          onChange={(value) => change({ state: value })}
+          choices={INTERVIEW_LIST_FILTERS.map((value) => ({ value, label: t(`interviews.state.${value}`) }))}
+        />
+        <FilterSelect
+          label={t('interviews.filter.interviewer')}
+          value={interviewerId}
+          onChange={(value) => change({ interviewer: value })}
+          choices={users.map((user) => ({ value: user.id, label: fullName(user) }))}
+        />
+      </FilterBar>
 
       {isLoading ? (
         <InterviewsTableSkeleton />
       ) : isError ? (
-        <Card>
-          <EmptyState
-            title={t('interviews.loadError')}
-            action={
-              <Button variant="secondary" onClick={() => refetch()}>
-                {t('interviews.retry')}
-              </Button>
-            }
+        <ListError title={t('interviews.loadError')} onRetry={() => void refetch()} />
+      ) : data && data.items.length > 0 ? (
+        <>
+          <InterviewsTable interviews={data.items} />
+          <ListFooter
+            total={t('interviews.rows', { count: data.totalCount })}
+            page={page}
+            pageCount={data.totalPages}
+            onPageChange={(nextPage) => change({ page: String(nextPage) })}
           />
-        </Card>
-      ) : interviews.length === 0 ? (
-        <Card>
-          <EmptyState
-            title={t(hasFilters ? 'interviews.empty.filtered' : 'interviews.empty.title')}
-            description={hasFilters ? undefined : t('interviews.empty.body')}
-          />
-        </Card>
+        </>
+      ) : range || state || interviewerId ? (
+        <NoResults
+          description={t('interviews.empty.filtered')}
+          onClear={() => change({ range: '', state: '', interviewer: '' })}
+        />
       ) : (
-        <div className="space-y-4">
-          <InterviewsTable interviews={interviews} />
-          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <p className="text-sm text-text-muted">
-              {t('interviews.rows', { count: data?.totalCount ?? 0 })}
-            </p>
-            <Pagination
-              page={page}
-              pageCount={data?.totalPages ?? 1}
-              onPageChange={(nextPage) => updateParams((params) => params.set('page', String(nextPage)))}
-            />
-          </div>
+        <div className="sheet-padding">
+          <EmptyState title={t('interviews.empty.title')} description={t('interviews.empty.body')} />
         </div>
       )}
-    </div>
+    </PanelPage>
   );
 }

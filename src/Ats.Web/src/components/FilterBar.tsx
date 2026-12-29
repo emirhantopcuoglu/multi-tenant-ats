@@ -5,9 +5,8 @@ import { Field, Input, Select } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
 interface FilterBarProps {
-  search: string;
-  onSearchChange: (value: string) => void;
-  searchPlaceholder: string;
+  /* Always in view: a SearchCell, or the most used filter. */
+  lead: ReactNode;
   activeFilterCount: number;
   /* Shows the filters on phones from the start. */
   startsExpanded?: boolean;
@@ -15,33 +14,14 @@ interface FilterBarProps {
   children: ReactNode;
 }
 
-/* The search box and the filters over a list, in one row. On phones the filters are behind a button. */
-export function FilterBar({
-  search,
-  onSearchChange,
-  searchPlaceholder,
-  activeFilterCount,
-  startsExpanded = false,
-  children,
-}: FilterBarProps) {
+/* The filters over a list, in one row. On phones all but the first are behind a button. */
+export function FilterBar({ lead, activeFilterCount, startsExpanded = false, children }: FilterBarProps) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(startsExpanded);
 
   return (
     <div role="search" className="grid grid-cols-[1fr_auto] border-b border-border md:flex">
-      <div className="min-w-0 *:pl-(--sheet-padding)! md:flex-[1.6]">
-        <Field label={t('common.filters.search')} isFlush>
-          {({ id }) => (
-            <Input
-              id={id}
-              type="search"
-              value={search}
-              placeholder={searchPlaceholder}
-              onChange={(event) => onSearchChange(event.target.value)}
-            />
-          )}
-        </Field>
-      </div>
+      {lead}
       <button
         type="button"
         aria-expanded={isExpanded}
@@ -58,6 +38,35 @@ export function FilterBar({
   );
 }
 
+/* In line with the page heading. */
+const leadCellClasses = 'min-w-0 *:pl-(--sheet-padding)!';
+
+interface SearchCellProps {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+}
+
+export function SearchCell({ value, onChange, placeholder }: SearchCellProps) {
+  const { t } = useTranslation();
+
+  return (
+    <div className={cn(leadCellClasses, 'md:flex-[1.6]')}>
+      <Field label={t('common.filters.search')} isFlush>
+        {({ id }) => (
+          <Input
+            id={id}
+            type="search"
+            value={value}
+            placeholder={placeholder}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        )}
+      </Field>
+    </div>
+  );
+}
+
 interface FilterSelectProps<Value extends string> {
   label: string;
   /* '' is "all". */
@@ -67,6 +76,8 @@ interface FilterSelectProps<Value extends string> {
   allLabel?: string;
   /* Turns the filter off and says why. */
   disabledLabel?: string;
+  /* The first cell of the bar. */
+  isLead?: boolean;
 }
 
 export function FilterSelect<Value extends string>({
@@ -76,11 +87,14 @@ export function FilterSelect<Value extends string>({
   choices,
   allLabel,
   disabledLabel,
+  isLead = false,
 }: FilterSelectProps<Value>) {
   const { t } = useTranslation();
 
   return (
-    <div className="min-w-0 border-border max-md:border-t md:flex-1 md:border-l">
+    <div
+      className={cn('md:flex-1', isLead ? leadCellClasses : 'min-w-0 border-border max-md:border-t md:border-l')}
+    >
       <Field label={label} isFlush>
         {({ id }) => (
           <Select

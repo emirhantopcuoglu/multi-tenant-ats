@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { FilterBar, FilterSelect } from './FilterBar';
+import { FilterBar, FilterSelect, SearchCell } from './FilterBar';
 
 /* i18next is stubbed; `t` returns the key. */
 vi.mock('react-i18next', () => ({
@@ -13,7 +13,10 @@ function renderBar(status: 'Draft' | '' = '') {
   const onSearchChange = vi.fn();
   const onStatusChange = vi.fn();
   render(
-    <FilterBar search="" onSearchChange={onSearchChange} searchPlaceholder="" activeFilterCount={status ? 1 : 0}>
+    <FilterBar
+      lead={<SearchCell value="" onChange={onSearchChange} placeholder="" />}
+      activeFilterCount={status ? 1 : 0}
+    >
       <FilterSelect
         label="Status"
         value={status}

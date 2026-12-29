@@ -1,8 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Table, TableSkeletonRows, THead, TBody, TR, TH, TD } from '@/components/ui';
+import { formatDayAndTime } from '@/lib/formatDay';
 import type { InterviewListItem } from '@/types/interview';
-import { InterviewerAvatars } from './InterviewerAvatars';
+import { useInterviewerNames } from '../useInterviewerNames';
 import { InterviewStatusBadge } from './InterviewStatusBadge';
 
 interface InterviewsTableProps {
@@ -28,13 +29,10 @@ function ColumnHeaders() {
 export function InterviewsTable({ interviews }: InterviewsTableProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const dateTimeFormatter = new Intl.DateTimeFormat(i18n.language, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+  const interviewerNames = useInterviewerNames();
 
   return (
-    <Table>
+    <Table isFlush>
       <THead>
         <ColumnHeaders />
       </THead>
@@ -45,21 +43,19 @@ export function InterviewsTable({ interviews }: InterviewsTableProps) {
               <Link
                 to={interviewPathOf(interview)}
                 onClick={(event) => event.stopPropagation()}
-                className="font-bold hover:underline"
+                className="wrap-anywhere font-bold hover:underline"
               >
-                {interview.candidateName || '—'}
+                {interview.candidateName}
               </Link>
             </TD>
             <TD>{t(`interviewType.${interview.type}`)}</TD>
-            <TD className="whitespace-nowrap font-semibold">
-              {dateTimeFormatter.format(new Date(interview.scheduledAtUtc))}
+            <TD className="whitespace-nowrap font-bold">
+              {formatDayAndTime(interview.scheduledAtUtc, i18n.language)}
             </TD>
             <TD place="wide" className="whitespace-nowrap">
               {t('interviews.minutesShort', { count: interview.durationMinutes })}
             </TD>
-            <TD place="wide">
-              <InterviewerAvatars interviewerUserIds={interview.interviewerUserIds} />
-            </TD>
+            <TD place="wide">{interviewerNames(interview.interviewerUserIds)}</TD>
             <TD place="corner" className="text-right">
               <InterviewStatusBadge interview={interview} />
             </TD>
@@ -72,7 +68,7 @@ export function InterviewsTable({ interviews }: InterviewsTableProps) {
 
 export function InterviewsTableSkeleton() {
   return (
-    <Table>
+    <Table isFlush>
       <THead>
         <ColumnHeaders />
       </THead>

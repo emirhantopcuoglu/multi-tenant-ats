@@ -22,15 +22,20 @@ export function formatTime(isoDate: string, language: string): string {
   return new Intl.DateTimeFormat(language, { timeStyle: 'short' }).format(new Date(isoDate));
 }
 
-/* "Bugün 14:30", "Yarın 10:00", "4 Ocak 10:00" */
+/* "Bugün 14:30", "Dün 11:00", "4 Ocak 10:00" */
 export function formatDayAndTime(isoDate: string, language: string, now = new Date()): string {
-  const day = todayOrTomorrow(isoDate, language, now) ?? formatDay(isoDate, language, now);
+  const day = nearDay(isoDate, language, now) ?? formatDay(isoDate, language, now);
   return `${day} ${formatTime(isoDate, language)}`;
 }
 
 /* "Bugün", "Yarın", "4 Ocak Pazartesi" */
 export function formatUpcomingDay(isoDate: string, language: string, now = new Date()): string {
-  return todayOrTomorrow(isoDate, language, now) ?? formatDayAndWeekday(isoDate, language);
+  return nearDay(isoDate, language, now) ?? formatDayAndWeekday(isoDate, language);
+}
+
+/* The same in the middle of a line: "bugün", "4 Ocak Pazartesi" */
+export function formatDayInline(isoDate: string, language: string, now = new Date()): string {
+  return relativeDay(isoDate, language, now) ?? formatDayAndWeekday(isoDate, language);
 }
 
 /* "28 Aralık Pazartesi" */
@@ -46,10 +51,16 @@ export function daysFromToday(isoDate: string, now = new Date()): number {
   return dayNumber(new Date(isoDate)) - dayNumber(now);
 }
 
-function todayOrTomorrow(isoDate: string, language: string, now: Date): string | null {
+/* Yesterday, today and tomorrow. */
+function relativeDay(isoDate: string, language: string, now: Date): string | null {
   const daysAhead = daysFromToday(isoDate, now);
-  if (daysAhead !== 0 && daysAhead !== 1) return null;
-  return capitalize(new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(daysAhead, 'day'), language);
+  if (Math.abs(daysAhead) > 1) return null;
+  return new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(daysAhead, 'day');
+}
+
+function nearDay(isoDate: string, language: string, now: Date): string | null {
+  const day = relativeDay(isoDate, language, now);
+  return day && capitalize(day, language);
 }
 
 function capitalize(text: string, language: string): string {

@@ -35,7 +35,7 @@ export const interviewStatusTone: Record<InterviewStatus, StatusTone> = {
   Scheduled: 'accent',
   Completed: 'success',
   Cancelled: 'danger',
-  NoShow: 'warning',
+  NoShow: 'danger',
 };
 
 /* An elapsed interview with no outcome is still Scheduled in the database but shown as awaiting

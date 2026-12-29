@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { MINIMUM_LEAD_MINUTES, isSlotTooSoon, toScheduledAt } from './scheduleValidation';
+import { MINIMUM_LEAD_MINUTES, isSlotTooSoon, toLocalParts, toScheduledAt } from './scheduleValidation';
 
 /* Both functions take their clock as an argument, which is what makes them testable at all, a
    `Date.now()` read inside would leave these asserting against whenever the suite happens to run. */
+
+describe('toLocalParts', () => {
+  it('should give the local day and time, also just after midnight', () => {
+    expect(toLocalParts(new Date(2026, 7, 3, 0, 5))).toEqual({ date: '2026-08-03', time: '00:05' });
+  });
+});
 
 describe('toScheduledAt', () => {
   it('combines a date and a time input into one instant', () => {

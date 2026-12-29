@@ -260,8 +260,7 @@
       "open": "Mülakata git"
     },
     "outcome": {
-      "average": "Ortalama puan",
-      "progress": "Gelen değerlendirme: {{submitted}} / {{expected}}"
+      "average": "Ortalama puan"
     },
     "reject_modal": {
       "title": "Başvuru reddedilsin mi?",
@@ -589,11 +588,7 @@
   },
   "interviews": {
     "schedule": "Mülakat planla",
-    "filterRange": "Tarihe göre filtrele",
-    "filterInterviewer": "Görüşmeciye göre filtrele",
-    "allInterviewers": "Tüm görüşmeciler",
     "range": {
-      "all": "Tüm tarihler",
       "upcoming": "Yaklaşan",
       "next7": "Önümüzdeki 7 gün",
       "past": "Geçmiş"
@@ -601,8 +596,7 @@
     "minutesShort": "{{count}} dk",
     "rows_one": "{{count}} mülakat",
     "rows_other": "{{count}} mülakat",
-    "loadError": "Mülakatlar yüklenemedi.",
-    "retry": "Tekrar dene",
+    "loadError": "Mülakatlar yüklenemedi",
     "col": {
       "candidate": "Aday",
       "type": "Tür",
@@ -613,21 +607,19 @@
     },
     "empty": {
       "title": "Henüz mülakat yok",
-      "body": "Başlamak için bir adayın başvurusundan mülakat planla.",
-      "filtered": "Filtrelerinle eşleşen mülakat yok."
+      "body": "Mülakatlar başvuru sayfasından planlanır.",
+      "filtered": "Seçilen filtrelerle eşleşen mülakat yok."
     },
     "form": {
       "type": "Tür",
-      "when": "Tarih ve saat",
       "date": "Tarih",
       "time": "Saat",
       "dateRequired": "Tarih girilmesi zorunludur.",
       "timeRequired": "Saat girilmesi zorunludur.",
       "duration": "Süre",
-      "interviewers": "Görüşmeciler",
       "interviewersLimit": "Görüşmeciler, en fazla {{count}}",
       "interviewersOverLimit": "{{selected}} görüşmeci seçili. En fazla {{count}} olabilir.",
-      "loadingUsers": "Ekip yükleniyor…",
+      "loadingUsers": "Ekip yükleniyor",
       "noUsers": "Ekip üyesi bulunamadı.",
       "notes": "Not",
       "notesPlaceholder": "Gündem, odak alanları",
@@ -640,58 +632,58 @@
     },
     "reschedule": {
       "title": "Mülakatı yeniden planla",
-      "description": "Yeni bir tarih, saat veya süre seç.",
+      "description": "Adaya yeni tarih e-posta ile bildirilir.",
       "confirm": "Yeniden planla"
     },
     "action": {
       "reschedule": "Yeniden planla",
-      "complete": "Tamamlandı işaretle",
+      "complete": "Tamamlandı",
       "noShow": "Gelmedi",
       "cancel": "İptal et",
       "reassign": "Görüşmecileri değiştir"
     },
     "detail": {
+      "title": "Mülakat",
       "back": "Mülakatlara dön",
-      "notFound": "Bu mülakat bulunamadı.",
-      "viewApplication": "Başvuruyu gör"
+      "notFound": "Mülakat bulunamadı",
+      "loadError": "Mülakat yüklenemedi",
+      "application": "Başvuru",
+      "viewApplication": "Başvuruyu gör",
+      "noInterviewers": "Görüşmeci seçilmemiş.",
+      "you": "siz"
     },
     "feedback": {
-      "title": "Değerlendirmen",
+      "title": "Değerlendirmeniz",
       "rating": "Puan",
-      "ratingRequired": "Bir puan seç.",
-      "stars_one": "{{count}} yıldız",
-      "stars_other": "{{count}} yıldız",
+      "ratingRequired": "Puan seçilmesi zorunludur.",
       "recommendation": "Tavsiye",
-      "recommendationPlaceholder": "Bir tavsiye seç…",
-      "recommendationRequired": "Bir tavsiye seç.",
-      "comments": "Yorumlar",
-      "commentsPlaceholder": "Öne çıkanlar, güçlü yönler, çekinceler…",
+      "recommendationRequired": "Tavsiye seçilmesi zorunludur.",
+      "comments": "Yorum",
+      "commentsPlaceholder": "Güçlü yönler, çekinceler",
       "submit": "Değerlendirmeyi gönder",
-      "submitted": "Değerlendirmen gönderildi.",
       "toast": "Değerlendirme gönderildi.",
-      "lockedNotYet": "Mülakat gerçekleştikten sonra değerlendirme gönderebilirsin.",
-      "notEligible": "Bu mülakat için değerlendirme gönderilemez.",
-      "lockedNoOutcome": "Bu mülakat gerçekleşmediği için değerlendirilemez.",
+      "alreadySent": "Bu mülakat için değerlendirmeniz zaten gönderilmiş.",
+      "notEligible": "Bu mülakat için değerlendirme gönderemezsiniz.",
+      "lockedNotYet": "Mülakat tamamlandıktan sonra değerlendirme gönderebilirsiniz. Diğer değerlendirmeler, kendi değerlendirmenizi gönderdikten sonra gösterilir.",
+      "shownLater": "Değerlendirmeler mülakat tamamlandıktan sonra gösterilir.",
+      "lockedNoOutcome": "Gerçekleşmeyen mülakatlar değerlendirilmez.",
       "panelTitle": "Değerlendirmeler",
-      "progress": "{{expected}} görüşmeciden {{submitted}} tanesi değerlendirmesini gönderdi",
-      "average": "Ortalama: {{rating}}",
-      "none": "Henüz değerlendirme gönderilmedi.",
-      "withheld": "Diğer görüşmecilerin değerlendirmelerini, kendi değerlendirmeni gönderdikten sonra görebilirsin. Bu, başkasının puanının seninkini etkilemesini önler.",
-      "unknownInterviewer": "Bilinmeyen görüşmeci",
-      "ratingOf": "{{max}} üzerinden {{rating}}"
+      "loadError": "Değerlendirmeler yüklenemedi.",
+      "progress": "Gelen değerlendirme: {{submitted}} / {{expected}}",
+      "average": "Ortalama {{rating}}",
+      "withheld": "Puanlar, kendi değerlendirmenizi gönderdikten sonra gösterilir.",
+      "unknownInterviewer": "Bilinmeyen görüşmeci"
     },
     "toast": {
       "scheduled": "Mülakat planlandı.",
       "rescheduled": "Mülakat yeniden planlandı.",
       "cancelled": "Mülakat iptal edildi.",
-      "completed": "Tamamlandı olarak işaretlendi.",
-      "noShow": "Gelmedi olarak işaretlendi.",
+      "completed": "Mülakat tamamlandı.",
+      "noShow": "Katılım durumu kaydedildi.",
       "error": "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
-      "stale": "Bu sayfa güncel değil. Yenileyip tekrar dene.",
+      "stale": "Mülakatın durumu değişti. Güncel bilgiler gösteriliyor.",
       "reassigned": "Görüşmeciler güncellendi."
     },
-    "filterState": "Duruma göre filtrele",
-    "allStates": "Tüm durumlar",
     "state": {
       "Upcoming": "Yaklaşan",
       "AwaitingOutcome": "Sonuç bekleyen",
@@ -700,40 +692,51 @@
       "NoShow": "Gelinmeyen"
     },
     "awaitingOutcome": {
-      "title": "Bu mülakatın zamanı geçti.",
-      "body": "Ne olduğunu kaydet: tamamlandıysa \"Tamamlandı işaretle\", taraflardan biri katılmadıysa \"Gelmedi\" seç."
+      "title": "Bu mülakatın zamanı geçti",
+      "body": "Mülakatın sonucunu kaydedin.",
+      "missing": "Sonuç henüz kaydedilmedi."
     },
     "cancel": {
-      "title": "Mülakatı iptal et",
-      "description": "Adaya bir e-posta gidecek. Gerekçe, e-postanın ne diyeceğini belirler.",
+      "title": "Mülakat iptal edilsin mi?",
       "reason": "Gerekçe",
-      "reasonPlaceholder": "Bir gerekçe seç",
-      "reasonRequired": "Bir gerekçe seç.",
+      "reasonPlaceholder": "Gerekçe seçin",
+      "reasonRequired": "Gerekçe seçilmesi zorunludur.",
+      "emailHint": "Adaya iptal e-postası gönderilir.",
       "note": "İç not",
-      "noteHint": "Yalnızca ekibin görür. Adaya gönderilmez.",
-      "notePlaceholder": "Kayıt için kısa açıklama…",
+      "notePlaceholder": "Yalnızca ekibiniz görür",
       "confirm": "Mülakatı iptal et",
       "effect": {
-        "Rescheduling": "Adaya: kısa süre içinde yeni bir tarihle döneceğiz.",
-        "CandidateRequested": "Adaya: kendi talebiyle iptal edildi, yeniden ayarlamak için haber vermesi yeterli.",
-        "CandidateWithdrew": "Adaya: başvurusunu çektiği için iptal edildi, ilerideki roller için teşekkür.",
-        "PositionClosed": "Adaya: pozisyon kapandı, mülakat yeniden ayarlanmayacak.",
-        "Other": "Adaya: başka bir zaman uygun olursa haber verilecek."
+        "Rescheduling": "Adaya e-posta gönderilir. Yeni tarihin ayrıca bildirileceği belirtilir.",
+        "CandidateRequested": "Adaya e-posta gönderilir. İptalin kendi talebi üzerine yapıldığı belirtilir.",
+        "CandidateWithdrew": "Adaya e-posta gönderilir. Başvurusunu geri çektiği için iptal edildiği belirtilir.",
+        "PositionClosed": "Adaya e-posta gönderilir. Pozisyonun kapandığı belirtilir.",
+        "Other": "Adaya iptal e-postası gönderilir. Gerekçe belirtilmez."
       }
     },
     "noShow": {
-      "title": "Gelmedi olarak işaretle",
-      "description": "Hangi tarafın katılmadığını kaydet. Aday ile görüşmeci aynı kayıt değil.",
-      "party": "Katılmayan taraf",
-      "partyPlaceholder": "Bir taraf seç",
-      "partyRequired": "Hangi tarafın katılmadığını seç.",
-      "confirm": "Gelmedi olarak işaretle"
+      "title": "Kim katılmadı?",
+      "partyRequired": "Bir seçim yapılması zorunludur.",
+      "party": {
+        "Candidate": "Aday",
+        "Interviewer": "Görüşmeci"
+      }
     },
     "reassign": {
       "title": "Görüşmecileri değiştir",
-      "description": "Tarih ve saat aynı kalır, yalnızca panel değişir.",
-      "confirm": "Görüşmecileri kaydet",
-      "atLeastOne": "En az bir görüşmeci seçilmeli."
+      "description": "Tarih ve saat değişmez.",
+      "confirm": "Kaydet",
+      "atLeastOne": "En az bir görüşmeci seçilmesi zorunludur."
+    },
+    "filter": {
+      "date": "Tarih",
+      "allDates": "Tüm tarihler",
+      "interviewer": "Görüşmeci"
+    },
+    "ended": {
+      "completed": "Mülakat tamamlandı",
+      "cancelled": "Mülakat iptal edildi",
+      "reason": "Gerekçe: {{reason}}.",
+      "note": "İç not: {{note}}"
     }
   },
   "employmentType": {
@@ -1140,10 +1143,8 @@
     "entry": {
       "join": "Odaya katıl",
       "opensIn": "Oda {{when}} açılacak",
-      "opensAt": "Oda {{time}} tarihinde açılacak",
       "closed": "Oda kapandı",
-      "phone": "Telefon görüşmesi",
-      "testDevices": "Cihazını test et"
+      "testDevices": "Cihaz testi"
     },
     "lobby": {
       "title": "Cihaz testi",
@@ -1558,7 +1559,7 @@
     "ApplicationRejected": "Başvuru reddedildi"
   },
   "noShowParty": {
-    "Candidate": "Aday gelmedi",
-    "Interviewer": "Görüşmeci gelmedi"
+    "Candidate": "Aday katılmadı",
+    "Interviewer": "Görüşmeci katılmadı"
   }
 }
