@@ -2,9 +2,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, type AxiosResponse } from 'axios';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CompanyProfile } from '../companyProfileApi';
-import { CompanyTab } from './CompanyTab';
+import type { CompanyProfile } from './companyProfileApi';
+import { SettingsPage } from './SettingsPage';
 
 /* i18next is stubbed; `t` returns the key. The profile hooks return canned data. */
 vi.mock('react-i18next', () => ({
@@ -17,7 +18,13 @@ vi.mock('@/components/ui', async (importOriginal) => ({
 let profile: CompanyProfile;
 const mutate = vi.fn();
 const uploadLogo = vi.fn();
-vi.mock('../useCompanyProfile', () => ({
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-query')>()),
+  useIsMutating: () => 0,
+}));
+vi.mock('./useInviteUser', () => ({ useInviteUser: () => ({ mutate: vi.fn(), isPending: false }) }));
+vi.mock('./useCompanyProfile', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./useCompanyProfile')>()),
   useCompanyProfile: () => ({ isLoading: false, isError: false, data: profile }),
   useUpdateCompanyProfile: () => ({ mutate, isPending: false }),
   useUploadCompanyLogo: () => ({ mutate: uploadLogo, isPending: false }),
@@ -44,7 +51,15 @@ function savedProfile(): CompanyProfile {
   };
 }
 
-describe('CompanyTab', () => {
+function renderPage() {
+  render(
+    <MemoryRouter>
+      <SettingsPage />
+    </MemoryRouter>,
+  );
+}
+
+describe('SettingsPage', () => {
   beforeEach(() => {
     profile = savedProfile();
     mutate.mockReset();
@@ -53,7 +68,7 @@ describe('CompanyTab', () => {
 
   it('should send every field, with the cleared ones as null', async () => {
     const user = userEvent.setup();
-    render(<CompanyTab />);
+    renderPage();
 
     await user.selectOptions(screen.getByLabelText('settings.company.sector'), 'Technology');
     await user.type(screen.getByLabelText('settings.company.foundedYear'), '2015');
@@ -81,7 +96,7 @@ describe('CompanyTab', () => {
 
   it('should not save a social link that goes to another site', async () => {
     const user = userEvent.setup();
-    render(<CompanyTab />);
+    renderPage();
 
     await user.type(screen.getByLabelText('Instagram'), 'https://instagram.com.example.org/acme');
     await user.click(screen.getByRole('button', { name: 'common.save' }));
@@ -95,7 +110,7 @@ describe('CompanyTab', () => {
   it('should save the form with the version the logo upload returned', async () => {
     const user = userEvent.setup({ applyAccept: false });
     uploadLogo.mockImplementation((_input, options) => options.onSuccess({ ...profile, logoId: 'abc', version: 8 }));
-    render(<CompanyTab />);
+    renderPage();
 
     await user.upload(screen.getByLabelText('settings.company.logo.label'), new File(['png'], 'logo.png', { type: 'image/png' }));
     await user.type(screen.getByLabelText('settings.company.location'), 'İzmir');
@@ -107,7 +122,7 @@ describe('CompanyTab', () => {
 
   it('should not upload a file over the size limit', async () => {
     const user = userEvent.setup({ applyAccept: false });
-    render(<CompanyTab />);
+    renderPage();
     const huge = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'logo.png', { type: 'image/png' });
 
     await user.upload(screen.getByLabelText('settings.company.logo.label'), huge);
@@ -124,7 +139,7 @@ describe('CompanyTab', () => {
         data: { code: 'logo.dimensions_too_large', message: 'too big' },
       } as AxiosResponse)),
     );
-    render(<CompanyTab />);
+    renderPage();
 
     await user.upload(screen.getByLabelText('settings.company.logo.label'), new File(['png'], 'logo.png', { type: 'image/png' }));
 
@@ -133,7 +148,7 @@ describe('CompanyTab', () => {
 
   it('should not save a founded year in the future', async () => {
     const user = userEvent.setup();
-    render(<CompanyTab />);
+    renderPage();
 
     await user.type(screen.getByLabelText('settings.company.foundedYear'), String(new Date().getFullYear() + 1));
     await user.click(screen.getByRole('button', { name: 'common.save' }));

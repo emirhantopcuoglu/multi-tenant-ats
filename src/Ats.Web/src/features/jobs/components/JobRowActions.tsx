@@ -1,3 +1,4 @@
+import { EllipsisVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dropdown, IconButton, type DropdownAction } from '@/components/ui';
 import type { Job } from '@/types/job';
@@ -8,16 +9,6 @@ interface JobRowActionsProps {
   job: Job;
   canManage: boolean;
   onAction: (action: JobAction) => void;
-}
-
-function KebabIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <circle cx="12" cy="5" r="1.6" />
-      <circle cx="12" cy="12" r="1.6" />
-      <circle cx="12" cy="19" r="1.6" />
-    </svg>
-  );
 }
 
 /* Only a published job has a public page. The other items need canManage and offer only the
@@ -57,7 +48,7 @@ export function JobRowActions({ job, canManage, onAction }: JobRowActionsProps) 
     <Dropdown
       align="end"
       items={items}
-      trigger={<IconButton aria-label={t('jobs.rowActions', { title: job.title })} icon={<KebabIcon />} />}
+      trigger={<IconButton aria-label={t('jobs.rowActions', { title: job.title })} icon={<EllipsisVertical size={18} aria-hidden="true" />} />}
     />
   );
 }

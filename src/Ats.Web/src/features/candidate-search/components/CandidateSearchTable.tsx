@@ -7,6 +7,7 @@ interface CandidateSearchTableProps {
   candidates: CandidateSearchResult[];
 }
 
+/* Candidates have no page of their own, so a row opens their applications. By email, since names repeat. */
 const applicationsPathOf = (candidate: CandidateSearchResult) =>
   `/applications?q=${encodeURIComponent(candidate.email)}`;
 
@@ -16,16 +17,17 @@ function ColumnHeaders() {
     <TR>
       <TH>{t('candidateSearch.col.name')}</TH>
       <TH>{t('candidateSearch.col.email')}</TH>
-      <TH>{t('candidateSearch.col.phone')}</TH>
+      <TH className="text-right">{t('candidateSearch.col.phone')}</TH>
     </TR>
   );
 }
 
 export function CandidateSearchTable({ candidates }: CandidateSearchTableProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   return (
-    <Table>
+    <Table isFlush>
       <THead>
         <ColumnHeaders />
       </THead>
@@ -36,14 +38,14 @@ export function CandidateSearchTable({ candidates }: CandidateSearchTableProps) 
               <Link
                 to={applicationsPathOf(candidate)}
                 onClick={(event) => event.stopPropagation()}
-                className="font-bold hover:underline"
+                className="wrap-anywhere font-bold hover:underline"
               >
                 {candidate.firstName} {candidate.lastName}
               </Link>
             </TD>
-            <TD className="max-md:break-all">{candidate.email}</TD>
-            <TD place={candidate.phone ? 'line' : 'hidden'} className="whitespace-nowrap">
-              {candidate.phone ?? '—'}
+            <TD className="wrap-anywhere">{candidate.email}</TD>
+            <TD place={candidate.phone ? 'line' : 'hidden'} className="whitespace-nowrap md:text-right">
+              {candidate.phone ?? t('candidateSearch.noPhone')}
             </TD>
           </TR>
         ))}
@@ -54,7 +56,7 @@ export function CandidateSearchTable({ candidates }: CandidateSearchTableProps) 
 
 export function CandidateSearchTableSkeleton() {
   return (
-    <Table>
+    <Table isFlush>
       <THead>
         <ColumnHeaders />
       </THead>

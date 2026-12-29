@@ -1,5 +1,7 @@
+import { EllipsisVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dropdown, IconButton, type DropdownAction } from '@/components/ui';
+import { fullName } from '@/features/users/useUsers';
 import { ROLES } from '@/types/enums';
 import type { TenantUser } from '@/types/user';
 
@@ -10,16 +12,6 @@ interface UserRowActionsProps {
   /* The backend refuses self-changes, so they aren't offered. */
   currentUserId: string | undefined;
   onAction: (user: TenantUser, action: UserAction) => void;
-}
-
-function KebabIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <circle cx="12" cy="5" r="1.6" />
-      <circle cx="12" cy="12" r="1.6" />
-      <circle cx="12" cy="19" r="1.6" />
-    </svg>
-  );
 }
 
 /* Mirrors the backend rules: no self-targeting, no role change on a deactivated member. The
@@ -65,7 +57,12 @@ export function UserRowActions({ user, currentUserId, onAction }: UserRowActions
     <Dropdown
       align="end"
       items={items}
-      trigger={<IconButton aria-label={t('settings.users.rowActions')} icon={<KebabIcon />} />}
+      trigger={
+        <IconButton
+          aria-label={t('settings.users.rowActions', { name: fullName(user) })}
+          icon={<EllipsisVertical size={18} aria-hidden="true" />}
+        />
+      }
     />
   );
 }
