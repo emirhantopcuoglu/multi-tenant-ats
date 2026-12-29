@@ -35,7 +35,7 @@ public class JobSlugTests
 
     private static Job CreateJob(string title) =>
         Job.Create(
-            title, "Description", "Engineering", "Istanbul", "Turkey",
+            title, "Description", "Engineering", "İstanbul", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.Hybrid,
             salaryRange: null, createdBy: Guid.NewGuid());
 }

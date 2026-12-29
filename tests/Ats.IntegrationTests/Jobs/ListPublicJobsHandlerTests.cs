@@ -39,6 +39,6 @@ public sealed class ListPublicJobsHandlerTests
     }
 
     private static Job NewJob(string title) => Job.Create(
-        title, "Description", "Engineering", "Istanbul", "Turkey",
+        title, "Description", "Engineering", "İstanbul", "Türkiye",
         EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.Hybrid, salaryRange: null, createdBy: Guid.NewGuid());
 }

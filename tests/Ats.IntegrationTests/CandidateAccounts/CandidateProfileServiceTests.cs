@@ -43,7 +43,7 @@ public sealed class CandidateProfileServiceTests : IAsyncLifetime
 
         // Act
         var updated = await service.UpdateAsync(accountId, new UpdateCandidateProfileCommand(
-            "Janet", "Roe", "+90 532 123 45 67", "Turkey", "Istanbul", birthDate));
+            "Janet", "Roe", "+90 532 123 45 67", "Türkiye", "İstanbul", birthDate));
 
         // Assert: the write is visible both in the immediate result and on a fresh read
         Assert.True(updated.IsSuccess);
@@ -53,8 +53,8 @@ public sealed class CandidateProfileServiceTests : IAsyncLifetime
         var fresh = await CreateService().GetAsync(accountId);
         Assert.True(fresh.IsSuccess);
         Assert.Equal("Roe", fresh.Value.LastName);
-        Assert.Equal("Turkey", fresh.Value.Country);
-        Assert.Equal("Istanbul", fresh.Value.City);
+        Assert.Equal("Türkiye", fresh.Value.Country);
+        Assert.Equal("İstanbul", fresh.Value.City);
         Assert.Equal(birthDate, fresh.Value.BirthDate);
     }
 
@@ -82,7 +82,7 @@ public sealed class CandidateProfileServiceTests : IAsyncLifetime
 
         // Act: a real city, but not one belonging to the selected country
         var result = await service.UpdateAsync(accountId, new UpdateCandidateProfileCommand(
-            "Jane", "Doe", null, "Germany", "Istanbul", null));
+            "Jane", "Doe", null, "Germany", "İstanbul", null));
 
         // Assert
         Assert.True(result.IsFailure);

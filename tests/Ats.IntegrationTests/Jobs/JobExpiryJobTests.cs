@@ -83,7 +83,7 @@ public sealed class JobExpiryJobTests
     private async Task<Guid> SeedPublishedAsync(FixedTenant tenant, int expiresInDays)
     {
         var job = Job.Create(
-            "Data Engineer", "Own the pipelines", "Data", "Ankara", "Turkey",
+            "Data Engineer", "Own the pipelines", "Data", "Ankara", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.OnSite, null, Guid.NewGuid());
         job.Publish();
         await using (var db = NewDb(tenant))

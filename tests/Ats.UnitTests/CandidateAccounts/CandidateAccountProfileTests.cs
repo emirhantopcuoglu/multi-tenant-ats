@@ -63,11 +63,11 @@ public class CandidateAccountProfileTests
         var account = CreateAccount();
         var birthDate = Today.AddYears(-30);
 
-        account.UpdateProfile("Jane", "Doe", "+905321234567", "Turkey", "Istanbul", birthDate);
+        account.UpdateProfile("Jane", "Doe", "+905321234567", "Türkiye", "İstanbul", birthDate);
 
         Assert.Equal("+905321234567", account.PhoneNumber);
-        Assert.Equal("Turkey", account.Country);
-        Assert.Equal("Istanbul", account.City);
+        Assert.Equal("Türkiye", account.Country);
+        Assert.Equal("İstanbul", account.City);
         Assert.Equal(birthDate, account.BirthDate);
     }
 
@@ -75,7 +75,7 @@ public class CandidateAccountProfileTests
     public void UpdateProfile_should_allow_clearing_the_optional_fields()
     {
         var account = CreateAccount();
-        account.UpdateProfile("Jane", "Doe", "+905321234567", "Turkey", "Istanbul", Today.AddYears(-30));
+        account.UpdateProfile("Jane", "Doe", "+905321234567", "Türkiye", "İstanbul", Today.AddYears(-30));
 
         account.UpdateProfile("Jane", "Doe", null, null, null, null);
 
@@ -125,7 +125,7 @@ public class CandidateAccountProfileTests
         var account = CreateAccount();
 
         Assert.Throws<ArgumentException>(
-            () => account.UpdateProfile("Jane", "Doe", null, null, "Istanbul", null));
+            () => account.UpdateProfile("Jane", "Doe", null, null, "İstanbul", null));
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class CandidateAccountProfileTests
         var account = CreateAccount();
 
         Assert.Throws<ArgumentException>(
-            () => account.UpdateProfile("Jane", "Doe", null, "Turkey", null, null));
+            () => account.UpdateProfile("Jane", "Doe", null, "Türkiye", null, null));
     }
 
     [Fact]

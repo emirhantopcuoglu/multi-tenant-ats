@@ -156,20 +156,20 @@ public sealed class ListPublicJobFeedHandlerTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("Turkey", new string[0], new[] { "Ankara", "Istanbul", "Izmir" })]
-    [InlineData("Turkey", new[] { "Istanbul", "Izmir" }, new[] { "Istanbul", "Izmir" })]
+    [InlineData("Türkiye", new string[0], new[] { "Ankara", "İstanbul", "İzmir" })]
+    [InlineData("Türkiye", new[] { "İstanbul", "İzmir" }, new[] { "İstanbul", "İzmir" })]
     // A city of another country is ignored, like any other unknown value.
-    [InlineData("Turkey", new[] { "Berlin" }, new[] { "Ankara", "Istanbul", "Izmir" })]
-    [InlineData("Atlantis", new[] { "Istanbul" }, new[] { "Ankara", "Berlin", "Istanbul", "Izmir" })]
-    [InlineData(null, new[] { "Istanbul" }, new[] { "Ankara", "Berlin", "Istanbul", "Izmir" })]
+    [InlineData("Türkiye", new[] { "Berlin" }, new[] { "Ankara", "İstanbul", "İzmir" })]
+    [InlineData("Atlantis", new[] { "İstanbul" }, new[] { "Ankara", "Berlin", "İstanbul", "İzmir" })]
+    [InlineData(null, new[] { "İstanbul" }, new[] { "Ankara", "Berlin", "İstanbul", "İzmir" })]
     public async Task should_filter_by_country_and_any_of_its_cities(
         string? country, string[] cities, string[] expectedCities)
     {
         // Arrange
         var acmeId = await SeedTenantAsync("Acme Inc", "acme");
-        await SeedPublishedJobAsync(acmeId, "Job 1", city: "Istanbul", country: "Turkey");
-        await SeedPublishedJobAsync(acmeId, "Job 2", city: "Izmir", country: "Turkey");
-        await SeedPublishedJobAsync(acmeId, "Job 3", city: "Ankara", country: "Turkey");
+        await SeedPublishedJobAsync(acmeId, "Job 1", city: "İstanbul", country: "Türkiye");
+        await SeedPublishedJobAsync(acmeId, "Job 2", city: "İzmir", country: "Türkiye");
+        await SeedPublishedJobAsync(acmeId, "Job 3", city: "Ankara", country: "Türkiye");
         await SeedPublishedJobAsync(acmeId, "Job 4", city: "Berlin", country: "Germany");
 
         // Act
@@ -250,14 +250,14 @@ public sealed class ListPublicJobFeedHandlerTests : IAsyncLifetime
         EmploymentType employmentType = EmploymentType.FullTime,
         ExperienceLevel experienceLevel = ExperienceLevel.Mid,
         WorkArrangement workArrangement = WorkArrangement.Remote,
-        string city = "Istanbul", string country = "Turkey")
+        string city = "İstanbul", string country = "Türkiye")
         => SeedJobAsync(
             tenantId, title, publish: true, employmentType, experienceLevel, workArrangement, city, country);
 
     private Task SeedDraftJobAsync(Guid tenantId, string title)
         => SeedJobAsync(
             tenantId, title, publish: false,
-            EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.Remote, "Istanbul", "Turkey");
+            EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.Remote, "İstanbul", "Türkiye");
 
     private async Task SeedJobAsync(
         Guid tenantId, string title, bool publish,

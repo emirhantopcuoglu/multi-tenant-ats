@@ -13,7 +13,7 @@ public class JobCommandValidatorTests
         var validator = new CreateJobValidator();
 
         var result = validator.Validate(new CreateJobCommand(
-            "Staff Engineer", "Lead the platform team", "Engineering", "Istanbul", "Turkey",
+            "Staff Engineer", "Lead the platform team", "Engineering", "İstanbul", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Lead, WorkArrangement.Remote,
             120000m, 160000m, "CAD", Guid.NewGuid()));
 
@@ -27,7 +27,7 @@ public class JobCommandValidatorTests
         var validator = new CreateJobValidator();
 
         var result = validator.Validate(new CreateJobCommand(
-            "Staff Engineer", "Lead the platform team", "Engineering", "Istanbul", "Turkey",
+            "Staff Engineer", "Lead the platform team", "Engineering", "İstanbul", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Lead, WorkArrangement.Remote,
             120000m, 160000m, "usd", Guid.NewGuid()));
 
@@ -40,7 +40,7 @@ public class JobCommandValidatorTests
         var validator = new CreateJobValidator();
 
         var result = validator.Validate(new CreateJobCommand(
-            "Recruiter", "Run hiring pipelines", "People", "Istanbul", "Turkey",
+            "Recruiter", "Run hiring pipelines", "People", "İstanbul", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.OnSite,
             null, null, null, Guid.NewGuid()));
 
@@ -66,9 +66,9 @@ public class JobCommandValidatorTests
     {
         var validator = new CreateJobValidator();
 
-        // Paris is a real city in our list, just not one that belongs to Turkey.
+        // Paris is a real city in our list, just not one that belongs to Türkiye.
         var result = validator.Validate(new CreateJobCommand(
-            "Recruiter", "Run hiring pipelines", "People", "Paris", "Turkey",
+            "Recruiter", "Run hiring pipelines", "People", "Paris", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.OnSite,
             null, null, null, Guid.NewGuid()));
 
@@ -82,7 +82,7 @@ public class JobCommandValidatorTests
         var validator = new UpdateJobValidator();
 
         var result = validator.Validate(new UpdateJobCommand(
-            Guid.NewGuid(), "Staff Engineer", "Lead the platform team", "Engineering", "Istanbul", "Turkey",
+            Guid.NewGuid(), "Staff Engineer", "Lead the platform team", "Engineering", "İstanbul", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Lead, WorkArrangement.Remote,
             120000m, 160000m, "Turkish Lira", Version: 1));
 
@@ -96,7 +96,7 @@ public class JobCommandValidatorTests
         var validator = new UpdateJobValidator();
 
         var result = validator.Validate(new UpdateJobCommand(
-            Guid.NewGuid(), "Staff Engineer", "Lead the platform team", "Engineering", "Istanbul", "Turkey",
+            Guid.NewGuid(), "Staff Engineer", "Lead the platform team", "Engineering", "İstanbul", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Lead, WorkArrangement.Remote,
             120000m, 160000m, "EUR", Version: 1));
 
@@ -109,7 +109,7 @@ public class JobCommandValidatorTests
         var validator = new UpdateJobValidator();
 
         var result = validator.Validate(new UpdateJobCommand(
-            Guid.NewGuid(), "Staff Engineer", "Lead the platform team", "Engineering", "Berlin", "Turkey",
+            Guid.NewGuid(), "Staff Engineer", "Lead the platform team", "Engineering", "Berlin", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Lead, WorkArrangement.Remote,
             null, null, null, Version: 1));
 

@@ -48,7 +48,7 @@ public sealed class JobCloseTests
     {
         using var scope = TenantScope(tenantId);
         var job = Job.Create(
-            "Frontend Developer", "Build the candidate portal", "Engineering", "Izmir", "Turkey",
+            "Frontend Developer", "Build the candidate portal", "Engineering", "İzmir", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.Remote, null, Guid.NewGuid());
         job.Publish();
         var db = scope.ServiceProvider.GetRequiredService<JobsDbContext>();

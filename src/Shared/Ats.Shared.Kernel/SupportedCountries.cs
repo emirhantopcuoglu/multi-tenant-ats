@@ -1,10 +1,11 @@
 namespace Ats.Shared.Kernel;
 
 // Used by Jobs and CandidateAccounts. Plain strings: only input is restricted, not stored data.
+// Names are the original ones (İstanbul, München), in every language of the UI.
 // Hand-maintained because the common country/city package is GPL-3.0.
 public static class SupportedCountries
 {
-    public const string Turkey = "Turkey";
+    public const string Turkiye = "Türkiye";
     public const string UnitedStates = "United States";
     public const string UnitedKingdom = "United Kingdom";
     public const string Germany = "Germany";
@@ -13,25 +14,24 @@ public static class SupportedCountries
     public const string Spain = "Spain";
 
     public static readonly IReadOnlyList<string> All =
-        [Turkey, UnitedStates, UnitedKingdom, Germany, France, Netherlands, Spain];
+        [Turkiye, UnitedStates, UnitedKingdom, Germany, France, Netherlands, Spain];
 
-    // Turkey has all 81 provinces; other countries list major cities only.
+    // Türkiye has all 81 provinces; other countries list major cities only.
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> CitiesByCountry =
         new Dictionary<string, IReadOnlyList<string>>
         {
-            // ASCII spellings (Istanbul, not İstanbul) to avoid dotted/dotless I mismatches.
-            [Turkey] =
+            [Turkiye] =
             [
-                "Adana", "Adiyaman", "Afyonkarahisar", "Agri", "Amasya", "Ankara", "Antalya", "Artvin",
-                "Aydin", "Balikesir", "Bilecik", "Bingol", "Bitlis", "Bolu", "Burdur", "Bursa",
-                "Canakkale", "Cankiri", "Corum", "Denizli", "Diyarbakir", "Edirne", "Elazig", "Erzincan",
-                "Erzurum", "Eskisehir", "Gaziantep", "Giresun", "Gumushane", "Hakkari", "Hatay", "Isparta",
-                "Mersin", "Istanbul", "Izmir", "Kars", "Kastamonu", "Kayseri", "Kirklareli", "Kirsehir",
-                "Kocaeli", "Konya", "Kutahya", "Malatya", "Manisa", "Kahramanmaras", "Mardin", "Mugla",
-                "Mus", "Nevsehir", "Nigde", "Ordu", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas",
-                "Tekirdag", "Tokat", "Trabzon", "Tunceli", "Sanliurfa", "Usak", "Van", "Yozgat",
-                "Zonguldak", "Aksaray", "Bayburt", "Karaman", "Kirikkale", "Batman", "Sirnak", "Bartin",
-                "Ardahan", "Igdir", "Yalova", "Karabuk", "Kilis", "Osmaniye", "Duzce",
+                "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Amasya", "Ankara", "Antalya", "Artvin",
+                "Aydın", "Balıkesir", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa",
+                "Çanakkale", "Çankırı", "Çorum", "Denizli", "Diyarbakır", "Edirne", "Elazığ", "Erzincan",
+                "Erzurum", "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkâri", "Hatay", "Isparta",
+                "Mersin", "İstanbul", "İzmir", "Kars", "Kastamonu", "Kayseri", "Kırklareli", "Kırşehir",
+                "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa", "Kahramanmaraş", "Mardin", "Muğla",
+                "Muş", "Nevşehir", "Niğde", "Ordu", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas",
+                "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Şanlıurfa", "Uşak", "Van", "Yozgat",
+                "Zonguldak", "Aksaray", "Bayburt", "Karaman", "Kırıkkale", "Batman", "Şırnak", "Bartın",
+                "Ardahan", "Iğdır", "Yalova", "Karabük", "Kilis", "Osmaniye", "Düzce",
             ],
             [UnitedStates] =
             [
@@ -46,7 +46,7 @@ public static class SupportedCountries
             ],
             [Germany] =
             [
-                "Berlin", "Munich", "Hamburg", "Frankfurt", "Cologne", "Stuttgart", "Dusseldorf",
+                "Berlin", "München", "Hamburg", "Frankfurt", "Köln", "Stuttgart", "Düsseldorf",
                 "Leipzig", "Dortmund", "Essen",
             ],
             [France] =
@@ -56,11 +56,11 @@ public static class SupportedCountries
             ],
             [Netherlands] =
             [
-                "Amsterdam", "Rotterdam", "The Hague", "Utrecht", "Eindhoven", "Groningen",
+                "Amsterdam", "Rotterdam", "Den Haag", "Utrecht", "Eindhoven", "Groningen",
             ],
             [Spain] =
             [
-                "Madrid", "Barcelona", "Valencia", "Seville", "Zaragoza", "Malaga", "Bilbao",
+                "Madrid", "Barcelona", "Valencia", "Sevilla", "Zaragoza", "Málaga", "Bilbao",
             ],
         };
 }

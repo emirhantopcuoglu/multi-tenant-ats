@@ -66,7 +66,7 @@ async function companyWithJob(request: APIRequestContext, webUrl: string, stamp:
     await request.post(`${API_URL}/api/v1/jobs`, {
       headers: bearer(accessToken),
       data: {
-        title: 'Backend Developer', department: 'Engineering', city: 'Istanbul', country: 'Turkey',
+        title: 'Backend Developer', department: 'Engineering', city: 'İstanbul', country: 'Türkiye',
         employmentType: 'FullTime', experienceLevel: 'Mid', workArrangement: 'Remote',
         salaryMin: null, salaryMax: null, salaryCurrency: null, benefits: [],
         description: 'A made-up opening for the end-to-end tests. Builds and runs our APIs.',
