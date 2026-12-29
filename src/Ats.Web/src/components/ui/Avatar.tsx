@@ -31,7 +31,7 @@ export function Avatar({ name, size = 'md', className }: AvatarProps) {
       aria-hidden="true"
       title={name}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full bg-accent-subtle font-semibold text-accent',
+        'inline-flex shrink-0 items-center justify-center rounded-md bg-primary font-bold text-primary-fg',
         sizeClasses[size],
         className,
       )}

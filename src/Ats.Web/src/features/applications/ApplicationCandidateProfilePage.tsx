@@ -1,7 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Award, Briefcase, GraduationCap, UserRound, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Badge, Button, Card, EmptyState, Skeleton } from '@/components/ui';
+import { Avatar, Tag, Button, Card, EmptyState, Skeleton } from '@/components/ui';
 import { InfoItem } from '@/features/candidates/components/profile/InfoItem';
 import { ProfileSection } from '@/features/candidates/components/profile/ProfileSection';
 import {
@@ -112,7 +112,7 @@ function ProfileDetails({ profile }: { profile: ApplicationCandidateProfile }) {
             {profile.drivingLicenses.length > 0 && (
               <span className="flex flex-wrap gap-1.5">
                 {profile.drivingLicenses.map((licenseClass) => (
-                  <Badge key={licenseClass}>{licenseClass}</Badge>
+                  <Tag key={licenseClass}>{licenseClass}</Tag>
                 ))}
               </span>
             )}

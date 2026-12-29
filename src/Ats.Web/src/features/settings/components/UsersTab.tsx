@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Avatar,
-  Badge,
+  Status,
   Button,
   Card,
   EmptyState,
@@ -16,7 +16,6 @@ import {
   useToast,
 } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
-import { roleTone } from '@/lib/statusColors';
 import { toApiError } from '@/lib/problemDetails';
 import { fullName, useUsers } from '@/features/users/useUsers';
 import {
@@ -118,12 +117,12 @@ export function UsersTab() {
                 </TD>
                 <TD className="text-text-muted">{user.email}</TD>
                 <TD>
-                  <Badge tone={roleTone[user.role]}>{t(`role.${user.role}`)}</Badge>
+                  {t(`role.${user.role}`)}
                 </TD>
                 <TD>
-                  <Badge tone={user.isActive ? 'success' : 'gray'} dot>
+                  <Status tone={user.isActive ? 'success' : 'neutral'}>
                     {t(user.isActive ? 'settings.users.active' : 'settings.users.inactive')}
-                  </Badge>
+                  </Status>
                 </TD>
                 {isAdmin && (
                   <TD>

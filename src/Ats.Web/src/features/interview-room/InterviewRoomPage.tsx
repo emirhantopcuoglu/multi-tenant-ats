@@ -3,7 +3,7 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { AxiosError } from 'axios';
-import { Badge, Button, Card, Skeleton } from '@/components/ui';
+import { Status, Button, Card, Skeleton } from '@/components/ui';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useAuth } from '@/app/auth/auth-context';
@@ -166,9 +166,9 @@ export function InterviewRoomPage() {
   return (
     <RoomShell>
       <Card className="w-full space-y-4 text-center">
-        <Badge tone={STATE_TONE[room.state]} dot>
+        <Status tone={STATE_TONE[room.state]}>
           {t(`interviewRoom.state.${room.state}`)}
-        </Badge>
+        </Status>
         <div className="space-y-1">
           <h1 className="text-lg font-semibold">{room.jobTitle}</h1>
           <p className="text-sm text-text-muted">{t(`interviewType.${room.type}`)}</p>

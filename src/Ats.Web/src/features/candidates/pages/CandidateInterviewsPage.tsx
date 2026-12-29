@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Card, EmptyState, Pagination, Skeleton } from '@/components/ui';
+import { Status, Card, EmptyState, Pagination, Skeleton } from '@/components/ui';
 import { interviewStatusTone } from '@/lib/statusColors';
 import { PublicLayout } from '@/features/public/components/PublicLayout';
 import { RoomEntryAction } from '@/features/interview-room/RoomEntryAction';
@@ -78,9 +78,9 @@ export function CandidateInterviewsPage() {
                     </div>
 
                     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                      <Badge tone={interviewStatusTone[interview.status]} dot>
+                      <Status tone={interviewStatusTone[interview.status]}>
                         {t(`status.${interview.status}`)}
-                      </Badge>
+                      </Status>
                       <RoomEntryAction room={interview.room} status={interview.status} />
                     </div>
                   </Card>

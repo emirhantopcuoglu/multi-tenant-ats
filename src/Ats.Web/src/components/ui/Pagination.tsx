@@ -62,7 +62,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
             className={cn(
               'h-8 min-w-8 rounded-lg border px-2 text-sm transition-colors',
               item === page
-                ? 'border-accent bg-accent text-accent-fg'
+                ? 'border-highlight bg-highlight text-highlight-fg'
                 : 'border-border bg-card text-text hover:bg-divider',
               focusRing,
             )}

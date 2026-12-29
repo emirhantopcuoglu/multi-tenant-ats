@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
   Avatar,
-  Badge,
+  Status,
   Breadcrumb,
   Button,
   Card,
@@ -31,7 +31,6 @@ import {
   Textarea,
   Timeline,
   TimelineItem,
-  Toggle,
   Tooltip,
   useToast,
   type SortDirection,
@@ -155,38 +154,37 @@ export function PlaygroundPage() {
             </Select>
             <Textarea placeholder="Add a note for the hiring team…" />
             <Checkbox label="Remote-friendly" defaultChecked />
-            <Toggle label="Email me updates" defaultChecked />
           </Card>
         </Section>
 
-        <Section title="Badges — status color mapping">
+        <Section title="Status colors">
           <Card className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {JOB_STATUSES.map((s) => (
-                <Badge key={s} tone={jobStatusTone[s]} dot={s === 'Published'}>
+                <Status key={s} tone={jobStatusTone[s]}>
                   {s}
-                </Badge>
+                </Status>
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
               {APPLICATION_STATUSES.map((s) => (
-                <Badge key={s} tone={applicationStatusTone[s]}>
+                <Status key={s} tone={applicationStatusTone[s]}>
                   {s}
-                </Badge>
+                </Status>
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
               {INTERVIEW_STATUSES.map((s) => (
-                <Badge key={s} tone={interviewStatusTone[s]}>
+                <Status key={s} tone={interviewStatusTone[s]}>
                   {s}
-                </Badge>
+                </Status>
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
               {FEEDBACK_RECOMMENDATIONS.map((s) => (
-                <Badge key={s} tone={recommendationTone[s]}>
+                <Status key={s} tone={recommendationTone[s]}>
                   {s}
-                </Badge>
+                </Status>
               ))}
             </div>
           </Card>
@@ -278,7 +276,7 @@ export function PlaygroundPage() {
                   <TD className="text-text-muted">{row.role}</TD>
                   <TD>{row.stage}</TD>
                   <TD>
-                    <Badge tone={applicationStatusTone[row.status]}>{row.status}</Badge>
+                    <Status tone={applicationStatusTone[row.status]}>{row.status}</Status>
                   </TD>
                   <TD className="text-right text-text-muted">{row.applied}</TD>
                   <TD className="text-right">

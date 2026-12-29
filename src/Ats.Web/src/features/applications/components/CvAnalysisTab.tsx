@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Badge, Skeleton } from '@/components/ui';
+import { Status, Tag, Skeleton } from '@/components/ui';
 import { toApiError } from '@/lib/problemDetails';
 import { cvJobFitRatingTone } from '@/lib/statusColors';
 import { useCvParseResult } from '../useApplicationDetail';
@@ -27,9 +27,9 @@ export function CvAnalysisTab({ applicationId }: { applicationId: string }) {
       <section className="space-y-2 rounded-lg border border-border p-4">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-semibold text-text">{t('applicationDetail.analysis.fitTitle')}</h3>
-          <Badge tone={cvJobFitRatingTone[data.jobFitRating]}>
+          <Status tone={cvJobFitRatingTone[data.jobFitRating]}>
             {t(`applicationDetail.analysis.fitRating.${data.jobFitRating}`)}
-          </Badge>
+          </Status>
         </div>
         {data.fitSummary && <p className="text-text-muted">{data.fitSummary}</p>}
 
@@ -40,9 +40,9 @@ export function CvAnalysisTab({ applicationId }: { applicationId: string }) {
             </h4>
             <div className="flex flex-wrap gap-1.5">
               {data.matchedRequirements.map((item) => (
-                <Badge key={item} tone="success">
+                <Tag key={item}>
                   {item}
-                </Badge>
+                </Tag>
               ))}
             </div>
           </div>
@@ -55,9 +55,9 @@ export function CvAnalysisTab({ applicationId }: { applicationId: string }) {
             </h4>
             <div className="flex flex-wrap gap-1.5">
               {data.missingRequirements.map((item) => (
-                <Badge key={item} tone="gray">
+                <Tag key={item}>
                   {item}
-                </Badge>
+                </Tag>
               ))}
             </div>
           </div>
@@ -76,9 +76,9 @@ export function CvAnalysisTab({ applicationId }: { applicationId: string }) {
           <h3 className="font-semibold text-text">{t('applicationDetail.analysis.skills')}</h3>
           <div className="flex flex-wrap gap-1.5">
             {data.skills.map((skill) => (
-              <Badge key={skill} tone="accent">
+              <Tag key={skill}>
                 {skill}
-              </Badge>
+              </Tag>
             ))}
           </div>
         </section>

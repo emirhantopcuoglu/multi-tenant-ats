@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { FieldCellContext, fieldCellClasses } from './controlClasses';
 
 interface FieldRenderProps {
   id: string;
@@ -8,7 +9,7 @@ interface FieldRenderProps {
   invalid: boolean;
 }
 
-/* The control is a render prop so callers can spread register() onto it while this component wires
+/* A bordered cell with the label inside. The control is a render prop so callers can spread register() onto it while this component wires
    the label, error and aria attributes. */
 export function Field({
   label,
@@ -24,13 +25,15 @@ export function Field({
   const errorId = `${id}-error`;
 
   return (
-    <div className="space-y-1.5">
-      <label id={labelId} htmlFor={id} className="block text-sm font-medium text-text">
+    <div className={fieldCellClasses(Boolean(error))}>
+      <label id={labelId} htmlFor={id} className="block text-sm font-semibold text-text">
         {label}
       </label>
-      {children({ id, labelId, describedById: error ? errorId : undefined, invalid: Boolean(error) })}
+      <FieldCellContext value={true}>
+        {children({ id, labelId, describedById: error ? errorId : undefined, invalid: Boolean(error) })}
+      </FieldCellContext>
       {error && (
-        <p id={errorId} className="text-xs text-danger">
+        <p id={errorId} className="mt-1 text-sm font-semibold text-danger">
           {error}
         </p>
       )}

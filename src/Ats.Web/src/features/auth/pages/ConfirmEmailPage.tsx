@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { Button, Card, EmptyState, Skeleton } from '@/components/ui';
+import { Button, Card, EmptyState, Skeleton, Field, Input } from '@/components/ui';
 import { AuthLayout } from '../components/AuthLayout';
 import { confirmEmail, resendEmailConfirmation } from '../authApi';
 
@@ -50,17 +50,18 @@ export function ConfirmEmailPage() {
             resend.mutate(resendEmail.trim());
           }}
         >
-          <label htmlFor="resend-email" className="block text-sm font-medium text-text">
-            {t('auth.confirmEmail.resendLabel')}
-          </label>
-          <input
-            id="resend-email"
-            type="email"
-            required
-            value={resendEmail}
-            onChange={(event) => setResendEmail(event.target.value)}
-            className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-text"
-          />
+          <Field label={t('auth.confirmEmail.resendLabel')}>
+            {({ id }) => (
+              <Input
+                id={id}
+                type="email"
+                autoComplete="email"
+                required
+                value={resendEmail}
+                onChange={(event) => setResendEmail(event.target.value)}
+              />
+            )}
+          </Field>
           <Button type="submit" disabled={resend.isPending} className="w-full">
             {t('auth.confirmEmail.resendAction')}
           </Button>

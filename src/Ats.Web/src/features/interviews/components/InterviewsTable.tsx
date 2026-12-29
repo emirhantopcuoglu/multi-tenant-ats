@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Badge, Skeleton, Table, THead, TBody, TR, TH, TD } from '@/components/ui';
+import { Skeleton, Table, THead, TBody, TR, TH, TD } from '@/components/ui';
 import type { InterviewListItem } from '@/types/interview';
 import { InterviewerAvatars } from './InterviewerAvatars';
 import { InterviewStatusBadge } from './InterviewStatusBadge';
@@ -45,7 +45,7 @@ export function InterviewsTable({ interviews, onSelect }: InterviewsTableProps) 
           >
             <TD className="font-medium">{interview.candidateName || '—'}</TD>
             <TD>
-              <Badge tone="neutral">{t(`interviewType.${interview.type}`)}</Badge>
+              {t(`interviewType.${interview.type}`)}
             </TD>
             <TD className="whitespace-nowrap text-text-muted">
               {dateTimeFormatter.format(new Date(interview.scheduledAtUtc))}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Modal, Select } from '@/components/ui';
+import { Button, Modal, Select, Field } from '@/components/ui';
 import { MANUAL_JOB_CLOSE_REASONS, type ManualJobCloseReason } from '@/types/enums';
 
 interface CloseJobDialogProps {
@@ -51,30 +51,32 @@ export function CloseJobDialog({ open, onOpenChange, onConfirm, submitting }: Cl
         </>
       }
     >
-      <div className="space-y-1.5">
-        <label htmlFor="close-job-reason" className="block text-sm font-medium text-text">
-          {t('jobs.closeDialog.reasonLabel')}
-        </label>
-        <Select
-          id="close-job-reason"
-          value={reason}
-          invalid={error}
-          onChange={(event) => {
-            setReason(event.target.value as ManualJobCloseReason | '');
-            if (error) setError(false);
-          }}
-        >
-          <option value="" disabled>
-            {t('jobs.closeDialog.reasonPlaceholder')}
-          </option>
-          {MANUAL_JOB_CLOSE_REASONS.map((value) => (
-            <option key={value} value={value}>
-              {t(`jobs.closeReason.${value}`)}
+      <Field
+        label={t('jobs.closeDialog.reasonLabel')}
+        error={error ? t('jobs.closeDialog.reasonRequired') : undefined}
+      >
+        {({ id, describedById, invalid }) => (
+          <Select
+            id={id}
+            value={reason}
+            aria-describedby={describedById}
+            invalid={invalid}
+            onChange={(event) => {
+              setReason(event.target.value as ManualJobCloseReason | '');
+              if (error) setError(false);
+            }}
+          >
+            <option value="" disabled>
+              {t('jobs.closeDialog.reasonPlaceholder')}
             </option>
-          ))}
-        </Select>
-        {error && <p className="text-xs text-danger">{t('jobs.closeDialog.reasonRequired')}</p>}
-      </div>
+            {MANUAL_JOB_CLOSE_REASONS.map((value) => (
+              <option key={value} value={value}>
+                {t(`jobs.closeReason.${value}`)}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
     </Modal>
   );
 }

@@ -20,6 +20,7 @@ function contrast(first: string, second: string): number {
 }
 
 const MINIMUM_TEXT_CONTRAST = 4.5;
+const MINIMUM_EDGE_CONTRAST = 3;
 
 const TEXT_ON_SURFACE = [
   ...['bg', 'card', 'elevated', 'divider', 'accent-subtle'].flatMap((surface) => [
@@ -35,15 +36,23 @@ const TEXT_ON_SURFACE = [
   ]),
   ['accent-fg', 'accent'],
   ['accent-fg', 'accent-hover'],
+  ['primary-fg', 'primary'],
+  ['primary-fg', 'primary-hover'],
+  ['highlight-fg', 'highlight'],
 ];
 
 describe.each([
   ['light', ':root'],
   ['dark', '.dark'],
 ])('%s palette', (_theme, selector) => {
-  const palette = readPalette(selector);
+  // The dark block only lists what differs.
+  const palette = { ...readPalette(':root'), ...readPalette(selector) };
 
   it.each(TEXT_ON_SURFACE)('keeps %s readable on %s', (text, surface) => {
     expect(contrast(palette[text], palette[surface])).toBeGreaterThanOrEqual(MINIMUM_TEXT_CONTRAST);
+  });
+
+  it('keeps the edge of form fields visible', () => {
+    expect(contrast(palette.field, palette.bg)).toBeGreaterThanOrEqual(MINIMUM_EDGE_CONTRAST);
   });
 });

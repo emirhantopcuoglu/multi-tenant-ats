@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Badge, Card, EmptyState, Skeleton, StatCard } from '@/components/ui';
+import { Status, Tag, Card, EmptyState, Skeleton, StatCard } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { applicationStatusTone } from '@/lib/statusColors';
 import { useApplications } from '@/features/applications/useApplications';
@@ -96,9 +96,9 @@ function RecentApplications({ query }: { query: ReturnType<typeof useApplication
                     {dateFormatter.format(new Date(application.appliedAtUtc))}
                   </p>
                 </div>
-                <Badge tone={applicationStatusTone[application.status]} dot>
+                <Status tone={applicationStatusTone[application.status]}>
                   {t(`status.${application.status}`)}
-                </Badge>
+                </Status>
               </Link>
             </li>
           ))}
@@ -135,7 +135,7 @@ function UpcomingInterviews({ query }: { query: ReturnType<typeof useInterviews>
                     {dateTimeFormatter.format(new Date(interview.scheduledAtUtc))}
                   </p>
                 </div>
-                <Badge tone="neutral">{t(`interviewType.${interview.type}`)}</Badge>
+                <Tag>{t(`interviewType.${interview.type}`)}</Tag>
               </Link>
               {interview.room && user && interview.interviewerUserIds.includes(user.id) && (
                 <RoomEntryAction room={interview.room} status={interview.status} />

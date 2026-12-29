@@ -24,11 +24,20 @@
   --color-elevated: var(--elevated);
   --color-border: var(--border);
   --color-divider: var(--divider);
+  --color-field: var(--field);
+  --color-logo-tile: var(--logo-tile);
 
   /* Text */
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-text-disabled: var(--text-disabled);
+
+  /* Main action and highlight */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-highlight: var(--highlight);
+  --color-highlight-fg: var(--highlight-fg);
 
   /* Accent */
   --color-accent: var(--accent);

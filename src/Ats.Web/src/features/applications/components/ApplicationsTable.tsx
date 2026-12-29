@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Badge, Skeleton, Table, THead, TBody, TR, TH, TD } from '@/components/ui';
+import { Status, Skeleton, Table, THead, TBody, TR, TH, TD } from '@/components/ui';
 import { stageLabel } from '@/lib/stageLabel';
 import { applicationStatusTone } from '@/lib/statusColors';
 import type { ApplicationListItem } from '@/types/application';
@@ -45,12 +45,12 @@ export function ApplicationsTable({ applications, onSelect }: ApplicationsTableP
             </TD>
             <TD className="text-text-muted">{application.jobTitle || '—'}</TD>
             <TD>
-              <Badge tone="neutral">{stageLabel(application.stageName, t)}</Badge>
+              {stageLabel(application.stageName, t)}
             </TD>
             <TD>
-              <Badge tone={applicationStatusTone[application.status]} dot>
+              <Status tone={applicationStatusTone[application.status]}>
                 {t(`status.${application.status}`)}
-              </Badge>
+              </Status>
             </TD>
             <TD className="whitespace-nowrap text-text-muted">
               {dateFormatter.format(new Date(application.appliedAtUtc))}

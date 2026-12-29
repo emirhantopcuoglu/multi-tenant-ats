@@ -46,11 +46,11 @@ export function MarkdownField({
       </TabPanel>
       <TabPanel value="preview">
         {value.trim() ? (
-          <Markdown className="min-h-32 rounded-lg border border-border bg-bg px-3 py-2.5">
+          <Markdown className="min-h-32">
             {value}
           </Markdown>
         ) : (
-          <p className="min-h-32 rounded-lg border border-border bg-bg px-3 py-2.5 text-sm text-text-muted">
+          <p className="min-h-32 text-text-muted">
             {t('jobForm.previewEmpty')}
           </p>
         )}

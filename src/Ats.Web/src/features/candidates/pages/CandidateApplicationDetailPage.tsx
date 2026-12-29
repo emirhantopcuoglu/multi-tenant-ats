@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
-import { Badge, Button, Card, EmptyState, Skeleton, useToast } from '@/components/ui';
+import { Status, Button, Card, EmptyState, Skeleton, useToast } from '@/components/ui';
 import { applicationStatusTone } from '@/lib/statusColors';
 import { PublicLayout } from '@/features/public/components/PublicLayout';
 import { useCandidateApplication } from '../useCandidateApplication';
@@ -96,9 +96,9 @@ function TrackingView({ detail }: { detail: CandidateApplicationDetail }) {
               {detail.jobTitle}
             </Link>
           </h1>
-          <Badge tone={applicationStatusTone[detail.status]} dot>
+          <Status tone={applicationStatusTone[detail.status]}>
             {t(`status.${detail.status}`)}
-          </Badge>
+          </Status>
           {detail.status === 'Active' && (
             <Button
               variant="ghost"

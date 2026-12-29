@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui';
+import { Status } from '@/components/ui';
 import { interviewDisplayStatus, interviewDisplayStatusTone } from '@/lib/statusColors';
 import type { InterviewStatus } from '@/types/enums';
 
@@ -13,8 +13,8 @@ export function InterviewStatusBadge({ interview }: InterviewStatusBadgeProps) {
   const status = interviewDisplayStatus(interview);
 
   return (
-    <Badge tone={interviewDisplayStatusTone[status]} dot>
+    <Status tone={interviewDisplayStatusTone[status]}>
       {t(`interviewStatus.${status}`)}
-    </Badge>
+    </Status>
   );
 }

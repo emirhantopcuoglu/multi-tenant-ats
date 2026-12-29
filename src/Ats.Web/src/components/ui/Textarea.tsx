@@ -1,5 +1,6 @@
 import { forwardRef, type TextareaHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
+import { useControlClasses } from './controlClasses';
 
 interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   invalid?: boolean;
@@ -9,18 +10,14 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   { invalid = false, className, rows = 3, ...rest },
   ref,
 ) {
+  const controlClasses = useControlClasses(invalid, 'resize-y py-0.5 leading-relaxed', 'resize-y px-3 py-2.5 leading-relaxed');
+
   return (
     <textarea
       ref={ref}
       rows={rows}
       aria-invalid={invalid || undefined}
-      className={cn(
-        'w-full resize-y rounded-lg border bg-bg px-3 py-2.5 text-sm leading-relaxed text-text outline-none transition-shadow placeholder:text-text-muted disabled:cursor-not-allowed disabled:bg-divider disabled:text-text-disabled',
-        invalid
-          ? 'border-danger focus:ring-3 focus:ring-danger-bg'
-          : 'border-border focus:border-accent focus:ring-3 focus:ring-accent-subtle',
-        className,
-      )}
+      className={cn(controlClasses, className)}
       {...rest}
     />
   );

@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Badge, Skeleton, Table, THead, TBody, TR, TH, TD } from '@/components/ui';
+import { Status, Skeleton, Table, THead, TBody, TR, TH, TD } from '@/components/ui';
 import { jobStatusTone } from '@/lib/statusColors';
 import type { Job, JobListItem } from '@/types/job';
 import { JobRowActions, type JobAction } from './JobRowActions';
@@ -67,9 +67,9 @@ export function JobsTable({ jobs, canManage, onAction }: JobsTableProps) {
             <TD className="text-text-muted">{t(`workArrangement.${job.workArrangement}`)}</TD>
             <TD className="text-right tabular-nums">{job.applicationCount}</TD>
             <TD>
-              <Badge tone={jobStatusTone[job.status]} dot>
+              <Status tone={jobStatusTone[job.status]}>
                 {t(`status.${job.status}`)}
-              </Badge>
+              </Status>
               {job.status === 'Published' && job.expiresAtUtc && (
                 <p className="mt-1 whitespace-nowrap text-xs text-text-muted">
                   {t('jobs.expiresOn', { date: dateFormatter.format(new Date(job.expiresAtUtc)) })}

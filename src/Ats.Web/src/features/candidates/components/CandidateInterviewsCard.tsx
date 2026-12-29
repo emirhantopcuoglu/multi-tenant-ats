@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Badge, Card } from '@/components/ui';
+import { Status, Card } from '@/components/ui';
 import { interviewStatusTone } from '@/lib/statusColors';
 import type { CandidateInterview } from '../candidateApplicationsApi';
 import { RoomEntryAction } from '@/features/interview-room/RoomEntryAction';
@@ -45,9 +45,9 @@ export function CandidateInterviewsCard({ interviews }: { interviews: CandidateI
               </div>
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-              <Badge tone={interviewStatusTone[interview.status]} dot>
+              <Status tone={interviewStatusTone[interview.status]}>
                 {t(`status.${interview.status}`)}
-              </Badge>
+              </Status>
               <RoomEntryAction room={interview.room} status={interview.status} />
             </div>
           </li>

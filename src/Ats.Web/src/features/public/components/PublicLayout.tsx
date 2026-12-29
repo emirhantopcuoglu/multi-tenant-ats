@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { buttonClasses } from '@/components/ui';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useAuth } from '@/app/auth/auth-context';
@@ -18,20 +19,20 @@ export function PublicLayout({ children, wide = false }: { children: ReactNode; 
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
       <header className="border-b border-border">
-        <div className={cn('mx-auto flex items-center justify-between px-6 py-4', containerWidth)}>
+        <div className={cn('mx-auto flex items-center justify-between px-3 py-4 sm:px-6', containerWidth)}>
           <Link to="/" className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-sm font-bold text-accent-fg">
               A
             </span>
-            <span className="font-semibold">{t('common.appName')}</span>
+            <span className="sr-only font-semibold sm:not-sr-only">{t('common.appName')}</span>
           </Link>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <LanguageSwitcher />
             <ThemeToggle />
 
             {/* On phones the page links move into the account menu; the footer links companies. */}
             {user?.kind === 'candidate' ? (
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-1.5 sm:gap-3">
                 <CandidateNotificationBell />
                 <Link
                   to="/candidate/applications"
@@ -48,27 +49,27 @@ export function PublicLayout({ children, wide = false }: { children: ReactNode; 
                 <CandidateAccountMenu user={user} />
               </div>
             ) : user?.kind === 'company' ? (
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-1.5 sm:gap-3">
                 <Link to="/dashboard" className="hidden text-sm text-text-muted hover:text-text sm:inline">
                   {t('public.companyDashboard')}
                 </Link>
                 <CompanyAccountMenu user={user} />
               </div>
             ) : !user ? (
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-1.5 sm:gap-3">
                 <Link to="/login" className="hidden text-sm text-text-muted hover:text-text sm:inline">
                   {t('public.forCompanies')}
                 </Link>
                 <span aria-hidden="true" className="hidden h-4 w-px bg-border sm:block" />
                 <Link
                   to="/candidate/login"
-                  className="text-sm text-text-muted hover:text-text"
+                  className="whitespace-nowrap text-sm text-text-muted hover:text-text"
                 >
                   {t('candidateAuth.publicSignIn')}
                 </Link>
                 <Link
                   to="/candidate/register"
-                  className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-fg hover:bg-accent-hover"
+                  className={buttonClasses('primary', 'sm')}
                 >
                   {t('candidateAuth.publicRegister')}
                 </Link>
