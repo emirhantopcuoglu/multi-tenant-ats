@@ -56,7 +56,7 @@ export function CandidateRegisterPage() {
       subtitle={t('candidateAuth.registerSub')}
       audience="candidate"
     >
-      <AudienceSwitch active="candidate" variant="register" state={location.state} />
+      <AudienceSwitch active="candidate" variant="register" />
 
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {formError && (

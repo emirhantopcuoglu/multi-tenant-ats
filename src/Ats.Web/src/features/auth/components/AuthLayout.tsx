@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { BrandLink } from '@/components/BrandLink';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
-/* The brand panel is hidden below lg. `audience` switches its copy; company is the default. */
+/* What the product offers on the dark frame, and the form on a sheet next to it (below it on phones).
+   `audience` decides whom the slogan talks to; company is the default. */
 export function AuthLayout({
   title,
   subtitle,
@@ -11,7 +13,7 @@ export function AuthLayout({
   children,
 }: {
   title: ReactNode;
-  subtitle: ReactNode;
+  subtitle?: ReactNode;
   audience?: 'company' | 'candidate';
   children: ReactNode;
 }) {
@@ -19,43 +21,36 @@ export function AuthLayout({
   const isCandidate = audience === 'candidate';
 
   return (
-    <div className="flex min-h-screen bg-bg text-text">
-      <div className="flex w-full flex-col lg:w-1/2">
-        <header className="flex items-center justify-between p-6">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-sm font-bold text-accent-fg">
-              A
-            </span>
-            <span className="font-semibold">{t('common.appName')}</span>
-          </div>
-          <div className="flex items-center gap-2">
+    <div className="min-h-screen bg-frame">
+      <div className="mx-auto flex min-h-screen max-w-[90rem] flex-col">
+        <header className="dark flex h-16 shrink-0 items-center justify-between px-4 text-text md:h-20 md:px-7 lg:px-11">
+          <BrandLink to="/" />
+          <div className="flex items-center md:gap-1">
             <LanguageSwitcher />
             <ThemeToggle />
           </div>
         </header>
 
-        <div className="flex flex-1 items-center justify-center px-6 pb-12">
-          <div className="w-full max-w-sm space-y-6">
-            <div className="space-y-1">
-              <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-              <p className="text-sm text-text-muted">{subtitle}</p>
+        <div className="flex-1 px-1.5 pb-1.5 md:grid md:grid-cols-[minmax(0,1fr)_27.5rem] md:gap-6.5 md:pb-4 md:pl-7 md:pr-4 md:pt-2.5 lg:grid-cols-[minmax(0,1fr)_33.75rem] lg:gap-10 lg:pl-11">
+          <div className="dark px-3 pb-5 pt-3 text-text md:px-0 md:py-10">
+            {/* Not a heading: the page is about the form. */}
+            <p className="whitespace-pre-line text-balance font-display text-[2rem]/[1.04] font-extrabold tracking-[-0.045em] md:text-[2.625rem]/[1.04] lg:text-[3.875rem]/[1.04]">
+              {isCandidate ? t('candidateAuth.brandHead') : t('auth.brandHead')}
+            </p>
+            <p className="mt-5 max-w-[36ch] text-text-muted max-md:hidden md:text-lg">
+              {isCandidate ? t('candidateAuth.brandSub') : t('auth.brandSub')}
+            </p>
+          </div>
+
+          <main className="grid content-center gap-4.5 rounded-[10px] bg-bg px-4 pb-7 pt-5.5 text-text *:min-w-0 md:px-7 md:py-8 lg:px-11 lg:py-10">
+            <div>
+              <h1 className="text-[1.625rem]/tight font-extrabold tracking-[-0.035em] md:text-[2rem]/tight">{title}</h1>
+              {subtitle && <p className="mt-1.5 text-text-muted">{subtitle}</p>}
             </div>
             {children}
-          </div>
+          </main>
         </div>
       </div>
-
-      <aside className="hidden flex-col justify-center bg-accent p-12 text-accent-fg lg:flex lg:w-1/2">
-        <span className="mb-6 inline-flex w-fit rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
-          {isCandidate ? t('candidateAuth.tagline') : t('auth.tagline')}
-        </span>
-        <h2 className="max-w-md text-3xl font-semibold tracking-tight">
-          {isCandidate ? t('candidateAuth.brandHead') : t('auth.brandHead')}
-        </h2>
-        <p className="mt-4 max-w-md text-sm text-accent-fg/80">
-          {isCandidate ? t('candidateAuth.brandSub') : t('auth.brandSub')}
-        </p>
-      </aside>
     </div>
   );
 }

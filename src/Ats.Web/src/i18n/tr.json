@@ -732,20 +732,44 @@
   },
   "authSwitch": {
     "label": "Hesap türü",
-    "candidate": "İş arayan",
-    "company": "İşveren"
+    "login": {
+      "candidate": "Aday girişi",
+      "company": "Şirket girişi"
+    },
+    "register": {
+      "candidate": "Aday kaydı",
+      "company": "Şirket kaydı"
+    }
+  },
+  "signIn": {
+    "title": "Giriş yap",
+    "forgotPassword": "Parolamı unuttum",
+    "wrongCredentials": "E-posta veya parola hatalı",
+    "failed": "Giriş yapılamadı",
+    "emailNotConfirmed": "E-posta adresiniz onaylanmamış",
+    "emailNotConfirmedHint": "Gönderilen bağlantıyı açın veya yeni bir bağlantı isteyin.",
+    "resend": "Yeniden gönder",
+    "linkSent": "Yeni bağlantı gönderildi",
+    "linkSentHint": "{{email}} adresine gelen bağlantıyı açın.",
+    "candidate": {
+      "otherSideHint": "Şirket hesabı için “Şirket girişi” seçeneğini kullan.",
+      "tryLater": "Lütfen daha sonra tekrar dene.",
+      "noAccount": "Hesabın yok mu?",
+      "register": "Aday hesabı oluştur"
+    },
+    "company": {
+      "otherSideHint": "Aday hesabı için “Aday girişi” seçeneğini kullanın.",
+      "tryLater": "Lütfen daha sonra tekrar deneyin.",
+      "noAccount": "Şirket hesabınız yok mu?",
+      "register": "Şirket hesabı oluştur"
+    }
   },
   "candidateAuth": {
-    "tagline": "Yeni işin burada başlıyor",
-    "brandHead": "İşi bul. Her başvurunu takip et.",
-    "brandSub": "Şirketler arasında açık pozisyonları ara, dakikalar içinde başvur ve tüm başvurularını tek yerden izle.",
-    "loginTitle": "Giriş yap",
-    "loginSub": "İş arayışına devam et.",
+    "brandHead": "İşi bul.\nHer başvurunu takip et.",
+    "brandSub": "Açık pozisyonları ara, dakikalar içinde başvur, süreci tek yerden izle.",
     "registerTitle": "Hesap oluştur",
     "registerSub": "İlanlara başvur ve başvurularını takip et.",
     "createBtn": "Ücretsiz hesap oluştur",
-    "noAccount": "İlk kez mi?",
-    "createOne": "Ücretsiz hesap oluştur",
     "haveAccount": "Zaten hesabın var mı?",
     "signInLink": "Giriş yap",
     "publicSignIn": "Giriş yap",
@@ -753,7 +777,6 @@
     "myApplications": "Başvurularım",
     "myInterviews": "Mülakatlarım",
     "forgotPassword": {
-      "link": "Şifrenizi mi unuttunuz?",
       "title": "Şifrenizi sıfırlayın",
       "subtitle": "E-postanızı girin, yeni şifre belirlemeniz için bir bağlantı gönderelim.",
       "submit": "Sıfırlama bağlantısı gönder",
@@ -1195,18 +1218,11 @@
     "generic": "Yeni bir bildirimin var"
   },
   "auth": {
-    "tagline": "Aday takibi, doğru şekilde",
-    "brandHead": "Birlikte daha iyi işe alın.",
-    "brandSub": "İlanlar, adaylar, mülakatlar ve yapılandırılmış geri bildirim için tek çalışma alanı — tüm işe alım ekibiniz için.",
+    "brandHead": "Her aşaması takip edilebilir işe alım süreçleri.",
+    "brandSub": "İlanlar, adaylar, mülakatlar ve değerlendirmeler tüm ekibiniz için tek yerde.",
     "email": "E-posta",
     "password": "Parola",
-    "forgot": "Parolanı mı unuttun?",
-    "remember": "Oturumumu açık tut",
     "signInBtn": "Giriş yap",
-    "noAccount": "Ats’te yeni misin?",
-    "createOne": "Çalışma alanı oluştur",
-    "loginTitle": "Tekrar hoş geldin",
-    "loginSub": "{{company}} çalışma alanına giriş yap.",
     "companyName": "Şirket adı",
     "workspaceUrl": "Çalışma alanı adresi",
     "urlPreview": "Çalışma alanın şu adreste olacak:",
@@ -1219,20 +1235,13 @@
     "regTitle": "Çalışma alanını oluştur",
     "regSub": "Dakikalar içinde işe almaya başla — kredi kartı gerekmez.",
     "pwHint": "En az 8 karakter.",
-    "terms": "Devam ederek Şartlar ve Gizlilik Politikası’nı kabul edersiniz.",
     "invTitle": "Davetini kabul et",
     "invSub": "Ekibe katılmak için adını ve bir parola belirle.",
-    "invitedBy": "seni katılmaya davet etti:",
-    "asRole": "rol:",
     "acceptBtn": "Kabul et ve katıl",
     "setPassword": "Bir parola seç",
-    "tabLogin": "Giriş",
-    "tabRegister": "Kayıt",
-    "tabInvite": "Davet",
     "invitationAccepted": "Hesabın hazır. Lütfen giriş yap.",
     "missingToken": "Bu davet bağlantısında token eksik.",
     "forgotPassword": {
-      "link": "Şifrenizi mi unuttunuz?",
       "title": "Şifrenizi sıfırlayın",
       "subtitle": "Kurumsal e-postanızı girin, yeni şifre belirlemeniz için bir bağlantı gönderelim.",
       "submit": "Sıfırlama bağlantısı gönder",
@@ -1265,11 +1274,12 @@
       "resendSent": "Bu adrese ait bir hesap varsa yeni bağlantı yolda.",
       "resendError": "Bağlantı gönderilemedi. Lütfen tekrar deneyin.",
       "goToLogin": "Girişe dön"
-    }
+    },
+    "emailPlaceholder": "ornek@eposta.com"
   },
   "validation": {
     "required": "Bu alan zorunludur.",
-    "email": "Geçerli bir e-posta adresi girin.",
+    "email": "E-posta adresi geçerli değil.",
     "passwordMin": "Parola en az {{count}} karakter olmalı.",
     "slugFormat": "Yalnızca küçük harf, rakam ve tire kullanın.",
     "phone": "Geçerli bir telefon numarası gir.",
@@ -1286,11 +1296,9 @@
     "endBeforeStart": "Bitiş, başlangıçtan önce olamaz."
   },
   "authError": {
-    "invalidCredentials": "E-posta veya parola hatalı.",
     "invitationInvalid": "Bu davet geçersiz veya süresi dolmuş.",
     "emailInUse": "Bu e-posta ile bir kullanıcı zaten var.",
     "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-    "emailNotConfirmed": "Giriş yapmadan önce e-posta adresinizi onaylayın.",
     "confirmationInvalid": "Bu onay bağlantısı geçersiz, süresi dolmuş veya kullanılmış.",
     "consentRequired": "Hesap açmak için onay kutusunu işaretle."
   },
