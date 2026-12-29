@@ -13,6 +13,7 @@ public sealed record CandidateApplicationSummaryDto(
     string JobTitle,
     string CompanyName,
     string CompanySlug,
+    string? CompanyLogoId,
     string JobSlug,
     DateTime AppliedAtUtc,
     string Status,
@@ -92,7 +93,7 @@ public sealed class ListCandidateApplicationsHandler
                 var company = companies[r.TenantId];
                 stages.TryGetValue(r.CurrentStageId, out var stageName);
                 return new CandidateApplicationSummaryDto(
-                    r.Id, job.Title, company.CompanyName, company.Slug,
+                    r.Id, job.Title, company.CompanyName, company.Slug, company.LogoId,
                     job.Slug, r.AppliedAtUtc, r.Status.ToString(), stageName, r.LastCompanyActivityAtUtc);
             })
             .ToList();

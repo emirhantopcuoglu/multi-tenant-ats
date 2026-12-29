@@ -13,6 +13,7 @@ export function EmailVerificationBanner() {
 
   return (
     <Notice
+      isFlush
       tone="warning"
       title={t('candidatePortal.verifyEmail.bannerTitle')}
       action={<ResendVerificationButton email={user.email} size="sm" />}

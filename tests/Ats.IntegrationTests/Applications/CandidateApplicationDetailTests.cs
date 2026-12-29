@@ -310,7 +310,7 @@ public sealed class CandidateApplicationDetailTests
     }
 
     [Fact]
-    public async Task should_list_the_last_company_activity_for_each_application()
+    public async Task should_list_the_last_company_activity_and_the_logo_for_each_application()
     {
         // Arrange
         var accountId = Guid.NewGuid();
@@ -325,12 +325,14 @@ public sealed class CandidateApplicationDetailTests
         var handler = new ListCandidateApplicationsHandler(
             readDb,
             new FakeJobDirectory(new JobSummary(jobId, "Staff Engineer", "staff-engineer", tenant.TenantId!.Value)),
-            new FakeTenantDirectory(new TenantSummary(tenant.TenantId!.Value, "Acme", "acme")));
+            new FakeTenantDirectory(new TenantSummary(tenant.TenantId!.Value, "Acme", "acme", "logo-1")));
         var result = await handler.Handle(new ListCandidateApplicationsQuery(accountId), CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equal(lastActivity, Assert.Single(result.Value.Items).LastCompanyActivityAtUtc);
+        var item = Assert.Single(result.Value.Items);
+        Assert.Equal(lastActivity, item.LastCompanyActivityAtUtc);
+        Assert.Equal("logo-1", item.CompanyLogoId);
     }
 
     [Fact]

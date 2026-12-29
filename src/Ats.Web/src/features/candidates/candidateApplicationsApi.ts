@@ -8,6 +8,7 @@ export interface CandidateApplicationItem {
   jobTitle: string;
   companyName: string;
   companySlug: string;
+  companyLogoId: string | null;
   jobSlug: string;
   appliedAtUtc: string;
   status: ApplicationStatus;

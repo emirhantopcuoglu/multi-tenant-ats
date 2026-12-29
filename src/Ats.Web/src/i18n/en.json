@@ -871,24 +871,22 @@
   },
   "candidatePortal": {
     "applicationsTitle": "My applications",
-    "applicationsSubtitle": "All positions you've applied to.",
-    "empty": "You haven't applied to any positions yet.",
-    "exploreJobs": "Explore open positions",
-    "loadError": "Couldn't load your applications.",
+    "applicationCount_one": "{{count}} application",
+    "applicationCount_other": "{{count}} applications",
+    "activeCount_one": "{{count}} active",
+    "activeCount_other": "{{count}} active",
+    "emptyHint": "Your applications and where they stand are listed here.",
+    "appliedOn": "Applied: {{date}}",
+    "empty": "No applications yet",
+    "exploreJobs": "Browse open positions",
+    "loadError": "Could not load your applications",
     "retry": "Try again",
     "lastInterest": "Last interest: {{time}}",
-    "notOpenedYet": "Not opened by the company yet",
+    "notOpenedYet": "Not viewed yet",
     "interviews": {
       "title": "My interviews",
       "subtitle": "Every interview scheduled across your applications.",
       "empty": "You don't have any interviews scheduled yet."
-    },
-    "col": {
-      "position": "Position",
-      "company": "Company",
-      "stage": "Stage",
-      "status": "Status",
-      "applied": "Applied"
     },
     "tracking": {
       "title": "Application progress",
@@ -926,7 +924,7 @@
     },
     "verifyEmail": {
       "bannerTitle": "Confirm your email address",
-      "bannerBody": "A confirmation link has been sent to {{email}}. You need to confirm your email address before you can apply.",
+      "bannerBody": "Open the link sent to {{email}} to be able to apply.",
       "resend": "Resend link",
       "resent": "Confirmation link sent to {{email}}.",
       "resendError": "Could not send the link. Please try again later.",
