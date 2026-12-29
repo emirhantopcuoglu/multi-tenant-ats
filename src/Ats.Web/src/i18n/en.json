@@ -732,20 +732,44 @@
   },
   "authSwitch": {
     "label": "Account type",
-    "candidate": "Job seeker",
-    "company": "Employer"
+    "login": {
+      "candidate": "Candidate sign in",
+      "company": "Company sign in"
+    },
+    "register": {
+      "candidate": "Candidate account",
+      "company": "Company account"
+    }
+  },
+  "signIn": {
+    "title": "Sign in",
+    "forgotPassword": "Forgot your password?",
+    "wrongCredentials": "Invalid email or password",
+    "failed": "Could not sign in",
+    "emailNotConfirmed": "Your email address is not confirmed",
+    "emailNotConfirmedHint": "Open the link you were sent or ask for a new one.",
+    "resend": "Send again",
+    "linkSent": "A new link has been sent",
+    "linkSentHint": "Open the link sent to {{email}}.",
+    "candidate": {
+      "otherSideHint": "For a company account, use “Company sign in”.",
+      "tryLater": "Please try again later.",
+      "noAccount": "Don't have an account?",
+      "register": "Create a candidate account"
+    },
+    "company": {
+      "otherSideHint": "For a candidate account, use “Candidate sign in”.",
+      "tryLater": "Please try again later.",
+      "noAccount": "Don't have a company account?",
+      "register": "Create a company account"
+    }
   },
   "candidateAuth": {
-    "tagline": "Your next role starts here",
-    "brandHead": "Find the job. Track every application.",
-    "brandSub": "Search openings across companies, apply in minutes and follow every application from one place.",
-    "loginTitle": "Sign in",
-    "loginSub": "Continue your job search.",
+    "brandHead": "Find the job.\nTrack every application.",
+    "brandSub": "Search open positions, apply in minutes and follow the process in one place.",
     "registerTitle": "Create account",
     "registerSub": "Apply to jobs and track your applications.",
     "createBtn": "Create account",
-    "noAccount": "New here?",
-    "createOne": "Create a free account",
     "haveAccount": "Already have an account?",
     "signInLink": "Sign in",
     "publicSignIn": "Sign in",
@@ -753,7 +777,6 @@
     "myApplications": "My applications",
     "myInterviews": "My interviews",
     "forgotPassword": {
-      "link": "Forgot your password?",
       "title": "Reset your password",
       "subtitle": "Enter your email and we'll send you a link to choose a new password.",
       "submit": "Send reset link",
@@ -1195,18 +1218,11 @@
     "generic": "You have a new notification"
   },
   "auth": {
-    "tagline": "Applicant Tracking, done right",
-    "brandHead": "Hire better, together.",
-    "brandSub": "One workspace for jobs, candidates, interviews and structured feedback — built for your whole hiring team.",
+    "brandHead": "Hiring you can follow at every stage.",
+    "brandSub": "Jobs, candidates, interviews and evaluations in one place for your whole team.",
     "email": "Email",
     "password": "Password",
-    "forgot": "Forgot password?",
-    "remember": "Keep me signed in",
     "signInBtn": "Sign in",
-    "noAccount": "New to Ats?",
-    "createOne": "Create a workspace",
-    "loginTitle": "Welcome back",
-    "loginSub": "Sign in to your {{company}} workspace.",
     "companyName": "Company name",
     "workspaceUrl": "Workspace URL",
     "urlPreview": "Your workspace will live at",
@@ -1219,20 +1235,13 @@
     "regTitle": "Create your workspace",
     "regSub": "Start hiring in minutes — no credit card required.",
     "pwHint": "At least 8 characters.",
-    "terms": "By continuing you agree to the Terms and Privacy Policy.",
     "invTitle": "Accept your invitation",
     "invSub": "Set your name and a password to join the team.",
-    "invitedBy": "invited you to join",
-    "asRole": "as a",
     "acceptBtn": "Accept & join workspace",
     "setPassword": "Choose a password",
-    "tabLogin": "Login",
-    "tabRegister": "Register",
-    "tabInvite": "Invitation",
     "invitationAccepted": "Your account is ready. Please sign in.",
     "missingToken": "This invitation link is missing its token.",
     "forgotPassword": {
-      "link": "Forgot your password?",
       "title": "Reset your password",
       "subtitle": "Enter your work email and we'll send you a link to choose a new password.",
       "submit": "Send reset link",
@@ -1265,7 +1274,8 @@
       "resendSent": "If that address has an account, a new link is on its way.",
       "resendError": "Couldn't send the link. Please try again.",
       "goToLogin": "Go to sign in"
-    }
+    },
+    "emailPlaceholder": "name@example.com"
   },
   "validation": {
     "required": "This field is required.",
@@ -1286,11 +1296,9 @@
     "endBeforeStart": "The end can't be before the start."
   },
   "authError": {
-    "invalidCredentials": "Invalid email or password.",
     "invitationInvalid": "This invitation is invalid or has expired.",
     "emailInUse": "A user with this email already exists.",
     "generic": "Something went wrong. Please try again.",
-    "emailNotConfirmed": "Confirm your email address before signing in.",
     "confirmationInvalid": "This confirmation link is invalid, expired or already used.",
     "consentRequired": "Tick the consent box to create an account."
   },

@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { buttonClasses } from '@/components/ui';
+import { BrandLink } from '@/components/BrandLink';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useAuth } from '@/app/auth/auth-context';
@@ -43,9 +44,7 @@ export function PublicHeader() {
 
   return (
     <header className="flex h-16 items-center gap-1 px-4 md:h-20 md:gap-6 md:px-7 lg:px-11">
-      <Link to="/" className={cn('rounded-sm font-display text-[1.625rem] font-black tracking-tight', focusRing)}>
-        {t('common.appName')}
-      </Link>
+      <BrandLink to="/" />
       {user?.kind === 'candidate' && <CandidateNav />}
 
       <div className="ml-auto flex items-center gap-1 md:gap-5">

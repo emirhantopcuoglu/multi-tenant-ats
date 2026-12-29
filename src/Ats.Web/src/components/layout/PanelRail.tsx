@@ -1,5 +1,6 @@
-import { Link, NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BrandLink } from '@/components/BrandLink';
 import { useAuth } from '@/app/auth/auth-context';
 import { cn, focusRing } from '@/lib/cn';
 import { navItemsFor } from './navItems';
@@ -10,9 +11,7 @@ export function PanelRail() {
 
   return (
     <div className="dark sticky top-0 flex h-dvh w-26 shrink-0 flex-col items-center overflow-y-auto py-6 text-text max-md:hidden">
-      <Link to="/dashboard" className={cn('mb-5.5 rounded-sm font-display text-[1.625rem] font-black tracking-tight', focusRing)}>
-        {t('common.appName')}
-      </Link>
+      <BrandLink to="/dashboard" className="mb-5.5" />
       <nav aria-label={t('common.mainMenu')} className="space-y-1">
         {navItemsFor(role).map(({ path, labelKey, Icon }) => (
           <NavLink
