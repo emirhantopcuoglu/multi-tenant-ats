@@ -36,7 +36,7 @@ public sealed class CandidateLanguageTests
         Assert.Equal(SupportedLanguages.Turkish, await LanguageOfAsync("tr-newcomer@acme.test"));
 
         var sent = Assert.Single(mail.Sent);
-        Assert.Equal("E-posta adresinizi doğrulayın", sent.Subject);
+        Assert.Equal("E-posta adresini onayla", sent.Subject);
         Assert.Contains("Merhaba Test,", sent.Body);
     }
 
@@ -50,7 +50,7 @@ public sealed class CandidateLanguageTests
         await RegisterAsync("klingon@acme.test", "tlh", mail);
 
         Assert.Equal(SupportedLanguages.English, await LanguageOfAsync("klingon@acme.test"));
-        Assert.Equal("Verify your email address", Assert.Single(mail.Sent).Subject);
+        Assert.Equal("Confirm your email address", Assert.Single(mail.Sent).Subject);
     }
 
     [Fact]
@@ -69,8 +69,8 @@ public sealed class CandidateLanguageTests
             await CandidateServiceFactory.EmailVerification(db, mail).SendAsync(accountId);
         }
 
-        Assert.Equal("Verify your email address", mail.Sent[0].Subject);
-        Assert.Equal("E-posta adresinizi doğrulayın", mail.Sent[1].Subject);
+        Assert.Equal("Confirm your email address", mail.Sent[0].Subject);
+        Assert.Equal("E-posta adresini onayla", mail.Sent[1].Subject);
     }
 
     [Fact]

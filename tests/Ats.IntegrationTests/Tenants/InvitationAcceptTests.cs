@@ -72,11 +72,24 @@ public sealed class InvitationAcceptTests
         Assert.Equal(1, await UserCountAsync(email));
     }
 
-    private async Task<(string Email, string Token)> InviteAsync(string role, string? address = null)
+    [Fact]
+    public async Task invitation_should_name_the_company_and_the_role()
+    {
+        var mail = new RecordingEmailSender();
+
+        await InviteAsync(Roles.HiringManager, mail: mail);
+
+        var body = Assert.Single(mail.Sent).Body;
+        Assert.Contains("<strong>Acme</strong> invited you", body);
+        Assert.Contains("Your role: Hiring Manager.", body);
+    }
+
+    private async Task<(string Email, string Token)> InviteAsync(
+        string role, string? address = null, RecordingEmailSender? mail = null)
     {
         var tenantId = await SeedTenantAsync();
         var email = address ?? $"invitee-{Guid.NewGuid():N}@acme.test";
-        var mail = new RecordingEmailSender();
+        mail ??= new RecordingEmailSender();
         var tenant = new FixedTenant(tenantId);
         await using var db = new TenantsDbContext(
             PostgresContainerFixture.BuildTenantsOptions(_fixture.ConnectionString, tenant), tenant);

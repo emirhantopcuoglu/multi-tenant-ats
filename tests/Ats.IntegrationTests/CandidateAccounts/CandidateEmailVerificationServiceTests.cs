@@ -33,7 +33,7 @@ public sealed class CandidateEmailVerificationServiceTests
 
         var sent = Assert.Single(mail.Sent);
         Assert.Equal("newcomer@acme.test", sent.ToEmail);
-        Assert.Contains("Verify", sent.Subject, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Confirm", sent.Subject, StringComparison.OrdinalIgnoreCase);
         Assert.NotNull(TokenFrom(sent.Body));
     }
 

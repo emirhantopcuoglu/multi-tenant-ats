@@ -1,9 +1,9 @@
 using System.Net;
-using Ats.Shared.Contracts.CandidateAccounts;
 using Ats.Shared.Contracts.Notifications;
 using Ats.Shared.Kernel;
 using MassTransit;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Ats.Modules.Notifications.Infrastructure;
 
@@ -14,21 +14,24 @@ public sealed class InterviewCancelledEmailConsumer
 {
     private readonly IEmailSender _emailSender;
     private readonly IEmailTextProvider _emailText;
-    private readonly ICandidateAccountReader _candidateAccounts;
+    private readonly CandidateEmailContextReader _emailContext;
     private readonly IIdempotencyGuard _idempotencyGuard;
+    private readonly CandidateEmailOptions _emailOptions;
     private readonly ILogger<InterviewCancelledEmailConsumer> _logger;
 
     public InterviewCancelledEmailConsumer(
         IEmailSender emailSender,
         IEmailTextProvider emailText,
-        ICandidateAccountReader candidateAccounts,
+        CandidateEmailContextReader emailContext,
         IIdempotencyGuard idempotencyGuard,
+        IOptions<CandidateEmailOptions> emailOptions,
         ILogger<InterviewCancelledEmailConsumer> logger)
     {
         _emailSender = emailSender;
         _emailText = emailText;
-        _candidateAccounts = candidateAccounts;
+        _emailContext = emailContext;
         _idempotencyGuard = idempotencyGuard;
+        _emailOptions = emailOptions.Value;
         _logger = logger;
     }
 
@@ -55,24 +58,26 @@ public sealed class InterviewCancelledEmailConsumer
 
     private async Task SendAsync(InterviewCancelledIntegrationEvent message, CancellationToken ct)
     {
-        var language = await _candidateAccounts.GetPreferredLanguageByEmailAsync(message.CandidateEmail, ct);
+        var (language, company) = await _emailContext.GetAsync(message.CandidateEmail, message.TenantId, ct);
 
-        var interviewType = InterviewEmailFormatting.TypeName(message.InterviewType, _emailText, language);
-        var scheduledAt = InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language);
-        var closing = InterviewEmailFormatting.CancellationClosing(message.Reason, _emailText, language);
-
+        // Names and titles are typed by people and go into HTML.
         var body = _emailText.Get(
             EmailTextKeys.Interview.CancelledBody,
             language,
             WebUtility.HtmlEncode(message.CandidateFirstName),
-            interviewType,
             WebUtility.HtmlEncode(message.JobTitle),
-            scheduledAt,
-            closing);
+            company,
+            InterviewEmailFormatting.TypeName(message.InterviewType, _emailText, language),
+            InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language),
+            InterviewEmailFormatting.CancellationClosing(message.Reason, _emailText, language));
 
         await _emailSender.SendAsync(
             message.CandidateEmail,
-            new EmailMessage(_emailText.Get(EmailTextKeys.Interview.CancelledSubject, language), body, language),
+            new EmailMessage(_emailText.Get(EmailTextKeys.Interview.CancelledSubject, language), body, language)
+            {
+                Button = ApplicationEmailFormatting.ApplicationButton(
+                    _emailOptions, message.ApplicationId, _emailText, language)
+            },
             ct);
     }
 }

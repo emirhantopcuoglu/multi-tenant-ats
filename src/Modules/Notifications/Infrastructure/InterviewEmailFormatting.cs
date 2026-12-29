@@ -32,8 +32,15 @@ public static partial class InterviewEmailFormatting
 
     // Points at My interviews, never the room, so a forwarded email carries no room address.
     public static EmailButton InterviewsButton(
-        string candidateInterviewsUrl, IEmailTextProvider emailText, string language) =>
-        new(emailText.Get(EmailTextKeys.Interview.Button, language), candidateInterviewsUrl);
+        CandidateEmailOptions options, IEmailTextProvider emailText, string language) =>
+        new(emailText.Get(EmailTextKeys.Interview.Button, language), options.InterviewsUrl);
+
+    // Phone screens have no room, and their type already says how they are held.
+    public static string Details(int durationMinutes, bool hasRoom, IEmailTextProvider emailText, string language) =>
+        emailText.Get(
+            hasRoom ? EmailTextKeys.Interview.VideoDetails : EmailTextKeys.Interview.PhoneDetails,
+            language,
+            durationMinutes);
 
     [GeneratedRegex("(?<=[a-z])(?=[A-Z])")]
     private static partial Regex PascalCaseBoundary();

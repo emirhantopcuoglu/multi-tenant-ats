@@ -1,5 +1,4 @@
 using System.Net;
-using Ats.Shared.Contracts.CandidateAccounts;
 using Ats.Shared.Contracts.Notifications;
 using Ats.Shared.Kernel;
 using MassTransit;
@@ -14,22 +13,22 @@ public sealed class InterviewScheduledEmailConsumer
 {
     private readonly IEmailSender _emailSender;
     private readonly IEmailTextProvider _emailText;
-    private readonly ICandidateAccountReader _candidateAccounts;
+    private readonly CandidateEmailContextReader _emailContext;
     private readonly IIdempotencyGuard _idempotencyGuard;
-    private readonly InterviewEmailOptions _emailOptions;
+    private readonly CandidateEmailOptions _emailOptions;
     private readonly ILogger<InterviewScheduledEmailConsumer> _logger;
 
     public InterviewScheduledEmailConsumer(
         IEmailSender emailSender,
         IEmailTextProvider emailText,
-        ICandidateAccountReader candidateAccounts,
+        CandidateEmailContextReader emailContext,
         IIdempotencyGuard idempotencyGuard,
-        IOptions<InterviewEmailOptions> emailOptions,
+        IOptions<CandidateEmailOptions> emailOptions,
         ILogger<InterviewScheduledEmailConsumer> logger)
     {
         _emailSender = emailSender;
         _emailText = emailText;
-        _candidateAccounts = candidateAccounts;
+        _emailContext = emailContext;
         _idempotencyGuard = idempotencyGuard;
         _emailOptions = emailOptions.Value;
         _logger = logger;
@@ -58,34 +57,27 @@ public sealed class InterviewScheduledEmailConsumer
 
     private async Task SendAsync(InterviewScheduledIntegrationEvent message, CancellationToken ct)
     {
-        var language = await _candidateAccounts.GetPreferredLanguageByEmailAsync(message.CandidateEmail, ct);
-
-        // Job title comes from the company, so it is encoded.
-        var interviewType = InterviewEmailFormatting.TypeName(message.InterviewType, _emailText, language);
-        var scheduledAt = InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language);
-
-        // Phone screens have no room.
+        var (language, company) = await _emailContext.GetAsync(message.CandidateEmail, message.TenantId, ct);
         var hasRoom = message.RoomToken is not null;
-        var joinLine = _emailText.Get(
-            hasRoom ? EmailTextKeys.Interview.JoinLine : EmailTextKeys.Interview.PhoneLineScheduled, language);
 
+        // Names and titles are typed by people and go into HTML.
         var body = _emailText.Get(
             EmailTextKeys.Interview.ScheduledBody,
             language,
             WebUtility.HtmlEncode(message.CandidateFirstName),
             WebUtility.HtmlEncode(message.JobTitle),
-            interviewType,
-            scheduledAt,
-            message.DurationMinutes,
-            joinLine);
+            company,
+            InterviewEmailFormatting.TypeName(message.InterviewType, _emailText, language),
+            InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language),
+            InterviewEmailFormatting.Details(message.DurationMinutes, hasRoom, _emailText, language),
+            _emailText.Get(
+                hasRoom ? EmailTextKeys.Interview.JoinLine : EmailTextKeys.Interview.PhoneLine, language));
 
         await _emailSender.SendAsync(
             message.CandidateEmail,
             new EmailMessage(_emailText.Get(EmailTextKeys.Interview.ScheduledSubject, language), body, language)
             {
-                Button = hasRoom
-                    ? InterviewEmailFormatting.InterviewsButton(_emailOptions.CandidateInterviewsUrl, _emailText, language)
-                    : null
+                Button = InterviewEmailFormatting.InterviewsButton(_emailOptions, _emailText, language)
             },
             ct);
     }

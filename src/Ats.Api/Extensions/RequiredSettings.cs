@@ -44,7 +44,9 @@ public static class RequiredSettings
         Key(CandidateEmailChangeOptions.SectionName, nameof(CandidateEmailChangeOptions.ConfirmBaseUrl)),
         Key(CandidatePasswordResetOptions.SectionName, nameof(CandidatePasswordResetOptions.ResetBaseUrl)),
         Key(CandidateEmailVerificationOptions.SectionName, nameof(CandidateEmailVerificationOptions.ConfirmBaseUrl)),
-        Key(InterviewEmailOptions.SectionName, nameof(InterviewEmailOptions.CandidateInterviewsUrl))
+        Key(CandidateEmailOptions.SectionName, nameof(CandidateEmailOptions.InterviewsUrl)),
+        Key(CandidateEmailOptions.SectionName, nameof(CandidateEmailOptions.ApplicationsUrl)),
+        Key(CandidateEmailOptions.SectionName, nameof(CandidateEmailOptions.JobsUrl))
     ];
 
     public static void EnsureRequiredSettings(this IConfiguration configuration)

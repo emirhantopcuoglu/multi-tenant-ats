@@ -55,8 +55,16 @@ public sealed class InvitationService : IInvitationService
         // The invitee has no account yet, so use the inviter's language.
         var language = await ResolveInviterLanguageAsync(ct);
 
-        // Role comes from Roles.All, but it is encoded like every other value.
-        var body = _emailText.Get(EmailTextKeys.Company.InvitationBody, language, WebUtility.HtmlEncode(role));
+        var companyName = await _db.Tenants
+            .Where(tenant => tenant.Id == invitation.TenantId)
+            .Select(tenant => tenant.Name)
+            .SingleAsync(ct);
+
+        var body = _emailText.Get(
+            EmailTextKeys.Company.InvitationBody,
+            language,
+            WebUtility.HtmlEncode(companyName),
+            _emailText.Get(EmailTextKeys.Company.RolePrefix + role, language));
         var message = new EmailMessage(_emailText.Get(EmailTextKeys.Company.InvitationSubject, language), body, language)
         {
             Button = new EmailButton(

@@ -1,9 +1,9 @@
 using System.Net;
-using Ats.Shared.Contracts.CandidateAccounts;
 using Ats.Shared.Contracts.Notifications;
 using Ats.Shared.Kernel;
 using MassTransit;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Ats.Modules.Notifications.Infrastructure;
 
@@ -14,21 +14,24 @@ public sealed class ApplicationRejectedConsumer : IConsumer<ApplicationRejectedI
 {
     private readonly IEmailSender _emailSender;
     private readonly IEmailTextProvider _emailText;
-    private readonly ICandidateAccountReader _candidateAccounts;
+    private readonly CandidateEmailContextReader _emailContext;
     private readonly IIdempotencyGuard _idempotencyGuard;
+    private readonly CandidateEmailOptions _emailOptions;
     private readonly ILogger<ApplicationRejectedConsumer> _logger;
 
     public ApplicationRejectedConsumer(
         IEmailSender emailSender,
         IEmailTextProvider emailText,
-        ICandidateAccountReader candidateAccounts,
+        CandidateEmailContextReader emailContext,
         IIdempotencyGuard idempotencyGuard,
+        IOptions<CandidateEmailOptions> emailOptions,
         ILogger<ApplicationRejectedConsumer> logger)
     {
         _emailSender = emailSender;
         _emailText = emailText;
-        _candidateAccounts = candidateAccounts;
+        _emailContext = emailContext;
         _idempotencyGuard = idempotencyGuard;
+        _emailOptions = emailOptions.Value;
         _logger = logger;
     }
 
@@ -55,18 +58,23 @@ public sealed class ApplicationRejectedConsumer : IConsumer<ApplicationRejectedI
 
     private async Task SendAsync(ApplicationRejectedIntegrationEvent message, CancellationToken ct)
     {
-        var language = await _candidateAccounts.GetPreferredLanguageByEmailAsync(message.CandidateEmail, ct);
+        var (language, company) = await _emailContext.GetAsync(message.CandidateEmail, message.TenantId, ct);
 
-        // The name is user input going into HTML; RolePhrase encodes the job title.
+        // Names and titles are typed by people and go into HTML.
         var body = _emailText.Get(
             EmailTextKeys.Application.RejectedBody,
             language,
             WebUtility.HtmlEncode(message.CandidateFirstName),
-            RolePhrase.For(message.JobTitle, _emailText, language));
+            ApplicationEmailFormatting.RolePhrase(message.JobTitle, _emailText, language),
+            company);
 
         await _emailSender.SendAsync(
             message.CandidateEmail,
-            new EmailMessage(_emailText.Get(EmailTextKeys.Application.RejectedSubject, language), body, language),
+            new EmailMessage(_emailText.Get(EmailTextKeys.Application.RejectedSubject, language), body, language)
+            {
+                Button = new EmailButton(
+                    _emailText.Get(EmailTextKeys.Application.JobsButton, language), _emailOptions.JobsUrl)
+            },
             ct);
     }
 }

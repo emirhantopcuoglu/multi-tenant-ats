@@ -2,104 +2,120 @@
   "layout.footer": "This email was sent about an Ats account.",
   "layout.plainLink": "If the button doesn't work, use this link:",
 
-  "candidate.verifyEmail.subject": "Verify your email address",
-  "candidate.verifyEmail.body": "<p>Hi {0},</p>\n<p>Confirm this address to finish setting up your candidate account. You need to do this once before you can apply to a job.</p>",
-  "candidate.verifyEmail.button": "Verify my email address",
-  "candidate.verifyEmail.note": "<p>This link expires in {0} hours and can be used once. If you did not create an account, ignore this email.</p>",
+  "candidate.verifyEmail.subject": "Confirm your email address",
+  "candidate.verifyEmail.body": "<p>Hi {0},</p>\n<p>Confirm that this address is yours so you can apply for jobs.</p>",
+  "candidate.verifyEmail.button": "Confirm my address",
+  "candidate.verifyEmail.note": "<p>The link works once and is valid for {0} hours. If you didn't create an account, you can ignore this email.</p>",
 
   "candidate.resetPassword.subject": "Reset your password",
-  "candidate.resetPassword.body": "<p>A request was made to reset the password of your candidate account.</p>",
+  "candidate.resetPassword.body": "<p>We received a request to reset the password of your candidate account.</p>",
   "candidate.resetPassword.button": "Choose a new password",
-  "candidate.resetPassword.note": "<p>This link expires in 1 hour and can be used once. If you did not request this, ignore this email — your current password still works.</p>",
+  "candidate.resetPassword.note": "<p>The link works once and is valid for 1 hour. If you didn't ask for this, you can ignore this email and your password stays the same.</p>",
 
   "candidate.passwordReset.subject": "Your password was reset",
-  "candidate.passwordReset.body": "<p>The password of your candidate account was just reset, and every signed-in session was ended.</p>\n<p>If you did this, no action is needed — sign in with your new password.</p>\n<p>If you did not, someone else may have access to your email — please contact us immediately.</p>",
+  "candidate.passwordReset.body": "<p>The password of your candidate account was reset and all sessions were signed out.</p>\n<p>If this wasn't you, change the password of your email account, then reset your Ats password again.</p>",
 
   "candidate.passwordChanged.subject": "Your password was changed",
-  "candidate.passwordChanged.body": "<p>The password of your candidate account was just changed.</p>\n<p>If you made this change, no action is needed.</p>\n<p>If you did not, someone else may have access to your account — please contact us immediately.</p>",
+  "candidate.passwordChanged.body": "<p>The password of your candidate account was changed.</p>\n<p>If this wasn't you, reset your password now with “Forgot your password?” on the sign-in page.</p>",
 
   "candidate.emailChangeConfirm.subject": "Confirm your new email address",
-  "candidate.emailChangeConfirm.body": "<p>A request was made to use this address as the login email of a candidate account.</p>",
-  "candidate.emailChangeConfirm.button": "Confirm the email change",
-  "candidate.emailChangeConfirm.note": "<p>This link expires in 1 hour and can be used once. If you did not request this, ignore this email.</p>",
+  "candidate.emailChangeConfirm.body": "<p>Confirm this address to sign in to your candidate account with it from now on.</p>",
+  "candidate.emailChangeConfirm.button": "Confirm my address",
+  "candidate.emailChangeConfirm.note": "<p>The link works once and is valid for 1 hour. If you didn't ask for this, you can ignore this email.</p>",
 
-  "candidate.emailChanged.subject": "Your login email was changed",
-  "candidate.emailChanged.body": "<p>The login email of your candidate account was just changed to a new address.</p>\n<p>If you made this change, no action is needed.</p>\n<p>If you did not, someone else may have access to your account — please contact us immediately.</p>",
+  "candidate.emailChanged.subject": "Your sign-in address was changed",
+  "candidate.emailChanged.body": "<p>The email address of your candidate account was changed. This address no longer works for signing in.</p>\n<p>If this wasn't you, contact us right away.</p>",
 
   "candidate.deletionRequested.subject": "Your account will be deleted",
-  "candidate.deletionRequested.body": "<p>Hi {0},</p>\n<p>We received a request to delete your candidate account. It will be deleted for good after {1}.</p>\n<p>If you change your mind, sign in before then and cancel the deletion.</p>\n<p>If you did not make this request, sign in now, cancel the deletion and change your password.</p>",
+  "candidate.deletionRequested.body": "<p>Hi {0},</p>\n<p>We received your request to delete your account. It will be deleted for good on <strong>{1}</strong>.</p>\n<p>If you change your mind, sign in before then and cancel the deletion. If this wasn't you, cancel it and change your password.</p>",
 
   "company.confirmEmail.subject": "Confirm your email address",
-  "company.confirmEmail.body": "<p>Hi {0},</p>\n<p>Confirm this address to finish setting up your Ats workspace. You need to do this once before you can sign in.</p>",
-  "company.confirmEmail.button": "Confirm my email address",
-  "company.confirmEmail.note": "<p>This link expires in {0} hours. If you did not create an account, ignore this email.</p>",
+  "company.confirmEmail.body": "<p>Hi {0},</p>\n<p>Confirm that this address is yours so you can sign in to your company account.</p>",
+  "company.confirmEmail.button": "Confirm my address",
+  "company.confirmEmail.note": "<p>The link is valid for {0} hours. If you didn't create an account, you can ignore this email.</p>",
 
-  "company.alreadyRegistered.subject": "Someone tried to register with your email",
-  "company.alreadyRegistered.body": "<p>Hi {0},</p>\n<p>Someone tried to create a new Ats workspace with this address, but it already has an account.</p>\n<p>If it was you, sign in instead, or use \"Forgot password\" on the sign-in page. If not, you can ignore this email.</p>",
+  "company.alreadyRegistered.subject": "This address already has an account",
+  "company.alreadyRegistered.body": "<p>Hi {0},</p>\n<p>Someone tried to create a new company account with this address. It already has an account, so no new one was created.</p>\n<p>If it was you, sign in to your existing account. If not, you can ignore this email.</p>",
 
   "company.resetPassword.subject": "Reset your password",
-  "company.resetPassword.body": "<p>A request was made to reset the password of your Ats account.</p>",
+  "company.resetPassword.body": "<p>We received a request to reset the password of your company account.</p>",
   "company.resetPassword.button": "Choose a new password",
-  "company.resetPassword.note": "<p>This link expires in {0} minutes and can be used once. If you did not request this, ignore this email — your current password still works.</p>",
+  "company.resetPassword.note": "<p>The link works once and is valid for {0} minutes. If you didn't ask for this, you can ignore this email and your password stays the same.</p>",
 
   "company.passwordReset.subject": "Your password was reset",
-  "company.passwordReset.body": "<p>The password of your Ats account was just reset, and every signed-in session was ended.</p>\n<p>If you did this, no action is needed — sign in with your new password.</p>\n<p>If you did not, someone else may have access to your email — please contact your administrator immediately.</p>",
+  "company.passwordReset.body": "<p>The password of your company account was reset and all sessions were signed out.</p>\n<p>If this wasn't you, change the password of your email account and tell your administrator.</p>",
 
-  "company.invitation.subject": "You're invited to Ats",
-  "company.invitation.body": "<p>You have been invited to join as <strong>{0}</strong>.</p>",
+  "company.invitation.subject": "You're invited to join a team",
+  "company.invitation.body": "<p><strong>{0}</strong> invited you to join their team on Ats. Your role: {1}.</p>",
   "company.invitation.button": "Accept the invitation",
-  "company.invitation.note": "<p>This link expires in {0} days.</p>",
+  "company.invitation.note": "<p>The link is valid for {0} days.</p>",
+
+  "company.role.Admin": "Admin",
+  "company.role.Recruiter": "Recruiter",
+  "company.role.HiringManager": "Hiring Manager",
+  "company.role.ReadOnly": "Read-only",
+
+  "application.button": "View my application",
 
   "application.submitted.subject": "We received your application",
-  "application.submitted.body": "<p>Hi {0},</p>\n<p>Thanks for applying to <strong>{1}</strong>. We have received your application and our team will review it shortly.</p>\n<p>We'll be in touch.</p>",
+  "application.submitted.body": "<p>Hi {0},</p>\n<p>Your application for <strong>{1}</strong> reached the {2} team. You will get an email when its status changes.</p>",
 
-  "application.rejected.subject": "Update on your application",
-  "application.rejected.body": "<p>Hi {0},</p>\n<p>Thank you for your interest in {1} and for the time you put into your application.</p>\n<p>After careful consideration, we have decided not to move forward with your application at this time.</p>\n<p>We appreciate your interest and encourage you to apply for future openings that match your experience. We wish you all the best.</p>",
+  "application.rejected.subject": "About your application",
+  "application.rejected.body": "<p>Hi {0},</p>\n<p>Thank you for your interest in {1} at {2} and for the time you took to apply.</p>\n<p>After careful consideration, the company decided not to move forward with your application for this position.</p>\n<p>This decision is only about this position. You can apply for other jobs that match your experience. We wish you success in your career.</p>",
+  "application.jobsButton": "See open jobs",
 
-  "application.hired.subject": "Congratulations — you got the job",
-  "application.hired.body": "<p>Hi {0},</p>\n<p>Great news — the company has decided to hire you for {1}. Congratulations!</p>\n<p>They will contact you directly with the next steps.</p>",
+  "application.hired.subject": "Congratulations, you got the job",
+  "application.hired.body": "<p>Hi {0},</p>\n<p>{2} decided to hire you for {1}. Congratulations!</p>\n<p>The company will contact you about the next steps.</p>",
 
-  "application.stageChanged.subject": "Your application has moved forward",
-  "application.stageChanged.body": "<p>Hi {0},</p>\n<p>Your application for <strong>{1}</strong> has moved to the <strong>{2}</strong> stage.</p>\n<p>We'll be in touch with next steps.</p>",
+  "application.stageChanged.subject": "Your application moved to a new stage",
+  "application.stageChanged.body": "<p>Hi {0},</p>\n<p>{3} moved your application for <strong>{1}</strong> to a new stage: <strong>{2}</strong>.</p>",
 
-  "application.fallbackRole": "the role you applied for",
+  "application.role": "the <strong>{0}</strong> position",
+  "application.fallbackRole": "the position you applied for",
 
-  "interview.scheduled.subject": "Your interview has been scheduled",
-  "interview.scheduled.body": "<p>Hi {0},</p>\n<p>An interview has been scheduled for your application to <strong>{1}</strong>.</p>\n<p>Type: {2}<br/>\nWhen: {3}<br/>\nDuration: {4} minutes</p>\n{5}\n<p>We look forward to speaking with you.</p>",
-
-  "interview.rescheduled.subject": "Your interview has been moved",
-  "interview.rescheduled.body": "<p>Hi {0},</p>\n<p>Your <strong>{1}</strong> interview for <strong>{2}</strong> has been moved.</p>\n<p>Previously: <s>{3}</s><br/>\nNow: <strong>{4}</strong><br/>\nDuration: {5} minutes</p>\n{6}\n<p>Please update your calendar. We look forward to speaking with you.</p>",
-
-  "interview.cancelled.subject": "Your interview has been cancelled",
-  "interview.cancelled.body": "<p>Hi {0},</p>\n<p>Your <strong>{1}</strong> interview for <strong>{2}</strong>, scheduled for {3}, has been cancelled.</p>\n<p>{4}</p>",
-
-  "interview.reminder.dayBefore.subject": "Reminder: your interview is tomorrow",
-  "interview.reminder.dayBefore.body": "<p>Hi {0},</p>\n<p>A quick reminder about your <strong>{1}</strong> interview for <strong>{2}</strong>.</p>\n<p>When: <strong>{3}</strong><br/>\nDuration: {4} minutes</p>\n{5}\n<p>If you can no longer make this time, please let us know as soon as you can.</p>",
-
-  "interview.reminder.startingSoon.subject": "Your interview starts shortly",
-  "interview.reminder.startingSoon.body": "<p>Hi {0},</p>\n<p>Your <strong>{1}</strong> interview for <strong>{2}</strong> is about to start.</p>\n<p>When: <strong>{3}</strong><br/>\nDuration: {4} minutes</p>\n{5}",
-
-  "interview.dateFormat": "dddd, MMMM d, yyyy 'at' h:mm tt 'UTC'",
+  "application.stage.Applied": "Applied",
+  "application.stage.Screening": "Screening",
+  "application.stage.Interview": "Interview",
+  "application.stage.Offer": "Offer",
+  "application.stage.Hired": "Hired",
+  "application.stage.Rejected": "Rejected",
 
   "interview.button": "View interview",
 
-  "interview.joinLine": "<p>When the room opens, you can join from My interviews.</p>",
-  "interview.joinLineUnchanged": "<p>You still join from My interviews.</p>",
-  "interview.joinLineNow": "<p>The interview room is open. You can join from My interviews.</p>",
+  "interview.scheduled.subject": "Your interview is scheduled",
+  "interview.scheduled.body": "<p>Hi {0},</p>\n<p>{2} scheduled a {3} for your application for <strong>{1}</strong>.</p>\n<p><strong>{4}</strong><br/>\n{5}</p>\n<p>{6}</p>",
 
-  "interview.phoneLine.scheduled": "<p>This is a phone interview — the interviewer will call you at the scheduled time.</p>",
-  "interview.phoneLine.rescheduled": "<p>This is a phone interview — the interviewer will call you at the new time.</p>",
-  "interview.phoneLine.startingSoon": "<p>This is a phone interview — please keep your phone to hand, the interviewer will call you shortly.</p>",
+  "interview.rescheduled.subject": "Your interview moved to a new time",
+  "interview.rescheduled.body": "<p>Hi {0},</p>\n<p>{2} moved the {3} for your application for <strong>{1}</strong> to a new time.</p>\n<p><strong>{4}</strong><br/>\n{5}</p>\n<p>Previous time: {7}</p>\n<p>{6}</p>",
 
-  "interview.type.PhoneScreen": "Phone Screen",
-  "interview.type.Technical": "Technical",
-  "interview.type.Cultural": "Cultural",
-  "interview.type.Final": "Final",
+  "interview.cancelled.subject": "Your interview was cancelled",
+  "interview.cancelled.body": "<p>Hi {0},</p>\n<p>{2} cancelled the {3} for your application for <strong>{1}</strong>.</p>\n<p>It was scheduled for: {4}</p>\n<p>{5}</p>",
 
-  "interview.cancelReason.Rescheduling": "We will be in touch shortly with a new time — there is nothing you need to do.",
-  "interview.cancelReason.CandidateRequested": "This was cancelled at your request. Let us know when you would like to rearrange.",
-  "interview.cancelReason.CandidateWithdrew": "This follows your decision to withdraw from the process. Thank you for your time, and we hope to hear from you about future roles.",
-  "interview.cancelReason.PositionClosed": "The position is no longer open, so this interview will not be rearranged. Thank you for the time you invested, and we are sorry for the disappointing news.",
-  "interview.cancelReason.ApplicationRejected": "Your application is no longer moving forward, so this interview will not go ahead. Thank you for the time you invested in the process.",
-  "interview.cancelReason.unknown": "If another time becomes available we will be in touch. Thank you for your patience."
+  "interview.reminder.dayBefore.subject": "Reminder: your interview is tomorrow",
+  "interview.reminder.dayBefore.body": "<p>Hi {0},</p>\n<p>The {3} with {2} for your application for <strong>{1}</strong> is tomorrow.</p>\n<p><strong>{4}</strong><br/>\n{5}</p>\n<p>{6}</p>",
+
+  "interview.reminder.startingSoon.subject": "Your interview starts soon",
+  "interview.reminder.startingSoon.body": "<p>Hi {0},</p>\n<p>The {3} with {2} for your application for <strong>{1}</strong> starts soon.</p>\n<p><strong>{4}</strong><br/>\n{5}</p>\n<p>{6}</p>",
+
+  "interview.dateFormat": "dddd, MMMM d, h:mm tt 'UTC'",
+
+  "interview.details.video": "{0} minutes, video call",
+  "interview.details.phone": "{0} minutes",
+
+  "interview.joinLine": "When the room opens, you can join from My interviews.",
+  "interview.joinLineNow": "The room is open. You can join from My interviews.",
+  "interview.phoneLine": "The interviewer will call you at the scheduled time.",
+  "interview.phoneLineStartingSoon": "The interviewer will call you soon.",
+
+  "interview.type.PhoneScreen": "phone screen",
+  "interview.type.Technical": "technical interview",
+  "interview.type.Cultural": "cultural interview",
+  "interview.type.Final": "final interview",
+
+  "interview.cancelReason.Rescheduling": "You will get an email when a new time is set.",
+  "interview.cancelReason.CandidateRequested": "It was cancelled at your request. If a new interview is scheduled, you will get an email.",
+  "interview.cancelReason.CandidateWithdrew": "This interview will not take place because you withdrew your application.",
+  "interview.cancelReason.PositionClosed": "The position is no longer open, so no new interview will be scheduled. Thank you for your time.",
+  "interview.cancelReason.ApplicationRejected": "This interview will not take place because your application was not successful. Thank you for your time.",
+  "interview.cancelReason.unknown": "If a new interview is scheduled, you will get an email."
 }
