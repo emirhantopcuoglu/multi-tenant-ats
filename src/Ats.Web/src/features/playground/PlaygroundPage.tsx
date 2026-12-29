@@ -15,7 +15,6 @@ import {
   Modal,
   Pagination,
   Select,
-  SidebarNavItem,
   Skeleton,
   StatCard,
   TabPanel,
@@ -329,15 +328,6 @@ export function PlaygroundPage() {
               <TimelineItem date="22 Dec" title="Viewed by the company" />
               <TimelineItem date="20 Dec" title="Application submitted" />
             </Timeline>
-          </Card>
-        </Section>
-
-        <Section title="Sidebar navigation">
-          <Card className="max-w-xs space-y-1">
-            <SidebarNavItem label="Overview" active />
-            <SidebarNavItem label="Jobs" />
-            <SidebarNavItem label="Applications" />
-            <SidebarNavItem label="Interviews" />
           </Card>
         </Section>
 

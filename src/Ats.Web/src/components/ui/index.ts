@@ -44,4 +44,3 @@ export {
   type IconTimelineTone,
 } from './IconTimeline';
 export { KanbanColumn, KanbanCard } from './Kanban';
-export { SidebarNavItem } from './SidebarNavItem';

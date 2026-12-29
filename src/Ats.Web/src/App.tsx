@@ -35,8 +35,6 @@ import { InterviewRoomPage } from '@/features/interview-room/InterviewRoomPage';
 import { CandidateNotificationsPage } from '@/features/notifications/pages/CandidateNotificationsPage';
 import { CandidateSettingsPage } from '@/features/candidates/pages/CandidateSettingsPage';
 import { CandidateProfilePage } from '@/features/candidates/pages/CandidateProfilePage';
-import { CandidateSecuritySettingsTab } from '@/features/candidates/pages/CandidateSecuritySettingsTab';
-import { CandidateAccountSettingsTab } from '@/features/candidates/pages/CandidateAccountSettingsTab';
 import { CandidateReactivatePage } from '@/features/candidates/pages/CandidateReactivatePage';
 import { CandidateCancelDeletionPage } from '@/features/candidates/pages/CandidateCancelDeletionPage';
 import { CompanyNotificationsPage } from '@/features/notifications/pages/CompanyNotificationsPage';
@@ -76,13 +74,10 @@ export default function App() {
           <Route path="/candidate/interviews" element={<CandidateInterviewsPage />} />
           <Route path="/candidate/notifications" element={<CandidateNotificationsPage />} />
           <Route path="/candidate/profile" element={<CandidateProfilePage />} />
-          <Route path="/candidate/settings" element={<CandidateSettingsPage />}>
-            <Route index element={<Navigate to="security" replace />} />
-            {/* The profile had its own tab here before; old links still land on it. */}
-            <Route path="profile" element={<Navigate to="/candidate/profile" replace />} />
-            <Route path="security" element={<CandidateSecuritySettingsTab />} />
-            <Route path="account" element={<CandidateAccountSettingsTab />} />
-          </Route>
+          <Route path="/candidate/settings" element={<CandidateSettingsPage />} />
+          {/* The settings had tabs before; old links still work. */}
+          <Route path="/candidate/settings/profile" element={<Navigate to="/candidate/profile" replace />} />
+          <Route path="/candidate/settings/*" element={<Navigate to="/candidate/settings" replace />} />
         </Route>
       </Route>
 

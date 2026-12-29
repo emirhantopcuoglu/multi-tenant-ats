@@ -1,76 +1,21 @@
-import type { ReactNode } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { SidebarNavItem } from '@/components/ui';
 import { PublicLayout } from '@/features/public/components/PublicLayout';
+import { DeleteAccountSection } from '../components/settings/DeleteAccountSection';
+import { DownloadDataSection } from '../components/settings/DownloadDataSection';
+import { EmailSection } from '../components/settings/EmailSection';
+import { FreezeAccountSection } from '../components/settings/FreezeAccountSection';
+import { PasswordSection } from '../components/settings/PasswordSection';
 
-function Glyph({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
-  );
-}
-
-const SETTINGS_NAV_ITEMS = [
-  {
-    path: '/candidate/settings/security',
-    labelKey: 'candidateSettings.nav.security' as const,
-    icon: (
-      <Glyph>
-        <rect x="4" y="11" width="16" height="9" rx="2" />
-        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-      </Glyph>
-    ),
-  },
-  {
-    path: '/candidate/settings/account',
-    labelKey: 'candidateSettings.nav.account' as const,
-    icon: (
-      <Glyph>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 8v5M12 16h.01" />
-      </Glyph>
-    ),
-  },
-];
-
-/* Wide, so the settings rail and the forms fit side by side. Each tab is a real route, so it can be
-   bookmarked. */
 export function CandidateSettingsPage() {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
 
   return (
-    <PublicLayout title={t('candidateSettings.title')} description={t('candidateSettings.subtitle')}>
-      <div className="flex flex-col gap-8 lg:flex-row">
-        <nav className="flex gap-1 overflow-x-auto lg:w-56 lg:shrink-0 lg:flex-col lg:overflow-visible">
-          {SETTINGS_NAV_ITEMS.map((item) => (
-            <SidebarNavItem
-              key={item.path}
-              icon={item.icon}
-              label={t(item.labelKey)}
-              active={pathname.startsWith(item.path)}
-              onClick={() => navigate(item.path)}
-            />
-          ))}
-        </nav>
-
-        <div className="min-w-0 flex-1">
-          <Outlet />
-        </div>
-      </div>
+    <PublicLayout title={t('candidateSettings.title')} isFlush>
+      <PasswordSection />
+      <EmailSection />
+      <DownloadDataSection />
+      <FreezeAccountSection />
+      <DeleteAccountSection />
     </PublicLayout>
   );
 }

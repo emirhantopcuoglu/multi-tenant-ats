@@ -1172,57 +1172,49 @@
   },
   "candidateSettings": {
     "title": "Ayarlar",
-    "subtitle": "Güvenliğini ve hesabını yönet.",
-    "currentPassword": "Mevcut şifre",
-    "currentPasswordInvalid": "Mevcut şifren hatalı.",
-    "nav": {
-      "security": "Güvenlik",
-      "account": "Hesap"
+    "currentPassword": "Mevcut parola",
+    "currentPasswordWrong": "Mevcut parola hatalı.",
+    "password": {
+      "title": "Parola",
+      "description": "Parolan değiştiğinde diğer cihazlardaki oturumların kapatılır.",
+      "submit": "Parolayı değiştir",
+      "changed": "Parolan değiştirildi"
     },
-    "security": {
-      "heading": "Güvenlik",
-      "subheading": "Şifren ve giriş e-postan.",
-      "passwordTitle": "Şifre değiştir",
-      "passwordSubtitle": "Değişiklikten sonra bu oturumun açık kalır; diğer tüm oturumların kapatılır.",
-      "newPassword": "Yeni şifre",
-      "confirmPassword": "Yeni şifre (tekrar)",
-      "passwordSubmit": "Şifreyi değiştir",
-      "passwordChanged": "Şifren değiştirildi.",
-      "passwordChangeError": "Şifre değiştirilemedi. Tekrar dene.",
-      "emailTitle": "E-posta değiştir",
-      "emailSubtitle": "Yeni adrese bir onay bağlantısı göndereceğiz. E-postan ancak o bağlantıyı açınca değişir; ardından tüm oturumların kapatılır.",
+    "email": {
+      "title": "Giriş e-postası",
+      "description": "Yeni adresine onay bağlantısı gönderilir. Onaylanana kadar {{email}} geçerli kalır.",
       "newEmail": "Yeni e-posta",
-      "emailSubmit": "Onay bağlantısı gönder",
-      "emailRequested": "Onay bağlantısı gönderildi.",
-      "emailRequestedHint": "{{email}} adresinin gelen kutusunu kontrol et ve bağlantıyı 1 saat içinde aç.",
-      "emailChangeError": "E-posta değişikliği başlatılamadı. Tekrar dene.",
-      "emailInvalid": "Geçerli bir e-posta adresi gir.",
-      "emailUnchanged": "Bu zaten mevcut e-posta adresin.",
-      "emailTaken": "Bu e-posta ile kayıtlı bir hesap zaten var."
+      "submit": "Onay bağlantısı gönder",
+      "sentTitle": "Onay bağlantısı gönderildi",
+      "sentText": "Gönderilen adres: {{email}}. Bağlantı 1 saat geçerlidir.",
+      "unchanged": "Bu adres zaten kullandığın adres.",
+      "taken": "Bu e-posta ile kayıtlı bir hesap zaten var.",
+      "failed": "Onay bağlantısı gönderilemedi"
     },
-    "account": {
-      "heading": "Hesap",
-      "subheading": "Hesabını geçici olarak durdur ya da kalıcı olarak sil.",
-      "downloadTitle": "Verilerini indir",
-      "downloadDescription": "Hakkında tuttuğumuz her şeyi içeren bir dosya: hesabın, başvuruların, mülakatların ve bildirimlerin.",
-      "downloadSubmit": "İndir",
-      "downloadError": "Verilerin hazırlanamadı. Tekrar dene.",
-      "freezeTitle": "Hesabı dondur",
-      "freezeDescription": "Hesabını sen yeniden aktifleştirene kadar duraklatır. İstediğin zaman giriş yapıp tek tıkla geri alabilirsin.",
-      "freezeSubmit": "Hesabı dondur",
-      "freezeError": "Hesap dondurulamadı. Tekrar dene.",
-      "freezeDialogTitle": "Hesabını dondurmak istiyor musun?",
-      "freezeDialogDescription": "Sen yeniden aktifleştirene kadar her şey duraklar. İstediğin zaman giriş yapıp tek tıkla geri alabilirsin.",
-      "freezeDialogConfirm": "Evet, dondur",
-      "deleteTitle": "Hesabı sil",
-      "deleteWarning": "Hesabın 14 gün sonra kalıcı olarak silinir. Bu sürede giriş yapıp silmeyi iptal edebilirsin. Silindiğinde profilindeki bilgiler ve CV'n geri getirilemez şekilde silinir. Şirketlerdeki başvuruların anonimleşir, devam edenler geri çekilir. E-posta adresin de yeni bir kayıt için kullanılabilir hale gelir.",
-      "deleteSubmit": "Hesabımı sil",
-      "deleteError": "Hesap silinemedi. Tekrar dene.",
-      "deletionScheduled": "Hesabın {{date}} tarihinden sonra silinecek. O zamana kadar giriş yapıp iptal edebilirsin.",
-      "deleteDialogTitle": "Hesabını silmek istiyor musun?",
-      "deleteConfirmLabel": "Onaylamak için {{word}} yaz",
-      "deleteConfirmMismatch": "Onaylamak için tam olarak DELETE yaz.",
-      "deleteDialogConfirm": "Kalıcı olarak sil"
+    "download": {
+      "title": "Verilerini indir",
+      "description": "Hesap, başvuru, mülakat ve bildirim verilerini tek dosya olarak indirebilirsin.",
+      "submit": "İndir",
+      "failed": "Veriler indirilemedi"
+    },
+    "freeze": {
+      "title": "Hesabı dondur",
+      "description": "Hesabını yeniden aktifleştirene kadar başvuru yapamazsın.",
+      "dialogTitle": "Hesabın dondurulsun mu?",
+      "confirm": "Dondur",
+      "failed": "Hesap dondurulamadı"
+    },
+    "delete": {
+      "title": "Hesabı sil",
+      "description": "Hesabın 14 gün sonra kalıcı olarak silinir. Bu süre içinde işlemi iptal edebilirsin.",
+      "submit": "Hesabımı sil",
+      "dialogTitle": "Hesabın silinsin mi?",
+      "dialogText": "Profilin ve CV'n silinir, devam eden başvuruların geri çekilir.",
+      "wordLabel": "Onaylamak için {{word}} yaz",
+      "wordMismatch": "Tam olarak {{word}} yaz.",
+      "confirm": "Kalıcı olarak sil",
+      "scheduled": "Silinme tarihi: {{date}}. O güne kadar giriş yapıp işlemi iptal edebilirsin.",
+      "failed": "Hesap silinemedi"
     },
     "cv": {
       "heading": "CV",

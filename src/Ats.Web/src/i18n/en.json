@@ -1172,57 +1172,49 @@
   },
   "candidateSettings": {
     "title": "Settings",
-    "subtitle": "Manage your security and account.",
     "currentPassword": "Current password",
-    "currentPasswordInvalid": "Your current password is incorrect.",
-    "nav": {
-      "security": "Security",
-      "account": "Account"
+    "currentPasswordWrong": "The current password is incorrect.",
+    "password": {
+      "title": "Password",
+      "description": "Changing your password signs you out on your other devices.",
+      "submit": "Change password",
+      "changed": "Password changed"
     },
-    "security": {
-      "heading": "Security",
-      "subheading": "Your password and sign-in email.",
-      "passwordTitle": "Change password",
-      "passwordSubtitle": "After the change you stay signed in here; all your other sessions are signed out.",
-      "newPassword": "New password",
-      "confirmPassword": "Confirm new password",
-      "passwordSubmit": "Change password",
-      "passwordChanged": "Password changed.",
-      "passwordChangeError": "Couldn't change your password. Try again.",
-      "emailTitle": "Change email",
-      "emailSubtitle": "We'll send a confirmation link to the new address. Your email changes only after you open that link; all your sessions are then signed out.",
+    "email": {
+      "title": "Sign-in email",
+      "description": "A confirmation link is sent to the new address. Until you confirm it, {{email}} stays in use.",
       "newEmail": "New email",
-      "emailSubmit": "Send confirmation link",
-      "emailRequested": "Confirmation link sent.",
-      "emailRequestedHint": "Check the inbox of {{email}} and open the link within 1 hour.",
-      "emailChangeError": "Couldn't start the email change. Try again.",
-      "emailInvalid": "Enter a valid email address.",
-      "emailUnchanged": "This is already your current email.",
-      "emailTaken": "An account with this email already exists."
+      "submit": "Send confirmation link",
+      "sentTitle": "Confirmation link sent",
+      "sentText": "Sent to {{email}}. The link is valid for 1 hour.",
+      "unchanged": "This is already your email address.",
+      "taken": "An account with this email already exists.",
+      "failed": "Could not send the confirmation link"
     },
-    "account": {
-      "heading": "Account",
-      "subheading": "Freeze your account temporarily, or delete it permanently.",
-      "downloadTitle": "Download your data",
-      "downloadDescription": "A file with everything we keep about you: your account, applications, interviews and notifications.",
-      "downloadSubmit": "Download",
-      "downloadError": "Couldn't prepare your data. Try again.",
-      "freezeTitle": "Freeze account",
-      "freezeDescription": "Pauses your account until you reactivate it. You can sign in at any time and undo this with one click.",
-      "freezeSubmit": "Freeze account",
-      "freezeError": "Couldn't freeze your account. Try again.",
-      "freezeDialogTitle": "Freeze your account?",
-      "freezeDialogDescription": "Everything pauses until you reactivate. Sign in any time and undo this with one click.",
-      "freezeDialogConfirm": "Yes, freeze it",
-      "deleteTitle": "Delete account",
-      "deleteWarning": "Your account is deleted for good after 14 days. Until then you can sign in and cancel. Once deleted, your profile details and CV are erased and cannot be recovered. Your applications are anonymized at every company, and open ones are withdrawn. Your email address becomes available for a new registration.",
-      "deleteSubmit": "Delete my account",
-      "deleteError": "Couldn't delete your account. Try again.",
-      "deletionScheduled": "Your account will be deleted after {{date}}. Until then you can sign in and cancel.",
-      "deleteDialogTitle": "Delete your account?",
-      "deleteConfirmLabel": "Type {{word}} to confirm",
-      "deleteConfirmMismatch": "Type DELETE exactly to confirm.",
-      "deleteDialogConfirm": "Delete permanently"
+    "download": {
+      "title": "Download your data",
+      "description": "Download your account, application, interview and notification data as one file.",
+      "submit": "Download",
+      "failed": "Could not download your data"
+    },
+    "freeze": {
+      "title": "Freeze account",
+      "description": "You can't apply to jobs until you reactivate your account.",
+      "dialogTitle": "Freeze your account?",
+      "confirm": "Freeze",
+      "failed": "Could not freeze the account"
+    },
+    "delete": {
+      "title": "Delete account",
+      "description": "Your account is permanently deleted after 14 days. You can cancel the deletion until then.",
+      "submit": "Delete my account",
+      "dialogTitle": "Delete your account?",
+      "dialogText": "Your profile and CV are deleted and your open applications are withdrawn.",
+      "wordLabel": "Type {{word}} to confirm",
+      "wordMismatch": "Type exactly {{word}}.",
+      "confirm": "Delete permanently",
+      "scheduled": "Deletion date: {{date}}. Until then you can sign in and cancel it.",
+      "failed": "Could not delete the account"
     },
     "cv": {
       "heading": "CV",
