@@ -198,7 +198,7 @@ function RemoteTile({ peer, speakerId, className }: RemoteTileProps) {
           <p
             className={cn(
               'rounded-md px-2 py-0.5 leading-tight',
-              quality === 'weak' ? 'bg-warning-bg text-warning' : 'bg-danger text-white',
+              quality === 'weak' ? 'bg-warning-bg text-warning' : 'bg-danger text-status-fg',
             )}
           >
             {t(`interviewRoom.call.quality.${quality}`)}
@@ -380,7 +380,7 @@ function ChatButton({ chat }: { chat: ChatPanelState }) {
       <span className="relative">
         <MessageSquare size={20} />
         {chat.unread > 0 && (
-          <span className="absolute -top-3 -right-3.5 min-w-5 rounded-full bg-danger px-1 text-center text-xs leading-5 font-medium text-white">
+          <span className="absolute -top-3 -right-3.5 min-w-5 rounded-full bg-danger px-1 text-center text-xs leading-5 font-medium text-status-fg">
             {chat.unread > MOST_UNREAD_SHOWN ? `${MOST_UNREAD_SHOWN}+` : chat.unread}
           </span>
         )}
@@ -416,7 +416,7 @@ function ControlButton({
       onClick={onClick}
       className={cn(
         'inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors disabled:opacity-40',
-        isDanger ? 'bg-danger text-white hover:opacity-90' : isMarked ? 'bg-white text-black' : 'bg-white/15 enabled:hover:bg-white/25',
+        isDanger ? 'bg-danger text-status-fg hover:opacity-90' : isMarked ? 'bg-white text-black' : 'bg-white/15 enabled:hover:bg-white/25',
         focusRing,
       )}
     >

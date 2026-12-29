@@ -7,7 +7,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary: 'bg-accent text-accent-fg border-transparent hover:bg-accent-hover',
   secondary: 'bg-card text-text border-border hover:bg-divider',
   ghost: 'bg-transparent text-text border-transparent hover:bg-divider',
-  danger: 'bg-danger text-white border-transparent hover:brightness-110',
+  danger: 'bg-danger text-status-fg border-transparent hover:brightness-110',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

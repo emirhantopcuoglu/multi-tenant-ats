@@ -15,7 +15,8 @@
    Naming note: utilities read as `<utility>-<token>` (e.g. bg-bg, text-text, border-border).
    The doubled names are a little awkward but keep the token vocabulary 1:1 with the design source. */
 @theme inline {
-  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Red Hat Text Variable', 'Segoe UI', sans-serif;
+  --font-display: 'Red Hat Display Variable', 'Segoe UI', sans-serif;
 
   /* Surfaces */
   --color-bg: var(--bg);
@@ -28,12 +29,10 @@
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-text-disabled: var(--text-disabled);
-  --color-text-inverse: var(--text-inverse);
 
   /* Accent */
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
-  --color-accent-active: var(--accent-active);
   --color-accent-subtle: var(--accent-subtle);
   --color-accent-fg: var(--accent-fg);
 
@@ -46,6 +45,7 @@
   --color-danger-bg: var(--danger-bg);
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
+  --color-status-fg: var(--status-fg);
 
   /* Elevation — exposes the design shadow as `shadow-card` */
   --shadow-card: var(--shadow);
@@ -67,6 +67,15 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* In the base layer, so a utility on a heading still wins. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
 }
 
 /* The response badge ring around a company's logo. Only the gradient turns, so the rounded square

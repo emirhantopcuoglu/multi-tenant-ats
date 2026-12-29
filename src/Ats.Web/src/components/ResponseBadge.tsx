@@ -31,7 +31,7 @@ export function LogoWithResponseMark({ hasResponseBadge, size = 'md', ...logo }:
       <span
         aria-hidden="true"
         className={cn(
-          'absolute -bottom-1 -right-1 inline-flex items-center justify-center rounded-full bg-success text-white ring-2 ring-card',
+          'absolute -bottom-1 -right-1 inline-flex items-center justify-center rounded-full bg-success text-status-fg ring-2 ring-card',
           MARK_SIZES[size].box,
         )}
       >
