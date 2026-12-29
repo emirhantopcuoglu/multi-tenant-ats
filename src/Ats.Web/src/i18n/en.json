@@ -737,8 +737,8 @@
       "company": "Company sign in"
     },
     "register": {
-      "candidate": "Candidate account",
-      "company": "Company account"
+      "candidate": "Candidate sign up",
+      "company": "Company sign up"
     }
   },
   "signIn": {
@@ -753,25 +753,44 @@
     "linkSentHint": "Open the link sent to {{email}}.",
     "candidate": {
       "otherSideHint": "For a company account, use “Company sign in”.",
-      "tryLater": "Please try again later.",
       "noAccount": "Don't have an account?",
       "register": "Create a candidate account"
     },
     "company": {
       "otherSideHint": "For a candidate account, use “Candidate sign in”.",
-      "tryLater": "Please try again later.",
       "noAccount": "Don't have a company account?",
       "register": "Create a company account"
+    }
+  },
+  "signUp": {
+    "title": "Create an account",
+    "passwordPlaceholder": "At least {{count}} characters",
+    "passwordHint": "Must include upper and lower case letters, a number and a symbol.",
+    "careersAddress": "Your careers page: {{address}}",
+    "failed": "Could not create the account",
+    "emailTaken": "There is already an account with this email address.",
+    "slugTaken": "Another company uses this address.",
+    "slugReserved": "This address can't be used.",
+    "consent": "I agree that my personal data is processed for my applications, and that my CV is sent to an AI service outside Turkey to see how well it fits a job.",
+    "consentRequired": "This consent is required to create an account.",
+    "candidate": {
+      "slogan": "No room for uncertainty in your career.",
+      "pitch": "Track your applications and stay in control of the process.",
+      "submit": "Create candidate account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "company": {
+      "slogan": "Make trust a part of your hiring.",
+      "pitch": "Manage your hiring with ease and build trust with your candidates.",
+      "submit": "Create company account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
     }
   },
   "candidateAuth": {
     "brandHead": "Find the job.\nTrack every application.",
     "brandSub": "Search open positions, apply in minutes and follow the process in one place.",
-    "registerTitle": "Create account",
-    "registerSub": "Apply to jobs and track your applications.",
-    "createBtn": "Create account",
-    "haveAccount": "Already have an account?",
-    "signInLink": "Sign in",
     "publicSignIn": "Sign in",
     "publicRegister": "Create account",
     "myApplications": "My applications",
@@ -796,9 +815,7 @@
       "requestNew": "Request a new link",
       "doneTitle": "Password updated",
       "doneBody": "Sign in with your new password. All other sessions have been signed out."
-    },
-    "consent": "I agree that my personal data is processed for my applications, and that my CV is sent to an AI service outside Turkey to see how well it fits a job.",
-    "consentRequired": "This consent is needed to create an account."
+    }
   },
   "candidatePortal": {
     "applicationsTitle": "My applications",
@@ -1225,15 +1242,9 @@
     "signInBtn": "Sign in",
     "companyName": "Company name",
     "workspaceUrl": "Workspace URL",
-    "urlPreview": "Your workspace will live at",
     "firstName": "First name",
     "lastName": "Last name",
     "slugPlaceholder": "your-company",
-    "createBtn": "Create workspace",
-    "haveAccount": "Already have an account?",
-    "signInLink": "Sign in",
-    "regTitle": "Create your workspace",
-    "regSub": "Start hiring in minutes — no credit card required.",
     "pwHint": "At least 8 characters.",
     "invTitle": "Accept your invitation",
     "invSub": "Set your name and a password to join the team.",
@@ -1281,7 +1292,7 @@
     "required": "This field is required.",
     "email": "Enter a valid email address.",
     "passwordMin": "Password must be at least {{count}} characters.",
-    "slugFormat": "Use lowercase letters, numbers, and hyphens only.",
+    "passwordCharacters": "The password must include upper and lower case letters, a number and a symbol.",
     "phone": "Enter a valid phone number.",
     "url": "Enter a full URL starting with http:// or https://.",
     "maxLength": "Must be {{count}} characters or fewer.",
@@ -1300,7 +1311,10 @@
     "emailInUse": "A user with this email already exists.",
     "generic": "Something went wrong. Please try again.",
     "confirmationInvalid": "This confirmation link is invalid, expired or already used.",
-    "consentRequired": "Tick the consent box to create an account."
+    "tryLater": {
+      "candidate": "Please try again later.",
+      "company": "Please try again later."
+    }
   },
   "form": {
     "department": "Department",

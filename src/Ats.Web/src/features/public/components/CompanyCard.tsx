@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CompanyLogo } from '@/components/CompanyLogo';
 import { ResponseBadge } from '@/components/ResponseBadge';
-import { cn, focusRing } from '@/lib/cn';
+import { textLinkClasses } from '@/components/ui';
+import { cn } from '@/lib/cn';
 import type { PublicCompanyProfile } from '../publicCompanyApi';
 
 /* The company in short, next to one of its jobs. Everything except the name is optional. */
@@ -22,10 +23,7 @@ export function CompanyCard({ company }: { company: PublicCompanyProfile }) {
       {company.description && <p className="mt-3 line-clamp-3 whitespace-pre-line">{company.description}</p>}
       <Link
         to={`/${company.slug}`}
-        className={cn(
-          'mt-3 inline-block rounded-sm font-bold text-accent underline underline-offset-4 hover:decoration-2',
-          focusRing,
-        )}
+        className={cn(textLinkClasses, 'mt-3 inline-block')}
       >
         {company.openJobCount > 0
           ? t('public.careers.openCount', { count: company.openJobCount })

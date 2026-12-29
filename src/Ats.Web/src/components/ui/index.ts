@@ -1,5 +1,6 @@
 export { Button } from './Button';
 export { buttonClasses, type ButtonSize, type ButtonVariant } from './buttonClasses';
+export { textLinkClasses } from './textLinkClasses';
 export { IconButton } from './IconButton';
 export { Input } from './Input';
 export { Textarea } from './Textarea';
@@ -14,7 +15,7 @@ export { Skeleton } from './Skeleton';
 export { EmptyState } from './EmptyState';
 export { Notice } from './Notice';
 export { Field } from './Field';
-export { FieldGroup } from './FieldGroup';
+export { FieldGroup, FieldRow } from './FieldGroup';
 
 export { Modal, ModalActions } from './Modal';
 export { Dropdown, type DropdownAction } from './Dropdown';

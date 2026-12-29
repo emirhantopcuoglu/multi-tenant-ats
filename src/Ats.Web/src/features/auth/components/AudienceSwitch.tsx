@@ -2,13 +2,7 @@ import { useId } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
-
-const PATHS = {
-  candidate: { login: '/candidate/login', register: '/candidate/register' },
-  company: { login: '/login', register: '/register' },
-} as const;
-
-export type Audience = keyof typeof PATHS;
+import { AUTH_PATHS, type Audience } from '../audience';
 
 const AUDIENCES: Audience[] = ['candidate', 'company'];
 
@@ -36,7 +30,7 @@ export function AudienceSwitch({ active, variant }: { active: Audience; variant:
         <label
           key={audience}
           className={cn(
-            'cursor-pointer px-2 py-2.5 text-center font-bold transition-colors',
+            'cursor-pointer px-1 py-2.5 text-center font-bold transition-colors',
             audience === active ? 'text-highlight-fg' : 'text-text-muted hover:text-text',
           )}
         >
@@ -46,7 +40,7 @@ export function AudienceSwitch({ active, variant }: { active: Audience; variant:
             className="sr-only"
             checked={audience === active}
             // The state holds the page to go back to after signing in.
-            onChange={() => navigate(PATHS[audience][variant], { replace: true, state: location.state })}
+            onChange={() => navigate(AUTH_PATHS[audience][variant], { replace: true, state: location.state })}
           />
           {t(`authSwitch.${variant}.${audience}`)}
         </label>

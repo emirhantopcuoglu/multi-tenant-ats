@@ -26,6 +26,9 @@ public static class AuthErrors
         new("auth.invalid_email_confirmation_token",
             "This confirmation link is invalid, expired or already used.");
 
+    public static readonly Error SlugTaken =
+        new("auth.slug_taken", "That workspace URL is already taken.");
+
     public static Error RegistrationFailed(string detail) =>
         new("auth.registration_failed", detail);
 

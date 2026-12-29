@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BrandLink } from '@/components/BrandLink';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import type { Audience } from '../audience';
 
 /* What the product offers on the dark frame, and the form on a sheet next to it (below it on phones).
    `audience` decides whom the slogan talks to; company is the default. */
@@ -10,15 +11,22 @@ export function AuthLayout({
   title,
   subtitle,
   audience = 'company',
+  pitch,
   children,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
-  audience?: 'company' | 'candidate';
+  audience?: Audience;
+  /* Takes the place of the default slogan. */
+  pitch?: { slogan: string; text: string };
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  const isCandidate = audience === 'candidate';
+  const { slogan, text } =
+    pitch ??
+    (audience === 'candidate'
+      ? { slogan: t('candidateAuth.brandHead'), text: t('candidateAuth.brandSub') }
+      : { slogan: t('auth.brandHead'), text: t('auth.brandSub') });
 
   return (
     <div className="min-h-screen bg-frame">
@@ -35,10 +43,10 @@ export function AuthLayout({
           <div className="dark px-3 pb-5 pt-3 text-text md:px-0 md:py-10">
             {/* Not a heading: the page is about the form. */}
             <p className="whitespace-pre-line text-balance font-display text-[2rem]/[1.04] font-extrabold tracking-[-0.045em] md:text-[2.625rem]/[1.04] lg:text-[3.875rem]/[1.04]">
-              {isCandidate ? t('candidateAuth.brandHead') : t('auth.brandHead')}
+              {slogan}
             </p>
             <p className="mt-5 max-w-[36ch] text-text-muted max-md:hidden md:text-lg">
-              {isCandidate ? t('candidateAuth.brandSub') : t('auth.brandSub')}
+              {text}
             </p>
           </div>
 
