@@ -2,9 +2,8 @@ import { useMemo } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { GraduationCap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Field, Input, Select } from '@/components/ui';
+import { Field, FieldGroup, Input, Select } from '@/components/ui';
 import { EDUCATION_LEVELS } from '@/types/enums';
 import type { CandidateEducation } from '../../../resumeApi';
 import { summarizeEducation } from '../../../resumeFormat';
@@ -18,7 +17,7 @@ import {
   SCHOOL_MAX_LENGTH,
   toIsoMonth,
 } from '../../../resumeRules';
-import { PeriodFields } from './PeriodFields';
+import { OngoingField, PeriodFields } from './PeriodFields';
 import { ResumeFormActions, ResumeSectionCard } from './ResumeSectionCard';
 import { useEntrySaver } from './useEntrySaver';
 
@@ -28,7 +27,6 @@ export function EducationCard({ educations }: { educations: CandidateEducation[]
   return (
     <ResumeSectionCard
       section="educations"
-      icon={GraduationCap}
       entries={educations}
       summarize={(education) => summarizeEducation(education, t, i18n.language)}
       renderForm={(education, onDone) => <EducationForm education={education} onDone={onDone} />}
@@ -90,49 +88,49 @@ function EducationForm({ education, onDone }: { education: CandidateEducation | 
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={onSubmit} noValidate className="space-y-4">
-        <Field label={t('candidateProfile.educations.level')} error={formState.errors.level?.message}>
-          {({ id, describedById, invalid }) => (
-            <Select id={id} aria-describedby={describedById} invalid={invalid} {...register('level')}>
-              <option value="">{t('candidateProfile.resume.select')}</option>
-              {EDUCATION_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {t(`educationLevel.${level}`)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-
-        <Field label={t('candidateProfile.educations.school')} error={formState.errors.school?.message}>
-          {({ id, describedById, invalid }) => (
-            <Input
-              id={id}
-              maxLength={SCHOOL_MAX_LENGTH}
-              placeholder={t('candidateProfile.educations.schoolPlaceholder')}
-              aria-describedby={describedById}
-              invalid={invalid}
-              {...register('school')}
-            />
-          )}
-        </Field>
-
-        {!isHighSchool && (
-          <Field label={t('candidateProfile.educations.department')} error={formState.errors.department?.message}>
+      <form onSubmit={onSubmit} noValidate className="space-y-5">
+        <FieldGroup>
+          <Field label={t('candidateProfile.educations.level')} error={formState.errors.level?.message}>
+            {({ id, describedById, invalid }) => (
+              <Select id={id} aria-describedby={describedById} invalid={invalid} {...register('level')}>
+                <option value="">{t('candidateProfile.resume.select')}</option>
+                {EDUCATION_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    {t(`educationLevel.${level}`)}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label={t('candidateProfile.educations.school')} error={formState.errors.school?.message}>
             {({ id, describedById, invalid }) => (
               <Input
                 id={id}
-                maxLength={RESUME_TEXT_MAX_LENGTH}
-                placeholder={t('candidateProfile.educations.departmentPlaceholder')}
+                maxLength={SCHOOL_MAX_LENGTH}
+                placeholder={t('candidateProfile.educations.schoolPlaceholder')}
                 aria-describedby={describedById}
                 invalid={invalid}
-                {...register('department')}
+                {...register('school')}
               />
             )}
           </Field>
-        )}
-
-        <PeriodFields ongoingLabel={t('candidateProfile.educations.ongoing')} />
+          {!isHighSchool && (
+            <Field label={t('candidateProfile.educations.department')} error={formState.errors.department?.message}>
+              {({ id, describedById, invalid }) => (
+                <Input
+                  id={id}
+                  maxLength={RESUME_TEXT_MAX_LENGTH}
+                  placeholder={t('candidateProfile.educations.departmentPlaceholder')}
+                  aria-describedby={describedById}
+                  invalid={invalid}
+                  {...register('department')}
+                />
+              )}
+            </Field>
+          )}
+          <PeriodFields />
+        </FieldGroup>
+        <OngoingField label={t('candidateProfile.educations.ongoing')} />
 
         <ResumeFormActions onCancel={onDone} canSave={!isSaving && (education === null || formState.isDirty)} />
       </form>

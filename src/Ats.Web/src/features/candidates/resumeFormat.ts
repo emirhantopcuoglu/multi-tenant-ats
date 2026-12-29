@@ -7,8 +7,11 @@ export function formatMonth(isoDate: string, language: string): string {
   return new Intl.DateTimeFormat(language, { month: 'short', year: 'numeric' }).format(new Date(year, month - 1, 1));
 }
 
-export function formatPeriod(startedOn: string, endedOn: string | null, language: string, present: string): string {
-  return `${formatMonth(startedOn, language)} – ${endedOn ? formatMonth(endedOn, language) : present}`;
+function formatPeriod(startedOn: string, endedOn: string | null, t: TFunction, language: string): string {
+  const start = formatMonth(startedOn, language);
+  return endedOn
+    ? `${start} – ${formatMonth(endedOn, language)}`
+    : t('candidateProfile.resume.ongoing', { start });
 }
 
 /* "January" to "December" in the given language. */
@@ -26,9 +29,9 @@ export interface EntrySummary {
 
 export function summarizeEducation(education: ProfileEducation, t: TFunction, language: string): EntrySummary {
   return {
-    title: education.school,
-    subtitle: [t(`educationLevel.${education.level}`), education.department].filter(Boolean).join(' · '),
-    meta: formatPeriod(education.startedOn, education.endedOn, language, t('candidateProfile.resume.present')),
+    title: [education.department, t(`educationLevel.${education.level}`)].filter(Boolean).join(', '),
+    subtitle: education.school,
+    meta: formatPeriod(education.startedOn, education.endedOn, t, language),
   };
 }
 
@@ -36,7 +39,7 @@ export function summarizeExperience(experience: ProfileExperience, t: TFunction,
   return {
     title: experience.position,
     subtitle: experience.company,
-    meta: formatPeriod(experience.startedOn, experience.endedOn, language, t('candidateProfile.resume.present')),
+    meta: formatPeriod(experience.startedOn, experience.endedOn, t, language),
   };
 }
 
