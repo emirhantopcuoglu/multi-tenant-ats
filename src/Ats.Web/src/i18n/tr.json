@@ -847,7 +847,7 @@
     "emailTaken": "Bu e-posta adresiyle açılmış bir hesap var.",
     "slugTaken": "Bu adres başka bir şirket tarafından kullanılıyor.",
     "slugReserved": "Bu adres kullanılamaz.",
-    "consent": "Kişisel verilerimin başvurularım için işlenmesini ve CV'min, ilana ne kadar uyduğunun değerlendirilmesi için yurt dışındaki bir yapay zekâ servisine gönderilmesini kabul ediyorum.",
+    "consent": "Kişisel verilerimin başvuru süreçlerim kapsamında işlenmesini ve CV'min yapay zekâ destekli ön değerlendirme amacıyla yurt dışına aktarılmasını kabul ediyorum.",
     "consentRequired": "Hesap oluşturmak için bu onay gereklidir.",
     "candidate": {
       "slogan": "Kariyer yolculuğunda belirsizliğe yer yok.",
