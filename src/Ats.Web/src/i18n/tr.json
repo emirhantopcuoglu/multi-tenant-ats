@@ -871,24 +871,22 @@
   },
   "candidatePortal": {
     "applicationsTitle": "Başvurularım",
-    "applicationsSubtitle": "Başvurduğun tüm pozisyonlar.",
-    "empty": "Henüz bir pozisyona başvurmadın.",
+    "applicationCount_one": "{{count}} başvuru",
+    "applicationCount_other": "{{count}} başvuru",
+    "activeCount_one": "{{count}} aktif",
+    "activeCount_other": "{{count}} aktif",
+    "emptyHint": "Başvuruların ve güncel durumları burada listelenir.",
+    "appliedOn": "Başvuru: {{date}}",
+    "empty": "Henüz başvurun yok",
     "exploreJobs": "Açık pozisyonları keşfet",
-    "loadError": "Başvurular yüklenemedi.",
+    "loadError": "Başvurular yüklenemedi",
     "retry": "Tekrar dene",
     "lastInterest": "Son ilgi: {{time}}",
-    "notOpenedYet": "Şirket henüz bakmadı",
+    "notOpenedYet": "Henüz görüntülenmedi",
     "interviews": {
       "title": "Mülakatlarım",
       "subtitle": "Tüm başvuruların genelinde planlanan mülakatlar.",
       "empty": "Henüz planlanmış bir mülakatın yok."
-    },
-    "col": {
-      "position": "Pozisyon",
-      "company": "Şirket",
-      "stage": "Aşama",
-      "status": "Durum",
-      "applied": "Başvuru tarihi"
     },
     "tracking": {
       "title": "Başvuru süreci",
@@ -926,7 +924,7 @@
     },
     "verifyEmail": {
       "bannerTitle": "E-posta adresini onayla",
-      "bannerBody": "{{email}} adresine onay bağlantısı gönderildi. Başvuru yapabilmek için e-posta adresini onaylaman gerekiyor.",
+      "bannerBody": "Başvuru yapabilmek için {{email}} adresine gönderilen bağlantıyı aç.",
       "resend": "Bağlantıyı yeniden gönder",
       "resent": "Onay bağlantısı {{email}} adresine gönderildi.",
       "resendError": "Bağlantı gönderilemedi. Daha sonra tekrar dene.",
