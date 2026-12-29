@@ -1,6 +1,5 @@
 import type {
   ApplicationStatus,
-  CvJobFitRating,
   FeedbackRecommendation,
   InterviewStatus,
   JobStatus,
@@ -60,10 +59,4 @@ export const recommendationTone: Record<FeedbackRecommendation, StatusTone> = {
   NoHire: 'danger',
   Hire: 'success',
   StrongHire: 'success',
-};
-
-export const cvJobFitRatingTone: Record<CvJobFitRating, StatusTone> = {
-  Weak: 'danger',
-  Moderate: 'warning',
-  Strong: 'success',
 };

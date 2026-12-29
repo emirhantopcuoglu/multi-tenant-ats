@@ -5,6 +5,7 @@ import { FilterBar, FilterSelect } from '@/components/FilterBar';
 import { ListError } from '@/components/ListStates';
 import { EmptyState, Skeleton } from '@/components/ui';
 import { ScheduleInterviewModal } from '@/features/interviews/components/ScheduleInterviewModal';
+import type { ApplicationListItem } from '@/types/application';
 import { canManageApplications } from '../applicationPermissions';
 import { useJobOptions } from '../useApplications';
 import { useApplicationsBoard } from '../useApplicationsBoard';
@@ -52,9 +53,7 @@ function JobBoard({ jobId, search }: { jobId: string; search: string }) {
   const { applicationsQuery, stagesQuery, move } = useApplicationsBoard(jobId, search);
   // Dropping a card on the Interview column opens the scheduling dialog; the server moves the card once
   // an interview is scheduled.
-  const [interviewPrompt, setInterviewPrompt] = useState<{ applicationId: string; candidateName: string } | null>(
-    null,
-  );
+  const [interviewPrompt, setInterviewPrompt] = useState<ApplicationListItem | null>(null);
 
   if (applicationsQuery.isLoading || stagesQuery.isLoading) {
     return (
@@ -81,7 +80,7 @@ function JobBoard({ jobId, search }: { jobId: string; search: string }) {
         applications={items}
         canManage={canManageApplications(role)}
         onMove={(id, targetStageId) => move.mutate({ id, targetStageId })}
-        onScheduleInterview={(applicationId, candidateName) => setInterviewPrompt({ applicationId, candidateName })}
+        onScheduleInterview={setInterviewPrompt}
       />
       {totalCount > items.length && (
         <p className="sheet-padding border-t border-border py-3.5 text-text-muted">
@@ -94,9 +93,9 @@ function JobBoard({ jobId, search }: { jobId: string; search: string }) {
           onOpenChange={(open) => {
             if (!open) setInterviewPrompt(null);
           }}
-          applicationId={interviewPrompt.applicationId}
+          applicationId={interviewPrompt.id}
           candidateName={interviewPrompt.candidateName}
-          onScheduled={() => void applicationsQuery.refetch()}
+          jobTitle={interviewPrompt.jobTitle}
         />
       )}
     </>

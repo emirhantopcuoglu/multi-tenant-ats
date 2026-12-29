@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PanelPage } from '@/components/layout/PanelPage';
-import { Button, EmptyState, Skeleton } from '@/components/ui';
+import { Button, buttonClasses, EmptyState, Skeleton } from '@/components/ui';
 import { EntryRow } from '@/features/candidates/components/profile/EntryRow';
 import { InfoRow } from '@/features/candidates/components/profile/InfoRow';
 import { ProfileColumns } from '@/features/candidates/components/profile/ProfileColumns';
@@ -43,7 +43,7 @@ function CandidateProfileView({ applicationId }: { applicationId: string }) {
               <Skeleton className="h-24 w-full md:w-3/5" />
             </div>
           ) : (
-            <ProfileUnavailable error={error} onRetry={() => void refetch()} />
+            <ProfileUnavailable applicationId={applicationId} error={error} onRetry={() => void refetch()} />
           )}
         </div>
       )}
@@ -52,13 +52,29 @@ function CandidateProfileView({ applicationId }: { applicationId: string }) {
 }
 
 /* A 404 tells "not shared" from "no such application"; anything else can be retried. */
-function ProfileUnavailable({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+function ProfileUnavailable({
+  applicationId,
+  error,
+  onRetry,
+}: {
+  applicationId: string;
+  error: unknown;
+  onRetry: () => void;
+}) {
   const { t } = useTranslation();
   const code = toApiError(error).code;
 
   if (code === 'application.profile_not_shared') {
     return (
-      <EmptyState title={t('applicationProfile.notShared.title')} description={t('applicationProfile.notShared.body')} />
+      <EmptyState 
+        title={t('applicationProfile.notShared.title')}
+        description={t('applicationProfile.notShared.body')}
+        action={
+          <Link to={`/applications/${applicationId}`} className={buttonClasses('secondary')}>
+            {t('applicationProfile.back')}
+          </Link>
+        }
+      />
     );
   }
 
@@ -67,7 +83,11 @@ function ProfileUnavailable({ error, onRetry }: { error: unknown; onRetry: () =>
   return (
     <EmptyState
       title={t('applicationProfile.loadError')}
-      action={<Button onClick={onRetry}>{t('applicationProfile.retry')}</Button>}
+      action={
+        <Button variant="secondary" onClick={onRetry}>
+          {t('common.retry')}
+        </Button>
+      }
     />
   );
 }

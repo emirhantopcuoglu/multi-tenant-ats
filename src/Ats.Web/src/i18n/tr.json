@@ -159,22 +159,23 @@
     "title": "Aday profili",
     "ageLabel": "Yaş",
     "loadError": "Profil yüklenemedi",
-    "retry": "Tekrar dene",
     "notShared": {
-      "title": "Aday profilini paylaşmıyor",
-      "body": "Geri çekilen ya da verileri silinen başvurularda ve silinmekte olan hesaplarda profil gösterilmez."
+      "title": "Profil görüntülenemiyor",
+      "body": "Aday başvurusunu geri çekmiş veya hesabını silmiş."
     },
     "empty": "Eklenmemiş."
   },
   "applicationDetail": {
+    "title": "Başvuru",
     "back": "Başvurulara dön",
+    "stages": "Aşamalar",
     "moveStage": "Aşama değiştir",
-    "correctStage": "Aşamayı düzelt (yanlışlığı gider)",
-    "scheduleAnotherInterview": "Başka mülakat planla",
+    "correctStage": "Aşamayı düzelt",
     "hire": "İşe al",
     "reject": "Reddet",
     "viewProfile": "Profili gör",
-    "notFound": "Bu başvuru bulunamadı.",
+    "notFound": "Başvuru bulunamadı",
+    "loadError": "Başvuru yüklenemedi",
     "tabs": {
       "cv": "CV",
       "cover": "Ön yazı",
@@ -184,78 +185,114 @@
     },
     "cv": {
       "open": "CV'yi aç",
-      "none": "Bu başvuruya CV eklenmemiş."
+      "openError": "CV açılamadı. Lütfen tekrar deneyin.",
+      "none": "Bu başvuruda CV yok."
     },
     "cover": {
-      "none": "Ön yazı girilmemiş."
+      "none": "Ön yazı eklenmemiş."
     },
     "analysis": {
-      "processing": "CV hâlâ analiz ediliyor. Birazdan tekrar bak.",
-      "error": "CV analizi yüklenemedi.",
-      "empty": "Analiz detayı çıkarılamadı.",
+      "processing": {
+        "title": "CV inceleniyor",
+        "body": "İnceleme birkaç dakika sürebilir. Bu sırada CV'yi açabilirsiniz."
+      },
+      "failed": {
+        "title": "Analiz yapılamadı",
+        "body": "CV'yi açarak inceleyebilirsiniz. Başvuru bu durumdan etkilenmez."
+      },
       "fitTitle": "Bu ilana uygunluk",
       "fitRating": {
         "Strong": "Güçlü uyum",
         "Moderate": "Orta uyum",
         "Weak": "Zayıf uyum"
       },
-      "matchedRequirements": "İlanın gereksinimleriyle eşleşen",
+      "experience_one": "Toplam deneyim: {{count}} yıl",
+      "experience_other": "Toplam deneyim: {{count}} yıl",
+      "matchedRequirements": "İlanla eşleşen",
       "missingRequirements": "CV'de görülmeyen",
-      "experience": "Toplam deneyim",
-      "years_one": "{{count}} yıl",
-      "years_other": "{{count}} yıl",
       "skills": "Yetenekler",
       "positions": "Son pozisyonlar",
       "education": "Eğitim"
     },
+    "interviews": {
+      "next": "Mülakat",
+      "view": "Gör",
+      "empty": "Planlanmış mülakat yok.",
+      "error": "Mülakatlar yüklenemedi."
+    },
     "activity": {
+      "recent": "Son hareketler",
       "empty": "Henüz hareket yok.",
       "error": "Hareketler yüklenemedi.",
       "submitted": "Başvuru gönderildi",
       "viewed": "Başvuru görüntülendi",
       "profileViewed": "Aday profili görüntülendi",
-      "moved": "{{from}} aşamasından {{to}} aşamasına taşındı",
-      "corrected": "{{from}} aşamasından {{to}} aşamasına düzeltildi",
+      "moved": "{{stage}} aşamasına taşındı",
+      "corrected": "Aşama düzeltildi: {{stage}}",
+      "unknownStage": "Bilinmeyen aşama",
       "rejected": "Başvuru reddedildi",
       "hired": "Aday işe alındı",
       "withdrawn": "Aday başvurusunu geri çekti"
     },
+    "closed": {
+      "reason": "Sebep: {{reason}}",
+      "Rejected": {
+        "title": "Başvuru reddedildi",
+        "note": "Bu başvuruda işlem yapılamaz."
+      },
+      "Hired": {
+        "title": "Aday işe alındı",
+        "note": "Bu başvuru artık değiştirilemez."
+      },
+      "Withdrawn": {
+        "title": "Aday başvurusunu geri çekti",
+        "note": "Bu başvuruda işlem yapılamaz. CV ve profil gösterilmez."
+      },
+      "Expired": {
+        "title": "Başvurunun süresi doldu",
+        "note": "İlan kapandığı için başvuru sonlandırıldı."
+      }
+    },
+    "missingOutcome": {
+      "title_one": "{{count}} mülakatın sonucu girilmemiş",
+      "title_other": "{{count}} mülakatın sonucu girilmemiş",
+      "body": "Karar vermeden önce sonucu girin.",
+      "open": "Mülakata git"
+    },
+    "outcome": {
+      "average": "Ortalama puan",
+      "progress": "Gelen değerlendirme: {{submitted}} / {{expected}}"
+    },
     "reject_modal": {
-      "title": "Başvuruyu reddet",
-      "description": "Aday bilgilendirilir. Sebep yalnızca dahili tutulur.",
+      "title": "Başvuru reddedilsin mi?",
+      "description": "Adaya e-posta gönderilir. Sebebi yalnızca ekibiniz görür.",
       "reasonLabel": "Sebep",
-      "reasonPlaceholder": "Bu başvuru neden reddediliyor?",
-      "reasonRequired": "Bir sebep zorunludur.",
-      "confirm": "Başvuruyu reddet"
+      "reasonPlaceholder": "Ret sebebi",
+      "reasonRequired": "Sebep girilmesi zorunludur.",
+      "confirm": "Reddet"
     },
     "hire_modal": {
-      "title": "Adayı işe al",
-      "description": "Bu karar kesindir: aday tebrik edilir ve başvuru artık değiştirilemez.",
+      "title": "{{name}} işe alınsın mı?",
+      "description": "Adaya e-posta gönderilir. Bu başvuru daha sonra değiştirilemez.",
       "confirm": "İşe al"
     },
     "correct_stage_modal": {
       "title": "Aşamayı düzelt",
-      "description": "Bunu yalnızca yanlış bir hareketi düzeltmek için kullan — her yöne gidebilir ve aday bilgilendirilmez. Sebep yalnızca dahili tutulur.",
+      "description": "Hatalı aşama değişikliğini düzeltir. Adaya bildirim gönderilmez.",
       "stageLabel": "Doğru aşama",
-      "stagePlaceholder": "Doğru aşamayı seç…",
-      "stageRequired": "Bir aşama seç.",
+      "stagePlaceholder": "Aşama seçin",
+      "stageRequired": "Aşama seçilmesi zorunludur.",
       "reasonLabel": "Sebep",
-      "reasonPlaceholder": "Bu neden normal bir hareket değil de düzeltme?",
-      "reasonRequired": "Bir sebep zorunludur.",
-      "confirm": "Aşamayı düzelt"
+      "reasonPlaceholder": "Düzeltme sebebi",
+      "reasonRequired": "Sebep girilmesi zorunludur.",
+      "confirm": "Düzelt"
     },
     "toast": {
       "moved": "Aşama güncellendi.",
       "corrected": "Aşama düzeltildi.",
       "rejected": "Başvuru reddedildi.",
       "hired": "Aday işe alındı.",
-      "error": "İşlem başarısız. Lütfen tekrar dene."
-    },
-    "outcome": {
-      "title": "Mülakat sonuçları",
-      "awaiting_one": "{{count}} mülakatın sonucu kaydedilmedi. Karar vermeden önce tamamla.",
-      "awaiting_other": "{{count}} mülakatın sonucu kaydedilmedi. Karar vermeden önce tamamla.",
-      "readyForDecision": "Tüm mülakatlar sonuçlandı ve değerlendirmeler tamam. Karar verilebilir."
+      "error": "İşlem tamamlanamadı. Lütfen tekrar deneyin."
     }
   },
   "overview": {
@@ -552,8 +589,6 @@
   },
   "interviews": {
     "schedule": "Mülakat planla",
-    "scheduleTitle": "Mülakat planla",
-    "scheduleSub": "Bir mülakat ayarla ve ekibi davet et.",
     "filterRange": "Tarihe göre filtrele",
     "filterInterviewer": "Görüşmeciye göre filtrele",
     "allInterviewers": "Tüm görüşmeciler",
@@ -582,26 +617,26 @@
       "filtered": "Filtrelerinle eşleşen mülakat yok."
     },
     "form": {
-      "candidate": "Aday",
-      "type": "Mülakat türü",
+      "type": "Tür",
       "when": "Tarih ve saat",
       "date": "Tarih",
       "time": "Saat",
-      "dateRequired": "Bir tarih seç.",
-      "timeRequired": "Bir saat seç.",
+      "dateRequired": "Tarih girilmesi zorunludur.",
+      "timeRequired": "Saat girilmesi zorunludur.",
       "duration": "Süre",
       "interviewers": "Görüşmeciler",
-      "interviewersLimit": "En fazla {{count}} görüşmeci seçebilirsin.",
-      "interviewersOverLimit": "Panelde {{selected}} görüşmeci var, en fazla {{count}} olabilir.",
+      "interviewersLimit": "Görüşmeciler, en fazla {{count}}",
+      "interviewersOverLimit": "{{selected}} görüşmeci seçili. En fazla {{count}} olabilir.",
       "loadingUsers": "Ekip yükleniyor…",
       "noUsers": "Ekip üyesi bulunamadı.",
-      "notes": "Notlar",
-      "notesPlaceholder": "Gündem, odak alanları…",
-      "whenTooSoon": "Mülakat en az {{count}} dakika sonrasına planlanmalı."
+      "notes": "Not",
+      "notesPlaceholder": "Gündem, odak alanları",
+      "whenTooSoon": "Mülakat en az {{count}} dakika sonrasına planlanabilir.",
+      "submit": "Planla"
     },
     "conflict": {
-      "interviewer": "Bir görüşmecinin bu saatte başka bir mülakatı var.",
-      "candidate": "Adayın bu saatte başka bir mülakatı var."
+      "interviewer": "Bir görüşmecinin bu saatte başka mülakatı var.",
+      "candidate": "Adayın bu saatte başka mülakatı var."
     },
     "reschedule": {
       "title": "Mülakatı yeniden planla",
@@ -651,7 +686,7 @@
       "cancelled": "Mülakat iptal edildi.",
       "completed": "Tamamlandı olarak işaretlendi.",
       "noShow": "Gelmedi olarak işaretlendi.",
-      "error": "İşlem başarısız. Lütfen tekrar dene.",
+      "error": "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
       "stale": "Bu sayfa güncel değil. Yenileyip tekrar dene.",
       "reassigned": "Görüşmeciler güncellendi."
     },
@@ -1506,11 +1541,6 @@
     "type": "Mülakat türü",
     "when": "Tarih ve saat",
     "schedule": "Planla"
-  },
-  "activity": {
-    "submitted": "bir başvuru gönderdi.",
-    "moved": "adayı taşıdı",
-    "rejected": "başvuruyu reddetti."
   },
   "interviewStatus": {
     "Scheduled": "Planlandı",

@@ -26,6 +26,8 @@ export function Tabs({ value, onValueChange, items, isFlush = false, children }:
           <RadixTabs.Trigger
             key={tab.value}
             value={tab.value}
+            // A tab cut off at the edge of a phone comes fully into view.
+            onClick={(event) => event.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })}
             className={cn(
               'shrink-0 whitespace-nowrap rounded-t-sm px-4 py-3 font-semibold text-text-muted outline-none transition-colors hover:text-text focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent data-[state=active]:text-text data-[state=active]:shadow-[inset_0_-4px_0_var(--highlight)]',
               isFlush && 'first:pl-(--sheet-padding) md:px-6 md:py-3.5',

@@ -23,6 +23,7 @@ import type {
 
 /* One invalidate refreshes every list and the open detail. */
 const INTERVIEWS_KEY = ['interviews'] as const;
+const STAGE_MOVE_DELAY_MS = 1500;
 export const interviewsListKey = (params: ListInterviewsParams) =>
   [...INTERVIEWS_KEY, 'list', params] as const;
 export const interviewDetailKey = (id: string) => [...INTERVIEWS_KEY, 'detail', id] as const;
@@ -43,7 +44,11 @@ export function useScheduleInterview() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: scheduleInterview,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: INTERVIEWS_KEY }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: INTERVIEWS_KEY });
+      // The application moves to the Interview stage in the background, a moment after the response.
+      setTimeout(() => queryClient.invalidateQueries({ queryKey: ['applications'] }), STAGE_MOVE_DELAY_MS);
+    },
   });
 }
 
