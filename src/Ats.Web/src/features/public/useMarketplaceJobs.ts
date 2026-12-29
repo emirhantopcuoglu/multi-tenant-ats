@@ -14,14 +14,16 @@ export const marketplaceJobsKey = (page: number, filters: MarketplaceJobFilters)
     filters.employmentType ?? '',
     filters.experienceLevel ?? '',
     filters.workArrangement ?? '',
-    filters.location ?? '',
+    filters.country ?? '',
+    filters.cities ?? [],
   ] as const;
 
-export function useMarketplaceJobs(page: number, filters: MarketplaceJobFilters) {
+export function useMarketplaceJobs(page: number, filters: MarketplaceJobFilters, enabled = true) {
   return useQuery({
     queryKey: marketplaceJobsKey(page, filters),
     queryFn: () => listMarketplaceJobs(page, PAGE_SIZE, filters),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

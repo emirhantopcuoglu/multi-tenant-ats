@@ -7,8 +7,9 @@ import { HomePitch } from './components/HomePitch';
 import { JobSearchForm } from './components/JobSearchForm';
 import { JobTile, JobTileSkeleton, jobGridClasses } from './components/JobTile';
 import { PublicLayout } from './components/PublicLayout';
-import { jobSearchParams, readJobSearch, readPage } from './jobSearch';
+import { allJobsParams, countFilters, JOB_SEARCH_PARAMS, jobSearchParams, readJobSearch, readPage } from './jobSearch';
 import type { MarketplaceTotals } from './marketplaceApi';
+import { useDefaultCountry } from './useDefaultCountry';
 import { useMarketplaceJobs, useMarketplaceTotals } from './useMarketplaceJobs';
 
 const SKELETON_COUNT = 6;
@@ -37,11 +38,14 @@ export function MarketplacePage() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const jobSearch = readJobSearch(searchParams);
+  const defaultCountry = useDefaultCountry();
+  const jobSearch = readJobSearch(searchParams, defaultCountry.country);
   const page = readPage(searchParams);
-  const isFiltered = Object.values(jobSearch).some(Boolean);
+  const isFiltered = Boolean(jobSearch.search) || countFilters(jobSearch) > 0;
 
-  const jobsQuery = useMarketplaceJobs(page, jobSearch);
+  // Waits for the default country, so jobs from everywhere don't flash by first.
+  const isCountryKnown = !defaultCountry.isLoading || searchParams.has(JOB_SEARCH_PARAMS.country);
+  const jobsQuery = useMarketplaceJobs(page, jobSearch, isCountryKnown);
   const totalsQuery = useMarketplaceTotals();
 
   if (user?.kind === 'company') return <Navigate to="/dashboard" replace />;
@@ -51,7 +55,7 @@ export function MarketplacePage() {
   const hasNoJobsAtAll = jobs?.totalCount === 0 && !isFiltered && !jobsQuery.isPlaceholderData;
 
   function showAllJobs() {
-    setSearchParams({}, { replace: true });
+    setSearchParams(allJobsParams(defaultCountry.country), { replace: true });
   }
 
   function handlePageChange(newPage: number) {
@@ -145,7 +149,7 @@ export function MarketplacePage() {
       {!hasNoJobsAtAll && (
         <JobSearchForm
           jobSearch={jobSearch}
-          onSubmit={(form) => setSearchParams(jobSearchParams(form), { replace: true })}
+          onSubmit={(form) => setSearchParams(jobSearchParams(form, defaultCountry.country), { replace: true })}
         />
       )}
       {renderJobs()}

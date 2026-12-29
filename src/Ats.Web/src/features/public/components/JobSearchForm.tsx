@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Field, Input, Select } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { EMPLOYMENT_TYPES, EXPERIENCE_LEVELS, WORK_ARRANGEMENTS } from '@/types/enums';
-import { JOB_SEARCH_PARAMS, type JobSearch } from '../jobSearch';
+import { CITIES_BY_COUNTRY, COUNTRIES } from '@/types/location';
+import { countFilters, JOB_SEARCH_PARAMS, type JobSearch } from '../jobSearch';
+import { CityPicker } from './CityPicker';
 
 const cellClasses = 'min-w-0 border-b border-border md:border-r';
 const insetFocus = 'outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent';
@@ -35,16 +37,17 @@ interface ChoiceSelectProps {
   label: string;
   value: string;
   choices: { value: string; label: string }[];
+  allLabel?: string;
 }
 
-function ChoiceSelect({ name, label, value, choices }: ChoiceSelectProps) {
+function ChoiceSelect({ name, label, value, choices, allLabel }: ChoiceSelectProps) {
   const { t } = useTranslation();
 
   return (
     <Field label={label} isFlush>
       {({ id }) => (
         <Select id={id} name={name} value={value} onChange={(event) => event.target.form?.requestSubmit()}>
-          <option value="">{t('public.marketplace.all')}</option>
+          <option value="">{allLabel ?? t('public.marketplace.all')}</option>
           {choices.map((choice) => (
             <option key={choice.value} value={choice.value}>
               {choice.label}
@@ -67,8 +70,10 @@ export function JobSearchForm({ jobSearch, onSubmit }: JobSearchFormProps) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
 
+  const formRef = useRef<HTMLFormElement>(null);
+
   const { search, ...filters } = jobSearch;
-  const filterCount = Object.values(filters).filter(Boolean).length;
+  const filterCount = countFilters(jobSearch);
   const filterCellClasses = cn(cellClasses, 'max-md:order-2 max-md:col-span-2', !isExpanded && 'max-md:hidden');
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -76,9 +81,16 @@ export function JobSearchForm({ jobSearch, onSubmit }: JobSearchFormProps) {
     onSubmit(new FormData(event.currentTarget));
   }
 
+  function handleCitiesChange(cities: string[]) {
+    const form = new FormData(formRef.current ?? undefined);
+    form.delete(JOB_SEARCH_PARAMS.cities);
+    for (const city of cities) form.append(JOB_SEARCH_PARAMS.cities, city);
+    onSubmit(form);
+  }
+
   return (
-    <form role="search" onSubmit={handleSubmit} className="max-md:grid max-md:grid-cols-[1fr_auto]">
-      <div className="max-md:contents md:grid md:grid-cols-[2fr_1fr_auto]">
+    <form ref={formRef} role="search" onSubmit={handleSubmit} className="max-md:grid max-md:grid-cols-[1fr_auto]">
+      <div className="max-md:contents md:grid md:grid-cols-[2fr_1fr_1fr_auto]">
         <div className={cellClasses}>
           <SearchInput
             name={JOB_SEARCH_PARAMS.search}
@@ -88,12 +100,30 @@ export function JobSearchForm({ jobSearch, onSubmit }: JobSearchFormProps) {
           />
         </div>
         <div className={filterCellClasses}>
-          <SearchInput
-            name={JOB_SEARCH_PARAMS.location}
-            label={t('public.marketplace.filterLocation')}
-            placeholder={t('public.marketplace.allCities')}
-            value={filters.location}
+          <ChoiceSelect
+            name={JOB_SEARCH_PARAMS.country}
+            label={t('public.marketplace.filterCountry')}
+            value={filters.country}
+            choices={COUNTRIES.map((country) => ({ value: country, label: country }))}
+            allLabel={t('public.marketplace.allCountries')}
           />
+        </div>
+        <div className={filterCellClasses}>
+          <Field label={t('public.marketplace.filterCity')} isFlush>
+            {({ id, labelId }) => (
+              <CityPicker
+                id={id}
+                labelId={labelId}
+                cities={filters.country ? CITIES_BY_COUNTRY[filters.country] : []}
+                selected={filters.cities}
+                onChange={handleCitiesChange}
+              />
+            )}
+          </Field>
+          {/* The picker isn't a form control, so these carry its cities when the form is submitted. */}
+          {filters.cities.map((city) => (
+            <input key={city} type="hidden" name={JOB_SEARCH_PARAMS.cities} value={city} />
+          ))}
         </div>
         <button
           type="submit"
