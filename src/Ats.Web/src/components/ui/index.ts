@@ -36,7 +36,7 @@ export {
 } from './Table';
 export { Pagination } from './Pagination';
 export { Breadcrumb, type BreadcrumbItem } from './Breadcrumb';
-export { Timeline, TimelineItem, type TimelineDotTone } from './Timeline';
+export { Timeline, TimelineItem } from './Timeline';
 export {
   IconTimeline,
   IconTimelineItem,

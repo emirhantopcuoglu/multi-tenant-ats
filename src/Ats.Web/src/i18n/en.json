@@ -888,39 +888,59 @@
       "subtitle": "Every interview scheduled across your applications.",
       "empty": "You don't have any interviews scheduled yet."
     },
+    "interviewName": {
+      "PhoneScreen": "Phone screen",
+      "Technical": "Technical interview",
+      "Cultural": "Cultural interview",
+      "Final": "Final interview"
+    },
     "tracking": {
-      "title": "Application progress",
-      "back": "← Back to my applications",
-      "detailLink": "View progress",
-      "notFound": "This application could not be found.",
-      "appliedOn": "Applied on {{date}}",
+      "notFound": "Application not found",
+      "loadError": "Could not load the application",
+      "viewJob": "View the job",
+      "history": "History",
       "submitted": "Application submitted",
+      "submittedNote": "It has not been viewed yet. You will be notified when it is.",
       "viewed": "The company viewed your application",
-      "movedTo": "Moved to the \"{{stage}}\" stage",
-      "currentStage": "You are in \"{{stage}}\"",
+      "viewedTitle": "Your application was viewed",
+      "viewedNote": "The company is reviewing your application.",
+      "inStage": "You are in the {{stage}} stage",
+      "stageNote": "You will be notified when the stage changes.",
+      "waitingForInterview": "You will be notified when an interview is scheduled.",
+      "nextInterview": "Next interview",
+      "roomOpen": "The room is open",
+      "roomOpensAt": "The room opens at {{time}}.",
+      "phoneNote": "The company will call you.",
+      "movedTo": "Moved to the {{stage}} stage",
       "moved": "Moved to a new stage",
-      "rejected": "The process ended unsuccessfully",
-      "hiredEvent": "Congratulations — you were hired!",
-      "withdrawnEvent": "You withdrew your application",
+      "rejected": "Your application was not successful",
+      "hired": "You are hired",
+      "hiredNote": "{{company}} will contact you about the next steps.",
+      "withdrawn": "You withdrew your application",
+      "withdrawnNote": "You can apply again while the job is open.",
+      "expired": "Your application expired",
+      "expiredNote": "It was closed because the job is no longer open.",
       "interest": {
-        "cvDownloads": "Your CV was downloaded",
-        "profileViews": "Your profile was viewed",
-        "summary_one": "last: {{date}}",
-        "summary_other": "on {{count}} different days · last: {{date}}"
+        "title": "The company's interest",
+        "profileViews": "Profile viewed",
+        "cvDownloads": "CV downloaded",
+        "days_one": "{{date}}",
+        "days_other": "{{count}} days, last: {{date}}"
       },
-      "interviews": {
-        "title": "Interviews"
-      }
+      "interviews": "Interviews",
+      "otherInterviews": "Other interviews"
     },
     "withdraw": {
       "action": "Withdraw application",
-      "dialogTitle": "Withdraw this application?",
-      "dialogDescription": "Your application for \"{{job}}\" at {{company}} will be closed.",
-      "dialogConsequence": "This cannot be undone. Any interviews still scheduled will be cancelled. You can apply for this role again later.",
-      "dialogConfirm": "Withdraw application",
-      "success": "Your application has been withdrawn.",
-      "alreadyClosed": "This application was already closed.",
-      "error": "Your application couldn't be withdrawn. Please try again."
+      "dialogTitle": "Withdraw the application?",
+      "dialogDescription": "Your application for {{job}} at {{company}} will be closed.",
+      "irreversible": "This can't be undone",
+      "interviewsCancelled": "Your scheduled interview will be cancelled.",
+      "dialogCancel": "Keep it",
+      "dialogConfirm": "Withdraw",
+      "success": "Your application was withdrawn.",
+      "alreadyClosed": "This application is already closed.",
+      "error": "Could not withdraw the application. Please try again later."
     },
     "verifyEmail": {
       "bannerTitle": "Confirm your email address",

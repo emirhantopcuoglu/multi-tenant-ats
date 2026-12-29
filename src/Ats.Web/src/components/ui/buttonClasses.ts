@@ -1,6 +1,13 @@
 import { cn, focusRing } from '@/lib/cn';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'onHighlight';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'ghost'
+  | 'danger'
+  | 'dangerSecondary'
+  | 'onHighlight'
+  | 'onHighlightSecondary';
 export type ButtonSize = 'sm' | 'md';
 
 const variantClasses: Record<ButtonVariant, string> = {
@@ -8,8 +15,10 @@ const variantClasses: Record<ButtonVariant, string> = {
   secondary: 'border-field bg-transparent text-text hover:bg-accent-subtle',
   ghost: 'border-transparent bg-transparent text-text hover:bg-accent-subtle',
   danger: 'border-transparent bg-danger text-status-fg hover:brightness-110',
+  dangerSecondary: 'border-danger bg-transparent text-danger hover:bg-danger-bg',
   /* On a lilac area, which looks the same in both themes. */
   onHighlight: 'border-transparent bg-highlight-fg text-white hover:opacity-90',
+  onHighlightSecondary: 'border-highlight-fg bg-transparent text-highlight-fg hover:bg-highlight-fg/10',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
