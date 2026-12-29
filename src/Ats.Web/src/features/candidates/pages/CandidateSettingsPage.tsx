@@ -53,12 +53,7 @@ export function CandidateSettingsPage() {
   const navigate = useNavigate();
 
   return (
-    <PublicLayout wide>
-      <div className="mb-6 space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('candidateSettings.title')}</h1>
-        <p className="text-sm text-text-muted">{t('candidateSettings.subtitle')}</p>
-      </div>
-
+    <PublicLayout title={t('candidateSettings.title')} description={t('candidateSettings.subtitle')}>
       <div className="flex flex-col gap-8 lg:flex-row">
         <nav className="flex gap-1 overflow-x-auto lg:w-56 lg:shrink-0 lg:flex-col lg:overflow-visible">
           {SETTINGS_NAV_ITEMS.map((item) => (

@@ -6,6 +6,8 @@
   --bg: #ffffff;
   --card: #ffffff;
   --elevated: #ffffff;
+  /* Around the page sheet; what sits on it uses the .dark tokens in both themes. */
+  --frame: #1d1029;
   /* Behind an open dialog, in both themes. */
   --scrim: #0f0816b8;
   --border: #dcd5e2;
@@ -53,6 +55,7 @@
 
 .dark {
   /* Surfaces */
+  --frame: #0f0816;
   --bg: #1f1629;
   --card: #1f1629;
   --elevated: #2a1e38;

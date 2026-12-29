@@ -1,7 +1,10 @@
 {
   "common": {
     "appName": "Ats",
-    "toggleTheme": "Toggle light / dark",
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme",
+    "switchLanguage": "EN, switch to Turkish",
+    "mainMenu": "Main menu",
     "save": "Save",
     "cancel": "Cancel",
     "openMenu": "Open menu",
@@ -453,7 +456,8 @@
     },
     "notFound": {
       "title": "Page not found",
-      "description": "This company or job doesn't exist, or the posting has been removed."
+      "description": "The page you're looking for doesn't exist or has been removed.",
+      "backToJobs": "Back to open positions"
     },
     "marketplace": {
       "title": "Find your next opportunity",
@@ -493,11 +497,11 @@
       "hireFeatureCvText": "Every CV is analyzed against the job so you start from a shortlist, not a pile."
     },
     "footer": {
-      "tagline": "The hiring platform that keeps candidates and companies on the same page.",
+      "promise": "An open process, a clear future.",
+      "tagline": "We bring the right people and the right opportunities together through transparent hiring.",
       "candidatesHeading": "For candidates",
       "companiesHeading": "For companies",
-      "browseJobs": "Browse open positions",
-      "copyright": "© {{year}} Ats. All rights reserved."
+      "browseJobs": "Browse open positions"
     },
     "forCompanies": "For companies"
   },

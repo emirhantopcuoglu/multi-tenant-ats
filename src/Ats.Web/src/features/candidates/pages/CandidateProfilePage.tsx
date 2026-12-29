@@ -14,12 +14,7 @@ export function CandidateProfilePage() {
   const profileQuery = useCandidateProfile();
 
   return (
-    <PublicLayout>
-      <div className="mb-6 space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('candidateProfile.title')}</h1>
-        <p className="text-sm text-text-muted">{t('candidateProfile.subtitle')}</p>
-      </div>
-
+    <PublicLayout title={t('candidateProfile.title')} description={t('candidateProfile.subtitle')}>
       {profileQuery.isLoading ? (
         <Card className="space-y-4">
           <Skeleton className="h-10 w-full" />

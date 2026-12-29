@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { CandidateSettingsPage } from './CandidateSettingsPage';
@@ -30,7 +30,7 @@ describe('CandidateSettingsPage', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('link', { name: 'candidateAuth.myApplications' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'candidateAuth.myInterviews' })).toBeInTheDocument();
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'candidateAuth.myApplications' })).toBeInTheDocument();
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'candidateAuth.myInterviews' })).toBeInTheDocument();
   });
 });

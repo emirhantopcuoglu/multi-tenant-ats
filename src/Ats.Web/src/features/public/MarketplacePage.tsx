@@ -102,7 +102,7 @@ export function MarketplacePage() {
   }
 
   return (
-    <PublicLayout wide>
+    <PublicLayout>
       <div className="space-y-12">
         <div className="space-y-6 pt-4 text-center">
           <div className="mx-auto max-w-2xl space-y-3">
