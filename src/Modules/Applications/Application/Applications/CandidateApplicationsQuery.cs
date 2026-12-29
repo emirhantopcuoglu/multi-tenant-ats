@@ -107,8 +107,17 @@ public sealed record CandidatePipelineStageDto(Guid Id, string Name, string Type
 
 public sealed record CandidateTimelineEntryDto(string Type, string? StageName, DateTime OccurredAtUtc);
 
-// DayCount is the number of days with at least one download or view.
-public sealed record CandidateInterestDto(int DayCount, DateTime LastAtUtc);
+// The latest downloads or views, newest first, and how many there are in total.
+public sealed record CandidateInterestDto(int TotalCount, IReadOnlyList<DateTime> LatestAtUtc)
+{
+    public const int LatestCount = 3;
+
+    public static CandidateInterestDto? From(IReadOnlyCollection<DateTime> timesOldestFirst) =>
+        timesOldestFirst.Count == 0
+            ? null
+            : new CandidateInterestDto(
+                timesOldestFirst.Count, timesOldestFirst.Reverse().Take(LatestCount).ToList());
+}
 
 // Its own record so a Shared.Contracts type isn't exposed directly. Room is null for phone screens.
 public sealed record CandidateInterviewDto(
@@ -183,10 +192,8 @@ public sealed class GetCandidateApplicationDetailHandler
                 a.Status,
                 a.AppliedAtUtc,
                 a.FirstViewedAtUtc,
-                a.CvDownloadDayCount,
-                a.LastCvDownloadedAtUtc,
-                a.ProfileViewDayCount,
-                a.LastProfileViewedAtUtc
+                a.CvDownloadsAtUtc,
+                a.ProfileViewsAtUtc
             })
             .FirstOrDefaultAsync(ct);
 
@@ -218,13 +225,10 @@ public sealed class GetCandidateApplicationDetailHandler
         return Result.Success(new CandidateApplicationDetailDto(
             application.Id, job.Title, job.Slug, company.CompanyName, company.Slug,
             application.Status.ToString(), application.AppliedAtUtc, application.FirstViewedAtUtc,
-            ToInterest(application.CvDownloadDayCount, application.LastCvDownloadedAtUtc),
-            ToInterest(application.ProfileViewDayCount, application.LastProfileViewedAtUtc),
+            CandidateInterestDto.From(application.CvDownloadsAtUtc),
+            CandidateInterestDto.From(application.ProfileViewsAtUtc),
             application.CurrentStageId, stages, timeline, interviewDtos));
     }
-
-    private static CandidateInterestDto? ToInterest(int dayCount, DateTime? lastAtUtc) =>
-        lastAtUtc is { } last ? new CandidateInterestDto(dayCount, last) : null;
 
     private async Task<IReadOnlyList<CandidatePipelineStageDto>> LoadPipelineStagesAsync(
         Guid jobId, Guid tenantId, CancellationToken ct)

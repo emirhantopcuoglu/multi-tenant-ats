@@ -47,7 +47,7 @@ public sealed class ApplicationCandidateProfileApiTests
     }
 
     [Fact]
-    public async Task two_views_on_one_day_should_notify_once_and_count_one_day()
+    public async Task a_repeat_view_should_notify_once_and_count_once()
     {
         var tenantId = Guid.NewGuid();
         var (candidate, accountId) = await _factory.CreateCandidateClientAsync();
@@ -74,10 +74,7 @@ public sealed class ApplicationCandidateProfileApiTests
         using var export = await ReadAsync(await candidate.GetAsync("/api/v1/candidate/account/export"));
         var exported = Assert.Single(export.RootElement.GetProperty("applications").EnumerateArray());
         Assert.Equal(JsonValueKind.String, exported.GetProperty("firstProfileViewedAtUtc").ValueKind);
-        Assert.Equal(1, exported.GetProperty("profileViewDayCount").GetInt32());
-        Assert.Equal(
-            exported.GetProperty("lastProfileViewedAtUtc").GetDateTime(),
-            exported.GetProperty("lastCompanyActivityAtUtc").GetDateTime());
+        Assert.Single(exported.GetProperty("profileViewsAtUtc").EnumerateArray());
     }
 
     [Fact]

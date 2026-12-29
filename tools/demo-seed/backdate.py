@@ -43,8 +43,8 @@ ACTIVITY_STEPS = {
 }
 
 APPLICATION_COLUMNS = ["AppliedAtUtc", "CreatedAtUtc", "ModifiedAtUtc", "ClosedAtUtc", "FirstViewedAtUtc",
-                       "FirstCvDownloadedAtUtc", "FirstProfileViewedAtUtc", "LastCvDownloadedAtUtc",
-                       "LastProfileViewedAtUtc", "LastCompanyActivityAtUtc"]
+                       "FirstCvDownloadedAtUtc", "FirstProfileViewedAtUtc", "LastCompanyActivityAtUtc"]
+APPLICATION_LIST_COLUMNS = ["CvDownloadsAtUtc", "ProfileViewsAtUtc"]
 
 
 def run(container, command, script):
@@ -96,6 +96,9 @@ def postgres_script(steps, jobs, accounts, tenants):
     tenant_rows = values([(slug, email, timestamp(created)) for slug, email, created in tenants])
     kind_rows = values(list(NOTIFICATION_STEPS.items()))
     moved = ",\n".join(f'"{c}" = pg_temp.moved(a."Id", null, a."{c}")' for c in APPLICATION_COLUMNS)
+    moved += "".join(f',\n"{c}" = array(select pg_temp.moved(a."Id", null, viewed.at)'
+                     f' from unnest(a."{c}") with ordinality as viewed(at, position) order by viewed.position)'
+                     for c in APPLICATION_LIST_COLUMNS)
     return f"""
 begin;
 create temp table seed_steps (application_id uuid, kind text, sent timestamptz, target timestamptz);

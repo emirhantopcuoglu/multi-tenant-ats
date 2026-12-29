@@ -45,7 +45,7 @@ public sealed class GetApplicationCandidateProfileHandler
 }
 
 // Sent by the API after the profile is returned, like MarkApplicationViewedCommand. Only the first view
-// notifies the candidate and goes into the activity log; every view is counted for the tracking page.
+// notifies the candidate and goes into the activity log; every view is kept for the tracking page.
 public sealed record MarkProfileViewedCommand(Guid ApplicationId) : ICommand<bool>;
 
 public sealed class MarkProfileViewedHandler : ICommandHandler<MarkProfileViewedCommand, bool>

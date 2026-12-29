@@ -21,7 +21,7 @@ public sealed class CompanyInterestTests
     }
 
     [Fact]
-    public async Task should_count_repeat_cv_downloads_on_the_same_day_once()
+    public async Task should_keep_one_cv_download_for_a_repeat_right_after()
     {
         var tenant = new FixedTenant(Guid.NewGuid());
         var applicationId = await SeedApplicationAsync(tenant);
@@ -31,42 +31,44 @@ public sealed class CompanyInterestTests
 
         var stored = await LoadAsync(tenant, applicationId);
         Assert.NotNull(stored.FirstCvDownloadedAtUtc);
-        Assert.Equal(1, stored.CvDownloadDayCount);
-        Assert.NotNull(stored.LastCvDownloadedAtUtc);
-        Assert.True(stored.LastCvDownloadedAtUtc > stored.FirstCvDownloadedAtUtc);
-        Assert.Equal(stored.LastCvDownloadedAtUtc, stored.LastCompanyActivityAtUtc);
+        var downloadedAt = Assert.Single(stored.CvDownloadsAtUtc);
+        Assert.True(stored.LastCompanyActivityAtUtc >= downloadedAt);
     }
 
     [Fact]
-    public async Task should_add_a_day_for_a_cv_download_on_a_later_day()
+    public async Task should_keep_every_later_cv_download_oldest_first()
     {
         var tenant = new FixedTenant(Guid.NewGuid());
         var applicationId = await SeedApplicationAsync(tenant);
         await DownloadCvAsync(tenant, applicationId);
-        await SetTimeAsync(tenant, applicationId, nameof(Application.LastCvDownloadedAtUtc), DateTime.UtcNow.AddDays(-1));
+        var earlier = TwoMinutesAgo();
+        await SetAsync(tenant, applicationId, nameof(Application.CvDownloadsAtUtc), new[] { earlier });
 
         await DownloadCvAsync(tenant, applicationId);
 
         var stored = await LoadAsync(tenant, applicationId);
-        Assert.Equal(2, stored.CvDownloadDayCount);
-        Assert.Equal(DateTime.UtcNow.Date, stored.LastCvDownloadedAtUtc!.Value.Date);
+        Assert.Equal(2, stored.CvDownloadsAtUtc.Length);
+        Assert.Equal(earlier, stored.CvDownloadsAtUtc[0]);
+        Assert.True(stored.CvDownloadsAtUtc[1] > earlier);
     }
 
     [Fact]
-    public async Task should_count_profile_views_once_per_day()
+    public async Task should_keep_profile_views_apart_unless_they_repeat_right_after()
     {
         var tenant = new FixedTenant(Guid.NewGuid());
         var applicationId = await SeedApplicationAsync(tenant);
         await ViewProfileAsync(tenant, applicationId);
-        await SetTimeAsync(tenant, applicationId, nameof(Application.LastProfileViewedAtUtc), DateTime.UtcNow.AddDays(-1));
+        var earlier = TwoMinutesAgo();
+        await SetAsync(tenant, applicationId, nameof(Application.ProfileViewsAtUtc), new[] { earlier });
 
         await ViewProfileAsync(tenant, applicationId);
         await ViewProfileAsync(tenant, applicationId);
 
         var stored = await LoadAsync(tenant, applicationId);
         Assert.NotNull(stored.FirstProfileViewedAtUtc);
-        Assert.Equal(2, stored.ProfileViewDayCount);
-        Assert.Equal(stored.LastProfileViewedAtUtc, stored.LastCompanyActivityAtUtc);
+        Assert.Equal(2, stored.ProfileViewsAtUtc.Length);
+        Assert.Equal(earlier, stored.ProfileViewsAtUtc[0]);
+        Assert.Empty(stored.CvDownloadsAtUtc);
     }
 
     [Fact]
@@ -76,7 +78,7 @@ public sealed class CompanyInterestTests
         var applicationId = await SeedApplicationAsync(tenant);
         await ViewApplicationAsync(tenant, applicationId);
         var weekAgo = DateTime.UtcNow.AddDays(-7);
-        await SetTimeAsync(tenant, applicationId, nameof(Application.LastCompanyActivityAtUtc), weekAgo);
+        await SetAsync(tenant, applicationId, nameof(Application.LastCompanyActivityAtUtc), weekAgo);
 
         await ViewApplicationAsync(tenant, applicationId);
 
@@ -134,8 +136,15 @@ public sealed class CompanyInterestTests
         Assert.True((await handler.Handle(new MarkProfileViewedCommand(applicationId), CancellationToken.None)).IsSuccess);
     }
 
-    // Moves a stored time back, standing in for a view on an earlier day.
-    private async Task SetTimeAsync(FixedTenant tenant, Guid applicationId, string propertyName, DateTime value)
+    // Whole seconds, because Postgres keeps fewer digits than .NET.
+    private static DateTime TwoMinutesAgo()
+    {
+        var time = DateTime.UtcNow.AddMinutes(-2);
+        return new DateTime(time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second, DateTimeKind.Utc);
+    }
+
+    // Moves stored times back, standing in for an earlier view.
+    private async Task SetAsync(FixedTenant tenant, Guid applicationId, string propertyName, object value)
     {
         await using var db = NewDb(tenant);
         var application = await db.Applications.SingleAsync(a => a.Id == applicationId);
