@@ -33,7 +33,7 @@ export function PublicLayout({ title, description, children }: PublicLayoutProps
           )}
         </div>
 
-        <main className="mx-1.5 mb-1.5 flex-1 rounded-[10px] bg-bg px-4 py-6 text-text md:mx-4 md:mb-4 md:px-7.5 md:py-8">
+        <main className="mx-1.5 mb-1.5 flex-1 rounded-[10px] bg-bg sheet-padding py-6 text-text md:mx-4 md:mb-4 md:py-8">
           {children}
         </main>
 

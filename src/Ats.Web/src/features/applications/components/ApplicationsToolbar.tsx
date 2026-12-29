@@ -46,7 +46,7 @@ export function ApplicationsToolbar({
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-      <div className="relative flex-1 sm:max-w-xs">
+      <div className="relative flex-1 sm:max-lg:basis-full lg:max-w-xs">
         <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-text-muted">
           <SearchIcon />
         </span>

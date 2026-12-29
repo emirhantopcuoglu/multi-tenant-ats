@@ -26,7 +26,7 @@ export function OverviewPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-text">
+        <h1 className="text-[1.75rem]/tight font-extrabold tracking-[-0.035em] md:text-4xl/tight">
           {t('overview.greeting', { name: user?.firstName ?? '' })}
         </h1>
         <p className="text-sm text-text-muted">{t('overview.summary')}</p>

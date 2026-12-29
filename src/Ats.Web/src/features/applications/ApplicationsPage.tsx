@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Button, Card, EmptyState, Pagination, Select, Skeleton } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { APPLICATION_STATUSES, type ApplicationStatus } from '@/types/enums';
@@ -136,6 +137,7 @@ export function ApplicationsPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t('nav.applications')} />
       <div className="flex justify-end">
         <ViewToggle view={view} onChange={setView} />
       </div>

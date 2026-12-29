@@ -56,11 +56,11 @@ export function ApplicationHeader({
           <Avatar name={application.candidateName} size="lg" />
         </Link>
         <div className="min-w-0 space-y-1">
-          <h2 className="text-lg font-semibold text-text">
+          <h1 className="text-2xl font-extrabold tracking-tight text-text">
             <Link to={profilePath} className="hover:underline">
               {application.candidateName}
             </Link>
-          </h2>
+          </h1>
           <p className="text-sm text-text-muted">{application.candidateEmail}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-muted">
             {application.jobTitle && (

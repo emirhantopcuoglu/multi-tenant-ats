@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Button, Card, EmptyState, Input, Pagination } from '@/components/ui';
 import { useCandidateSearch } from './useCandidateSearch';
 import { CandidateSearchTable, CandidateSearchTableSkeleton } from './components/CandidateSearchTable';
@@ -58,6 +59,7 @@ export function CandidateSearchPage() {
   /* No candidate detail endpoint, so a row opens their applications, filtered by email (names can repeat). */
   return (
     <div className="space-y-5">
+      <PageHeader title={t('nav.candidates')} />
       <div className="relative sm:max-w-md">
         <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-text-muted">
           <SearchIcon />

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Button, Card, EmptyState, Pagination } from '@/components/ui';
 import { useUsers } from '@/features/users/useUsers';
 import { isInterviewListFilter, type InterviewListFilter } from '@/types/interview';
@@ -75,6 +76,7 @@ export function InterviewsPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t('nav.interviews')} />
       <InterviewsToolbar
         range={range}
         onRangeChange={setRange}
