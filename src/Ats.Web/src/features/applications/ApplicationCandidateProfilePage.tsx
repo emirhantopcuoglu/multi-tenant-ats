@@ -26,7 +26,7 @@ function CandidateProfileView({ applicationId }: { applicationId: string }) {
   const profileQuery = useApplicationCandidateProfile(applicationId);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="space-y-4">
       <Link
         to={`/applications/${applicationId}`}
         className="text-sm text-text-muted transition-colors hover:text-text"
@@ -92,7 +92,7 @@ function ProfileDetails({ profile }: { profile: ApplicationCandidateProfile }) {
         <Avatar name={fullName} size="lg" />
         <div className="min-w-0">
           <p className="text-xs font-medium text-text-muted">{t('applicationProfile.title')}</p>
-          <h2 className="break-words text-xl font-semibold text-text">{fullName}</h2>
+          <h1 className="break-words text-2xl font-extrabold tracking-tight text-text">{fullName}</h1>
         </div>
       </Card>
 

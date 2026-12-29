@@ -58,7 +58,7 @@ function InterviewDetailView({ id }: { id: string }) {
 
   if (isLoading) {
     return (
-      <Card className="mx-auto max-w-3xl">
+      <Card>
         <Skeleton className="h-48 w-full" />
       </Card>
     );
@@ -66,7 +66,7 @@ function InterviewDetailView({ id }: { id: string }) {
 
   if (isError || !interview) {
     return (
-      <Card className="mx-auto max-w-3xl space-y-3 text-center">
+      <Card className="space-y-3 text-center">
         <p className="text-sm text-text-muted">{t('interviews.detail.notFound')}</p>
         <Button variant="secondary" onClick={() => navigate('/interviews')}>
           {t('interviews.detail.back')}
@@ -176,14 +176,14 @@ function InterviewDetailView({ id }: { id: string }) {
     });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="space-y-4">
       <Link to="/interviews" className="text-sm text-text-muted transition-colors hover:text-text">
         ← {t('interviews.detail.back')}
       </Link>
 
       <Card className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-text">{candidateName ?? '—'}</h2>
+          <h1 className="break-words text-2xl font-extrabold tracking-tight text-text">{candidateName ?? '—'}</h1>
           {applicationId && (
             <Link to={`/applications/${applicationId}`} className="text-sm text-accent hover:underline">
               {t('interviews.detail.viewApplication')}

@@ -7,12 +7,14 @@ interface AccountMenuProps {
   firstName: string;
   lastName: string;
   email: string;
+  /* e.g. the role in the company. */
+  detail?: string;
   /* Sign out is added last. */
   items: DropdownAction[];
 }
 
-/* The public header's account menu. */
-export function AccountMenu({ firstName, lastName, email, items }: AccountMenuProps) {
+/* The account menu of both headers. */
+export function AccountMenu({ firstName, lastName, email, detail, items }: AccountMenuProps) {
   const { t } = useTranslation();
   const { logout } = useAuth();
   const fullName = `${firstName} ${lastName}`;
@@ -24,6 +26,7 @@ export function AccountMenu({ firstName, lastName, email, items }: AccountMenuPr
         <div className="space-y-0.5">
           <p className="font-bold text-text">{fullName}</p>
           <p className="text-sm text-text-muted">{email}</p>
+          {detail && <p className="text-sm text-text-muted">{detail}</p>}
         </div>
       }
       items={[
@@ -32,7 +35,7 @@ export function AccountMenu({ firstName, lastName, email, items }: AccountMenuPr
           key: 'logout',
           label: t('common.signOut'),
           tone: 'danger',
-          separatorBefore: true,
+          separatorBefore: items.length > 0,
           onSelect: () => void logout(),
         },
       ]}

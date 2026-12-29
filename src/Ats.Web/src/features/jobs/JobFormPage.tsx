@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Button, Card, Skeleton, useToast } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { isConcurrencyConflict } from '@/lib/problemDetails';
@@ -36,7 +37,7 @@ export function JobFormPage() {
 
   if (isEdit && isLoading) {
     return (
-      <Card className="mx-auto max-w-2xl">
+      <Card className="max-w-3xl">
         <Skeleton className="h-72 w-full" />
       </Card>
     );
@@ -44,7 +45,7 @@ export function JobFormPage() {
 
   if (isEdit && (isError || !job)) {
     return (
-      <Card className="mx-auto max-w-2xl space-y-3 text-center">
+      <Card className="max-w-3xl space-y-3 text-center">
         <p className="text-sm text-text-muted">{t('jobForm.loadError')}</p>
         <Button variant="secondary" onClick={() => navigate('/jobs')}>
           {t('common.cancel')}
@@ -72,18 +73,18 @@ export function JobFormPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <h2 className="text-lg font-semibold text-text">
-        {isEdit ? t('jobForm.editTitle') : t('jobForm.createTitle')}
-      </h2>
-      <JobForm
-        defaultValues={defaultValues}
-        mode={isEdit ? 'edit' : 'create'}
-        showPublish={showPublish}
-        submitting={submitting}
-        onSubmit={handleSubmit}
-        onCancel={() => navigate('/jobs')}
-      />
+    <div className="space-y-5">
+      <PageHeader title={t(isEdit ? 'jobForm.editTitle' : 'jobForm.createTitle')} />
+      <div className="max-w-3xl">
+        <JobForm
+          defaultValues={defaultValues}
+          mode={isEdit ? 'edit' : 'create'}
+          showPublish={showPublish}
+          submitting={submitting}
+          onSubmit={handleSubmit}
+          onCancel={() => navigate('/jobs')}
+        />
+      </div>
     </div>
   );
 }

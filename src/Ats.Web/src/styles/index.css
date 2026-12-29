@@ -72,6 +72,20 @@
   color-scheme: dark;
 }
 
+/* The side padding of a page sheet, and a way for a row inside it to reach both edges. */
+@utility sheet-padding {
+  --sheet-padding: 1rem;
+  padding-inline: var(--sheet-padding);
+  @variant md {
+    --sheet-padding: 1.875rem;
+  }
+}
+
+@utility sheet-bleed {
+  margin-inline: calc(var(--sheet-padding) * -1);
+  padding-inline: var(--sheet-padding);
+}
+
 /* Sensible page defaults so surfaces/text follow the theme even before a screen sets them. */
 body {
   background-color: var(--bg);

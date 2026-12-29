@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Button, Card, EmptyState, Pagination, useToast } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { JOB_STATUSES, type JobStatus, type ManualJobCloseReason } from '@/types/enums';
@@ -104,6 +105,7 @@ export function JobsPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t('nav.jobs')} />
       <CloseJobDialog
         open={closingJob !== null}
         onOpenChange={(open) => {

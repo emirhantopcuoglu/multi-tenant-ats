@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Tabs, TabPanel, type TabItem } from '@/components/ui';
 import { CompanyTab } from './components/CompanyTab';
 import { UsersTab } from './components/UsersTab';
@@ -19,10 +20,7 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-text">{t('settings.title')}</h1>
-        <p className="text-sm text-text-muted">{t('settings.subtitle')}</p>
-      </div>
+      <PageHeader title={t('settings.title')} description={t('settings.subtitle')} />
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as SettingsTab)} items={items}>
         <TabPanel value={TABS.company}>

@@ -50,7 +50,7 @@ function ApplicationDetailView({ id }: { id: string }) {
 
   if (isLoading) {
     return (
-      <Card className="mx-auto max-w-3xl">
+      <Card>
         <Skeleton className="h-48 w-full" />
       </Card>
     );
@@ -58,7 +58,7 @@ function ApplicationDetailView({ id }: { id: string }) {
 
   if (isError || !application) {
     return (
-      <Card className="mx-auto max-w-3xl space-y-3 text-center">
+      <Card className="space-y-3 text-center">
         <p className="text-sm text-text-muted">{t('applicationDetail.notFound')}</p>
         <Button variant="secondary" onClick={() => navigate('/applications')}>
           {t('applicationDetail.back')}
@@ -145,7 +145,7 @@ function ApplicationDetailView({ id }: { id: string }) {
     currentStageOrder >= interviewStageOrder;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="space-y-4">
       <Link to="/applications" className="text-sm text-text-muted transition-colors hover:text-text">
         ← {t('applicationDetail.back')}
       </Link>

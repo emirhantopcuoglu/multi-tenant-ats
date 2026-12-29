@@ -32,7 +32,8 @@
     }
   },
   "nav": {
-    "overview": "Genel bakış",
+    "overview": "Özet",
+    "menu": "Menü",
     "jobs": "İlanlar",
     "applications": "Başvurular",
     "interviews": "Mülakatlar",
