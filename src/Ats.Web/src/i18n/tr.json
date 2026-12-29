@@ -7,12 +7,9 @@
     "mainMenu": "Ana menü",
     "save": "Kaydet",
     "cancel": "Vazgeç",
-    "openMenu": "Menüyü aç",
     "accountMenu": "Hesap menüsü",
     "close": "Kapat",
-    "closeMenu": "Menüyü kapat",
     "signOut": "Çıkış yap",
-    "errorTitle": "Bir hata oluştu",
     "errorRetry": "Lütfen daha sonra tekrar deneyin.",
     "remove": "Kaldır",
     "concurrencyConflict": "Bu kayıt başka bir kullanıcı tarafından değiştirildi. Güncel bilgiler gösteriliyor.",
@@ -1441,22 +1438,6 @@
       "company": "Lütfen daha sonra tekrar deneyin."
     }
   },
-  "form": {
-    "department": "Departman",
-    "notes": "Notlar",
-    "notesPlaceholder": "İşe alım ekibi için not ekle…",
-    "invalidEmail": "Geçerli bir e-posta adresi girin."
-  },
-  "table": {
-    "candidate": "Aday",
-    "role": "Pozisyon",
-    "stage": "Aşama",
-    "status": "Durum",
-    "applied": "Başvuru",
-    "showing": "Gösterilen {{from}} / {{total}}",
-    "rows_one": "{{count}} başvuru",
-    "rows_other": "{{count}} başvuru"
-  },
   "status": {
     "Draft": "Taslak",
     "Published": "Yayında",
@@ -1558,32 +1539,10 @@
     "HiringManager": "İşe alım müdürü",
     "ReadOnly": "Salt okunur"
   },
-  "stats": {
-    "openJobs": "Açık ilanlar",
-    "candidates": "Aktif adaylar",
-    "interviews": "Bu haftaki mülakatlar",
-    "offer": "Teklif kabul oranı"
-  },
   "responseBadge": {
     "label": "Başvurulara yüksek geri dönüş oranı",
     "explanation": "Bu şirket son 12 ayda aldığı başvuruların en az %75'ine geri dönüş yaptı.",
     "basis": "Rozet, en az 20 başvurusu olan şirketler için hesaplanır."
-  },
-  "empty": {
-    "title": "Henüz başvuru yok",
-    "body": "Adaylar bu ilana başvurduğunda burada görünecek.",
-    "cta": "İlan bağlantısını paylaş"
-  },
-  "menu": {
-    "view": "Profili gör",
-    "edit": "Başvuruyu düzenle",
-    "remove": "Reddedilenlere taşı"
-  },
-  "interview": {
-    "scheduleTitle": "Mülakat planla",
-    "type": "Mülakat türü",
-    "when": "Tarih ve saat",
-    "schedule": "Planla"
   },
   "interviewStatus": {
     "Scheduled": "Planlandı",

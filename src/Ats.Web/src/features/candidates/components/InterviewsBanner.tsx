@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useRoomEntry } from '@/features/interview-room/useRoomEntry';
 import { formatTime, formatUpcomingDay } from '@/lib/formatDay';
 import type { CandidateInterviewSummary } from '../candidateInterviewsApi';
-import { ProgressBanner } from './ProgressBanner';
+import { ProgressBanner } from '@/components/ProgressBanner';
 import { RoomLink } from '@/features/interview-room/RoomLink';
 import { RoomNote } from '@/features/interview-room/RoomNote';
 

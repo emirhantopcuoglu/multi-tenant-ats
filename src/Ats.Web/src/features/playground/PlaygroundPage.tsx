@@ -2,9 +2,7 @@ import { useState, type ReactNode } from 'react';
 import {
   Avatar,
   Status,
-  Breadcrumb,
   Button,
-  Card,
   Checkbox,
   Dropdown,
   EmptyState,
@@ -28,7 +26,6 @@ import {
   Textarea,
   Timeline,
   TimelineItem,
-  Tooltip,
   useToast,
 } from '@/components/ui';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -51,7 +48,7 @@ import {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">{title}</h2>
+      <h2 className="text-xl/tight font-extrabold tracking-tight">{title}</h2>
       {children}
     </section>
   );
@@ -91,7 +88,7 @@ function ToastDemoButton() {
     <Button
       variant="secondary"
       onClick={() =>
-        toast({ title: 'Interview scheduled', description: 'Elif Yılmaz · Technical · Mon 10:00', tone: 'success' })
+        toast({ title: 'Interview scheduled', description: 'Elif Yılmaz, Technical, Mon 10:00', tone: 'success' })
       }
     >
       Show toast
@@ -113,16 +110,16 @@ export function PlaygroundPage() {
   return (
     <div className="min-h-screen bg-bg text-text">
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card/80 px-6 py-4 backdrop-blur">
-        <h1 className="text-lg font-semibold tracking-tight">Component playground</h1>
+        <h1 className="text-lg font-extrabold tracking-tight">Component playground</h1>
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-10 p-6">
+      <main className="sheet-padding mx-auto max-w-5xl space-y-10 py-6">
         <Section title="Buttons">
-          <Card className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button variant="primary">Primary</Button>
             <Button variant="secondary">Secondary</Button>
             <Button variant="ghost">Ghost</Button>
@@ -135,11 +132,11 @@ export function PlaygroundPage() {
             </Button>
             <IconButton aria-label="Add" icon={<PlusIcon />} />
             <IconButton aria-label="Delete" tone="danger" icon={<TrashIcon />} />
-          </Card>
+          </div>
         </Section>
 
         <Section title="Form controls">
-          <Card className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Input placeholder="you@company.com" />
             <Input defaultValue="not-an-email" invalid />
             <Select defaultValue="eng">
@@ -149,11 +146,11 @@ export function PlaygroundPage() {
             </Select>
             <Textarea placeholder="Add a note for the hiring team…" />
             <Checkbox label="Remote-friendly" defaultChecked />
-          </Card>
+          </div>
         </Section>
 
         <Section title="Status colors">
-          <Card className="space-y-3">
+          <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {JOB_STATUSES.map((s) => (
                 <Status key={s} tone={jobStatusTone[s]}>
@@ -182,19 +179,15 @@ export function PlaygroundPage() {
                 </Status>
               ))}
             </div>
-          </Card>
+          </div>
         </Section>
 
-        <Section title="Avatars">
-          <Card className="flex items-center gap-3">
-            <Avatar name="Elif Yılmaz" size="sm" />
-            <Avatar name="Sarah Chen" size="md" />
-            <Avatar name="Mert Demir" size="lg" />
-          </Card>
+        <Section title="Avatar">
+          <Avatar name="Elif Yılmaz" />
         </Section>
 
-        <Section title="Overlays — modal, dropdown, tooltip, toast">
-          <Card className="flex flex-wrap items-center gap-3">
+        <Section title="Dialog, menu and toast">
+          <div className="flex flex-wrap items-center gap-3">
             <Button onClick={() => setModalOpen(true)}>Open dialog</Button>
             <Dropdown
               align="start"
@@ -205,35 +198,30 @@ export function PlaygroundPage() {
                 { key: 'reject', label: 'Move to rejected', onSelect: () => undefined, tone: 'danger', separatorBefore: true },
               ]}
             />
-            <Tooltip content="Tooltips give extra context">
-              <Button variant="ghost">Hover me</Button>
-            </Tooltip>
             <ToastDemoButton />
-          </Card>
+          </div>
         </Section>
 
         <Section title="Tabs">
-          <Card>
-            <Tabs
-              value={tab}
-              onValueChange={setTab}
-              items={[
-                { value: 'overview', label: 'Overview' },
-                { value: 'details', label: 'Details' },
-                { value: 'activity', label: 'Activity' },
-              ]}
-            >
-              <TabPanel value="overview">
-                <p className="text-sm text-text-muted">A quick summary of the role and pipeline health.</p>
-              </TabPanel>
-              <TabPanel value="details">
-                <p className="text-sm text-text-muted">Full job description, requirements and salary band.</p>
-              </TabPanel>
-              <TabPanel value="activity">
-                <p className="text-sm text-text-muted">Every stage change, note and email, in order.</p>
-              </TabPanel>
-            </Tabs>
-          </Card>
+          <Tabs
+            value={tab}
+            onValueChange={setTab}
+            items={[
+              { value: 'overview', label: 'Overview' },
+              { value: 'details', label: 'Details' },
+              { value: 'activity', label: 'Activity' },
+            ]}
+          >
+            <TabPanel value="overview">
+              <p className="text-sm text-text-muted">A quick summary of the role and pipeline health.</p>
+            </TabPanel>
+            <TabPanel value="details">
+              <p className="text-sm text-text-muted">Full job description, requirements and salary band.</p>
+            </TabPanel>
+            <TabPanel value="activity">
+              <p className="text-sm text-text-muted">Every stage change, note and email, in order.</p>
+            </TabPanel>
+          </Tabs>
         </Section>
 
         <Section title="Table: cards on a phone, row actions, paging">
@@ -253,7 +241,7 @@ export function PlaygroundPage() {
                 <TR key={row.name}>
                   <TD place="title">
                     <div className="flex items-center gap-2.5">
-                      <Avatar name={row.name} size="sm" />
+                      <Avatar name={row.name} />
                       <span className="font-medium">{row.name}</span>
                     </div>
                   </TD>
@@ -281,20 +269,12 @@ export function PlaygroundPage() {
           </div>
         </Section>
 
-        <Section title="Breadcrumb">
-          <Card>
-            <Breadcrumb
-              items={[{ label: 'Jobs', href: '/jobs' }, { label: 'Senior Frontend Engineer' }]}
-            />
-          </Card>
-        </Section>
-
-        <Section title="Pipeline — Kanban">
+        <Section title="Kanban">
           <KanbanBoard>
             <KanbanColumn title="Applied" count="2">
               <KanbanCard>
                 <div className="flex items-center gap-2">
-                  <Avatar name="Ahmet Kaya" size="sm" />
+                  <Avatar name="Ahmet Kaya" />
                   <span className="text-sm font-medium">Ahmet Kaya</span>
                 </div>
                 <span className="text-xs text-text-muted">DevOps Engineer</span>
@@ -303,7 +283,7 @@ export function PlaygroundPage() {
             <KanbanColumn title="Interview" count="1">
               <KanbanCard>
                 <div className="flex items-center gap-2">
-                  <Avatar name="Elif Yılmaz" size="sm" />
+                  <Avatar name="Elif Yılmaz" />
                   <span className="text-sm font-medium">Elif Yılmaz</span>
                 </div>
                 <span className="text-xs text-text-muted">Sr. Frontend Engineer</span>
@@ -313,29 +293,27 @@ export function PlaygroundPage() {
         </Section>
 
         <Section title="Activity timeline">
-          <Card>
-            <Timeline>
-              <TimelineItem date="28 Dec" title="Moved to Interview" isCurrent>Technical interview scheduled</TimelineItem>
-              <TimelineItem date="22 Dec" title="Viewed by the company" />
-              <TimelineItem date="20 Dec" title="Application submitted" />
-            </Timeline>
-          </Card>
+          <Timeline>
+            <TimelineItem date="28 Dec" title="Moved to Interview" isCurrent>Technical interview scheduled</TimelineItem>
+            <TimelineItem date="22 Dec" title="Viewed by the company" />
+            <TimelineItem date="20 Dec" title="Application submitted" />
+          </Timeline>
         </Section>
 
         <Section title="Loading & empty states">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Card className="space-y-3">
+            <div className="space-y-3">
               <Skeleton className="h-4 w-2/3" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-1/2" />
-            </Card>
-            <Card padded={false}>
+            </div>
+            <div>
               <EmptyState
                 title="No applications yet"
                 description="When candidates apply to this job, they’ll show up here."
                 action={<Button variant="primary">Share job link</Button>}
               />
-            </Card>
+            </div>
           </div>
         </Section>
       </main>

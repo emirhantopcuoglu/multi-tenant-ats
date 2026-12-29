@@ -8,7 +8,7 @@ import type { PagedResult } from '@/types/pagination';
 import type { CandidateInterviewSummary } from '../candidateInterviewsApi';
 import { InterviewRow, InterviewRowSkeleton } from '../components/InterviewRow';
 import { LaterInterviewBanner, TodayInterviewBanner } from '../components/InterviewsBanner';
-import { ProgressBanner } from '../components/ProgressBanner';
+import { ProgressBanner } from '@/components/ProgressBanner';
 import { findNextInterview, isAhead } from '../nextInterview';
 import { useCandidateInterviews } from '../useCandidateInterviews';
 

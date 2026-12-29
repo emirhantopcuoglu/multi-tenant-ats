@@ -41,7 +41,7 @@ export function AccountMenu({ firstName, lastName, email, detail, items }: Accou
       ]}
       trigger={
         <button type="button" aria-label={t('common.accountMenu')} className={cn('rounded-md', focusRing)}>
-          <Avatar name={fullName} size="lg" />
+          <Avatar name={fullName} />
         </button>
       }
     />

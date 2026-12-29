@@ -8,7 +8,7 @@ import { ExpandableText } from '@/components/ExpandableText';
 import { coverLetterError } from '../../coverLetter';
 import { useSetCandidateCoverLetter } from '../../useCandidateProfile';
 import { CoverLetterField } from '../CoverLetterField';
-import { ProfileSection } from './ProfileSection';
+import { ColumnSection } from '@/components/layout/ColumnSection';
 
 /* Edited in place: a long text is easier to write in the page than in a dialog. */
 export function CoverLetterCard({ coverLetter }: { coverLetter: string | null }) {
@@ -16,7 +16,7 @@ export function CoverLetterCard({ coverLetter }: { coverLetter: string | null })
   const [isEditing, setIsEditing] = useState(false);
 
   return (
-    <ProfileSection
+    <ColumnSection
       title={t('candidateProfile.coverLetter.heading')}
       action={
         !isEditing && (
@@ -33,7 +33,7 @@ export function CoverLetterCard({ coverLetter }: { coverLetter: string | null })
       ) : (
         <p className="text-text-muted">{t('candidateProfile.coverLetter.empty')}</p>
       )}
-    </ProfileSection>
+    </ColumnSection>
   );
 }
 

@@ -6,7 +6,7 @@ import { stageLabel } from '@/lib/stageLabel';
 import type { ApplicationProgress } from '../applicationProgress';
 import type { CandidateApplicationDetail } from '../candidateApplicationsApi';
 import { NextInterviewBanner } from './NextInterviewBanner';
-import { ProgressBanner } from './ProgressBanner';
+import { ProgressBanner } from '@/components/ProgressBanner';
 
 interface ApplicationProgressBannerProps {
   detail: CandidateApplicationDetail;

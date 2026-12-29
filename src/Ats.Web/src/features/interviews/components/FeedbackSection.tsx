@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui';
-import { ProfileSection } from '@/features/candidates/components/profile/ProfileSection';
+import { ColumnSection } from '@/components/layout/ColumnSection';
 import type { InterviewDetail } from '@/types/interview';
 import { useInterviewFeedback } from '../useInterviews';
 import { FeedbackForm } from './FeedbackForm';
@@ -19,13 +19,13 @@ export function FeedbackSection({ interview, isInterviewer }: FeedbackSectionPro
   if (!interview.canReceiveFeedback) {
     const hasEnded = interview.status !== 'Scheduled';
     return (
-      <ProfileSection title={t('interviews.feedback.panelTitle')}>
+      <ColumnSection title={t('interviews.feedback.panelTitle')}>
         <p className="text-text-muted">
           {hasEnded
             ? t('interviews.feedback.lockedNoOutcome')
             : t(isInterviewer ? 'interviews.feedback.lockedNotYet' : 'interviews.feedback.shownLater')}
         </p>
-      </ProfileSection>
+      </ColumnSection>
     );
   }
 
@@ -34,11 +34,11 @@ export function FeedbackSection({ interview, isInterviewer }: FeedbackSectionPro
   return (
     <>
       {isInterviewer && summary && !summary.hasCallerSubmitted && (
-        <ProfileSection title={t('interviews.feedback.title')}>
+        <ColumnSection title={t('interviews.feedback.title')}>
           <FeedbackForm interviewId={interview.id} />
-        </ProfileSection>
+        </ColumnSection>
       )}
-      <ProfileSection
+      <ColumnSection
         title={t('interviews.feedback.panelTitle')}
         aside={average && t('interviews.feedback.average', { rating: average })}
       >
@@ -56,7 +56,7 @@ export function FeedbackSection({ interview, isInterviewer }: FeedbackSectionPro
             {summary.items.length > 0 && <FeedbackList items={summary.items} />}
           </>
         )}
-      </ProfileSection>
+      </ColumnSection>
     </>
   );
 }

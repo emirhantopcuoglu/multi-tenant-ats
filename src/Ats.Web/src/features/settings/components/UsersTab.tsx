@@ -54,7 +54,7 @@ export function UsersTab() {
   }
 
   return (
-    <Table isFlush>
+    <Table>
       <THead>
         <TR>
           <TH>{t('settings.users.name')}</TH>

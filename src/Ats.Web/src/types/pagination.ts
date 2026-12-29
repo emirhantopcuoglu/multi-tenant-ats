@@ -6,8 +6,3 @@ export interface PagedResult<T> {
   totalCount: number;
   totalPages: number;
 }
-
-export interface PageQuery {
-  page?: number;
-  pageSize?: number;
-}

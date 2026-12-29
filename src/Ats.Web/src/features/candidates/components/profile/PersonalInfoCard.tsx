@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Button, textLinkClasses } from '@/components/ui';
 import type { CandidateProfile } from '../../candidateProfileApi';
 import { composePhoneValue, parsePhoneValue } from '../../phoneFormat';
-import { InfoRow } from './InfoRow';
+import { InfoRow } from '@/components/InfoRow';
 import { PersonalInfoDialog } from './PersonalInfoDialog';
-import { ProfileSection } from './ProfileSection';
+import { ColumnSection } from '@/components/layout/ColumnSection';
 
 /* Built from the parts so the date isn't shifted a day by the time zone, as new Date("yyyy-MM-dd") would be. */
 function localDate(isoDate: string): Date {
@@ -39,7 +39,7 @@ export function PersonalInfoCard({ profile }: { profile: CandidateProfile }) {
   );
 
   return (
-    <ProfileSection
+    <ColumnSection
       title={t('candidateProfile.personal.heading')}
       action={
         <Button variant="ghost" size="sm" onClick={() => setIsEditing(true)}>
@@ -63,6 +63,6 @@ export function PersonalInfoCard({ profile }: { profile: CandidateProfile }) {
       </dl>
 
       <PersonalInfoDialog profile={profile} open={isEditing} onOpenChange={setIsEditing} />
-    </ProfileSection>
+    </ColumnSection>
   );
 }
