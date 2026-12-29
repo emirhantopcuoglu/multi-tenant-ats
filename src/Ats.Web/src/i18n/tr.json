@@ -1,7 +1,10 @@
 {
   "common": {
     "appName": "Ats",
-    "toggleTheme": "Açık / koyu geçişi",
+    "switchToLight": "Açık temaya geç",
+    "switchToDark": "Koyu temaya geç",
+    "switchLanguage": "TR, İngilizceye geç",
+    "mainMenu": "Ana menü",
     "save": "Kaydet",
     "cancel": "İptal",
     "openMenu": "Menüyü aç",
@@ -453,7 +456,8 @@
     },
     "notFound": {
       "title": "Sayfa bulunamadı",
-      "description": "Bu şirket veya ilan mevcut değil ya da ilan kaldırılmış."
+      "description": "Aradığın sayfa mevcut değil veya kaldırılmış.",
+      "backToJobs": "Açık pozisyonlara dön"
     },
     "marketplace": {
       "title": "Bir sonraki fırsatınızı bulun",
@@ -493,11 +497,11 @@
       "hireFeatureCvText": "Her CV ilana göre analiz edilir; yığından değil, kısa listeden başlarsınız."
     },
     "footer": {
-      "tagline": "Adayları ve şirketleri aynı sayfada tutan işe alım platformu.",
+      "promise": "Süreç açık, gelecek net.",
+      "tagline": "Doğru insanları doğru fırsatlarla, şeffaf süreçler aracılığıyla buluşturuyoruz.",
       "candidatesHeading": "Adaylar için",
       "companiesHeading": "Şirketler için",
-      "browseJobs": "Açık pozisyonlara göz at",
-      "copyright": "© {{year}} Ats. Tüm hakları saklıdır."
+      "browseJobs": "Açık pozisyonlara göz at"
     },
     "forCompanies": "Şirketler için"
   },

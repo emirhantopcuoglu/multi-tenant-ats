@@ -1,36 +1,18 @@
 import { useTranslation } from 'react-i18next';
-import { SUPPORTED_LANGUAGES, type Language } from '@/i18n';
+import { SUPPORTED_LANGUAGES } from '@/i18n';
+import { IconButton } from '@/components/ui';
 
 /* The i18n layer persists the choice; this only switches the language. */
 export function LanguageSwitcher() {
-  const { i18n } = useTranslation();
-  const current = i18n.resolvedLanguage as Language;
+  const { t, i18n } = useTranslation();
+  const current = i18n.resolvedLanguage;
+  const other = SUPPORTED_LANGUAGES.find((language) => language !== current);
 
   return (
-    <div
-      role="group"
-      aria-label="Language"
-      className="flex gap-0.5 rounded-lg border border-border bg-bg p-0.5"
-    >
-      {SUPPORTED_LANGUAGES.map((language) => {
-        const isActive = current === language;
-        return (
-          <button
-            key={language}
-            type="button"
-            onClick={() => i18n.changeLanguage(language)}
-            aria-pressed={isActive}
-            className={
-              'rounded-md px-2.5 py-1 text-xs font-semibold uppercase transition-colors ' +
-              (isActive
-                ? 'bg-card text-accent shadow-card'
-                : 'text-text-muted hover:text-text')
-            }
-          >
-            {language}
-          </button>
-        );
-      })}
-    </div>
+    <IconButton
+      aria-label={t('common.switchLanguage')}
+      icon={<span className="text-sm font-semibold uppercase">{current}</span>}
+      onClick={() => void i18n.changeLanguage(other)}
+    />
   );
 }

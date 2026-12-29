@@ -28,13 +28,8 @@ export function CandidateInterviewsPage() {
   const totalPages = query.data?.totalPages ?? 1;
 
   return (
-    <PublicLayout>
+    <PublicLayout title={t('candidatePortal.interviews.title')} description={t('candidatePortal.interviews.subtitle')}>
       <div className="space-y-6">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{t('candidatePortal.interviews.title')}</h1>
-          <p className="text-sm text-text-muted">{t('candidatePortal.interviews.subtitle')}</p>
-        </div>
-
         {query.isLoading ? (
           <div className="space-y-3" aria-busy="true">
             <Skeleton className="h-20 w-full" />

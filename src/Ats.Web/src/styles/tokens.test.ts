@@ -52,6 +52,12 @@ describe.each([
     expect(contrast(palette[text], palette[surface])).toBeGreaterThanOrEqual(MINIMUM_TEXT_CONTRAST);
   });
 
+  it.each(['text', 'text-muted', 'highlight'])('keeps %s readable on the dark frame', (text) => {
+    const darkPalette = { ...readPalette(':root'), ...readPalette('.dark') };
+
+    expect(contrast(darkPalette[text], palette.frame)).toBeGreaterThanOrEqual(MINIMUM_TEXT_CONTRAST);
+  });
+
   it('keeps the edge of form fields visible', () => {
     expect(contrast(palette.field, palette.bg)).toBeGreaterThanOrEqual(MINIMUM_EDGE_CONTRAST);
   });

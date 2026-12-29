@@ -23,6 +23,7 @@ import { SettingsPage } from '@/features/settings/SettingsPage';
 import { MarketplacePage } from '@/features/public/MarketplacePage';
 import { PublicCareersPage } from '@/features/public/PublicCareersPage';
 import { PublicJobDetailPage } from '@/features/public/PublicJobDetailPage';
+import { PublicNotFound } from '@/features/public/components/PublicNotFound';
 import { PublicApplyPage } from '@/features/public/PublicApplyPage';
 import { PlaygroundPage } from '@/features/playground/PlaygroundPage';
 import { CandidateLoginPage } from '@/features/candidates/pages/CandidateLoginPage';
@@ -113,7 +114,7 @@ export default function App() {
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<PublicNotFound />} />
     </Routes>
   );
 }

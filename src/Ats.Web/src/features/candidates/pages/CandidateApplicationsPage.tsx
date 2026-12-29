@@ -25,16 +25,9 @@ export function CandidateApplicationsPage() {
   });
 
   return (
-    <PublicLayout>
+    <PublicLayout title={t('candidatePortal.applicationsTitle')} description={t('candidatePortal.applicationsSubtitle')}>
       <div className="space-y-6">
         <EmailVerificationBanner />
-
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {t('candidatePortal.applicationsTitle')}
-          </h1>
-          <p className="text-sm text-text-muted">{t('candidatePortal.applicationsSubtitle')}</p>
-        </div>
 
         {query.isLoading ? (
           <div className="space-y-3" aria-busy="true">
