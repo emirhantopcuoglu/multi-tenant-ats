@@ -66,11 +66,9 @@ public sealed class InterviewRescheduledEmailConsumer
         var updated = InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language);
 
         // Joining still goes through My interviews, and the email says so. Phone screens have no room.
-        var joinLine = message.RoomToken is not null
-            ? InterviewEmailFormatting.JoinLine(
-                _emailOptions.CandidateInterviewsUrl, EmailTextKeys.Interview.JoinLineUnchanged,
-                _emailText, language)
-            : _emailText.Get(EmailTextKeys.Interview.PhoneLineRescheduled, language);
+        var hasRoom = message.RoomToken is not null;
+        var joinLine = _emailText.Get(
+            hasRoom ? EmailTextKeys.Interview.JoinLineUnchanged : EmailTextKeys.Interview.PhoneLineRescheduled, language);
 
         var body = _emailText.Get(
             EmailTextKeys.Interview.RescheduledBody,
@@ -85,8 +83,12 @@ public sealed class InterviewRescheduledEmailConsumer
 
         await _emailSender.SendAsync(
             message.CandidateEmail,
-            _emailText.Get(EmailTextKeys.Interview.RescheduledSubject, language),
-            body,
+            new EmailMessage(_emailText.Get(EmailTextKeys.Interview.RescheduledSubject, language), body, language)
+            {
+                Button = hasRoom
+                    ? InterviewEmailFormatting.InterviewsButton(_emailOptions.CandidateInterviewsUrl, _emailText, language)
+                    : null
+            },
             ct);
     }
 }

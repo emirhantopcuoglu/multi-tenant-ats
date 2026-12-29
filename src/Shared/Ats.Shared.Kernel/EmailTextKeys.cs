@@ -4,17 +4,29 @@ namespace Ats.Shared.Kernel;
 // of them. Each body is a whole HTML fragment so it translates as one unit.
 public static class EmailTextKeys
 {
+    // Around every email.
+    public static class Layout
+    {
+        public const string Footer = "layout.footer";
+        public const string PlainLink = "layout.plainLink";
+    }
+
     public static class Candidate
     {
         public const string VerifyEmailSubject = "candidate.verifyEmail.subject";
 
-        // {0} first name, {1} confirmation link, {2} hours the link stays valid.
+        // {0} first name.
         public const string VerifyEmailBody = "candidate.verifyEmail.body";
+        public const string VerifyEmailButton = "candidate.verifyEmail.button";
+
+        // {0} hours the link stays valid.
+        public const string VerifyEmailNote = "candidate.verifyEmail.note";
 
         public const string ResetPasswordSubject = "candidate.resetPassword.subject";
 
-        // {0} reset link.
         public const string ResetPasswordBody = "candidate.resetPassword.body";
+        public const string ResetPasswordButton = "candidate.resetPassword.button";
+        public const string ResetPasswordNote = "candidate.resetPassword.note";
 
         public const string PasswordResetSubject = "candidate.passwordReset.subject";
         public const string PasswordResetBody = "candidate.passwordReset.body";
@@ -24,8 +36,9 @@ public static class EmailTextKeys
 
         public const string EmailChangeConfirmSubject = "candidate.emailChangeConfirm.subject";
 
-        // {0} confirmation link.
         public const string EmailChangeConfirmBody = "candidate.emailChangeConfirm.body";
+        public const string EmailChangeConfirmButton = "candidate.emailChangeConfirm.button";
+        public const string EmailChangeConfirmNote = "candidate.emailChangeConfirm.note";
 
         public const string EmailChangedSubject = "candidate.emailChanged.subject";
         public const string EmailChangedBody = "candidate.emailChanged.body";
@@ -40,8 +53,12 @@ public static class EmailTextKeys
     {
         public const string ConfirmEmailSubject = "company.confirmEmail.subject";
 
-        // {0} first name, {1} confirmation link, {2} hours the link stays valid.
+        // {0} first name.
         public const string ConfirmEmailBody = "company.confirmEmail.body";
+        public const string ConfirmEmailButton = "company.confirmEmail.button";
+
+        // {0} hours the link stays valid.
+        public const string ConfirmEmailNote = "company.confirmEmail.note";
 
         public const string AlreadyRegisteredSubject = "company.alreadyRegistered.subject";
 
@@ -50,16 +67,23 @@ public static class EmailTextKeys
 
         public const string ResetPasswordSubject = "company.resetPassword.subject";
 
-        // {0} reset link, {1} minutes the link stays valid.
         public const string ResetPasswordBody = "company.resetPassword.body";
+        public const string ResetPasswordButton = "company.resetPassword.button";
+
+        // {0} minutes the link stays valid.
+        public const string ResetPasswordNote = "company.resetPassword.note";
 
         public const string PasswordResetSubject = "company.passwordReset.subject";
         public const string PasswordResetBody = "company.passwordReset.body";
 
         public const string InvitationSubject = "company.invitation.subject";
 
-        // {0} role name, {1} accept link, {2} days the invitation stays valid.
+        // {0} role name.
         public const string InvitationBody = "company.invitation.body";
+        public const string InvitationButton = "company.invitation.button";
+
+        // {0} days the invitation stays valid.
+        public const string InvitationNote = "company.invitation.note";
     }
 
     public static class Application
@@ -119,7 +143,9 @@ public static class EmailTextKeys
         // A .NET date pattern; field order and the clock format are language choices.
         public const string DateFormat = "interview.dateFormat";
 
-        // {0} the My interviews URL, used twice (href and link text).
+        // The button to My interviews. A phone screen has none.
+        public const string Button = "interview.button";
+
         public const string JoinLine = "interview.joinLine";
         public const string JoinLineUnchanged = "interview.joinLineUnchanged";
 

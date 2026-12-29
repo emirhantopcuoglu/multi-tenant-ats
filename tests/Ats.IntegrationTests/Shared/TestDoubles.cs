@@ -1,4 +1,6 @@
+using System.Net;
 using System.Runtime.CompilerServices;
+using Ats.Shared.Infrastructure;
 using Ats.Shared.Kernel;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -35,19 +37,23 @@ internal sealed class FixedCurrentUser : ICurrentUser
 internal sealed class NoOpEmailSender : IEmailSender
 {
     public Task SendAsync(
-        string toEmail, string subject, string htmlBody, CancellationToken cancellationToken = default)
+        string toEmail, EmailMessage message, CancellationToken cancellationToken = default)
         => Task.CompletedTask;
 }
 
 // Records sent mail instead of using SMTP.
 internal sealed class RecordingEmailSender : IEmailSender
 {
+    private readonly JsonEmailTextProvider _emailText = new();
+
     public List<(string ToEmail, string Subject, string Body)> Sent { get; } = [];
 
     public Task SendAsync(
-        string toEmail, string subject, string htmlBody, CancellationToken cancellationToken = default)
+        string toEmail, EmailMessage message, CancellationToken cancellationToken = default)
     {
-        Sent.Add((toEmail, subject, htmlBody));
+        // As a mail client would show it, so tests can read links without decoding them.
+        var html = WebUtility.HtmlDecode(EmailTemplate.Render(message, _emailText));
+        Sent.Add((toEmail, message.Subject, html));
         return Task.CompletedTask;
     }
 }

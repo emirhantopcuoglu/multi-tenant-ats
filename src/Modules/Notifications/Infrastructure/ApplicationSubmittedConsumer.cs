@@ -66,8 +66,7 @@ public sealed class ApplicationSubmittedConsumer : IConsumer<ApplicationSubmitte
 
         await _emailSender.SendAsync(
             message.CandidateEmail,
-            _emailText.Get(EmailTextKeys.Application.SubmittedSubject, language),
-            body,
+            new EmailMessage(_emailText.Get(EmailTextKeys.Application.SubmittedSubject, language), body, language),
             ct);
     }
 }

@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Net;
 using System.Text.RegularExpressions;
 using Ats.Shared.Kernel;
 
@@ -31,11 +30,10 @@ public static partial class InterviewEmailFormatting
     // The pattern is a zero-width lookaround, so the replacement is a plain space.
     public static string HumanizeType(string value) => PascalCaseBoundary().Replace(value, " ");
 
-    // Each email passes its own wording key; only the link is shared. It points at My interviews, never
-    // the room, so a forwarded email carries no room address.
-    public static string JoinLine(
-        string candidateInterviewsUrl, string textKey, IEmailTextProvider emailText, string language) =>
-        emailText.Get(textKey, language, WebUtility.HtmlEncode(candidateInterviewsUrl));
+    // Points at My interviews, never the room, so a forwarded email carries no room address.
+    public static EmailButton InterviewsButton(
+        string candidateInterviewsUrl, IEmailTextProvider emailText, string language) =>
+        new(emailText.Get(EmailTextKeys.Interview.Button, language), candidateInterviewsUrl);
 
     [GeneratedRegex("(?<=[a-z])(?=[A-Z])")]
     private static partial Regex PascalCaseBoundary();

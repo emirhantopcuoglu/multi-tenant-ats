@@ -65,11 +65,9 @@ public sealed class InterviewScheduledEmailConsumer
         var scheduledAt = InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language);
 
         // Phone screens have no room.
-        var joinLine = message.RoomToken is not null
-            ? InterviewEmailFormatting.JoinLine(
-                _emailOptions.CandidateInterviewsUrl, EmailTextKeys.Interview.JoinLine,
-                _emailText, language)
-            : _emailText.Get(EmailTextKeys.Interview.PhoneLineScheduled, language);
+        var hasRoom = message.RoomToken is not null;
+        var joinLine = _emailText.Get(
+            hasRoom ? EmailTextKeys.Interview.JoinLine : EmailTextKeys.Interview.PhoneLineScheduled, language);
 
         var body = _emailText.Get(
             EmailTextKeys.Interview.ScheduledBody,
@@ -83,8 +81,12 @@ public sealed class InterviewScheduledEmailConsumer
 
         await _emailSender.SendAsync(
             message.CandidateEmail,
-            _emailText.Get(EmailTextKeys.Interview.ScheduledSubject, language),
-            body,
+            new EmailMessage(_emailText.Get(EmailTextKeys.Interview.ScheduledSubject, language), body, language)
+            {
+                Button = hasRoom
+                    ? InterviewEmailFormatting.InterviewsButton(_emailOptions.CandidateInterviewsUrl, _emailText, language)
+                    : null
+            },
             ct);
     }
 }

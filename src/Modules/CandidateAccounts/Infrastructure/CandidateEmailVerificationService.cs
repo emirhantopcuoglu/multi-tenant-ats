@@ -109,19 +109,18 @@ public sealed class CandidateEmailVerificationService : ICandidateEmailVerificat
 
         // The name is user input going into HTML.
         var body = _emailText.Get(
-            EmailTextKeys.Candidate.VerifyEmailBody,
-            language,
-            WebUtility.HtmlEncode(account.FirstName),
-            link,
-            EmailVerificationRequest.ValidHours);
+            EmailTextKeys.Candidate.VerifyEmailBody, language, WebUtility.HtmlEncode(account.FirstName));
+        var message = new EmailMessage(_emailText.Get(EmailTextKeys.Candidate.VerifyEmailSubject, language), body, language)
+        {
+            Button = new EmailButton(
+                _emailText.Get(EmailTextKeys.Candidate.VerifyEmailButton, language), link, ShowsUrl: true),
+            HtmlNote = _emailText.Get(
+                EmailTextKeys.Candidate.VerifyEmailNote, language, EmailVerificationRequest.ValidHours)
+        };
 
         try
         {
-            await _emailSender.SendAsync(
-                account.Email,
-                _emailText.Get(EmailTextKeys.Candidate.VerifyEmailSubject, language),
-                body,
-                ct);
+            await _emailSender.SendAsync(account.Email, message, ct);
         }
         catch (Exception exception)
         {

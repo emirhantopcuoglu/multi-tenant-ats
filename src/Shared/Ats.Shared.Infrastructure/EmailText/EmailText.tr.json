@@ -1,9 +1,16 @@
 {
+  "layout.footer": "Bu e-posta Ats hesabıyla ilgili olarak gönderildi.",
+  "layout.plainLink": "Buton çalışmazsa bu bağlantı kullanılabilir:",
+
   "candidate.verifyEmail.subject": "E-posta adresinizi doğrulayın",
-  "candidate.verifyEmail.body": "<p>Merhaba {0},</p>\n<p>Aday hesabınızı tamamlamak için bu adresi doğrulayın. Bir ilana başvurabilmeniz için bunu bir kez yapmanız gerekiyor.</p>\n<p><a href=\"{1}\">E-posta adresimi doğrula</a></p>\n<p>Bu bağlantı {2} saat içinde geçerliliğini yitirir ve yalnızca bir kez kullanılabilir. Bir hesap oluşturmadıysanız bu e-postayı yok sayın.</p>",
+  "candidate.verifyEmail.body": "<p>Merhaba {0},</p>\n<p>Aday hesabınızı tamamlamak için bu adresi doğrulayın. Bir ilana başvurabilmeniz için bunu bir kez yapmanız gerekiyor.</p>",
+  "candidate.verifyEmail.button": "E-posta adresimi doğrula",
+  "candidate.verifyEmail.note": "<p>Bu bağlantı {0} saat içinde geçerliliğini yitirir ve yalnızca bir kez kullanılabilir. Bir hesap oluşturmadıysanız bu e-postayı yok sayın.</p>",
 
   "candidate.resetPassword.subject": "Şifrenizi sıfırlayın",
-  "candidate.resetPassword.body": "<p>Aday hesabınızın şifresini sıfırlamak için bir talep alındı.</p>\n<p><a href=\"{0}\">Yeni bir şifre belirleyin</a></p>\n<p>Bu bağlantı 1 saat içinde geçerliliğini yitirir ve yalnızca bir kez kullanılabilir. Bu talebi siz yapmadıysanız e-postayı yok sayın — mevcut şifreniz çalışmaya devam eder.</p>",
+  "candidate.resetPassword.body": "<p>Aday hesabınızın şifresini sıfırlamak için bir talep alındı.</p>",
+  "candidate.resetPassword.button": "Yeni bir şifre belirleyin",
+  "candidate.resetPassword.note": "<p>Bu bağlantı 1 saat içinde geçerliliğini yitirir ve yalnızca bir kez kullanılabilir. Bu talebi siz yapmadıysanız e-postayı yok sayın — mevcut şifreniz çalışmaya devam eder.</p>",
 
   "candidate.passwordReset.subject": "Şifreniz sıfırlandı",
   "candidate.passwordReset.body": "<p>Aday hesabınızın şifresi az önce sıfırlandı ve açık olan tüm oturumlar sonlandırıldı.</p>\n<p>Bunu siz yaptıysanız yapmanız gereken bir şey yok — yeni şifrenizle giriş yapın.</p>\n<p>Siz yapmadıysanız başkası e-posta hesabınıza erişiyor olabilir — lütfen hemen bizimle iletişime geçin.</p>",
@@ -12,7 +19,9 @@
   "candidate.passwordChanged.body": "<p>Aday hesabınızın şifresi az önce değiştirildi.</p>\n<p>Bu değişikliği siz yaptıysanız yapmanız gereken bir şey yok.</p>\n<p>Siz yapmadıysanız başkası hesabınıza erişiyor olabilir — lütfen hemen bizimle iletişime geçin.</p>",
 
   "candidate.emailChangeConfirm.subject": "Yeni e-posta adresinizi onaylayın",
-  "candidate.emailChangeConfirm.body": "<p>Bu adresin bir aday hesabının giriş e-postası olarak kullanılması için bir talep alındı.</p>\n<p><a href=\"{0}\">E-posta değişikliğini onayla</a></p>\n<p>Bu bağlantı 1 saat içinde geçerliliğini yitirir ve yalnızca bir kez kullanılabilir. Bu talebi siz yapmadıysanız e-postayı yok sayın.</p>",
+  "candidate.emailChangeConfirm.body": "<p>Bu adresin bir aday hesabının giriş e-postası olarak kullanılması için bir talep alındı.</p>",
+  "candidate.emailChangeConfirm.button": "E-posta değişikliğini onayla",
+  "candidate.emailChangeConfirm.note": "<p>Bu bağlantı 1 saat içinde geçerliliğini yitirir ve yalnızca bir kez kullanılabilir. Bu talebi siz yapmadıysanız e-postayı yok sayın.</p>",
 
   "candidate.emailChanged.subject": "Giriş e-postanız değiştirildi",
   "candidate.emailChanged.body": "<p>Aday hesabınızın giriş e-postası az önce yeni bir adresle değiştirildi.</p>\n<p>Bu değişikliği siz yaptıysanız yapmanız gereken bir şey yok.</p>\n<p>Siz yapmadıysanız başkası hesabınıza erişiyor olabilir — lütfen hemen bizimle iletişime geçin.</p>",
@@ -21,19 +30,25 @@
   "candidate.deletionRequested.body": "<p>Merhaba {0},</p>\n<p>Aday hesabınızı silme talebinizi aldık. Hesabınız {1} tarihinden sonra kalıcı olarak silinecek.</p>\n<p>Fikrinizi değiştirirseniz bu tarihten önce giriş yapıp silmeyi iptal edebilirsiniz.</p>\n<p>Bu talebi siz yapmadıysanız hemen giriş yapın, silmeyi iptal edin ve şifrenizi değiştirin.</p>",
 
   "company.confirmEmail.subject": "E-posta adresinizi onaylayın",
-  "company.confirmEmail.body": "<p>Merhaba {0},</p>\n<p>Ats çalışma alanınızı tamamlamak için bu adresi onaylayın. Giriş yapabilmeniz için bunu bir kez yapmanız gerekiyor.</p>\n<p><a href=\"{1}\">E-posta adresimi onayla</a></p>\n<p>Bu bağlantı {2} saat içinde geçerliliğini yitirir. Bir hesap oluşturmadıysanız bu e-postayı yok sayın.</p>",
+  "company.confirmEmail.body": "<p>Merhaba {0},</p>\n<p>Ats çalışma alanınızı tamamlamak için bu adresi onaylayın. Giriş yapabilmeniz için bunu bir kez yapmanız gerekiyor.</p>",
+  "company.confirmEmail.button": "E-posta adresimi onayla",
+  "company.confirmEmail.note": "<p>Bu bağlantı {0} saat içinde geçerliliğini yitirir. Bir hesap oluşturmadıysanız bu e-postayı yok sayın.</p>",
 
   "company.alreadyRegistered.subject": "E-posta adresinizle kayıt olunmaya çalışıldı",
   "company.alreadyRegistered.body": "<p>Merhaba {0},</p>\n<p>Bu adresle yeni bir Ats çalışma alanı oluşturulmaya çalışıldı, ancak bu adresin zaten bir hesabı var.</p>\n<p>Siz denediyseniz giriş yapın ya da giriş sayfasındaki \"Şifremi unuttum\" bağlantısını kullanın. Siz değilseniz bu e-postayı yok sayabilirsiniz.</p>",
 
   "company.resetPassword.subject": "Şifrenizi sıfırlayın",
-  "company.resetPassword.body": "<p>Ats hesabınızın şifresini sıfırlamak için bir talep alındı.</p>\n<p><a href=\"{0}\">Yeni bir şifre belirleyin</a></p>\n<p>Bu bağlantı {1} dakika içinde geçerliliğini yitirir ve yalnızca bir kez kullanılabilir. Bu talebi siz yapmadıysanız e-postayı yok sayın — mevcut şifreniz çalışmaya devam eder.</p>",
+  "company.resetPassword.body": "<p>Ats hesabınızın şifresini sıfırlamak için bir talep alındı.</p>",
+  "company.resetPassword.button": "Yeni bir şifre belirleyin",
+  "company.resetPassword.note": "<p>Bu bağlantı {0} dakika içinde geçerliliğini yitirir ve yalnızca bir kez kullanılabilir. Bu talebi siz yapmadıysanız e-postayı yok sayın — mevcut şifreniz çalışmaya devam eder.</p>",
 
   "company.passwordReset.subject": "Şifreniz sıfırlandı",
   "company.passwordReset.body": "<p>Ats hesabınızın şifresi az önce sıfırlandı ve açık olan tüm oturumlar sonlandırıldı.</p>\n<p>Bunu siz yaptıysanız yapmanız gereken bir şey yok — yeni şifrenizle giriş yapın.</p>\n<p>Siz yapmadıysanız başkası e-posta hesabınıza erişiyor olabilir — lütfen hemen yöneticinizle iletişime geçin.</p>",
 
   "company.invitation.subject": "Ats'e davet edildiniz",
-  "company.invitation.body": "<p><strong>{0}</strong> rolüyle katılmanız için davet edildiniz.</p>\n<p><a href=\"{1}\">Daveti kabul et</a></p>\n<p>Bu bağlantı {2} gün içinde geçerliliğini yitirir.</p>",
+  "company.invitation.body": "<p><strong>{0}</strong> rolüyle katılmanız için davet edildiniz.</p>",
+  "company.invitation.button": "Daveti kabul et",
+  "company.invitation.note": "<p>Bu bağlantı {0} gün içinde geçerliliğini yitirir.</p>",
 
   "application.submitted.subject": "Başvurunuzu aldık",
   "application.submitted.body": "<p>Merhaba {0},</p>\n<p><strong>{1}</strong> ilanına başvurduğunuz için teşekkürler. Başvurunuz bize ulaştı, ekibimiz kısa süre içinde inceleyecek.</p>\n<p>Sizinle tekrar iletişime geçeceğiz.</p>",
@@ -66,9 +81,11 @@
 
   "interview.dateFormat": "d MMMM yyyy dddd, HH:mm 'UTC'",
 
-  "interview.joinLine": "<p>Oda açıldığında Mülakatlarım sayfasından katılabilirsiniz: <a href=\"{0}\">{0}</a></p>",
-  "interview.joinLineUnchanged": "<p>Odaya yine Mülakatlarım sayfasından katılabilirsiniz: <a href=\"{0}\">{0}</a></p>",
-  "interview.joinLineNow": "<p>Mülakat odası açıldı. Mülakatlarım sayfasından katılabilirsiniz: <a href=\"{0}\">{0}</a></p>",
+  "interview.button": "Mülakatı gör",
+
+  "interview.joinLine": "<p>Oda açıldığında Mülakatlarım sayfasından katılabilirsiniz.</p>",
+  "interview.joinLineUnchanged": "<p>Odaya yine Mülakatlarım sayfasından katılabilirsiniz.</p>",
+  "interview.joinLineNow": "<p>Mülakat odası açıldı. Mülakatlarım sayfasından katılabilirsiniz.</p>",
 
   "interview.phoneLine.scheduled": "<p>Bu bir telefon mülakatı — görüşmeci planlanan saatte sizi arayacak.</p>",
   "interview.phoneLine.rescheduled": "<p>Bu bir telefon mülakatı — görüşmeci yeni saatte sizi arayacak.</p>",

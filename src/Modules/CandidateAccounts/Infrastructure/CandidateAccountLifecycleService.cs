@@ -133,7 +133,8 @@ public sealed class CandidateAccountLifecycleService : ICandidateAccountLifecycl
         try
         {
             await _emailSender.SendAsync(
-                account.Email, _emailText.Get(EmailTextKeys.Candidate.DeletionRequestedSubject, language), body);
+                account.Email,
+                new EmailMessage(_emailText.Get(EmailTextKeys.Candidate.DeletionRequestedSubject, language), body, language));
         }
         catch (Exception exception)
         {

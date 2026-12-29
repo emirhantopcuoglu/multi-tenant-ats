@@ -113,12 +113,19 @@ public sealed class CandidatePasswordResetService : ICandidatePasswordResetServi
     private async Task SendResetLinkAsync(string email, string language, string rawToken, CancellationToken ct)
     {
         var link = $"{_options.ResetBaseUrl}?token={Uri.EscapeDataString(rawToken)}";
-        var body = _emailText.Get(EmailTextKeys.Candidate.ResetPasswordBody, language, link);
+        var message = new EmailMessage(
+            _emailText.Get(EmailTextKeys.Candidate.ResetPasswordSubject, language),
+            _emailText.Get(EmailTextKeys.Candidate.ResetPasswordBody, language),
+            language)
+        {
+            Button = new EmailButton(
+                _emailText.Get(EmailTextKeys.Candidate.ResetPasswordButton, language), link, ShowsUrl: true),
+            HtmlNote = _emailText.Get(EmailTextKeys.Candidate.ResetPasswordNote, language)
+        };
 
         try
         {
-            await _emailSender.SendAsync(
-                email, _emailText.Get(EmailTextKeys.Candidate.ResetPasswordSubject, language), body, ct);
+            await _emailSender.SendAsync(email, message, ct);
         }
         catch (Exception exception)
         {
@@ -134,7 +141,7 @@ public sealed class CandidatePasswordResetService : ICandidatePasswordResetServi
 
         try
         {
-            await _emailSender.SendAsync(email, subject, body, ct);
+            await _emailSender.SendAsync(email, new EmailMessage(subject, body, language), ct);
         }
         catch (Exception exception)
         {

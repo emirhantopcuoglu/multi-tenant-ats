@@ -63,8 +63,7 @@ public sealed class ApplicationHiredConsumer : IConsumer<ApplicationHiredIntegra
 
         await _emailSender.SendAsync(
             message.CandidateEmail,
-            _emailText.Get(EmailTextKeys.Application.HiredSubject, language),
-            body,
+            new EmailMessage(_emailText.Get(EmailTextKeys.Application.HiredSubject, language), body, language),
             ct);
     }
 }

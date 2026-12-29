@@ -68,17 +68,14 @@ public sealed class InterviewReminderEmailConsumer
         var scheduledAt = InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language);
 
         // Starting-soon goes out when the room opens, so it says "join now". Phone screens have no room.
-        var joinLine = message.RoomToken is not null
-            ? InterviewEmailFormatting.JoinLine(
-                _emailOptions.CandidateInterviewsUrl,
-                isStartingSoon ? EmailTextKeys.Interview.JoinLineNow : EmailTextKeys.Interview.JoinLine,
-                _emailText,
-                language)
-            : _emailText.Get(
-                isStartingSoon
-                    ? EmailTextKeys.Interview.PhoneLineStartingSoon
-                    : EmailTextKeys.Interview.PhoneLineScheduled,
-                language);
+        var hasRoom = message.RoomToken is not null;
+        var joinLineKey = (hasRoom, isStartingSoon) switch
+        {
+            (true, true) => EmailTextKeys.Interview.JoinLineNow,
+            (true, false) => EmailTextKeys.Interview.JoinLine,
+            (false, true) => EmailTextKeys.Interview.PhoneLineStartingSoon,
+            (false, false) => EmailTextKeys.Interview.PhoneLineScheduled
+        };
 
         var body = _emailText.Get(
             isStartingSoon
@@ -90,7 +87,7 @@ public sealed class InterviewReminderEmailConsumer
             WebUtility.HtmlEncode(message.JobTitle),
             scheduledAt,
             message.DurationMinutes,
-            joinLine);
+            _emailText.Get(joinLineKey, language));
 
         var subject = _emailText.Get(
             isStartingSoon
@@ -98,6 +95,14 @@ public sealed class InterviewReminderEmailConsumer
                 : EmailTextKeys.Interview.ReminderDayBeforeSubject,
             language);
 
-        await _emailSender.SendAsync(message.CandidateEmail, subject, body, ct);
+        await _emailSender.SendAsync(
+            message.CandidateEmail,
+            new EmailMessage(subject, body, language)
+            {
+                Button = hasRoom
+                    ? InterviewEmailFormatting.InterviewsButton(_emailOptions.CandidateInterviewsUrl, _emailText, language)
+                    : null
+            },
+            ct);
     }
 }

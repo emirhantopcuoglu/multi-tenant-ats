@@ -389,10 +389,17 @@ public sealed class CandidateProfileService : ICandidateProfileService
     private async Task SendConfirmationLinkAsync(string newEmail, string language, string rawToken)
     {
         var link = $"{_emailChangeOptions.ConfirmBaseUrl}?token={rawToken}";
-        var body = _emailText.Get(EmailTextKeys.Candidate.EmailChangeConfirmBody, language, link);
+        var message = new EmailMessage(
+            _emailText.Get(EmailTextKeys.Candidate.EmailChangeConfirmSubject, language),
+            _emailText.Get(EmailTextKeys.Candidate.EmailChangeConfirmBody, language),
+            language)
+        {
+            Button = new EmailButton(
+                _emailText.Get(EmailTextKeys.Candidate.EmailChangeConfirmButton, language), link, ShowsUrl: true),
+            HtmlNote = _emailText.Get(EmailTextKeys.Candidate.EmailChangeConfirmNote, language)
+        };
 
-        await _emailSender.SendAsync(
-            newEmail, _emailText.Get(EmailTextKeys.Candidate.EmailChangeConfirmSubject, language), body);
+        await _emailSender.SendAsync(newEmail, message);
     }
 
     // The change is already saved and the link used up, so a failure here can't undo it or be retried
@@ -422,7 +429,7 @@ public sealed class CandidateProfileService : ICandidateProfileService
 
         try
         {
-            await _emailSender.SendAsync(oldEmail, subject, body);
+            await _emailSender.SendAsync(oldEmail, new EmailMessage(subject, body, language));
         }
         catch (Exception exception)
         {
@@ -452,7 +459,7 @@ public sealed class CandidateProfileService : ICandidateProfileService
 
         try
         {
-            await _emailSender.SendAsync(email, subject, body);
+            await _emailSender.SendAsync(email, new EmailMessage(subject, body, language));
         }
         catch (Exception exception)
         {

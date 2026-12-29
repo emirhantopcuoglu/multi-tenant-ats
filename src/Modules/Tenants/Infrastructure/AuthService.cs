@@ -463,8 +463,10 @@ public sealed class AuthService : IAuthService
         {
             await _emailSender.SendAsync(
                 user.Email!,
-                _emailText.Get(EmailTextKeys.Company.AlreadyRegisteredSubject, language),
-                _emailText.Get(EmailTextKeys.Company.AlreadyRegisteredBody, language, WebUtility.HtmlEncode(user.FirstName)));
+                new EmailMessage(
+                    _emailText.Get(EmailTextKeys.Company.AlreadyRegisteredSubject, language),
+                    _emailText.Get(EmailTextKeys.Company.AlreadyRegisteredBody, language, WebUtility.HtmlEncode(user.FirstName)),
+                    language));
         }
         catch (Exception exception)
         {
@@ -487,19 +489,18 @@ public sealed class AuthService : IAuthService
 
         // The name is user input going into HTML.
         var body = _emailText.Get(
-            EmailTextKeys.Company.ConfirmEmailBody,
-            language,
-            WebUtility.HtmlEncode(user.FirstName),
-            link,
-            EmailConfirmationTokenProviderOptions.ValidHours);
+            EmailTextKeys.Company.ConfirmEmailBody, language, WebUtility.HtmlEncode(user.FirstName));
+        var message = new EmailMessage(_emailText.Get(EmailTextKeys.Company.ConfirmEmailSubject, language), body, language)
+        {
+            Button = new EmailButton(
+                _emailText.Get(EmailTextKeys.Company.ConfirmEmailButton, language), link, ShowsUrl: true),
+            HtmlNote = _emailText.Get(
+                EmailTextKeys.Company.ConfirmEmailNote, language, EmailConfirmationTokenProviderOptions.ValidHours)
+        };
 
         try
         {
-            await _emailSender.SendAsync(
-                user.Email!,
-                _emailText.Get(EmailTextKeys.Company.ConfirmEmailSubject, language),
-                body,
-                ct);
+            await _emailSender.SendAsync(user.Email!, message, ct);
         }
         catch (Exception exception)
         {
@@ -515,13 +516,20 @@ public sealed class AuthService : IAuthService
                    $"?userId={Uri.EscapeDataString(userId.ToString())}" +
                    $"&token={Uri.EscapeDataString(token)}";
 
-        var body = _emailText.Get(
-            EmailTextKeys.Company.ResetPasswordBody, language, link, _passwordResetOptions.ValidMinutes);
+        var message = new EmailMessage(
+            _emailText.Get(EmailTextKeys.Company.ResetPasswordSubject, language),
+            _emailText.Get(EmailTextKeys.Company.ResetPasswordBody, language),
+            language)
+        {
+            Button = new EmailButton(
+                _emailText.Get(EmailTextKeys.Company.ResetPasswordButton, language), link, ShowsUrl: true),
+            HtmlNote = _emailText.Get(
+                EmailTextKeys.Company.ResetPasswordNote, language, _passwordResetOptions.ValidMinutes)
+        };
 
         try
         {
-            await _emailSender.SendAsync(
-                email, _emailText.Get(EmailTextKeys.Company.ResetPasswordSubject, language), body, ct);
+            await _emailSender.SendAsync(email, message, ct);
         }
         catch (Exception exception)
         {
@@ -537,7 +545,7 @@ public sealed class AuthService : IAuthService
 
         try
         {
-            await _emailSender.SendAsync(email, subject, body, ct);
+            await _emailSender.SendAsync(email, new EmailMessage(subject, body, language), ct);
         }
         catch (Exception exception)
         {
