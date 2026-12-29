@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, useToast } from '@/components/ui';
+import { Button, Card, Notice, useToast } from '@/components/ui';
 import { toApiError } from '@/lib/problemDetails';
 import { downloadCandidateData } from '../candidateAccountApi';
 import { useDeleteCandidateAccount, useFreezeCandidateAccount } from '../useCandidateAccount';
@@ -96,9 +96,9 @@ export function CandidateAccountSettingsTab() {
       <Card className="max-w-xl space-y-3">
         <div className="space-y-1">
           <h3 className="text-sm font-medium text-danger">{t('candidateSettings.account.deleteTitle')}</h3>
-          <p className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
+          <Notice tone="danger">
             {t('candidateSettings.account.deleteWarning')}
-          </p>
+          </Notice>
         </div>
         <div className="flex justify-end">
           <Button type="button" variant="danger" onClick={() => setDeleteDialogOpen(true)}>

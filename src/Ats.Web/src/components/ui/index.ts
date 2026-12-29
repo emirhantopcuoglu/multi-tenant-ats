@@ -12,9 +12,10 @@ export { Card } from './Card';
 export { StatCard } from './StatCard';
 export { Skeleton } from './Skeleton';
 export { EmptyState } from './EmptyState';
+export { Notice } from './Notice';
 export { Field } from './Field';
 
-export { Modal } from './Modal';
+export { Modal, ModalActions } from './Modal';
 export { Dropdown, type DropdownAction } from './Dropdown';
 export { Tabs, TabPanel, type TabItem } from './Tabs';
 export { Tooltip } from './Tooltip';
@@ -27,10 +28,8 @@ export {
   TBody,
   TR,
   TH,
-  SortableTH,
   TD,
-  TableFooter,
-  type SortDirection,
+  TableSkeletonRows,
 } from './Table';
 export { Pagination } from './Pagination';
 export { Breadcrumb, type BreadcrumbItem } from './Breadcrumb';

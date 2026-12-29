@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, EmptyState, Pagination } from '@/components/ui';
 import { useUsers } from '@/features/users/useUsers';
@@ -15,7 +15,6 @@ const PAGE_SIZE = 20;
    not here. */
 export function InterviewsPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const pageParam = Number(searchParams.get('page'));
@@ -73,7 +72,6 @@ export function InterviewsPage() {
   const interviews = data?.items ?? [];
   const hasFilters = range !== 'all' || Boolean(interviewerId) || Boolean(filter);
 
-  const openInterview = (id: string) => navigate(`/interviews/${id}`);
 
   return (
     <div className="space-y-5">
@@ -109,7 +107,7 @@ export function InterviewsPage() {
         </Card>
       ) : (
         <div className="space-y-4">
-          <InterviewsTable interviews={interviews} onSelect={openInterview} />
+          <InterviewsTable interviews={interviews} />
           <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
             <p className="text-sm text-text-muted">
               {t('interviews.rows', { count: data?.totalCount ?? 0 })}

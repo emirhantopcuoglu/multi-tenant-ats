@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input, Modal } from '@/components/ui';
+import { Button, Field, Input, Modal, Notice } from '@/components/ui';
 
 /* Not translated, and compared case-sensitively. */
 const DELETE_CONFIRMATION_WORD = 'DELETE';
@@ -64,9 +64,9 @@ export function DeleteAccountDialog({
       }
     >
       <div className="space-y-4">
-        <p className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
+        <Notice tone="danger">
           {t('candidateSettings.account.deleteWarning')}
-        </p>
+        </Notice>
 
         <Field
           label={t('candidateSettings.account.deleteConfirmLabel', { word: DELETE_CONFIRMATION_WORD })}

@@ -1,13 +1,15 @@
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Status, Skeleton, Table, THead, TBody, TR, TH, TD } from '@/components/ui';
+import { Status, Table, TableSkeletonRows, THead, TBody, TR, TH, TD } from '@/components/ui';
 import { stageLabel } from '@/lib/stageLabel';
 import { applicationStatusTone } from '@/lib/statusColors';
 import type { ApplicationListItem } from '@/types/application';
 
 interface ApplicationsTableProps {
   applications: ApplicationListItem[];
-  onSelect: (id: string) => void;
 }
+
+const applicationPathOf = (application: ApplicationListItem) => `/applications/${application.id}`;
 
 function ColumnHeaders() {
   const { t } = useTranslation();
@@ -16,14 +18,15 @@ function ColumnHeaders() {
       <TH>{t('applications.col.candidate')}</TH>
       <TH>{t('applications.col.job')}</TH>
       <TH>{t('applications.col.stage')}</TH>
-      <TH>{t('applications.col.status')}</TH>
       <TH>{t('applications.col.applied')}</TH>
+      <TH className="text-right">{t('applications.col.status')}</TH>
     </TR>
   );
 }
 
-export function ApplicationsTable({ applications, onSelect }: ApplicationsTableProps) {
+export function ApplicationsTable({ applications }: ApplicationsTableProps) {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const dateFormatter = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
 
   return (
@@ -33,27 +36,26 @@ export function ApplicationsTable({ applications, onSelect }: ApplicationsTableP
       </THead>
       <TBody>
         {applications.map((application) => (
-          <TR
-            key={application.id}
-            interactive
-            onClick={() => onSelect(application.id)}
-            className="cursor-pointer"
-          >
-            <TD>
-              <div className="font-medium">{application.candidateName}</div>
-              <div className="text-xs text-text-muted">{application.candidateEmail}</div>
+          <TR key={application.id} onClick={() => navigate(applicationPathOf(application))}>
+            <TD place="title">
+              <Link
+                to={applicationPathOf(application)}
+                onClick={(event) => event.stopPropagation()}
+                className="font-bold hover:underline"
+              >
+                {application.candidateName}
+              </Link>
+              <p className="text-sm text-text-muted max-md:hidden">{application.candidateEmail}</p>
             </TD>
-            <TD className="text-text-muted">{application.jobTitle || '—'}</TD>
-            <TD>
-              {stageLabel(application.stageName, t)}
+            <TD>{application.jobTitle || '—'}</TD>
+            <TD>{stageLabel(application.stageName, t)}</TD>
+            <TD place="hidden" className="whitespace-nowrap text-text-muted">
+              {dateFormatter.format(new Date(application.appliedAtUtc))}
             </TD>
-            <TD>
+            <TD place="corner" className="text-right">
               <Status tone={applicationStatusTone[application.status]}>
                 {t(`status.${application.status}`)}
               </Status>
-            </TD>
-            <TD className="whitespace-nowrap text-text-muted">
-              {dateFormatter.format(new Date(application.appliedAtUtc))}
             </TD>
           </TR>
         ))}
@@ -69,15 +71,7 @@ export function ApplicationsTableSkeleton() {
         <ColumnHeaders />
       </THead>
       <TBody>
-        {Array.from({ length: 6 }).map((_, rowIndex) => (
-          <TR key={rowIndex} interactive>
-            {Array.from({ length: 5 }).map((__, cellIndex) => (
-              <TD key={cellIndex}>
-                <Skeleton className="h-4 w-full max-w-32" />
-              </TD>
-            ))}
-          </TR>
-        ))}
+        <TableSkeletonRows places={['title', 'line', 'hidden', 'hidden', 'corner']} />
       </TBody>
     </Table>
   );

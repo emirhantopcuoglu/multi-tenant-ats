@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, EmptyState, Input, Pagination } from '@/components/ui';
 import { useCandidateSearch } from './useCandidateSearch';
-import type { CandidateSearchResult } from './candidateSearchApi';
 import { CandidateSearchTable, CandidateSearchTableSkeleton } from './components/CandidateSearchTable';
 
 const PAGE_SIZE = 20;
@@ -21,7 +20,6 @@ function SearchIcon() {
 /* Searches the tenant's whole candidate pool. Term and page live in the URL. */
 export function CandidateSearchPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const term = searchParams.get('q') ?? '';
@@ -58,9 +56,6 @@ export function CandidateSearchPage() {
   const candidates = query.data?.items ?? [];
 
   /* No candidate detail endpoint, so a row opens their applications, filtered by email (names can repeat). */
-  const openApplications = (candidate: CandidateSearchResult) =>
-    navigate(`/applications?q=${encodeURIComponent(candidate.email)}`);
-
   return (
     <div className="space-y-5">
       <div className="relative sm:max-w-md">
@@ -108,7 +103,7 @@ export function CandidateSearchPage() {
         </Card>
       ) : (
         <div className="space-y-4">
-          <CandidateSearchTable candidates={candidates} onSelect={openApplications} />
+          <CandidateSearchTable candidates={candidates} />
           <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
             <p className="text-sm text-text-muted">
               {t('candidateSearch.rows', { count: query.data?.totalCount ?? 0 })}

@@ -4,7 +4,6 @@ import {
   Avatar,
   Status,
   Button,
-  Card,
   EmptyState,
   Skeleton,
   Table,
@@ -80,9 +79,9 @@ export function UsersTab() {
   };
 
   return (
-    <Card className="space-y-4">
+    <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-text">{t('settings.users.title')}</h2>
+        <h2 className="text-xl font-extrabold tracking-tight text-text">{t('settings.users.title')}</h2>
         <Button onClick={() => setIsInviteOpen(true)}>{t('settings.users.invite')}</Button>
       </div>
 
@@ -100,32 +99,30 @@ export function UsersTab() {
               <TH>{t('settings.users.email')}</TH>
               <TH>{t('settings.users.role')}</TH>
               <TH>{t('settings.users.status')}</TH>
-              {isAdmin && <TH className="w-10" />}
+              {isAdmin && <TH className="sr-only">{t('settings.users.rowActions')}</TH>}
             </TR>
           </THead>
           <TBody>
             {users.map((user) => (
               <TR key={user.id} className={user.isActive ? undefined : 'opacity-60'}>
-                <TD>
+                <TD place="title">
                   <div className="flex items-center gap-2.5">
                     <Avatar name={fullName(user)} />
-                    <span className="font-medium text-text">{fullName(user)}</span>
+                    <span className="font-bold">{fullName(user)}</span>
                     {user.id === currentUser?.id && (
-                      <span className="text-xs text-text-muted">{t('settings.users.you')}</span>
+                      <span className="text-sm text-text-muted">{t('settings.users.you')}</span>
                     )}
                   </div>
                 </TD>
-                <TD className="text-text-muted">{user.email}</TD>
-                <TD>
-                  {t(`role.${user.role}`)}
-                </TD>
-                <TD>
+                <TD className="max-md:break-all">{user.email}</TD>
+                <TD>{t(`role.${user.role}`)}</TD>
+                <TD place="corner">
                   <Status tone={user.isActive ? 'success' : 'neutral'}>
                     {t(user.isActive ? 'settings.users.active' : 'settings.users.inactive')}
                   </Status>
                 </TD>
                 {isAdmin && (
-                  <TD>
+                  <TD place="action" className="text-right">
                     <UserRowActions
                       user={user}
                       currentUserId={currentUser?.id}
@@ -140,6 +137,6 @@ export function UsersTab() {
       )}
 
       <InviteUserModal open={isInviteOpen} onOpenChange={setIsInviteOpen} />
-    </Card>
+    </section>
   );
 }

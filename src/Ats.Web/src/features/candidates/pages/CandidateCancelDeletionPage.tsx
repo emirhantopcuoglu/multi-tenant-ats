@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, useToast } from '@/components/ui';
+import { Button, Notice, useToast } from '@/components/ui';
 import { AuthLayout } from '@/features/auth/components/AuthLayout';
 import { useAuth } from '@/app/auth/auth-context';
 import { useCancelCandidateAccountDeletion } from '../useCandidateAccount';
@@ -43,9 +43,9 @@ export function CandidateCancelDeletionPage() {
     >
       <div className="space-y-4">
         {cancelDeletion.isError && (
-          <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
+          <Notice tone="danger" role="alert">
             {t('cancelAccountDeletion.failed')}
-          </div>
+          </Notice>
         )}
 
         <Button

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Pencil, Plus, Trash2, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, IconButton, Modal, useToast } from '@/components/ui';
+import { Button, IconButton, Modal, ModalActions, useToast } from '@/components/ui';
 import type { ResumeEntries, ResumeSection } from '../../../resumeApi';
 import type { EntrySummary } from '../../../resumeFormat';
 import { RESUME_LIMITS } from '../../../resumeRules';
@@ -73,7 +73,6 @@ export function ResumeSectionCard<S extends ResumeSection>({
         open={editing !== null}
         onOpenChange={(open) => !open && setEditing(null)}
         title={editing?.entry ? t(`candidateProfile.${keys}.editTitle`) : t(`candidateProfile.${keys}.addTitle`)}
-        className="max-w-lg"
       >
         {editing && renderForm(editing.entry, () => setEditing(null))}
       </Modal>
@@ -163,13 +162,13 @@ export function ResumeFormActions({ onCancel, canSave }: { onCancel: () => void;
   const { t } = useTranslation();
 
   return (
-    <div className="flex justify-end gap-2 pt-1">
-      <Button variant="secondary" onClick={onCancel}>
+    <ModalActions>
+      <Button variant="ghost" onClick={onCancel}>
         {t('common.cancel')}
       </Button>
       <Button type="submit" disabled={!canSave}>
         {t('common.save')}
       </Button>
-    </div>
+    </ModalActions>
   );
 }

@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Award, Briefcase, GraduationCap, UserRound, UserX } from 'lucide-react';
+import { Award, Briefcase, GraduationCap, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Avatar, Tag, Button, Card, EmptyState, Skeleton } from '@/components/ui';
 import { InfoItem } from '@/features/candidates/components/profile/InfoItem';
@@ -57,7 +57,6 @@ function ProfileUnavailable({ error, onRetry }: { error: unknown; onRetry: () =>
     return (
       <Card>
         <EmptyState
-          icon={<UserX size={28} aria-hidden="true" />}
           title={t('applicationProfile.notShared.title')}
           description={t('applicationProfile.notShared.body')}
         />

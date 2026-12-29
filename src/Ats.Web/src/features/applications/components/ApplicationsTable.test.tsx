@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { ApplicationsTable } from './ApplicationsTable';
 
@@ -25,14 +26,14 @@ describe('ApplicationsTable', () => {
             appliedAtUtc: '2026-11-01T09:00:00Z',
           },
         ]}
-        onSelect={() => {}}
       />,
+      { wrapper: MemoryRouter },
     );
 
     expect(screen.getByText('stage.Screening')).toBeInTheDocument();
   });
 
-  it('should show the job title from the server', () => {
+  it('should show the job title from the server and link to the application', () => {
     render(
       <ApplicationsTable
         applications={[
@@ -48,10 +49,11 @@ describe('ApplicationsTable', () => {
             appliedAtUtc: '2026-11-01T09:00:00Z',
           },
         ]}
-        onSelect={() => {}}
       />,
+      { wrapper: MemoryRouter },
     );
 
     expect(screen.getByText('Veri Analisti')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ada Lovelace' })).toHaveAttribute('href', '/applications/application-1');
   });
 });

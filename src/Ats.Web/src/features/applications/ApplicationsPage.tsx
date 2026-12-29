@@ -178,7 +178,7 @@ export function ApplicationsPage() {
             </Card>
           ) : (
             <div className="space-y-4">
-              <ApplicationsTable applications={applications} onSelect={openApplication} />
+              <ApplicationsTable applications={applications} />
               <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
                 <p className="text-sm text-text-muted">
                   {t('applications.rows', { count: data?.totalCount ?? 0 })}

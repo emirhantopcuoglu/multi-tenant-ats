@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Status, Tag, Card, EmptyState, Skeleton, StatCard } from '@/components/ui';
+import { Status, Tag, Card, Skeleton, StatCard } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { applicationStatusTone } from '@/lib/statusColors';
 import { useApplications } from '@/features/applications/useApplications';
@@ -81,7 +81,7 @@ function RecentApplications({ query }: { query: ReturnType<typeof useApplication
       {query.isLoading ? (
         <Skeleton className="h-24 w-full" />
       ) : applications.length === 0 ? (
-        <EmptyState title={t('overview.noApps')} />
+        <p className="py-2 text-text-muted">{t('overview.noApps')}</p>
       ) : (
         <ul className="divide-y divide-divider">
           {applications.map((application) => (
@@ -119,7 +119,7 @@ function UpcomingInterviews({ query }: { query: ReturnType<typeof useInterviews>
       {query.isLoading ? (
         <Skeleton className="h-24 w-full" />
       ) : interviews.length === 0 ? (
-        <EmptyState title={t('overview.noInterviews')} />
+        <p className="py-2 text-text-muted">{t('overview.noInterviews')}</p>
       ) : (
         <ul className="divide-y divide-divider">
           {interviews.map((interview) => (

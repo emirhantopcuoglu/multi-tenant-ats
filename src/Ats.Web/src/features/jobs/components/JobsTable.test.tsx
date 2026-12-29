@@ -50,13 +50,13 @@ describe('JobsTable', () => {
   it('should show how many applications the job has', () => {
     renderTable();
 
-    expect(screen.getByRole('cell', { name: '7' })).toBeInTheDocument();
+    expect(screen.getByText('7')).toBeInTheDocument();
   });
 
   it("should open the job's applications when the row is clicked", async () => {
     renderTable();
 
-    await userEvent.setup().click(screen.getByText('Ankara'));
+    await userEvent.setup().click(screen.getByText(/^Ankara/));
 
     expect(screen.getByText('/applications?job=job-1')).toBeInTheDocument();
   });
@@ -69,6 +69,6 @@ describe('JobsTable', () => {
     await user.click(screen.getByRole('menuitem', { name: 'jobs.action.close' }));
 
     expect(onAction).toHaveBeenCalledWith(publishedJob, 'close');
-    expect(screen.getByText('Ankara')).toBeInTheDocument();
+    expect(screen.getByText(/^Ankara/)).toBeInTheDocument();
   });
 });

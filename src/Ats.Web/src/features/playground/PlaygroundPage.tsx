@@ -17,7 +17,6 @@ import {
   Select,
   SidebarNavItem,
   Skeleton,
-  SortableTH,
   StatCard,
   TabPanel,
   Table,
@@ -27,13 +26,11 @@ import {
   TH,
   THead,
   TR,
-  TableFooter,
   Textarea,
   Timeline,
   TimelineItem,
   Tooltip,
   useToast,
-  type SortDirection,
 } from '@/components/ui';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -112,7 +109,6 @@ const candidateRows = [
 export function PlaygroundPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [tab, setTab] = useState('overview');
-  const [sortDir, setSortDir] = useState<SortDirection>('asc');
   const [page, setPage] = useState(2);
 
   return (
@@ -250,13 +246,11 @@ export function PlaygroundPage() {
           </Card>
         </Section>
 
-        <Section title="Table — sortable header, row actions, pagination footer">
+        <Section title="Table: cards on a phone, row actions, paging">
           <Table>
             <THead>
               <TR>
-                <SortableTH direction={sortDir} onSort={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}>
-                  Candidate
-                </SortableTH>
+                <TH>Candidate</TH>
                 <TH>Role</TH>
                 <TH>Stage</TH>
                 <TH>Status</TH>
@@ -266,8 +260,8 @@ export function PlaygroundPage() {
             </THead>
             <TBody>
               {candidateRows.map((row) => (
-                <TR key={row.name} interactive>
-                  <TD>
+                <TR key={row.name}>
+                  <TD place="title">
                     <div className="flex items-center gap-2.5">
                       <Avatar name={row.name} size="sm" />
                       <span className="font-medium">{row.name}</span>
@@ -275,11 +269,11 @@ export function PlaygroundPage() {
                   </TD>
                   <TD className="text-text-muted">{row.role}</TD>
                   <TD>{row.stage}</TD>
-                  <TD>
+                  <TD place="corner">
                     <Status tone={applicationStatusTone[row.status]}>{row.status}</Status>
                   </TD>
-                  <TD className="text-right text-text-muted">{row.applied}</TD>
-                  <TD className="text-right">
+                  <TD className="text-right">{row.applied}</TD>
+                  <TD place="action" className="text-right">
                     <Dropdown
                       trigger={<IconButton aria-label="Row actions" icon={<DotsIcon />} className="border-transparent bg-transparent" />}
                       items={[
@@ -291,17 +285,10 @@ export function PlaygroundPage() {
                 </TR>
               ))}
             </TBody>
-            <tfoot>
-              <tr>
-                <td colSpan={6} className="p-0">
-                  <TableFooter>
-                    <span className="text-sm text-text-muted">Showing 6 of 148 applications</span>
-                    <Pagination page={page} pageCount={25} onPageChange={setPage} />
-                  </TableFooter>
-                </td>
-              </tr>
-            </tfoot>
           </Table>
+          <div className="mt-4 flex justify-end">
+            <Pagination page={page} pageCount={25} onPageChange={setPage} />
+          </div>
         </Section>
 
         <Section title="Breadcrumb">

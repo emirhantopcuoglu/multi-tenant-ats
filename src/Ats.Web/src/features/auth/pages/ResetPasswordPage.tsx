@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input } from '@/components/ui';
+import { Button, Field, Input, Notice } from '@/components/ui';
 import { toApiError } from '@/lib/problemDetails';
 import { AuthLayout } from '../components/AuthLayout';
 import { resetPassword } from '../passwordResetApi';
@@ -101,12 +101,12 @@ export function ResetPasswordPage() {
     >
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {formError && (
-          <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
+          <Notice tone="danger" role="alert">
             {formError}{' '}
             <Link to="/forgot-password" className="underline">
               {t('auth.resetPassword.requestNew')}
             </Link>
-          </div>
+          </Notice>
         )}
 
         <Field

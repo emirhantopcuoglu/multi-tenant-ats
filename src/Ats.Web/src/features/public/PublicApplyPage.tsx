@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, EmptyState, Field, Skeleton } from '@/components/ui';
+import { Button, Card, EmptyState, Field, Notice, Skeleton } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { useAppliedJobIds } from '@/features/candidates/useAppliedJobIds';
 import { useCandidateProfile } from '@/features/candidates/useCandidateProfile';
@@ -356,9 +356,9 @@ export function PublicApplyPage() {
         </div>
 
         {bannerError && (
-          <div className="rounded-lg border border-danger/40 bg-danger-bg px-4 py-3 text-sm text-danger">
+          <Notice tone="danger" role="alert">
             {bannerError}
-          </div>
+          </Notice>
         )}
 
         <form onSubmit={onSubmit} noValidate>

@@ -261,7 +261,7 @@ export function MarketplacePage() {
           </div>
 
           {jobsQuery.isLoading ? (
-            <div className="space-y-3" aria-busy="true" aria-label="Loading">
+            <div className="space-y-3" aria-busy="true" aria-label={t('common.loading')}>
               <Skeleton className="h-24 w-full" />
               <Skeleton className="h-24 w-full" />
               <Skeleton className="h-24 w-full" />

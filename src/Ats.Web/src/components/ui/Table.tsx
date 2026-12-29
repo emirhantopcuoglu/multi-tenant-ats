@@ -1,39 +1,64 @@
 import type { HTMLAttributes, ReactNode, ThHTMLAttributes, TdHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
+import { Skeleton } from './Skeleton';
 
-export type SortDirection = 'asc' | 'desc';
+/* Composable parts instead of a config-driven data table. Below `md` each row turns into a card,
+   and a cell's `place` says where it goes there. */
+export type CellPlace =
+  /* First line of the card. */
+  | 'title'
+  /* Muted text under the title, joined with commas. */
+  | 'line'
+  /* Top right. */
+  | 'corner'
+  /* Bottom right, for the row menu. */
+  | 'action'
+  /* Not on phones. */
+  | 'hidden'
+  /* Only on wide screens, so a tablet doesn't have to scroll sideways. */
+  | 'wide';
 
-/* Composable parts instead of a config-driven data table. */
+const placeClasses: Record<CellPlace, string> = {
+  title: 'max-md:block max-md:w-full max-md:pr-28',
+  line: "max-md:block max-md:text-left max-md:text-text-muted max-md:[&:has(~[data-place=line])]:mr-1 max-md:[&:has(~[data-place=line])]:after:content-[',']",
+  corner: 'max-md:absolute max-md:right-4 max-md:top-4',
+  action: 'max-md:absolute max-md:bottom-2 max-md:right-2',
+  hidden: 'max-md:hidden',
+  wide: 'max-lg:hidden',
+};
 
-export function Table({ children, className }: { children: ReactNode; className?: string }) {
+export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className={cn('overflow-hidden rounded-2xl border border-border bg-card shadow-card', className)}>
+    <div className="overflow-hidden rounded-lg border border-border bg-card">
       {/* relative: an absolutely positioned cell, such as an sr-only header, scrolls with the table
           instead of widening the page. */}
       <div className="relative overflow-x-auto">
-        <table className="w-full border-collapse text-sm">{children}</table>
+        <table className="w-full border-collapse max-md:block">{children}</table>
       </div>
     </div>
   );
 }
 
 export function THead({ children }: { children: ReactNode }) {
-  return <thead className="bg-bg">{children}</thead>;
+  return <thead className="max-md:hidden">{children}</thead>;
 }
 
 export function TBody({ children }: { children: ReactNode }) {
-  return <tbody>{children}</tbody>;
+  return (
+    <tbody className="max-md:block [&>tr]:border-t [&>tr]:border-border max-md:[&>tr:first-child]:border-t-0">
+      {children}
+    </tbody>
+  );
 }
 
-interface TRProps extends HTMLAttributes<HTMLTableRowElement> {
-  interactive?: boolean;
-}
-
-export function TR({ interactive = false, className, children, ...rest }: TRProps) {
+export function TR({ className, children, ...rest }: HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
       className={cn(
-        interactive && 'border-t border-divider transition-colors hover:bg-bg',
+        'max-md:relative max-md:flex max-md:flex-wrap max-md:px-4 max-md:py-3.5',
+        // The row menu gets its own strip on the right, so no text runs under it.
+        'max-md:has-[>[data-place=action]]:pr-14 max-md:has-[>[data-place=action]]:[&>[data-place=title]]:pr-14',
+        rest.onClick && 'cursor-pointer transition-colors hover:bg-accent-subtle',
         className,
       )}
       {...rest}
@@ -43,72 +68,52 @@ export function TR({ interactive = false, className, children, ...rest }: TRProp
   );
 }
 
-const headerCellClasses =
-  'px-4.5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-muted';
+interface THProps extends ThHTMLAttributes<HTMLTableCellElement> {
+  place?: 'wide';
+}
 
-export function TH({ className, children, ...rest }: ThHTMLAttributes<HTMLTableCellElement>) {
+export function TH({ place, className, children, ...rest }: THProps) {
   return (
-    <th className={cn(headerCellClasses, className)} {...rest}>
+    <th
+      className={cn(
+        'px-3 py-3 text-left text-sm font-semibold text-text-muted first:pl-5 last:pr-5',
+        place && placeClasses[place],
+        className,
+      )}
+      {...rest}
+    >
       {children}
     </th>
   );
 }
 
-interface SortableTHProps {
-  children: ReactNode;
-  /* Undefined when this column isn't the active sort. */
-  direction?: SortDirection;
-  onSort: () => void;
-  align?: 'left' | 'right';
+interface TDProps extends TdHTMLAttributes<HTMLTableCellElement> {
+  place?: CellPlace;
 }
 
-export function SortableTH({ children, direction, onSort, align = 'left' }: SortableTHProps) {
-  const ariaSort = direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none';
+export function TD({ place = 'line', className, children, ...rest }: TDProps) {
   return (
-    <th className={cn(headerCellClasses, align === 'right' && 'text-right')} aria-sort={ariaSort}>
-      <button
-        type="button"
-        onClick={onSort}
-        className={cn(
-          'inline-flex items-center gap-1.5 font-semibold uppercase tracking-wide text-text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:text-text',
-          align === 'right' && 'flex-row-reverse',
-        )}
-      >
-        {children}
-        <svg
-          width="13"
-          height="13"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={cn('transition-opacity', direction ? 'opacity-100' : 'opacity-30')}
-        >
-          {direction === 'asc' ? (
-            <polyline points="18 15 12 9 6 15" />
-          ) : (
-            <polyline points="6 9 12 15 18 9" />
-          )}
-        </svg>
-      </button>
-    </th>
-  );
-}
-
-export function TD({ className, children, ...rest }: TdHTMLAttributes<HTMLTableCellElement>) {
-  return (
-    <td className={cn('px-4.5 py-3 text-text', className)} {...rest}>
+    <td
+      data-place={place}
+      className={cn('text-text md:px-3 md:py-3.5 md:first:pl-5 md:last:pr-5', placeClasses[place], className)}
+      {...rest}
+    >
       {children}
     </td>
   );
 }
 
-export function TableFooter({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between border-t border-divider bg-bg px-4.5 py-3">
-      {children}
-    </div>
-  );
+const SKELETON_ROW_COUNT = 6;
+
+/* Takes the places of the real cells, so nothing jumps when the rows arrive. */
+export function TableSkeletonRows({ places }: { places: CellPlace[] }) {
+  return Array.from({ length: SKELETON_ROW_COUNT }, (_, rowIndex) => (
+    <TR key={rowIndex}>
+      {places.map((place, cellIndex) => (
+        <TD key={cellIndex} place={place}>
+          <Skeleton className="my-1 h-4 w-20 lg:w-28" />
+        </TD>
+      ))}
+    </TR>
+  ));
 }

@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Field, Input, useToast } from '@/components/ui';
+import { Button, Card, Field, Input, Notice, useToast } from '@/components/ui';
 import { toApiError } from '@/lib/problemDetails';
 import { useChangeCandidatePassword, useRequestCandidateEmailChange } from '../useCandidateProfile';
 
@@ -91,9 +91,9 @@ function EmailChangeCard() {
         </div>
 
         {pendingEmail && (
-          <p className="rounded-lg bg-info-bg px-3 py-2 text-sm text-info">
+          <Notice tone="info">
             {t('candidateSettings.security.emailRequestedHint', { email: pendingEmail })}
-          </p>
+          </Notice>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
