@@ -108,7 +108,7 @@ describe('ApplicationCandidateProfilePage', () => {
     renderPage();
 
     expect(screen.getByText('applicationProfile.notShared.title')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'applicationProfile.retry' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'common.retry' })).not.toBeInTheDocument();
     expect(screen.queryByText('candidateProfile.personal.heading')).not.toBeInTheDocument();
   });
 
@@ -117,7 +117,7 @@ describe('ApplicationCandidateProfilePage', () => {
     profileQuery = { isLoading: false, isError: true, error: new Error('Network down'), refetch };
 
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'applicationProfile.retry' }));
+    await userEvent.click(screen.getByRole('button', { name: 'common.retry' }));
 
     expect(refetch).toHaveBeenCalledOnce();
   });

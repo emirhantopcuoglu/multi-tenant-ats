@@ -23,7 +23,7 @@ interface ApplicationsBoardProps {
   canManage: boolean;
   onMove: (applicationId: string, targetStageId: string) => void;
   /* The move waits until an interview is actually scheduled. */
-  onScheduleInterview: (applicationId: string, candidateName: string) => void;
+  onScheduleInterview: (application: ApplicationListItem) => void;
 }
 
 function CardBody({ application }: { application: ApplicationListItem }) {
@@ -116,7 +116,7 @@ export function ApplicationsBoard({
     const targetStage = stages.find((stage) => stage.id === event.over?.id);
     if (!application || !targetStage || application.stageId === targetStage.id) return;
 
-    if (targetStage.type === 'Interview') onScheduleInterview(application.id, application.candidateName);
+    if (targetStage.type === 'Interview') onScheduleInterview(application);
     else onMove(application.id, targetStage.id);
   };
 

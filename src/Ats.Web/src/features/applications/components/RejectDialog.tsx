@@ -41,7 +41,7 @@ export function RejectDialog({ open, onOpenChange, onConfirm, submitting }: Reje
       description={t('applicationDetail.reject_modal.description')}
       footer={
         <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>
             {t('common.cancel')}
           </Button>
           <Button variant="danger" onClick={handleConfirm} disabled={submitting}>

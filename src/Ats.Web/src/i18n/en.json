@@ -159,22 +159,23 @@
     "title": "Candidate profile",
     "ageLabel": "Age",
     "loadError": "Could not load the profile",
-    "retry": "Try again",
     "notShared": {
-      "title": "The candidate isn't sharing their profile",
-      "body": "Profiles aren't shown for withdrawn or erased applications, or for accounts being deleted."
+      "title": "Profile unavailable",
+      "body": "The candidate withdrew the application or deleted their account."
     },
     "empty": "Not added."
   },
   "applicationDetail": {
+    "title": "Application",
     "back": "Back to applications",
+    "stages": "Stages",
     "moveStage": "Move stage",
-    "correctStage": "Correct stage (fix a mistake)",
-    "scheduleAnotherInterview": "Schedule another interview",
+    "correctStage": "Correct the stage",
     "hire": "Hire",
     "reject": "Reject",
     "viewProfile": "View profile",
-    "notFound": "This application could not be found.",
+    "notFound": "Application not found",
+    "loadError": "Could not load the application",
     "tabs": {
       "cv": "CV",
       "cover": "Cover letter",
@@ -184,78 +185,114 @@
     },
     "cv": {
       "open": "Open CV",
-      "none": "No CV was attached to this application."
+      "openError": "Could not open the CV. Please try again.",
+      "none": "This application has no CV."
     },
     "cover": {
-      "none": "No cover letter was provided."
+      "none": "No cover letter."
     },
     "analysis": {
-      "processing": "The CV is still being analyzed. Check back shortly.",
-      "error": "Couldn't load the CV analysis.",
-      "empty": "No analysis details were extracted.",
+      "processing": {
+        "title": "Reading the CV",
+        "body": "This can take a few minutes. You can open the CV in the meantime."
+      },
+      "failed": {
+        "title": "Analysis unavailable",
+        "body": "You can open the CV and review it yourself. The application is not affected."
+      },
       "fitTitle": "Fit for this job",
       "fitRating": {
         "Strong": "Strong fit",
         "Moderate": "Moderate fit",
         "Weak": "Weak fit"
       },
-      "matchedRequirements": "Matches the job's requirements",
-      "missingRequirements": "Not shown in the CV",
-      "experience": "Total experience",
-      "years_one": "{{count}} year",
-      "years_other": "{{count}} years",
+      "experience_one": "Total experience: {{count}} year",
+      "experience_other": "Total experience: {{count}} years",
+      "matchedRequirements": "Matches the job",
+      "missingRequirements": "Not found in the CV",
       "skills": "Skills",
       "positions": "Recent positions",
       "education": "Education"
     },
+    "interviews": {
+      "next": "Interview",
+      "view": "View",
+      "empty": "No interviews scheduled.",
+      "error": "Could not load the interviews."
+    },
     "activity": {
+      "recent": "Recent activity",
       "empty": "No activity yet.",
-      "error": "Couldn't load the activity.",
+      "error": "Could not load the activity.",
       "submitted": "Application submitted",
       "viewed": "Application viewed",
       "profileViewed": "Candidate profile viewed",
-      "moved": "Moved from {{from}} to {{to}}",
-      "corrected": "Stage corrected from {{from}} to {{to}}",
+      "moved": "Moved to {{stage}}",
+      "corrected": "Stage corrected: {{stage}}",
+      "unknownStage": "Unknown stage",
       "rejected": "Application rejected",
       "hired": "Candidate hired",
-      "withdrawn": "Candidate withdrew their application"
+      "withdrawn": "Candidate withdrew"
+    },
+    "closed": {
+      "reason": "Reason: {{reason}}",
+      "Rejected": {
+        "title": "Application rejected",
+        "note": "This application can no longer be changed."
+      },
+      "Hired": {
+        "title": "Candidate hired",
+        "note": "This application can no longer be changed."
+      },
+      "Withdrawn": {
+        "title": "The candidate withdrew",
+        "note": "This application can no longer be changed. The CV and profile are not shown."
+      },
+      "Expired": {
+        "title": "Application expired",
+        "note": "It was closed because the job is no longer open."
+      }
+    },
+    "missingOutcome": {
+      "title_one": "{{count}} interview has no result",
+      "title_other": "{{count}} interviews have no result",
+      "body": "Enter the result before you decide.",
+      "open": "Go to interview"
+    },
+    "outcome": {
+      "average": "Average rating",
+      "progress": "Evaluations received: {{submitted}} / {{expected}}"
     },
     "reject_modal": {
-      "title": "Reject application",
-      "description": "The candidate is notified. The reason is kept internal.",
+      "title": "Reject this application?",
+      "description": "The candidate is emailed. Only your team sees the reason.",
       "reasonLabel": "Reason",
-      "reasonPlaceholder": "Why is this application being rejected?",
+      "reasonPlaceholder": "Reason for rejecting",
       "reasonRequired": "A reason is required.",
-      "confirm": "Reject application"
+      "confirm": "Reject"
     },
     "hire_modal": {
-      "title": "Hire candidate",
-      "description": "This is final: the candidate is congratulated and the application can no longer be changed.",
-      "confirm": "Hire candidate"
+      "title": "Hire {{name}}?",
+      "description": "The candidate is emailed. This application can no longer be changed afterwards.",
+      "confirm": "Hire"
     },
     "correct_stage_modal": {
-      "title": "Correct stage",
-      "description": "Use this only to fix a wrong move — it can go in any direction and the candidate is not notified. The reason is kept internal.",
+      "title": "Correct the stage",
+      "description": "Fixes a wrong stage change. The candidate is not notified.",
       "stageLabel": "Correct stage",
-      "stagePlaceholder": "Select the correct stage…",
-      "stageRequired": "Select a stage.",
+      "stagePlaceholder": "Select a stage",
+      "stageRequired": "A stage is required.",
       "reasonLabel": "Reason",
-      "reasonPlaceholder": "Why is this a correction rather than a normal move?",
+      "reasonPlaceholder": "Reason for the correction",
       "reasonRequired": "A reason is required.",
-      "confirm": "Correct stage"
+      "confirm": "Correct"
     },
     "toast": {
       "moved": "Stage updated.",
       "corrected": "Stage corrected.",
       "rejected": "Application rejected.",
       "hired": "Candidate hired.",
-      "error": "Action failed. Please try again."
-    },
-    "outcome": {
-      "title": "Interview outcome",
-      "awaiting_one": "{{count}} interview has no outcome recorded. Resolve it before deciding.",
-      "awaiting_other": "{{count}} interviews have no outcome recorded. Resolve them before deciding.",
-      "readyForDecision": "All interviews are settled and every evaluation is in. Ready for a decision."
+      "error": "Could not complete the action. Please try again."
     }
   },
   "overview": {
@@ -552,8 +589,6 @@
   },
   "interviews": {
     "schedule": "Schedule interview",
-    "scheduleTitle": "Schedule interview",
-    "scheduleSub": "Set up an interview and invite the panel.",
     "filterRange": "Filter by date",
     "filterInterviewer": "Filter by interviewer",
     "allInterviewers": "All interviewers",
@@ -582,26 +617,26 @@
       "filtered": "No interviews match your filters."
     },
     "form": {
-      "candidate": "Candidate",
-      "type": "Interview type",
+      "type": "Type",
       "when": "Date & time",
       "date": "Date",
       "time": "Time",
-      "dateRequired": "Pick a date.",
-      "timeRequired": "Pick a time.",
+      "dateRequired": "A date is required.",
+      "timeRequired": "A time is required.",
       "duration": "Duration",
       "interviewers": "Interviewers",
-      "interviewersLimit": "You can pick up to {{count}} interviewers.",
-      "interviewersOverLimit": "This panel has {{selected}} interviewers; it can have at most {{count}}.",
+      "interviewersLimit": "Interviewers, up to {{count}}",
+      "interviewersOverLimit": "{{selected}} interviewers selected. The limit is {{count}}.",
       "loadingUsers": "Loading team…",
       "noUsers": "No team members found.",
-      "notes": "Notes",
-      "notesPlaceholder": "Agenda, focus areas…",
-      "whenTooSoon": "An interview must be at least {{count}} minutes from now."
+      "notes": "Note",
+      "notesPlaceholder": "Agenda, focus areas",
+      "whenTooSoon": "The interview must be at least {{count}} minutes from now.",
+      "submit": "Schedule"
     },
     "conflict": {
-      "interviewer": "An interviewer already has another interview at this time.",
-      "candidate": "The candidate already has another interview at this time."
+      "interviewer": "An interviewer has another interview at this time.",
+      "candidate": "The candidate has another interview at this time."
     },
     "reschedule": {
       "title": "Reschedule interview",
@@ -651,7 +686,7 @@
       "cancelled": "Interview cancelled.",
       "completed": "Marked as completed.",
       "noShow": "Marked as no-show.",
-      "error": "Action failed. Please try again.",
+      "error": "Could not complete the action. Please try again.",
       "stale": "This page is out of date. Refresh and try again.",
       "reassigned": "Interviewers updated."
     },
@@ -1506,11 +1541,6 @@
     "type": "Interview type",
     "when": "Date & time",
     "schedule": "Schedule"
-  },
-  "activity": {
-    "submitted": "submitted an application.",
-    "moved": "moved the candidate",
-    "rejected": "rejected the application."
   },
   "interviewStatus": {
     "Scheduled": "Scheduled",

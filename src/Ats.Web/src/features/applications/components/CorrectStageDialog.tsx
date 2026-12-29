@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Modal, Select, Textarea, Field } from '@/components/ui';
+import { Button, Modal, Select, Textarea, Field, FieldGroup } from '@/components/ui';
 import { stageLabel } from '@/lib/stageLabel';
 import type { PipelineStage } from '@/types/application';
 
@@ -55,16 +55,16 @@ export function CorrectStageDialog({
       description={t('applicationDetail.correct_stage_modal.description')}
       footer={
         <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>
             {t('common.cancel')}
           </Button>
-          <Button variant="secondary" onClick={handleConfirm} disabled={submitting}>
+          <Button onClick={handleConfirm} disabled={submitting}>
             {t('applicationDetail.correct_stage_modal.confirm')}
           </Button>
         </>
       }
     >
-      <div className="space-y-4">
+      <FieldGroup>
         <Field
           label={t('applicationDetail.correct_stage_modal.stageLabel')}
           error={stageError ? t('applicationDetail.correct_stage_modal.stageRequired') : undefined}
@@ -89,7 +89,6 @@ export function CorrectStageDialog({
             </Select>
           )}
         </Field>
-
         <Field
           label={t('applicationDetail.correct_stage_modal.reasonLabel')}
           error={reasonError ? t('applicationDetail.correct_stage_modal.reasonRequired') : undefined}
@@ -109,7 +108,7 @@ export function CorrectStageDialog({
             />
           )}
         </Field>
-      </div>
+      </FieldGroup>
     </Modal>
   );
 }

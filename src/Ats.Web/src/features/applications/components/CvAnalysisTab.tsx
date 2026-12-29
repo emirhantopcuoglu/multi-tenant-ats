@@ -1,118 +1,107 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Status, Tag, Skeleton } from '@/components/ui';
+import { EmptyState, Skeleton, Tag } from '@/components/ui';
+import { EntryRow } from '@/features/candidates/components/profile/EntryRow';
+import { ProfileSection } from '@/features/candidates/components/profile/ProfileSection';
 import { toApiError } from '@/lib/problemDetails';
-import { cvJobFitRatingTone } from '@/lib/statusColors';
+import type { CvParseResult } from '@/types/application';
 import { useCvParseResult } from '../useApplicationDetail';
+import { hasAnalysisTimedOut } from '../cvAnalysis';
+import { OpenCvButton } from './OpenCvButton';
 
-/* A 404 "application.cv_not_parsed" means still processing, not an error. */
-export function CvAnalysisTab({ applicationId }: { applicationId: string }) {
+interface CvAnalysisTabProps {
+  applicationId: string;
+  appliedAtUtc: string;
+}
+
+export function CvAnalysisTab({ applicationId, appliedAtUtc }: CvAnalysisTabProps) {
   const { t } = useTranslation();
-  const { data, isLoading, isError, error } = useCvParseResult(applicationId);
+  const { data, isLoading, error } = useCvParseResult(applicationId);
 
   if (isLoading) return <Skeleton className="h-40 w-full" />;
+  if (data) return <CvAnalysis result={data} />;
 
-  if (isError) {
-    const notParsed = toApiError(error).code === 'application.cv_not_parsed';
-    return (
-      <p className="text-sm text-text-muted">
-        {t(notParsed ? 'applicationDetail.analysis.processing' : 'applicationDetail.analysis.error')}
-      </p>
-    );
-  }
-
-  if (!data) return <p className="text-sm text-text-muted">{t('applicationDetail.analysis.empty')}</p>;
+  const isInProgress =
+    toApiError(error).code === 'application.cv_not_parsed' && !hasAnalysisTimedOut(appliedAtUtc);
+  const state = isInProgress ? 'processing' : 'failed';
 
   return (
-    <div className="space-y-5 text-sm">
-      <section className="space-y-2 rounded-lg border border-border p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-semibold text-text">{t('applicationDetail.analysis.fitTitle')}</h3>
-          <Status tone={cvJobFitRatingTone[data.jobFitRating]}>
-            {t(`applicationDetail.analysis.fitRating.${data.jobFitRating}`)}
-          </Status>
-        </div>
-        {data.fitSummary && <p className="text-text-muted">{data.fitSummary}</p>}
+    <EmptyState
+      title={t(`applicationDetail.analysis.${state}.title`)}
+      description={t(`applicationDetail.analysis.${state}.body`)}
+      action={<OpenCvButton applicationId={applicationId} />}
+    />
+  );
+}
 
-        {data.matchedRequirements.length > 0 && (
-          <div className="space-y-1.5 pt-1">
-            <h4 className="text-xs font-medium text-text-muted">
-              {t('applicationDetail.analysis.matchedRequirements')}
-            </h4>
-            <div className="flex flex-wrap gap-1.5">
-              {data.matchedRequirements.map((item) => (
-                <Tag key={item}>
-                  {item}
-                </Tag>
-              ))}
-            </div>
-          </div>
-        )}
+function CvAnalysis({ result }: { result: CvParseResult }) {
+  const { t } = useTranslation();
 
-        {data.missingRequirements.length > 0 && (
-          <div className="space-y-1.5 pt-1">
-            <h4 className="text-xs font-medium text-text-muted">
-              {t('applicationDetail.analysis.missingRequirements')}
-            </h4>
-            <div className="flex flex-wrap gap-1.5">
-              {data.missingRequirements.map((item) => (
-                <Tag key={item}>
-                  {item}
-                </Tag>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-
-      <section className="space-y-2">
-        <h3 className="font-semibold text-text">{t('applicationDetail.analysis.experience')}</h3>
-        <p className="text-text-muted">
-          {t('applicationDetail.analysis.years', { count: data.totalExperienceYears })}
+  return (
+    <>
+      <section className="border-b border-border pb-5 md:pb-6.5">
+        <h2>
+          <span className="block text-sm text-text-muted">{t('applicationDetail.analysis.fitTitle')}</span>
+          <span className="mt-1 block text-[2.5rem]/none font-extrabold tracking-[-0.03em]">
+            {t(`applicationDetail.analysis.fitRating.${result.jobFitRating}`)}
+          </span>
+        </h2>
+        {result.fitSummary && <p className="mt-3.5 wrap-break-word">{result.fitSummary}</p>}
+        <p className="mt-1.5 text-text-muted">
+          {t('applicationDetail.analysis.experience', { count: result.totalExperienceYears })}
         </p>
       </section>
 
-      {data.skills.length > 0 && (
-        <section className="space-y-2">
-          <h3 className="font-semibold text-text">{t('applicationDetail.analysis.skills')}</h3>
-          <div className="flex flex-wrap gap-1.5">
-            {data.skills.map((skill) => (
-              <Tag key={skill}>
-                {skill}
-              </Tag>
-            ))}
-          </div>
-        </section>
-      )}
+      <TagSection title={t('applicationDetail.analysis.matchedRequirements')} items={result.matchedRequirements} />
+      <TagSection title={t('applicationDetail.analysis.missingRequirements')} items={result.missingRequirements} />
+      <TagSection title={t('applicationDetail.analysis.skills')} items={result.skills} />
 
-      {data.recentPositions.length > 0 && (
-        <section className="space-y-2">
-          <h3 className="font-semibold text-text">{t('applicationDetail.analysis.positions')}</h3>
-          <ul className="space-y-1.5">
-            {data.recentPositions.map((position, index) => (
-              <li key={index} className="text-text-muted">
-                <span className="text-text">{position.title}</span> · {position.company}{' '}
-                <span className="text-xs">
-                  ({position.startDate} – {position.endDate})
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <EntrySection title={t('applicationDetail.analysis.positions')} hasEntries={result.recentPositions.length > 0}>
+        {result.recentPositions.map((position, index) => (
+          <EntryRow
+            key={index}
+            summary={{
+              title: position.title,
+              subtitle: position.company,
+              meta: `${position.startDate} – ${position.endDate}`,
+            }}
+          />
+        ))}
+      </EntrySection>
+      <EntrySection title={t('applicationDetail.analysis.education')} hasEntries={result.education.length > 0}>
+        {result.education.map((entry, index) => (
+          <EntryRow
+            key={index}
+            summary={{ title: entry.degree, subtitle: entry.institution, meta: String(entry.year) }}
+          />
+        ))}
+      </EntrySection>
+    </>
+  );
+}
 
-      {data.education.length > 0 && (
-        <section className="space-y-2">
-          <h3 className="font-semibold text-text">{t('applicationDetail.analysis.education')}</h3>
-          <ul className="space-y-1.5">
-            {data.education.map((entry, index) => (
-              <li key={index} className="text-text-muted">
-                <span className="text-text">{entry.degree}</span> · {entry.institution}{' '}
-                <span className="text-xs">({entry.year})</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
+function TagSection({ title, items }: { title: string; items: string[] }) {
+  if (items.length === 0) return null;
+
+  return (
+    <ProfileSection title={title}>
+      <ul className="flex flex-wrap gap-2">
+        {items.map((item) => (
+          <li key={item} className="max-w-full">
+            <Tag>{item}</Tag>
+          </li>
+        ))}
+      </ul>
+    </ProfileSection>
+  );
+}
+
+function EntrySection({ title, hasEntries, children }: { title: string; hasEntries: boolean; children: ReactNode }) {
+  if (!hasEntries) return null;
+
+  return (
+    <ProfileSection title={title}>
+      <ul>{children}</ul>
+    </ProfileSection>
   );
 }

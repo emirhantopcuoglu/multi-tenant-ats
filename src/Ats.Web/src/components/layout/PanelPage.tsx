@@ -4,6 +4,8 @@ import { cn, focusRing } from '@/lib/cn';
 
 interface PanelPageProps {
   title: ReactNode;
+  /* A line under the title. */
+  description?: ReactNode;
   back?: { to: string; label: string };
   action?: ReactNode;
   /* Keeps the action in view on a long page. On phones only the action stays, to leave room for the page. */
@@ -13,7 +15,7 @@ interface PanelPageProps {
 }
 
 /* A panel page inside AppShell: a heading, a line across the sheet and the content under it. */
-export function PanelPage({ title, back, action, isActionSticky = false, children }: PanelPageProps) {
+export function PanelPage({ title, description, back, action, isActionSticky = false, children }: PanelPageProps) {
   return (
     <>
       <div
@@ -31,6 +33,7 @@ export function PanelPage({ title, back, action, isActionSticky = false, childre
           <h1 className="wrap-break-word text-[1.75rem]/tight font-extrabold tracking-[-0.035em] md:text-4xl/tight">
             {title}
           </h1>
+          {description && <p className="mt-1 wrap-break-word text-text-muted">{description}</p>}
         </div>
         {action && (
           <div
