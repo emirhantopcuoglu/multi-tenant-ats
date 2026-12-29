@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
 import { FilterBar, FilterSelect } from '@/components/FilterBar';
+import { ListFooter } from '@/components/ListFooter';
+import { ListError, NoResults } from '@/components/ListStates';
 import { PanelPage } from '@/components/layout/PanelPage';
-import { Button, buttonClasses, EmptyState, Pagination, useToast } from '@/components/ui';
+import { buttonClasses, EmptyState, useToast } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
+import { useSearchInput } from '@/lib/useSearchInput';
 import { JOB_STATUSES, type JobStatus, type ManualJobCloseReason } from '@/types/enums';
 import type { JobListItem } from '@/types/job';
 import { canManageJobs } from './jobPermissions';
@@ -15,7 +18,6 @@ import type { JobAction } from './components/JobRowActions';
 import { CloseJobDialog } from './components/CloseJobDialog';
 
 const PAGE_SIZE = 20;
-const SEARCH_DEBOUNCE_MS = 350;
 
 /* Filters and page live in the URL; search is debounced into it. */
 export function JobsPage() {
@@ -48,13 +50,7 @@ export function JobsPage() {
     );
   };
 
-  const [searchInput, setSearchInput] = useState(search);
-  useEffect(() => {
-    const handle = setTimeout(() => {
-      if (searchInput.trim() !== search) setParam('q', searchInput.trim());
-    }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(handle);
-  }, [searchInput, search]);
+  const [searchInput, setSearchInput] = useSearchInput(search, (value) => setParam('q', value));
 
   const { data, isLoading, isError, refetch } = useJobs({
     page,
@@ -99,11 +95,6 @@ export function JobsPage() {
   const handleClose = (reason: ManualJobCloseReason) => {
     if (!closingJob) return;
     close.mutate({ id: closingJob.id, reason }, notify('closed', () => setClosingJob(null)));
-  };
-
-  const clearFilters = () => {
-    setSearchInput('');
-    setSearchParams({}, { replace: true });
   };
 
   const jobs = data?.items ?? [];
@@ -155,41 +146,22 @@ export function JobsPage() {
       {isLoading ? (
         <JobsTableSkeleton />
       ) : isError ? (
-        <div className="sheet-padding">
-          <EmptyState
-            title={t('jobs.loadError')}
-            description={t('common.errorRetry')}
-            action={
-              <Button variant="secondary" onClick={() => refetch()}>
-                {t('jobs.retry')}
-              </Button>
-            }
-          />
-        </div>
+        <ListError title={t('jobs.loadError')} onRetry={() => void refetch()} />
       ) : jobs.length > 0 ? (
         <>
           <JobsTable jobs={jobs} canManage={canManage} onAction={handleAction} />
-          <div className="sheet-padding flex flex-wrap items-center justify-between gap-3 border-t border-border py-3.5">
-            <p className="text-text-muted">{t('jobs.rows', { count: data?.totalCount ?? 0 })}</p>
-            <Pagination
-              page={page}
-              pageCount={data?.totalPages ?? 1}
-              onPageChange={(nextPage) => setParam('page', String(nextPage))}
-            />
-          </div>
+          <ListFooter
+            total={t('jobs.rows', { count: data?.totalCount ?? 0 })}
+            page={page}
+            pageCount={data?.totalPages ?? 1}
+            onPageChange={(nextPage) => setParam('page', String(nextPage))}
+          />
         </>
       ) : hasFilters ? (
-        <div className="sheet-padding">
-          <EmptyState
-            title={t('common.filters.noResults')}
-            description={t('jobs.empty.filtered')}
-            action={
-              <Button variant="secondary" onClick={clearFilters}>
-                {t('common.filters.clear')}
-              </Button>
-            }
-          />
-        </div>
+        <NoResults
+          description={t('jobs.empty.filtered')}
+          onClear={() => setSearchParams({}, { replace: true })}
+        />
       ) : (
         <div className="sheet-padding">
           <EmptyState

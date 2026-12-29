@@ -1,18 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
+  MouseSensor,
   useDraggable,
   useDroppable,
   useSensor,
   useSensors,
   type DragEndEvent,
-  type DragStartEvent,
 } from '@dnd-kit/core';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { KanbanCard, KanbanColumn } from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { KanbanBoard, KanbanCard, KanbanColumn } from '@/components/ui';
+import { cn, focusRing } from '@/lib/cn';
+import { formatDay } from '@/lib/formatDay';
 import { stageLabel } from '@/lib/stageLabel';
 import type { ApplicationListItem, PipelineStage } from '@/types/application';
 
@@ -21,92 +22,72 @@ interface ApplicationsBoardProps {
   applications: ApplicationListItem[];
   canManage: boolean;
   onMove: (applicationId: string, targetStageId: string) => void;
-  /* The move waits until an interview is actually scheduled (see ApplicationsPage). */
+  /* The move waits until an interview is actually scheduled. */
   onScheduleInterview: (applicationId: string, candidateName: string) => void;
-  onSelect: (id: string) => void;
 }
 
 function CardBody({ application }: { application: ApplicationListItem }) {
+  const { i18n } = useTranslation();
   return (
     <>
-      <span className="font-medium text-text">{application.candidateName}</span>
-      <span className="text-xs text-text-muted">{application.candidateEmail}</span>
+      <p className="wrap-break-word font-bold">{application.candidateName}</p>
+      <p className="text-text-muted">{formatDay(application.appliedAtUtc, i18n.language)}</p>
     </>
   );
 }
 
-function BoardCard({
-  application,
-  canManage,
-  onSelect,
-}: {
-  application: ApplicationListItem;
-  canManage: boolean;
-  onSelect: (id: string) => void;
-}) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: application.id,
-    disabled: !canManage,
-  });
+function BoardCard({ application, canManage }: { application: ApplicationListItem; canManage: boolean }) {
+  const { listeners, setNodeRef, isDragging } = useDraggable({ id: application.id, disabled: !canManage });
 
   return (
-    <div
+    // A drag needs a few pixels of movement, so a plain click still opens the application. The browser's
+    // own link dragging is off because it would take over.
+    <Link
       ref={setNodeRef}
+      to={`/applications/${application.id}`}
+      draggable={false}
       {...listeners}
-      {...attributes}
-      // A drag needs 6px of movement, so a plain click opens the detail.
-      onClick={() => onSelect(application.id)}
-      className={cn(
-        'cursor-pointer',
-        canManage && 'active:cursor-grabbing',
-        isDragging && 'opacity-40',
-      )}
+      className={cn('block rounded-md', focusRing, canManage && 'active:cursor-grabbing', isDragging && 'opacity-40')}
     >
       <KanbanCard>
         <CardBody application={application} />
       </KanbanCard>
-    </div>
+    </Link>
   );
 }
 
-function BoardColumn({
-  stage,
-  applications,
-  canManage,
-  isValidDropTarget,
-  onSelect,
-}: {
+interface BoardColumnProps {
   stage: PipelineStage;
   applications: ApplicationListItem[];
   canManage: boolean;
   /* Moves are forward only, so earlier columns don't accept the drop. */
   isValidDropTarget: boolean;
-  onSelect: (id: string) => void;
-}) {
+}
+
+function BoardColumn({ stage, applications, canManage, isValidDropTarget }: BoardColumnProps) {
+  const { t, i18n } = useTranslation();
   const { setNodeRef, isOver } = useDroppable({ id: stage.id, disabled: !isValidDropTarget });
-  const { t } = useTranslation();
+
   return (
-    <div
+    <section
       ref={setNodeRef}
       className={cn(
-        'rounded-2xl transition-opacity',
-        isOver && 'ring-2 ring-accent',
+        'min-w-0 snap-start border-l border-border transition-[opacity,background-color] first:border-l-0',
+        isOver && 'bg-accent-subtle',
         !isValidDropTarget && 'opacity-50',
       )}
     >
-      <KanbanColumn title={stageLabel(stage.name, t)} count={applications.length}>
+      <KanbanColumn title={stageLabel(stage.name, t)} count={applications.length.toLocaleString(i18n.language)}>
+        {applications.length === 0 && <p className="px-1 text-text-muted">{t('applications.emptyStage')}</p>}
         {applications.map((application) => (
-          <BoardCard
-            key={application.id}
-            application={application}
-            canManage={canManage}
-            onSelect={onSelect}
-          />
+          <BoardCard key={application.id} application={application} canManage={canManage} />
         ))}
       </KanbanColumn>
-    </div>
+    </section>
   );
 }
+
+const DRAG_START_DISTANCE_PX = 6;
 
 /* Only cross-column moves matter (no order inside a column), so @dnd-kit/core is enough; no sortable. */
 export function ApplicationsBoard({
@@ -115,77 +96,54 @@ export function ApplicationsBoard({
   canManage,
   onMove,
   onScheduleInterview,
-  onSelect,
 }: ApplicationsBoardProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  // Mouse only: with a finger the same movement scrolls the board. The candidate's page moves them too.
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: DRAG_START_DISTANCE_PX } }),
+  );
 
   /* Hired/Rejected columns aren't shown: the board has only Active applications and those stages are
      only reachable through hire/reject. */
-  const workingStages = useMemo(
-    () => stages.filter((stage) => stage.type !== 'FinalHired' && stage.type !== 'FinalRejected'),
-    [stages],
-  );
-
-  const applicationsByStage = useMemo(() => {
-    const grouped = new Map<string, ApplicationListItem[]>(
-      workingStages.map((stage) => [stage.id, []]),
-    );
-    for (const application of applications) {
-      grouped.get(application.stageId)?.push(application);
-    }
-    return grouped;
-  }, [workingStages, applications]);
+  const workingStages = stages.filter((stage) => stage.type !== 'FinalHired' && stage.type !== 'FinalRejected');
 
   const activeApplication = applications.find((application) => application.id === activeId) ?? null;
-  const activeStageOrder = activeApplication
-    ? (workingStages.find((stage) => stage.id === activeApplication.stageId)?.order ?? null)
-    : null;
-
-  const handleDragStart = (event: DragStartEvent) => setActiveId(String(event.active.id));
+  const activeStageOrder = workingStages.find((stage) => stage.id === activeApplication?.stageId)?.order ?? null;
 
   const handleDragEnd = (event: DragEndEvent) => {
     setActiveId(null);
-    const targetStageId = event.over ? String(event.over.id) : null;
-    if (!targetStageId) return;
-    const application = applications.find((item) => item.id === String(event.active.id));
-    if (!application || application.stageId === targetStageId) return;
+    const application = applications.find((item) => item.id === event.active.id);
+    const targetStage = stages.find((stage) => stage.id === event.over?.id);
+    if (!application || !targetStage || application.stageId === targetStage.id) return;
 
-    const targetStage = stages.find((stage) => stage.id === targetStageId);
-    // The Interview column opens the scheduling dialog instead of moving the card.
-    if (targetStage?.type === 'Interview') {
-      onScheduleInterview(application.id, application.candidateName);
-      return;
-    }
-
-    onMove(application.id, targetStageId);
+    if (targetStage.type === 'Interview') onScheduleInterview(application.id, application.candidateName);
+    else onMove(application.id, targetStage.id);
   };
 
   return (
     <DndContext
       sensors={sensors}
-      onDragStart={handleDragStart}
+      onDragStart={(event) => setActiveId(String(event.active.id))}
       onDragEnd={handleDragEnd}
       onDragCancel={() => setActiveId(null)}
     >
-      <div className="flex gap-4 overflow-x-auto pb-2">
+      <KanbanBoard>
         {workingStages.map((stage) => (
           <BoardColumn
             key={stage.id}
             stage={stage}
-            applications={applicationsByStage.get(stage.id) ?? []}
+            applications={applications.filter((application) => application.stageId === stage.id)}
             canManage={canManage}
             isValidDropTarget={activeStageOrder === null || stage.order > activeStageOrder}
-            onSelect={onSelect}
           />
         ))}
-      </div>
+      </KanbanBoard>
       <DragOverlay>
-        {activeApplication ? (
-          <KanbanCard className="cursor-grabbing">
+        {activeApplication && (
+          <KanbanCard className="cursor-grabbing border-accent! shadow-card">
             <CardBody application={activeApplication} />
           </KanbanCard>
-        ) : null}
+        )}
       </DragOverlay>
     </DndContext>
   );

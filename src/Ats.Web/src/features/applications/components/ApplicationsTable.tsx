@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Status, Table, TableSkeletonRows, THead, TBody, TR, TH, TD } from '@/components/ui';
+import { formatShortDay } from '@/lib/formatDay';
 import { stageLabel } from '@/lib/stageLabel';
 import { applicationStatusTone } from '@/lib/statusColors';
 import type { ApplicationListItem } from '@/types/application';
@@ -27,10 +28,9 @@ function ColumnHeaders() {
 export function ApplicationsTable({ applications }: ApplicationsTableProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const dateFormatter = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
 
   return (
-    <Table>
+    <Table isFlush>
       <THead>
         <ColumnHeaders />
       </THead>
@@ -41,16 +41,15 @@ export function ApplicationsTable({ applications }: ApplicationsTableProps) {
               <Link
                 to={applicationPathOf(application)}
                 onClick={(event) => event.stopPropagation()}
-                className="font-bold hover:underline"
+                className="wrap-anywhere font-bold hover:underline"
               >
                 {application.candidateName}
               </Link>
-              <p className="text-sm text-text-muted max-md:hidden">{application.candidateEmail}</p>
             </TD>
-            <TD>{application.jobTitle || '—'}</TD>
+            <TD>{application.jobTitle}</TD>
             <TD>{stageLabel(application.stageName, t)}</TD>
             <TD place="hidden" className="whitespace-nowrap text-text-muted">
-              {dateFormatter.format(new Date(application.appliedAtUtc))}
+              {formatShortDay(application.appliedAtUtc, i18n.language)}
             </TD>
             <TD place="corner" className="text-right">
               <Status tone={applicationStatusTone[application.status]}>
@@ -66,7 +65,7 @@ export function ApplicationsTable({ applications }: ApplicationsTableProps) {
 
 export function ApplicationsTableSkeleton() {
   return (
-    <Table>
+    <Table isFlush>
       <THead>
         <ColumnHeaders />
       </THead>

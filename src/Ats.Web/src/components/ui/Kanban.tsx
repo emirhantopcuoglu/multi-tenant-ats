@@ -1,41 +1,42 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-interface KanbanColumnProps {
-  title: ReactNode;
-  count?: number;
-  children: ReactNode;
-}
-
 /* Presentational only; drag and drop lives in the applications board. */
-export function KanbanColumn({ title, count, children }: KanbanColumnProps) {
+
+/* The columns share the width and scroll sideways once they don't fit; on phones one at a time. */
+export function KanbanBoard({ children }: { children: ReactNode }) {
   return (
-    <div className="flex w-72 shrink-0 flex-col gap-2.5 rounded-2xl border border-border bg-bg p-3">
-      <div className="flex items-center justify-between px-1">
-        <span className="text-sm font-semibold text-text">{title}</span>
-        {count != null && (
-          <span className="rounded-full border border-border bg-card px-2 py-0.5 text-xs font-semibold text-text-muted">
-            {count}
-          </span>
-        )}
-      </div>
-      <div className="flex flex-col gap-2.5">{children}</div>
+    <div className="grid snap-x snap-mandatory auto-cols-[82%] grid-flow-col overflow-x-auto md:min-h-110 md:snap-none md:auto-cols-[minmax(11rem,1fr)]">
+      {children}
     </div>
   );
 }
 
-interface KanbanCardProps extends HTMLAttributes<HTMLDivElement> {
+interface KanbanColumnProps {
+  title: ReactNode;
+  count: string;
   children: ReactNode;
 }
 
-export function KanbanCard({ className, children, ...rest }: KanbanCardProps) {
+export function KanbanColumn({ title, count, children }: KanbanColumnProps) {
+  return (
+    <div className="h-full px-3.5 py-4.5">
+      <div className="flex items-baseline justify-between gap-2 px-1 pb-3">
+        <h2 className="min-w-0 wrap-break-word font-sans font-bold">{title}</h2>
+        <span className="font-display text-[1.6rem]/none font-extrabold tabular-nums">{count}</span>
+      </div>
+      <div className="space-y-2">{children}</div>
+    </div>
+  );
+}
+
+export function KanbanCard({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <div
       className={cn(
-        'flex flex-col gap-2 rounded-xl border border-border bg-card p-3 shadow-card transition-colors hover:border-accent',
+        'rounded-md border border-border bg-bg px-3.5 py-3 transition-colors hover:border-accent hover:bg-accent-subtle',
         className,
       )}
-      {...rest}
     >
       {children}
     </div>
