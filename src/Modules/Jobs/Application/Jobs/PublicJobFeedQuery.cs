@@ -11,11 +11,12 @@ public sealed record PublicJobFeedItemDto(
     string City, string? Country, string EmploymentType, string ExperienceLevel, string WorkArrangement,
     string Slug, DateTime? PublishedAtUtc, string? CompanyLogoId, bool CompanyHasResponseBadge);
 
-// Enum filters arrive as strings; unknown values mean "no filter", not a 400.
+// Filters arrive as strings; unknown values mean "no filter", not a 400. Cities only count together with
+// their country.
 public sealed record ListPublicJobFeedQuery(
     int Page = 1, int PageSize = 20, string? Search = null,
     string? EmploymentType = null, string? ExperienceLevel = null, string? WorkArrangement = null,
-    string? Location = null)
+    string? Country = null, IReadOnlyCollection<string>? Cities = null)
     : IQuery<PagedResult<PublicJobFeedItemDto>>;
 
 // The only query here that spans all tenants: it ignores the query filter and re-adds the
@@ -74,14 +75,14 @@ public sealed class ListPublicJobFeedHandler
             jobs = jobs.Where(j => j.WorkArrangement == workArrangement);
         }
 
-        if (!string.IsNullOrWhiteSpace(query.Location))
+        if (query.Country is not null
+            && SupportedCountries.CitiesByCountry.TryGetValue(query.Country, out var countryCities))
         {
-            // Substring match on free-text city/country. Written as the indexed expressions; a null country
-            // simply doesn't match.
-            var location = query.Location.Trim().ToLower();
-            jobs = jobs.Where(j =>
-                j.City.ToLower().Contains(location) ||
-                j.Country!.ToLower().Contains(location));
+            jobs = jobs.Where(j => j.Country == query.Country);
+
+            var cities = (query.Cities ?? []).Where(countryCities.Contains).Distinct().ToList();
+            if (cities.Count > 0)
+                jobs = jobs.Where(j => cities.Contains(j.City));
         }
 
         var totalCount = await jobs.CountAsync(ct);

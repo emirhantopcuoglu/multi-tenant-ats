@@ -21,6 +21,8 @@ vi.mock('./components/PublicLayout', () => ({
     </>
   ),
 }));
+const home = vi.hoisted(() => ({ country: '' }));
+vi.mock('./useDefaultCountry', () => ({ useDefaultCountry: () => ({ country: home.country, isLoading: false }) }));
 const feed = vi.hoisted(() => ({ jobs: [] as MarketplaceJob[], requests: [] as unknown[], isPlaceholderData: false }));
 vi.mock('./useMarketplaceJobs', () => ({
   useMarketplaceJobs: (page: number, filters: object) => {
@@ -63,6 +65,7 @@ describe('MarketplacePage', () => {
     feed.jobs = [job];
     feed.requests = [];
     feed.isPlaceholderData = false;
+    home.country = '';
   });
 
   it('should keep text that was typed but not searched yet when a list choice changes', async () => {
@@ -79,13 +82,45 @@ describe('MarketplacePage', () => {
     // The empty result stays on screen until the new one arrives.
     feed.jobs = [];
     feed.isPlaceholderData = true;
-    renderAt('/?q=welder&loc=Rize');
+    renderAt('/?q=welder&country=Turkey&city=Rize');
 
     await userEvent.click(screen.getByRole('button', { name: 'public.marketplace.clearFilters' }));
 
     expect(screen.getByLabelText('public.marketplace.search')).toHaveValue('');
-    expect(screen.getByLabelText('public.marketplace.filterLocation')).toHaveValue('');
-    expect(feed.requests.at(-1)).toMatchObject({ search: '', location: '' });
+    expect(screen.getByLabelText('public.marketplace.filterCountry')).toHaveValue('');
+    expect(feed.requests.at(-1)).toMatchObject({ search: '', country: '', cities: [] });
+  });
+
+  it('should search in every picked city and find one typed with Turkish letters', async () => {
+    renderAt('/?country=Turkey');
+
+    await userEvent.click(screen.getByRole('button', { name: /filterCity/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Ankara' }));
+    await userEvent.type(screen.getByLabelText('public.marketplace.citySearch'), 'İZM');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Izmir' }));
+
+    expect(screen.queryByRole('checkbox', { name: 'Ankara' })).not.toBeInTheDocument();
+    expect(screen.getByText('?country=Turkey&city=Ankara&city=Izmir')).toBeInTheDocument();
+    expect(feed.requests.at(-1)).toMatchObject({ country: 'Turkey', cities: ['Ankara', 'Izmir'] });
+  });
+
+  it('should drop the picked cities when the country changes', async () => {
+    renderAt('/?q=chef&country=Turkey&city=Ankara');
+
+    await userEvent.selectOptions(screen.getByLabelText('public.marketplace.filterCountry'), 'Germany');
+
+    expect(screen.getByText('?q=chef&country=Germany')).toBeInTheDocument();
+  });
+
+  it('should start with the country of the candidate and let them leave it', async () => {
+    home.country = 'Turkey';
+    renderAt('/');
+    expect(feed.requests.at(-1)).toMatchObject({ country: 'Turkey' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'public.marketplace.clearFilters' }));
+
+    expect(screen.getByText('?country=all')).toBeInTheDocument();
+    expect(feed.requests.at(-1)).toMatchObject({ country: '', cities: [] });
   });
 
   it('should leave the search out when nothing is published', () => {
