@@ -1,6 +1,5 @@
 import type { CandidateApplicationDetail, CandidateInterview } from './candidateApplicationsApi';
-
-const MS_PER_MINUTE = 60_000;
+import { findNextInterview } from './nextInterview';
 
 /* What the box at the top of the tracking page talks about. */
 export type ApplicationProgress =
@@ -39,17 +38,4 @@ function activeProgress(detail: CandidateApplicationDetail, nowMs: number): Appl
     stageName: movedStageName,
     isWaitingForInterview: stage?.type === 'Interview' && detail.interviews.length === 0,
   };
-}
-
-/* One that is going on still counts. */
-function findNextInterview(interviews: CandidateInterview[], nowMs: number): CandidateInterview | null {
-  const ahead = interviews
-    .filter((interview) => interview.status === 'Scheduled' && endsAtMs(interview) > nowMs)
-    .sort((a, b) => Date.parse(a.scheduledAtUtc) - Date.parse(b.scheduledAtUtc));
-  return ahead[0] ?? null;
-}
-
-/* The room stays open a little longer than the planned time. */
-function endsAtMs({ room, scheduledAtUtc, durationMinutes }: CandidateInterview): number {
-  return room ? Date.parse(room.closesAtUtc) : Date.parse(scheduledAtUtc) + durationMinutes * MS_PER_MINUTE;
 }

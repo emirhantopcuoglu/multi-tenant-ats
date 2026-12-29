@@ -24,19 +24,30 @@ export function formatTime(isoDate: string, language: string): string {
 
 /* "Bugün 14:30", "Yarın 10:00", "4 Ocak 10:00" */
 export function formatDayAndTime(isoDate: string, language: string, now = new Date()): string {
-  const daysAhead = calendarDaysBetween(now, new Date(isoDate));
-  const day =
-    daysAhead === 0 || daysAhead === 1
-      ? capitalize(new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(daysAhead, 'day'), language)
-      : formatDay(isoDate, language, now);
+  const day = todayOrTomorrow(isoDate, language, now) ?? formatDay(isoDate, language, now);
   return `${day} ${formatTime(isoDate, language)}`;
 }
 
-/* UTC on purpose: a day with a clock change isn't 24 hours long in local time. */
-function calendarDaysBetween(from: Date, to: Date): number {
+/* "Bugün", "Yarın", "4 Ocak Pazartesi" */
+export function formatUpcomingDay(isoDate: string, language: string, now = new Date()): string {
+  return (
+    todayOrTomorrow(isoDate, language, now) ??
+    new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long', weekday: 'long' }).format(new Date(isoDate))
+  );
+}
+
+/* Calendar days, negative for the past. UTC on purpose: a day with a clock change isn't 24 hours long
+   in local time. */
+export function daysFromToday(isoDate: string, now = new Date()): number {
   const MS_PER_DAY = 86_400_000;
   const dayNumber = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / MS_PER_DAY;
-  return dayNumber(to) - dayNumber(from);
+  return dayNumber(new Date(isoDate)) - dayNumber(now);
+}
+
+function todayOrTomorrow(isoDate: string, language: string, now: Date): string | null {
+  const daysAhead = daysFromToday(isoDate, now);
+  if (daysAhead !== 0 && daysAhead !== 1) return null;
+  return capitalize(new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(daysAhead, 'day'), language);
 }
 
 function capitalize(text: string, language: string): string {

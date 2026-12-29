@@ -1,103 +1,94 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Status, Card, EmptyState, Pagination, Skeleton } from '@/components/ui';
-import { interviewStatusTone } from '@/lib/statusColors';
+import { Button, buttonClasses, EmptyState, Pagination } from '@/components/ui';
 import { PublicLayout } from '@/features/public/components/PublicLayout';
-import { RoomEntryAction } from '@/features/interview-room/RoomEntryAction';
+import { daysFromToday } from '@/lib/formatDay';
+import type { PagedResult } from '@/types/pagination';
+import type { CandidateInterviewSummary } from '../candidateInterviewsApi';
+import { InterviewRow, InterviewRowSkeleton } from '../components/InterviewRow';
+import { LaterInterviewBanner, TodayInterviewBanner } from '../components/InterviewsBanner';
+import { ProgressBanner } from '../components/ProgressBanner';
+import { findNextInterview, isAhead } from '../nextInterview';
 import { useCandidateInterviews } from '../useCandidateInterviews';
 
 const PAGE_SIZE = 10;
 
-function CalendarIcon() {
+export function CandidateInterviewsPage() {
+  const { t } = useTranslation();
+  const [page, setPage] = useState(1);
+  const interviews = useCandidateInterviews(page, PAGE_SIZE);
+
+  const handlePageChange = (next: number) => {
+    setPage(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M16 3v4M8 3v4M3 10h18" />
-    </svg>
+    <PublicLayout title={t('candidatePortal.interviews.title')} isFlush>
+      {interviews.isLoading ? (
+        <div aria-busy="true" aria-label={t('common.loading')}>
+          <InterviewRowSkeleton />
+          <InterviewRowSkeleton />
+          <InterviewRowSkeleton />
+        </div>
+      ) : interviews.isError ? (
+        <div className="sheet-padding">
+          <EmptyState
+            title={t('candidatePortal.interviews.loadError')}
+            action={<Button onClick={() => void interviews.refetch()}>{t('candidatePortal.retry')}</Button>}
+          />
+        </div>
+      ) : !interviews.data?.totalCount ? (
+        <div className="sheet-padding">
+          <EmptyState
+            title={t('candidatePortal.interviews.empty')}
+            description={t('candidatePortal.interviews.emptyHint')}
+            action={
+              <Link to="/candidate/applications" className={buttonClasses('secondary')}>
+                {t('candidatePortal.verifyEmail.goToApplications')}
+              </Link>
+            }
+          />
+        </div>
+      ) : (
+        <>
+          <InterviewList result={interviews.data} />
+          {interviews.data.totalPages > 1 && (
+            <div className="sheet-padding border-t border-border py-3.5">
+              <Pagination page={page} pageCount={interviews.data.totalPages} onPageChange={handlePageChange} />
+            </div>
+          )}
+        </>
+      )}
+    </PublicLayout>
   );
 }
 
-/* The room page decides whether the room is open, so this list doesn't need the clock. */
-export function CandidateInterviewsPage() {
-  const { t, i18n } = useTranslation();
-  const [page, setPage] = useState(1);
-  const query = useCandidateInterviews(page, PAGE_SIZE);
-  const dateFormatter = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' });
-
-  const interviews = query.data?.items ?? [];
-  const totalPages = query.data?.totalPages ?? 1;
+/* The first page starts with the interviews still ahead, so the box above the list belongs to it. */
+function InterviewList({ result }: { result: PagedResult<CandidateInterviewSummary> }) {
+  const { t } = useTranslation();
+  const [openedAtMs] = useState(Date.now);
+  const next = findNextInterview(result.items, openedAtMs);
+  const isFirstPage = result.page === 1;
+  const today = isFirstPage && next && daysFromToday(next.scheduledAtUtc) <= 0 ? next : null;
 
   return (
-    <PublicLayout title={t('candidatePortal.interviews.title')} description={t('candidatePortal.interviews.subtitle')}>
-      <div className="space-y-6">
-        {query.isLoading ? (
-          <div className="space-y-3" aria-busy="true">
-            <Skeleton className="h-20 w-full" />
-            <Skeleton className="h-20 w-full" />
-          </div>
-        ) : query.isError ? (
-          <EmptyState
-            title={t('candidatePortal.loadError')}
-            action={
-              <button
-                type="button"
-                onClick={() => void query.refetch()}
-                className="text-sm font-medium text-accent hover:underline"
-              >
-                {t('candidatePortal.retry')}
-              </button>
-            }
-          />
-        ) : interviews.length === 0 ? (
-          <EmptyState title={t('candidatePortal.interviews.empty')} />
-        ) : (
-          <>
-            <ul className="space-y-3">
-              {interviews.map((interview) => (
-                <li key={interview.id}>
-                  <Card className="flex flex-wrap items-center justify-between gap-4 py-4">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-subtle text-accent">
-                        <CalendarIcon />
-                      </span>
-                      <div className="space-y-0.5">
-                        <p className="text-sm font-medium text-text">
-                          {t(`interviewType.${interview.type}`)} · {interview.jobTitle}
-                        </p>
-                        <p className="text-xs text-text-muted">
-                          {interview.companyName} · {dateFormatter.format(new Date(interview.scheduledAtUtc))}
-                          {' · '}
-                          {t('interviews.minutesShort', { count: interview.durationMinutes })}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                      <Status tone={interviewStatusTone[interview.status]}>
-                        {t(`status.${interview.status}`)}
-                      </Status>
-                      <RoomEntryAction room={interview.room} status={interview.status} />
-                    </div>
-                  </Card>
-                </li>
-              ))}
-            </ul>
-
-            {totalPages > 1 && (
-              <div className="flex justify-center pt-2">
-                <Pagination
-                  page={page}
-                  pageCount={totalPages}
-                  onPageChange={(p) => {
-                    setPage(p);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                />
-              </div>
-            )}
-          </>
-        )}
-      </div>
-    </PublicLayout>
+    <>
+      {today && <TodayInterviewBanner interview={today} />}
+      {isFirstPage && next && !today && <LaterInterviewBanner interview={next} />}
+      {isFirstPage && !next && (
+        <ProgressBanner title={t('candidatePortal.interviews.empty')}>
+          {t('candidatePortal.tracking.waitingForInterview')}
+        </ProgressBanner>
+      )}
+      <ul>
+        {result.items
+          .filter((interview) => interview !== today)
+          .map((interview) => (
+            <InterviewRow key={interview.id} interview={interview} isAhead={isAhead(interview, openedAtMs)} />
+          ))}
+      </ul>
+    </>
   );
 }

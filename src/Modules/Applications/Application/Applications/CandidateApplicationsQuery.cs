@@ -357,6 +357,8 @@ public sealed record ListCandidateInterviewsQuery(Guid CandidateAccountId, int P
 public sealed class ListCandidateInterviewsHandler
     : IQueryHandler<ListCandidateInterviewsQuery, PagedResult<CandidateInterviewSummaryDto>>
 {
+    private const string ScheduledStatus = "Scheduled";
+
     private readonly IApplicationsDbContext _db;
     private readonly IJobDirectory _jobs;
     private readonly ITenantDirectory _tenants;
@@ -399,8 +401,7 @@ public sealed class ListCandidateInterviewsHandler
         var tenantIds = applications.Select(a => a.TenantId).Distinct().ToList();
         var companies = await _tenants.GetSummariesAsync(tenantIds, ct);
 
-        var items = interviews
-            .Where(i => applicationsById.ContainsKey(i.ApplicationId))
+        var items = NextFirst(interviews.Where(i => applicationsById.ContainsKey(i.ApplicationId)), DateTime.UtcNow)
             .Select(i =>
             {
                 var application = applicationsById[i.ApplicationId];
@@ -410,11 +411,23 @@ public sealed class ListCandidateInterviewsHandler
                     i.Id, i.ApplicationId, job?.Title ?? string.Empty, company?.CompanyName ?? string.Empty,
                     i.Type, i.ScheduledAtUtc, i.DurationMinutes, i.Status, CandidateInterviewRoomWindowDto.From(i.Room));
             })
-            .OrderByDescending(i => i.ScheduledAtUtc)
-            .ThenBy(i => i.Id)
             .ToList();
 
         return Result.Success(new PagedResult<CandidateInterviewSummaryDto>(
             items.Skip((page - 1) * pageSize).Take(pageSize).ToList(), page, pageSize, items.Count));
     }
+
+    // The ones ahead from the nearest on, then the rest from the latest back.
+    private static IEnumerable<CandidateInterviewInfo> NextFirst(
+        IEnumerable<CandidateInterviewInfo> interviews, DateTime nowUtc)
+    {
+        var isAhead = interviews.ToLookup(i => i.Status == ScheduledStatus && EndsAtUtc(i) > nowUtc);
+
+        return isAhead[true].OrderBy(i => i.ScheduledAtUtc).ThenBy(i => i.Id)
+            .Concat(isAhead[false].OrderByDescending(i => i.ScheduledAtUtc).ThenBy(i => i.Id));
+    }
+
+    // The room stays open a little longer than the planned time.
+    private static DateTime EndsAtUtc(CandidateInterviewInfo interview) =>
+        interview.Room?.ClosesAtUtc ?? interview.ScheduledAtUtc.AddMinutes(interview.DurationMinutes);
 }

@@ -8,13 +8,13 @@ import { cn } from '@/lib/cn';
 import { formatRelativeTime } from '@/lib/relativeTime';
 import type { NotificationItem } from '../notificationsApi';
 import { renderNotification } from '../notificationText';
-import type { candidateNotifications, companyNotifications } from '../useNotifications';
+import type { NotificationHooks } from '../useNotifications';
 
 const DROPDOWN_PAGE_SIZE = 5;
 const MAX_BADGE_COUNT = 9;
 
 interface NotificationBellProps {
-  hooks: typeof candidateNotifications | typeof companyNotifications;
+  hooks: NotificationHooks;
   /* e.g. "/candidate/applications" or "/applications". */
   applicationBasePath: string;
   notificationsPath: string;
@@ -97,15 +97,15 @@ export function NotificationBell({ hooks, applicationBasePath, notificationsPath
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'mt-1.5 h-2 w-2 shrink-0 rounded-full',
-                      isUnread ? 'bg-accent' : 'bg-transparent',
+                      'mt-1.5 h-2 w-2 shrink-0 rounded-[2px]',
+                      isUnread ? 'bg-highlight' : 'bg-transparent',
                     )}
                   />
                   <span className="min-w-0 space-y-0.5">
                     <span
                       className={cn(
                         'block text-sm leading-snug',
-                        isUnread ? 'font-medium text-text' : 'text-text-muted',
+                        isUnread ? 'font-bold text-text' : 'text-text-muted',
                       )}
                     >
                       {renderNotification(item, t, i18n.language).text}
