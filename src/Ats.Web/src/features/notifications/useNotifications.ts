@@ -58,3 +58,5 @@ export const companyNotifications = createNotificationHooks(
   ['company', 'notifications'],
   companyNotificationsApi,
 );
+
+export type NotificationHooks = ReturnType<typeof createNotificationHooks>;

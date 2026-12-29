@@ -113,6 +113,7 @@ function TrackingView({ detail }: { detail: CandidateApplicationDetail }) {
         <ApplicationSidebar
           detail={detail}
           interviews={detail.interviews.filter((interview) => interview !== nextInterview)}
+          nowMs={openedAtMs}
           onWithdraw={() => setIsDialogOpen(true)}
         />
       </div>

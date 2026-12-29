@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, formatDayAndTime, formatShortDay } from './formatDay';
+import { daysFromToday, formatDay, formatDayAndTime, formatShortDay, formatUpcomingDay } from './formatDay';
 
 const now = new Date('2026-12-29T12:00:00Z');
 
@@ -31,5 +31,21 @@ describe('formatDayAndTime', () => {
     [at(28, 10, 0), 'tr', '28 Aralık 10:00'],
   ])('should name today and tomorrow by the calendar (%#)', (date, language, expected) => {
     expect(formatDayAndTime(date, language, lateEvening)).toBe(expected);
+  });
+});
+
+describe('formatUpcomingDay', () => {
+  it('should add the day of the week from the day after tomorrow on', () => {
+    expect(formatUpcomingDay('2026-12-30T12:00:00Z', 'tr', now)).toBe('Yarın');
+    expect(formatUpcomingDay('2027-01-04T12:00:00Z', 'tr', now)).toBe('4 Ocak Pazartesi');
+  });
+});
+
+describe('daysFromToday', () => {
+  it('should count calendar days, not 24 hours', () => {
+    const lateEvening = new Date(2026, 11, 29, 23, 50);
+
+    expect(daysFromToday(new Date(2026, 11, 30, 0, 10).toISOString(), lateEvening)).toBe(1);
+    expect(daysFromToday(new Date(2026, 11, 28, 23, 55).toISOString(), lateEvening)).toBe(-1);
   });
 });

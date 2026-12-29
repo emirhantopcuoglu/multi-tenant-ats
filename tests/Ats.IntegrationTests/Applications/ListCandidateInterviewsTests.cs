@@ -89,8 +89,6 @@ public sealed class ListCandidateInterviewsTests
         Assert.DoesNotContain(items, i => i.ApplicationId == applicationOther.Id);
         Assert.Contains(items, i => i.ApplicationId == applicationA.Id && i.Room?.Token == "token-a");
         Assert.Contains(items, i => i.ApplicationId == applicationB.Id && i.Room?.Token == "token-b");
-        // Newest scheduled time first.
-        Assert.Equal(applicationB.Id, items[0].ApplicationId);
     }
 
     [Fact]
@@ -108,22 +106,40 @@ public sealed class ListCandidateInterviewsTests
     }
 
     [Fact]
+    public async Task should_list_the_next_interview_first_and_the_latest_past_one_after_the_upcoming_ones()
+    {
+        var candidateAccountId = Guid.NewGuid();
+        var tenant = new FixedTenant(Guid.NewGuid());
+        var application = await AddApplicationAsync(tenant, candidateAccountId);
+
+        var now = DateTime.UtcNow;
+        CandidateInterviewInfo InterviewAt(DateTime scheduledAt, string status, CandidateInterviewRoomWindow? room = null) =>
+            new(Guid.NewGuid(), application.Id, "Technical", scheduledAt, 30, status, room);
+        var lastWeek = InterviewAt(now.AddDays(-7), "Completed");
+        var yesterday = InterviewAt(now.AddDays(-1), "Scheduled");
+        // Past its planned end, but the room is still open.
+        var goingOn = InterviewAt(now.AddMinutes(-35), "Scheduled", RoomFor("token", now.AddMinutes(-35)));
+        var tomorrow = InterviewAt(now.AddDays(1), "Scheduled");
+        var nextWeek = InterviewAt(now.AddDays(7), "Scheduled");
+        var cancelled = InterviewAt(now.AddDays(2), "Cancelled");
+        await using var readDb = NewDb(tenant);
+        var handler = new ListCandidateInterviewsHandler(
+            readDb, new FakeJobDirectory(null), new FakeTenantDirectory(null),
+            new FakeInterviewDirectory([lastWeek, yesterday, goingOn, tomorrow, cancelled, nextWeek]));
+
+        var result = await handler.Handle(new ListCandidateInterviewsQuery(candidateAccountId), CancellationToken.None);
+
+        Assert.Equal(
+            [goingOn.Id, tomorrow.Id, nextWeek.Id, cancelled.Id, yesterday.Id, lastWeek.Id],
+            result.Value.Items.Select(i => i.Id));
+    }
+
+    [Fact]
     public async Task pages_should_cover_every_interview_once()
     {
         var candidateAccountId = Guid.NewGuid();
         var tenant = new FixedTenant(Guid.NewGuid());
-        var jobId = Guid.NewGuid();
-        Application application;
-        await using (var db = NewDb(tenant))
-        {
-            var pipeline = Pipeline.CreateDefault(jobId);
-            db.Pipelines.Add(pipeline);
-            var candidate = Candidate.Create("ece.tan@acme.test", "Ece", "Tan");
-            db.Candidates.Add(candidate);
-            application = Application.Create(jobId, candidate.Id, candidateAccountId, pipeline.InitialStage.Id, "cv/e.pdf");
-            db.Applications.Add(application);
-            await db.SaveChangesAsync();
-        }
+        var application = await AddApplicationAsync(tenant, candidateAccountId);
 
         // The same time for all, so only a tie-break keeps the pages apart.
         var scheduledAt = DateTime.UtcNow.AddDays(3);
@@ -143,6 +159,20 @@ public sealed class ListCandidateInterviewsTests
         Assert.All(pages, p => Assert.Equal(25, p.TotalCount));
         Assert.Equal([10, 10, 5], pages.Select(p => p.Items.Count));
         Assert.Equal(25, pages.SelectMany(p => p.Items).Select(i => i.Id).Distinct().Count());
+    }
+
+    private async Task<Application> AddApplicationAsync(FixedTenant tenant, Guid candidateAccountId)
+    {
+        await using var db = NewDb(tenant);
+        var pipeline = Pipeline.CreateDefault(Guid.NewGuid());
+        db.Pipelines.Add(pipeline);
+        var candidate = Candidate.Create("ece.tan@acme.test", "Ece", "Tan");
+        db.Candidates.Add(candidate);
+        var application = Application.Create(
+            pipeline.JobId, candidate.Id, candidateAccountId, pipeline.InitialStage.Id, "cv/e.pdf");
+        db.Applications.Add(application);
+        await db.SaveChangesAsync();
+        return application;
     }
 
     private static CandidateInterviewRoomWindow RoomFor(string token, DateTime scheduledAt) =>

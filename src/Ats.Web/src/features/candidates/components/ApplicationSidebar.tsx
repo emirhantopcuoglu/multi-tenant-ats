@@ -1,19 +1,21 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, buttonClasses, Status } from '@/components/ui';
+import { Button, buttonClasses } from '@/components/ui';
 import { formatDayAndTime, formatShortDay } from '@/lib/formatDay';
-import { interviewStatusTone } from '@/lib/statusColors';
 import type { CandidateApplicationDetail, CandidateInterest, CandidateInterview } from '../candidateApplicationsApi';
+import { isAhead } from '../nextInterview';
+import { CandidateInterviewStatus } from './CandidateInterviewStatus';
 
 interface ApplicationSidebarProps {
   detail: CandidateApplicationDetail;
   /* The ones the box at the top doesn't show. */
   interviews: CandidateInterview[];
+  nowMs: number;
   onWithdraw: () => void;
 }
 
-export function ApplicationSidebar({ detail, interviews, onWithdraw }: ApplicationSidebarProps) {
+export function ApplicationSidebar({ detail, interviews, nowMs, onWithdraw }: ApplicationSidebarProps) {
   const { t, i18n } = useTranslation();
   const { profileViews, cvDownloads } = detail;
   // The box at the top already links to the job once withdrawn.
@@ -52,7 +54,7 @@ export function ApplicationSidebar({ detail, interviews, onWithdraw }: Applicati
                 </>
               }
             >
-              <Status tone={interviewStatusTone[interview.status]}>{t(`status.${interview.status}`)}</Status>
+              <CandidateInterviewStatus status={interview.status} isAhead={isAhead(interview, nowMs)} />
             </Row>
           ))}
         </Section>

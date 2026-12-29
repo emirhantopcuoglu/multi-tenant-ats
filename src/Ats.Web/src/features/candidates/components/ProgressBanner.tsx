@@ -3,6 +3,8 @@ import { cn } from '@/lib/cn';
 
 interface ProgressBannerProps {
   title: string;
+  /* For a time of day, which is short. */
+  hasLargeTitle?: boolean;
   /* A line above the title. */
   kicker?: string;
   children?: ReactNode;
@@ -12,7 +14,16 @@ interface ProgressBannerProps {
 }
 
 /* Across the top of the sheet: the one thing to know right now. */
-export function ProgressBanner({ title, kicker, children, action, isHighlighted = false }: ProgressBannerProps) {
+export function ProgressBanner({
+  title,
+  hasLargeTitle = false,
+  kicker,
+  children,
+  action,
+  isHighlighted = false,
+}: ProgressBannerProps) {
+  const titleSize = kicker ? 'my-1 text-[2.125rem]/tight' : 'mb-1 text-[1.625rem]/tight md:text-[1.75rem]/tight';
+
   return (
     <section
       className={cn(
@@ -25,7 +36,7 @@ export function ProgressBanner({ title, kicker, children, action, isHighlighted 
         <h2
           className={cn(
             'wrap-break-word font-extrabold tracking-[-0.035em]',
-            kicker ? 'my-1 text-[2.125rem]/tight' : 'mb-1 text-[1.625rem]/tight md:text-[1.75rem]/tight',
+            hasLargeTitle ? 'my-1.5 text-6xl/none md:text-[4rem]/none' : titleSize,
           )}
         >
           {title}
