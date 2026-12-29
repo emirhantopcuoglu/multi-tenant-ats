@@ -63,7 +63,7 @@ function ResponseRateHeader({ rate }: { rate: ResponseRate }) {
         className={cn(
           'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
           rate.state === 'Earned'
-            ? 'bg-success text-white motion-safe:animate-[badge-pop_500ms_ease-out]'
+            ? 'bg-success text-status-fg motion-safe:animate-[badge-pop_500ms_ease-out]'
             : 'bg-divider text-text-muted',
         )}
       >

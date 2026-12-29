@@ -9,7 +9,8 @@ import { ToastProvider } from '@/components/ui';
 import { queryClient } from '@/lib/queryClient';
 import '@/i18n';
 import { z } from 'zod';
-import '@fontsource-variable/inter';
+import '@fontsource-variable/red-hat-display';
+import '@fontsource-variable/red-hat-text';
 import '@/styles/index.css';
 
 // The CSP forbids eval. Without this, zod probes with new Function() and every probe is a violation.

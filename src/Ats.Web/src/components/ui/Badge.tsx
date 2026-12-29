@@ -5,14 +5,14 @@ import type { BadgeTone } from '@/lib/statusColors';
 /* Screens pick a tone through lib/statusColors, so colour decisions stay in one place. */
 const toneClasses: Record<BadgeTone, string> = {
   neutral: 'bg-divider text-text-muted ring-1 ring-inset ring-border',
-  gray: 'bg-divider text-text-disabled',
+  gray: 'bg-divider text-text-muted',
   accent: 'bg-accent-subtle text-accent',
   success: 'bg-success-bg text-success',
   warning: 'bg-warning-bg text-warning',
   danger: 'bg-danger-bg text-danger',
   info: 'bg-info-bg text-info',
-  solidDanger: 'bg-danger text-white',
-  solidSuccess: 'bg-success text-white',
+  solidDanger: 'bg-danger text-status-fg',
+  solidSuccess: 'bg-success text-status-fg',
 };
 
 const dotColor: Partial<Record<BadgeTone, string>> = {

@@ -48,7 +48,7 @@ export function RoomEntryAction({ room, status }: RoomEntryActionProps) {
       );
     }
     case 'closed':
-      return <span className="text-sm text-text-disabled">{t('interviewRoom.entry.closed')}</span>;
+      return <span className="text-sm text-text-muted">{t('interviewRoom.entry.closed')}</span>;
     case 'phone':
       return <span className="text-sm font-medium text-text-muted">{t('interviewRoom.entry.phone')}</span>;
   }
