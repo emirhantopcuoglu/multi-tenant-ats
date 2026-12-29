@@ -30,10 +30,12 @@ export function formatDayAndTime(isoDate: string, language: string, now = new Da
 
 /* "Bugün", "Yarın", "4 Ocak Pazartesi" */
 export function formatUpcomingDay(isoDate: string, language: string, now = new Date()): string {
-  return (
-    todayOrTomorrow(isoDate, language, now) ??
-    new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long', weekday: 'long' }).format(new Date(isoDate))
-  );
+  return todayOrTomorrow(isoDate, language, now) ?? formatDayAndWeekday(isoDate, language);
+}
+
+/* "28 Aralık Pazartesi" */
+export function formatDayAndWeekday(isoDate: string, language: string): string {
+  return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long', weekday: 'long' }).format(new Date(isoDate));
 }
 
 /* Calendar days, negative for the past. UTC on purpose: a day with a clock change isn't 24 hours long

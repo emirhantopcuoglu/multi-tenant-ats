@@ -3,8 +3,8 @@ import { useRoomEntry } from '@/features/interview-room/useRoomEntry';
 import { formatTime, formatUpcomingDay } from '@/lib/formatDay';
 import type { CandidateInterviewSummary } from '../candidateInterviewsApi';
 import { ProgressBanner } from './ProgressBanner';
-import { RoomLink } from './RoomLink';
-import { RoomNote } from './RoomNote';
+import { RoomLink } from '@/features/interview-room/RoomLink';
+import { RoomNote } from '@/features/interview-room/RoomNote';
 
 interface InterviewBannerProps {
   interview: CandidateInterviewSummary;
