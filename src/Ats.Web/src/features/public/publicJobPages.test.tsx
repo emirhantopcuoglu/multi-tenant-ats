@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import type { ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { AxiosError, type AxiosResponse } from 'axios';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastProvider } from '@/components/ui';
 import type { CandidateUser, CompanyUser, CurrentUser } from '@/types/auth';
 import type { PublicJobDetail } from '@/types/job';
 import { PublicApplyPage } from './PublicApplyPage';
@@ -26,8 +28,9 @@ vi.mock('@/app/auth/auth-context', () => ({
   }),
 }));
 vi.mock('./components/PublicLayout', () => ({
-  PublicLayout: ({ heading, children }: { heading?: ReactNode; children: ReactNode }) => (
+  PublicLayout: ({ title, heading, children }: { title?: ReactNode; heading?: ReactNode; children: ReactNode }) => (
     <div>
+      {title}
       {heading}
       {children}
     </div>
@@ -53,8 +56,24 @@ vi.mock('@/features/candidates/useCandidateProfile', () => ({
     data: { phoneNumber: profilePhone, coverLetter: profileLetter, cv: profileCv },
   }),
 }));
+vi.mock('@/features/candidates/useCandidateEmailVerification', () => ({
+  useResendCandidateVerification: () => ({ mutate: resendMutate, isPending: false }),
+}));
+const resendMutate = vi.fn();
 const applyMutate = vi.fn();
-vi.mock('./useApplyToJob', () => ({ useApplyToJob: () => ({ mutate: applyMutate, isPending: false }) }));
+let applyResult: { data?: { id: string }; error?: unknown };
+vi.mock('./useApplyToJob', () => ({
+  useApplyToJob: () => ({
+    mutate: applyMutate,
+    isPending: false,
+    isError: applyResult.error !== undefined,
+    ...applyResult,
+  }),
+}));
+
+function serverError(code: string): AxiosError {
+  return new AxiosError('failed', undefined, undefined, undefined, { status: 400, data: { code } } as AxiosResponse);
+}
 
 function jobWithStatus(
   status: PublicJobDetail['status'],
@@ -88,14 +107,16 @@ function jobWithStatus(
 }
 
 function renderAt(path: string) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/:slug/jobs/:jobSlug" element={<PublicJobDetailPage />} />
-        <Route path="/:slug/jobs/:jobSlug/apply" element={<PublicApplyPage />} />
-        <Route path="/candidate/login" element={<p>login page</p>} />
-      </Routes>
-    </MemoryRouter>,
+  return render(
+    <ToastProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/:slug/jobs/:jobSlug" element={<PublicJobDetailPage />} />
+          <Route path="/:slug/jobs/:jobSlug/apply" element={<PublicApplyPage />} />
+          <Route path="/candidate/login" element={<p>login page</p>} />
+        </Routes>
+      </MemoryRouter>
+    </ToastProvider>,
   );
 }
 
@@ -117,6 +138,8 @@ beforeEach(() => {
   profileLetter = null;
   profileCv = null;
   applyMutate.mockReset();
+  resendMutate.mockReset();
+  applyResult = {};
 });
 
 describe('a closed job', () => {
@@ -231,6 +254,18 @@ describe('the apply form', () => {
     expect(screen.getByLabelText('public.apply.phone')).toHaveValue('(532) 123 45 67');
   });
 
+  it('should move the focus to the first field with an error', async () => {
+    renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText('public.apply.phone'), '53');
+    await user.type(screen.getByLabelText('public.apply.coverLetter'), 'Kısa.');
+    await user.click(screen.getByRole('button', { name: 'public.apply.submit' }));
+
+    expect(screen.getByText('validation.phone')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText('public.apply.phone')).toHaveFocus());
+  });
+
   it('should leave the phone empty when the profile has none', () => {
     renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
 
@@ -245,29 +280,36 @@ describe('the apply form', () => {
       profileCv = { fileName: 'cv.pdf', uploadedAtUtc: '2026-11-01T09:00:00Z' };
     });
 
-    it("should send the profile's letter unless one is written for this job", async () => {
+    it("should start from the profile's letter and send it", async () => {
       profileLetter = letter;
       renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
 
-      expect(screen.getByRole('radio', { name: 'public.apply.coverLetterUseProfile' })).toBeChecked();
-      expect(screen.getByText(letter)).toBeInTheDocument();
+      expect(screen.getByLabelText('public.apply.coverLetter')).toHaveValue(letter);
       await userEvent.setup().click(submit());
 
       expect(applyMutate.mock.calls[0][0].coverLetter).toBe(letter);
     });
 
-    it('should start the letter for this job from the profile one', async () => {
+    it('should send the letter as edited for this job', async () => {
       profileLetter = letter;
       renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
       const user = userEvent.setup();
 
-      await user.click(screen.getByRole('radio', { name: 'public.apply.coverLetterWriteNew' }));
-      const box = screen.getByRole('textbox', { name: 'public.apply.coverLetterWriteNew' });
-      expect(box).toHaveValue(letter);
-      await user.type(box, ' Ankara ofisine taşınabilirim.');
+      await user.type(screen.getByLabelText('public.apply.coverLetter'), ' Ankara ofisine taşınabilirim.');
       await user.click(submit());
 
       expect(applyMutate.mock.calls[0][0].coverLetter).toBe(`${letter} Ankara ofisine taşınabilirim.`);
+    });
+
+    it('should send no letter once the profile one is cleared', async () => {
+      profileLetter = letter;
+      renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
+      const user = userEvent.setup();
+
+      await user.clear(screen.getByLabelText('public.apply.coverLetter'));
+      await user.click(submit());
+
+      expect(applyMutate.mock.calls[0][0].coverLetter).toBeUndefined();
     });
 
     it('should not send a letter that is too short', async () => {
@@ -280,6 +322,141 @@ describe('the apply form', () => {
       expect(screen.getByText('validation.minLength:50')).toBeInTheDocument();
       expect(applyMutate).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('the CV on the apply form', () => {
+  const pdf = new File(['%PDF-1.4'], 'yeni-cv.pdf', { type: 'application/pdf' });
+  const image = new File(['x'], 'ozgecmis.jpg', { type: 'image/jpeg' });
+  const savedCv = () => screen.getByRole('button', { name: /public\.apply\.savedCv/ });
+  const submit = () => screen.getByRole('button', { name: 'public.apply.submit' });
+
+  // applyAccept is off because dropping a file or picking "all files" skips the filter too.
+  function openForm() {
+    const { container } = renderAt('/pergel/jobs/veri-analisti-1a2b3c4d/apply');
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const user = userEvent.setup({ applyAccept: false });
+    return { user, choose: (file: File) => user.upload(input, file) };
+  }
+
+  beforeEach(() => {
+    job = jobWithStatus('Published');
+    signedIn = candidate;
+    profileCv = { fileName: 'cv.pdf', uploadedAtUtc: '2026-11-01T09:00:00Z' };
+  });
+
+  it('should be the saved one unless another file is chosen', async () => {
+    const { user } = openForm();
+
+    expect(savedCv()).toHaveAttribute('aria-pressed', 'true');
+    await user.click(submit());
+
+    expect(applyMutate.mock.calls[0][0].cv).toBeUndefined();
+  });
+
+  it('should be the chosen file', async () => {
+    const { user, choose } = openForm();
+
+    await choose(pdf);
+    expect(savedCv()).toHaveAttribute('aria-pressed', 'false');
+    await user.click(submit());
+
+    expect(applyMutate.mock.calls[0][0].cv).toBe(pdf);
+  });
+
+  it('should go back to the saved one', async () => {
+    const { user, choose } = openForm();
+
+    await choose(pdf);
+    await user.click(savedCv());
+    await user.click(submit());
+
+    expect(screen.queryByText('yeni-cv.pdf')).toBeNull();
+    expect(applyMutate.mock.calls[0][0].cv).toBeUndefined();
+  });
+
+  it('should name a file of the wrong type and not send it', async () => {
+    const { user, choose } = openForm();
+
+    await choose(image);
+    expect(await screen.findByText('public.apply.fileUnsupported')).toBeInTheDocument();
+    expect(screen.getByText('ozgecmis.jpg')).toBeInTheDocument();
+    await user.click(submit());
+
+    expect(applyMutate).not.toHaveBeenCalled();
+  });
+
+  it('should be asked for, with the focus on it, when there is none', async () => {
+    profileCv = null;
+    const { user } = openForm();
+
+    await user.click(submit());
+
+    expect(screen.getByText('public.apply.cvRequired')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: /public\.apply\.uploadCv/ })).toHaveFocus());
+    expect(applyMutate).not.toHaveBeenCalled();
+  });
+
+  it('should show why the server refused the file', async () => {
+    const { user, choose } = openForm();
+
+    await choose(pdf);
+    await user.click(submit());
+    act(() => applyMutate.mock.calls[0][1].onError(serverError('file.content_mismatch')));
+
+    expect(await screen.findByText('public.apply.fileMismatch')).toBeInTheDocument();
+  });
+});
+
+describe('after sending the application', () => {
+  const applyPath = '/pergel/jobs/veri-analisti-1a2b3c4d/apply';
+
+  beforeEach(() => {
+    job = jobWithStatus('Published');
+    signedIn = candidate;
+  });
+
+  it('should link to the new application', () => {
+    applyResult = { data: { id: 'application-1' } };
+    appliedJobIds = new Set(['job-1']);
+    renderAt(applyPath);
+
+    expect(screen.getByText('public.apply.successTitle')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'public.apply.viewApplication' })).toHaveAttribute(
+      'href',
+      '/candidate/applications/application-1',
+    );
+  });
+
+  it('should keep the form and offer another try when sending fails', () => {
+    applyResult = { error: new Error('offline') };
+    renderAt(applyPath);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('public.apply.sendFailedTitle');
+    expect(screen.getByRole('button', { name: 'public.apply.retry' })).toBeInTheDocument();
+    expect(screen.getByLabelText('public.apply.phone')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['application.job_not_available', 'public.apply.closedMeanwhileTitle'],
+    ['application.duplicate', 'public.apply.alreadyAppliedTitle'],
+    ['application.account_frozen', 'public.apply.frozenTitle'],
+    ['application.email_not_verified', 'candidatePortal.verifyEmail.blockedTitle'],
+  ])('should explain %s instead of offering another try', (code, title) => {
+    applyResult = { error: serverError(code) };
+    renderAt(applyPath);
+
+    expect(screen.getByText(title)).toBeInTheDocument();
+    expect(screen.queryByLabelText('public.apply.phone')).toBeNull();
+  });
+
+  it('should let an unconfirmed candidate ask for the link again', async () => {
+    signedIn = { ...candidate, isEmailVerified: false };
+    renderAt(applyPath);
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'candidatePortal.verifyEmail.resend' }));
+
+    expect(resendMutate).toHaveBeenCalledOnce();
   });
 });
 

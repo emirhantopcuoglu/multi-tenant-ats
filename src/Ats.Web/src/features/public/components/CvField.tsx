@@ -1,161 +1,174 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { cn } from '@/lib/cn';
+import { Check, Upload } from 'lucide-react';
+import { Button } from '@/components/ui';
 import type { CandidateCv } from '@/features/candidates/candidateProfileApi';
+import { cn, focusRing } from '@/lib/cn';
+import { formatDay } from '@/lib/formatDay';
 import { CV_ACCEPT } from '../cvFile';
 
+const cardClasses =
+  'flex h-full w-full items-center justify-between gap-3 rounded-md border px-4 py-3.5 text-left transition-colors';
+const selectedClasses = 'border-accent bg-accent-subtle shadow-[inset_0_0_0_1px_var(--accent)]';
+const errorClasses = 'border-danger shadow-[inset_0_0_0_1px_var(--danger)]';
+
 interface CvDropZoneProps {
+  label: string;
   onSelect: (file: File) => void;
+  /* The chosen file, for callers that don't upload it right away. */
+  file?: File | null;
   error?: string;
   disabled?: boolean;
+  /* The button that opens the file picker, so a form can move the focus to it. */
+  buttonRef?: Ref<HTMLButtonElement>;
 }
 
-/* Only reports the chosen file; callers validate it. The hidden native input keeps it accessible. */
-export function CvDropZone({ onSelect, error, disabled }: CvDropZoneProps) {
+/* Only reports the chosen file; callers validate it. */
+export function CvDropZone({ label, onSelect, file, error, disabled, buttonRef }: CvDropZoneProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const errorId = useId();
   const [isDragging, setIsDragging] = useState(false);
 
+  const openPicker = () => inputRef.current?.click();
   const handleFiles = (files: FileList | null) => {
     const picked = files?.[0];
     if (picked) onSelect(picked);
   };
 
+  const description = (title: string, details: string) => (
+    <span className="min-w-0">
+      <span className="line-clamp-2 wrap-anywhere font-bold text-text">{title}</span>
+      {!(file && error) && <span className="block text-text-muted">{details}</span>}
+      {error && (
+        <span id={errorId} className="block font-semibold text-danger">
+          {error}
+        </span>
+      )}
+    </span>
+  );
+
   return (
-    <div className="space-y-1.5">
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => inputRef.current?.click()}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setIsDragging(true);
-        }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setIsDragging(false);
-          if (!disabled) handleFiles(event.dataTransfer.files);
-        }}
-        aria-describedby={error ? errorId : undefined}
-        className={cn(
-          'flex w-full flex-col items-center gap-1 rounded-lg border border-dashed px-4 py-8 text-center transition-colors',
-          isDragging ? 'border-accent bg-accent-subtle' : 'border-border hover:border-accent',
-          error && 'border-danger',
-          disabled && 'cursor-not-allowed opacity-60',
-        )}
-      >
-        <span className="text-sm font-medium text-text">{t('public.apply.cvPrompt')}</span>
-        <span className="text-xs text-text-muted">{t('public.apply.cvHint')}</span>
-      </button>
+    <div
+      onDragOver={(event) => {
+        event.preventDefault();
+        setIsDragging(true);
+      }}
+      onDragLeave={() => setIsDragging(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setIsDragging(false);
+        if (!disabled) handleFiles(event.dataTransfer.files);
+      }}
+    >
+      {file ? (
+        <div className={cn(cardClasses, error ? errorClasses : selectedClasses)}>
+          {description(file.name, t('public.apply.chosenFile', { size: formatFileSize(file.size) }))}
+          <Button
+            ref={buttonRef}
+            variant="secondary"
+            size="sm"
+            className="shrink-0"
+            onClick={openPicker}
+            aria-describedby={error ? errorId : undefined}
+          >
+            {t('public.apply.changeCv')}
+          </Button>
+        </div>
+      ) : (
+        <button
+          ref={buttonRef}
+          type="button"
+          disabled={disabled}
+          onClick={openPicker}
+          aria-describedby={error ? errorId : undefined}
+          className={cn(
+            cardClasses,
+            focusRing,
+            'cursor-pointer hover:bg-accent-subtle disabled:cursor-not-allowed disabled:opacity-60',
+            error ? errorClasses : isDragging ? selectedClasses : 'border-field',
+          )}
+        >
+          {description(label, t('public.apply.cvHint'))}
+          <Upload size={20} aria-hidden="true" className="shrink-0" />
+        </button>
+      )}
       <input
         ref={inputRef}
         type="file"
         accept={CV_ACCEPT}
         className="hidden"
-        onChange={(event) => handleFiles(event.target.files)}
+        onChange={(event) => {
+          handleFiles(event.target.files);
+          // Without this, choosing the same file again wouldn't be reported.
+          event.target.value = '';
+        }}
       />
-      {error && (
-        <p id={errorId} className="text-sm text-danger">
-          {error}
-        </p>
-      )}
     </div>
   );
 }
 
 interface ApplyCvFieldProps {
   savedCv: CandidateCv | null;
-  useSavedCv: boolean;
-  onUseSavedCvChange: (useSaved: boolean) => void;
   file: File | null;
-  onSelect: (file: File) => void;
-  onClear: () => void;
+  /* Null goes back to the saved CV. */
+  onChange: (file: File | null) => void;
   error?: string;
+  buttonRef?: Ref<HTMLButtonElement>;
 }
 
-/* With a saved CV, the choice between it and a new file is explicit. Without one, no radio group. */
-export function ApplyCvField({
-  savedCv,
-  useSavedCv,
-  onUseSavedCvChange,
-  file,
-  onSelect,
-  onClear,
-  error,
-}: ApplyCvFieldProps) {
+/* The saved CV is used until another file is chosen. */
+export function ApplyCvField({ savedCv, file, onChange, error, buttonRef }: ApplyCvFieldProps) {
   const { t, i18n } = useTranslation();
-
-  const picker = file ? (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2.5">
-      <div className="min-w-0">
-        <p className="truncate text-sm font-medium text-text">{file.name}</p>
-        <p className="text-xs text-text-muted">{formatFileSize(file.size)}</p>
-      </div>
-      <button
-        type="button"
-        onClick={onClear}
-        className="shrink-0 text-sm font-medium text-text-muted transition-colors hover:text-danger"
-      >
-        {t('public.apply.removeCv')}
-      </button>
-    </div>
-  ) : (
-    <CvDropZone onSelect={onSelect} error={error} />
-  );
 
   if (!savedCv) {
     return (
-      <div className="space-y-1.5">
-        <span className="block text-sm font-medium text-text">{t('public.apply.cv')}</span>
-        {picker}
-      </div>
+      <CvDropZone
+        label={t('public.apply.uploadCv')}
+        file={file}
+        onSelect={onChange}
+        error={error}
+        buttonRef={buttonRef}
+      />
     );
   }
 
-  const uploadedOn = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
-    new Date(savedCv.uploadedAtUtc),
-  );
+  const isSavedCvUsed = file === null;
 
   return (
-    <fieldset className="space-y-2">
-      <legend className="mb-1.5 block text-sm font-medium text-text">{t('public.apply.cv')}</legend>
-
-      <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-card px-3 py-2.5">
-        <input
-          type="radio"
-          name="cvSource"
-          className="mt-1"
-          checked={useSavedCv}
-          onChange={() => onUseSavedCvChange(true)}
-        />
+    <div className="grid gap-2.5 sm:max-md:grid-cols-2 lg:grid-cols-2">
+      <button
+        type="button"
+        aria-pressed={isSavedCvUsed}
+        onClick={() => onChange(null)}
+        className={cn(
+          cardClasses,
+          focusRing,
+          'cursor-pointer',
+          isSavedCvUsed ? selectedClasses : 'border-field hover:bg-accent-subtle',
+        )}
+      >
         <span className="min-w-0">
-          <span className="block text-sm font-medium text-text">{t('public.apply.useSavedCv')}</span>
-          <span className="block truncate text-xs text-text-muted">
-            {savedCv.fileName} · {uploadedOn}
+          <span className="line-clamp-2 wrap-anywhere font-bold text-text">{savedCv.fileName}</span>
+          <span className="block text-text-muted">
+            {t('public.apply.savedCv', { date: formatDay(savedCv.uploadedAtUtc, i18n.language) })}
           </span>
         </span>
-      </label>
-
-      <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-card px-3 py-2.5">
-        <input
-          type="radio"
-          name="cvSource"
-          className="mt-1"
-          checked={!useSavedCv}
-          onChange={() => onUseSavedCvChange(false)}
-        />
-        <span className="text-sm font-medium text-text">{t('public.apply.uploadNewCv')}</span>
-      </label>
-
-      {!useSavedCv && picker}
-    </fieldset>
+        {isSavedCvUsed && <Check size={20} aria-hidden="true" className="shrink-0" />}
+      </button>
+      <CvDropZone
+        label={t('public.apply.uploadNewCv')}
+        file={file}
+        onSelect={onChange}
+        error={error}
+        buttonRef={buttonRef}
+      />
+    </div>
   );
 }
 
 function formatFileSize(bytes: number): string {
-  const kb = bytes / 1024;
-  if (kb < 1024) return `${Math.round(kb)} KB`;
+  const kb = Math.ceil(bytes / 1024);
+  if (kb < 1024) return `${kb} KB`;
   return `${(kb / 1024).toFixed(1)} MB`;
 }

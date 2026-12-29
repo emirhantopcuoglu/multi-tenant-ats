@@ -3,19 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { FileText } from 'lucide-react';
 import { Button, useToast } from '@/components/ui';
 import { CvDropZone } from '@/features/public/components/CvField';
-import { validateCvFile, type CvFileError } from '@/features/public/cvFile';
-import { toApiError } from '@/lib/problemDetails';
+import { cvErrorKeyFrom, CV_ERROR_KEYS, validateCvFile } from '@/features/public/cvFile';
 import { getCandidateCvDownloadUrl, type CandidateCv } from '../candidateProfileApi';
 import { useRemoveCandidateCv, useUploadCandidateCv } from '../useCandidateProfile';
 import { ProfileSection } from './profile/ProfileSection';
-
-/* Shared with the apply form. 'file.content_mismatch' only comes from the server (magic bytes). */
-const FILE_ERROR_KEYS = {
-  'file.empty': 'public.apply.fileEmpty',
-  'file.too_large': 'public.apply.fileTooLarge',
-  'file.unsupported_type': 'public.apply.fileUnsupported',
-  'file.content_mismatch': 'public.apply.fileMismatch',
-} as const satisfies Record<CvFileError | 'file.content_mismatch', string>;
 
 /* Choosing a file uploads it right away; there's no form to submit. */
 export function CandidateCvCard({ cv }: { cv: CandidateCv | null }) {
@@ -32,21 +23,14 @@ export function CandidateCvCard({ cv }: { cv: CandidateCv | null }) {
   const select = (file: File) => {
     const code = validateCvFile(file);
     if (code) {
-      setError(t(FILE_ERROR_KEYS[code]));
+      setError(t(CV_ERROR_KEYS[code]));
       return;
     }
     setError(undefined);
 
     upload.mutate(file, {
       onSuccess: () => toast({ title: t('candidateSettings.cv.uploaded'), tone: 'success' }),
-      onError: (failure) => {
-        const { code: failureCode } = toApiError(failure);
-        setError(
-          failureCode in FILE_ERROR_KEYS
-            ? t(FILE_ERROR_KEYS[failureCode as keyof typeof FILE_ERROR_KEYS])
-            : t('candidateSettings.cv.uploadError'),
-        );
-      },
+      onError: (failure) => setError(t(cvErrorKeyFrom(failure) ?? 'candidateSettings.cv.uploadError')),
     });
   };
 
@@ -111,10 +95,10 @@ export function CandidateCvCard({ cv }: { cv: CandidateCv | null }) {
           </div>
 
           <p className="text-xs text-text-muted">{t('candidateSettings.cv.replaceHint')}</p>
-          <CvDropZone onSelect={select} error={error} disabled={upload.isPending} />
+          <CvDropZone label={t('public.apply.uploadNewCv')} onSelect={select} error={error} disabled={upload.isPending} />
         </div>
       ) : (
-        <CvDropZone onSelect={select} error={error} disabled={upload.isPending} />
+        <CvDropZone label={t('public.apply.uploadCv')} onSelect={select} error={error} disabled={upload.isPending} />
       )}
     </ProfileSection>
   );
