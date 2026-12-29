@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Ats.Modules.Applications.Infrastructure;
 
 // Every application of the candidate, in every company, with what they sent, how it ended and when the
-// company first opened their profile.
+// company opened their profile and CV.
 public sealed class ApplicationCandidateDataExporter : ICandidateDataExporter
 {
     private readonly ApplicationsDbContext _db;
@@ -40,10 +40,8 @@ public sealed class ApplicationCandidateDataExporter : ICandidateDataExporter
                 a.RejectionReason,
                 a.ClosedAtUtc,
                 a.FirstProfileViewedAtUtc,
-                a.CvDownloadDayCount,
-                a.LastCvDownloadedAtUtc,
-                a.ProfileViewDayCount,
-                a.LastProfileViewedAtUtc,
+                a.CvDownloadsAtUtc,
+                a.ProfileViewsAtUtc,
                 a.LastCompanyActivityAtUtc,
                 c.Phone
             })
@@ -64,10 +62,8 @@ public sealed class ApplicationCandidateDataExporter : ICandidateDataExporter
             r.RejectionReason,
             r.ClosedAtUtc,
             r.FirstProfileViewedAtUtc,
-            r.CvDownloadDayCount,
-            r.LastCvDownloadedAtUtc,
-            r.ProfileViewDayCount,
-            r.LastProfileViewedAtUtc,
+            r.CvDownloadsAtUtc,
+            r.ProfileViewsAtUtc,
             r.LastCompanyActivityAtUtc,
             r.Phone
         }).ToList();

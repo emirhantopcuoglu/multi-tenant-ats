@@ -1001,8 +1001,10 @@
         "title": "The company's interest",
         "profileViews": "Profile viewed",
         "cvDownloads": "CV downloaded",
-        "days_one": "{{date}}",
-        "days_other": "{{count}} days, last: {{date}}"
+        "total_one": "Once",
+        "total_other": "{{count}} times",
+        "earlier_one": "{{count}} more time",
+        "earlier_other": "{{count}} more times"
       },
       "interviews": "Interviews",
       "otherInterviews": "Other interviews"

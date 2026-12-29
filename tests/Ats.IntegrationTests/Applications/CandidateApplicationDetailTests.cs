@@ -279,18 +279,16 @@ public sealed class CandidateApplicationDetailTests
     }
 
     [Fact]
-    public async Task should_summarise_cv_downloads_and_leave_out_profile_views_that_never_happened()
+    public async Task should_list_the_last_three_cv_downloads_and_leave_out_profile_views_that_never_happened()
     {
-        // Arrange: CV downloads on three days, no profile view.
+        // Arrange: four CV downloads, no profile view.
         var accountId = Guid.NewGuid();
         var jobId = Guid.NewGuid();
         var tenant = new FixedTenant(Guid.NewGuid());
-        var lastDownload = new DateTime(2026, 12, 10, 9, 30, 0, DateTimeKind.Utc);
+        var firstDownload = new DateTime(2026, 12, 10, 9, 30, 0, DateTimeKind.Utc);
+        var downloads = Enumerable.Range(0, 4).Select(day => firstDownload.AddDays(day)).ToArray();
         var applicationId = await SeedOwnedApplicationAsync(tenant, accountId, jobId, application =>
-        {
-            application.Property(nameof(Application.CvDownloadDayCount)).CurrentValue = 3;
-            application.Property(nameof(Application.LastCvDownloadedAtUtc)).CurrentValue = lastDownload;
-        });
+            application.Property(nameof(Application.CvDownloadsAtUtc)).CurrentValue = downloads);
 
         // Act
         await using var readDb = NewDb(tenant);
@@ -305,7 +303,8 @@ public sealed class CandidateApplicationDetailTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equal(new CandidateInterestDto(3, lastDownload), result.Value.CvDownloads);
+        Assert.Equal(4, result.Value.CvDownloads!.TotalCount);
+        Assert.Equal([downloads[3], downloads[2], downloads[1]], result.Value.CvDownloads.LatestAtUtc);
         Assert.Null(result.Value.ProfileViews);
     }
 

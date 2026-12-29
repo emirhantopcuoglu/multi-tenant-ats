@@ -31,6 +31,7 @@ public sealed class ApplicationsDbContext : DbContext, IApplicationsDbContext
     {
         builder.HasDefaultSchema("applications");
         builder.ApplyConfiguration(new AuditLogEntryConfiguration());
+        builder.HasDbFunction(() => PostgresArray.Append(default!, default)).HasName("array_append").IsBuiltIn();
 
         // Outbox tables, in this context so publishes commit with the business change. Not tenant-scoped.
         builder.AddTransactionalOutboxEntities();

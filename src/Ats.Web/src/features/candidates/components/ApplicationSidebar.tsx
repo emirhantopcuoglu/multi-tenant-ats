@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, buttonClasses } from '@/components/ui';
-import { formatDayAndTime, formatShortDay } from '@/lib/formatDay';
+import { formatDayAndTime } from '@/lib/formatDay';
 import type { CandidateApplicationDetail, CandidateInterest, CandidateInterview } from '../candidateApplicationsApi';
 import { isAhead } from '../nextInterview';
 import { CandidateInterviewStatus } from './CandidateInterviewStatus';
+import { InterestHistory } from './InterestHistory';
 
 interface ApplicationSidebarProps {
   detail: CandidateApplicationDetail;
@@ -95,16 +96,17 @@ function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
 }
 
 function InterestRow({ label, interest }: { label: string; interest: CandidateInterest }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   return (
-    <Row label={label}>
-      <b>
-        {t('candidatePortal.tracking.interest.days', {
-          count: interest.dayCount,
-          date: formatShortDay(interest.lastAtUtc, i18n.language),
-        })}
-      </b>
-    </Row>
+    <li className="border-b border-border py-3.5 last:border-0">
+      <p className="flex flex-wrap justify-between gap-x-4">
+        <b>{label}</b>
+        <span className="text-text-muted">
+          {t('candidatePortal.tracking.interest.total', { count: interest.totalCount })}
+        </span>
+      </p>
+      <InterestHistory interest={interest} />
+    </li>
   );
 }

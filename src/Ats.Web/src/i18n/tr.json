@@ -1001,8 +1001,10 @@
         "title": "Şirketin ilgisi",
         "profileViews": "Profilin incelendi",
         "cvDownloads": "CV'n indirildi",
-        "days_one": "{{date}}",
-        "days_other": "{{count}} gün, son: {{date}}"
+        "total_one": "{{count}} kez",
+        "total_other": "{{count}} kez",
+        "earlier_one": "{{count}} kez daha",
+        "earlier_other": "{{count}} kez daha"
       },
       "interviews": "Mülakatlar",
       "otherInterviews": "Diğer mülakatlar"

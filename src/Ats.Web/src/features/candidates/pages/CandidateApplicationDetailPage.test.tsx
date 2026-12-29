@@ -132,6 +132,27 @@ describe('CandidateApplicationDetailPage', () => {
     ]);
   });
 
+  it('should list the latest profile views and say how many came before them', async () => {
+    renderWith({
+      profileViews: {
+        totalCount: 5,
+        latestAtUtc: ['2026-12-05T09:00:00Z', '2026-12-04T09:00:00Z', '2026-12-03T09:00:00Z'],
+      },
+      cvDownloads: { totalCount: 1, latestAtUtc: ['2026-12-05T09:05:00Z'] },
+    });
+    await loaded();
+
+    const views = within(screen.getByText(tracking('interest.profileViews')).closest('li')!);
+    expect(views.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      expect.stringMatching(/^5 Ara \d\d:00$/),
+      expect.stringMatching(/^4 Ara \d\d:00$/),
+      expect.stringMatching(/^3 Ara \d\d:00$/),
+      tracking('interest.earlier 2'),
+    ]);
+    const downloads = within(screen.getByText(tracking('interest.cvDownloads')).closest('li')!);
+    expect(downloads.getAllByRole('listitem')).toHaveLength(1);
+  });
+
   it('should say in the dialog that the interview is cancelled, then withdraw', async () => {
     const user = renderWith({ interviews: [technicalInterview] });
     await loaded();
