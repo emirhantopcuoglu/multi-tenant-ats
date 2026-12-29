@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export function Timeline({ children }: { children: ReactNode }) {
-  return <ol>{children}</ol>;
+  return <ol className="@container">{children}</ol>;
 }
 
 interface TimelineItemProps {
@@ -13,11 +13,12 @@ interface TimelineItemProps {
   children?: ReactNode;
 }
 
-/* Dates on the left, a line with a square for each event next to them. */
+/* Dates on the left, a line with a square for each event next to them. In a narrow list the time goes
+   under the date. */
 export function TimelineItem({ date, title, isCurrent = false, children }: TimelineItemProps) {
   return (
-    <li className="group grid grid-cols-[4.5rem_1fr] gap-x-4 md:grid-cols-[5.75rem_1fr] md:gap-x-5">
-      <span className="text-text-muted">{date}</span>
+    <li className="group grid grid-cols-[4.5rem_1fr] gap-x-4 @sm:grid-cols-[7.5rem_1fr] @sm:gap-x-5">
+      <span className="pb-3.5 text-text-muted group-last:pb-0">{date}</span>
       <div className="relative min-w-0 border-l-2 border-border pb-5.5 pl-5.5 group-last:border-transparent group-last:pb-0">
         <span
           aria-hidden="true"

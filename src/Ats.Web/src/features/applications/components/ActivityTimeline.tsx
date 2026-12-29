@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { DateAndTime } from '@/components/DateAndTime';
 import { Timeline, TimelineItem } from '@/components/ui';
 import { fullName, useUserLookup } from '@/features/users/useUsers';
-import { formatShortDay, formatTime } from '@/lib/formatDay';
 import { stageLabel } from '@/lib/stageLabel';
 import type { ApplicationActivity, PipelineStage } from '@/types/application';
 
@@ -12,7 +12,7 @@ interface ActivityTimelineProps {
   stages: PipelineStage[];
   /* False on the later pages of the list. */
   startsWithLatest?: boolean;
-  /* Adds the time and the reason. */
+  /* Adds the reason. */
   isDetailed?: boolean;
 }
 
@@ -22,7 +22,7 @@ export function ActivityTimeline({
   startsWithLatest = true,
   isDetailed = false,
 }: ActivityTimelineProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const users = useUserLookup();
 
   const targetStage = ({ payload }: ApplicationActivity): string => {
@@ -53,29 +53,20 @@ export function ActivityTimeline({
     }
   };
 
-  const detailsOf = ({ actorUserId, occurredAtUtc }: ApplicationActivity): string => {
-    const actor = actorUserId ? users.get(actorUserId) : undefined;
-    return [actor && fullName(actor), isDetailed && formatTime(occurredAtUtc, i18n.language)]
-      .filter(Boolean)
-      .join(', ');
-  };
-
   return (
     <Timeline>
       {activities.map((activity, index) => {
-        const details = detailsOf(activity);
+        const actor = activity.actorUserId ? users.get(activity.actorUserId) : undefined;
         const { reason } = activity.payload;
 
         return (
           <TimelineItem
             key={activity.id}
-            date={
-              <time dateTime={activity.occurredAtUtc}>{formatShortDay(activity.occurredAtUtc, i18n.language)}</time>
-            }
+            date={<DateAndTime iso={activity.occurredAtUtc} />}
             title={titleOf(activity)}
             isCurrent={startsWithLatest && index === 0}
           >
-            {details && <p>{details}</p>}
+            {actor && <p>{fullName(actor)}</p>}
             {isDetailed && typeof reason === 'string' && (
               <p className="whitespace-pre-line wrap-break-word">
                 {t('applicationDetail.closed.reason', { reason })}
