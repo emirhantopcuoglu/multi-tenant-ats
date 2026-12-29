@@ -15,6 +15,7 @@ export { EmptyState } from './EmptyState';
 export { Notice } from './Notice';
 export { Field } from './Field';
 export { FieldGroup, FieldRow } from './FieldGroup';
+export { ChoiceGroup } from './ChoiceGroup';
 
 export { Modal, ModalActions } from './Modal';
 export { Dropdown, type DropdownAction } from './Dropdown';

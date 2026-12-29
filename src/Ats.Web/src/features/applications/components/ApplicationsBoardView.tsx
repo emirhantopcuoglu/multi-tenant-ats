@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/app/auth/auth-context';
-import { FilterBar, FilterSelect } from '@/components/FilterBar';
+import { FilterBar, FilterSelect, SearchCell } from '@/components/FilterBar';
 import { ListError } from '@/components/ListStates';
 import { EmptyState, Skeleton } from '@/components/ui';
 import { ScheduleInterviewModal } from '@/features/interviews/components/ScheduleInterviewModal';
@@ -20,9 +20,13 @@ export function ApplicationsBoardView({ filters, searchInput, onSearchInputChang
   return (
     <>
       <FilterBar
-        search={searchInput}
-        onSearchChange={onSearchInputChange}
-        searchPlaceholder={t('applications.searchPlaceholder')}
+        lead={
+          <SearchCell
+            value={searchInput}
+            onChange={onSearchInputChange}
+            placeholder={t('applications.searchPlaceholder')}
+          />
+        }
         activeFilterCount={jobId ? 1 : 0}
         // The board needs a job, so the choice isn't hidden behind the button on phones.
         startsExpanded={!jobId}

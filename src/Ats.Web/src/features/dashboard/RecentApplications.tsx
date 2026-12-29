@@ -18,7 +18,7 @@ export function RecentApplications({ query }: { query: ReturnType<typeof useAppl
         <div className="space-y-3">
           <p className="text-text-muted">{t('overview.recentApplications.loadError')}</p>
           <Button variant="secondary" onClick={() => void query.refetch()}>
-            {t('interviews.retry')}
+            {t('common.retry')}
           </Button>
         </div>
       ) : query.data.items.length === 0 ? (

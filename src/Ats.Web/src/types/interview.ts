@@ -59,10 +59,6 @@ export const INTERVIEW_LIST_FILTERS = [
 
 export type InterviewListFilter = (typeof INTERVIEW_LIST_FILTERS)[number];
 
-export function isInterviewListFilter(value: unknown): value is InterviewListFilter {
-  return INTERVIEW_LIST_FILTERS.includes(value as InterviewListFilter);
-}
-
 /* scheduledAtUtc is an ISO UTC string. */
 export interface ScheduleInterviewRequest {
   applicationId: string;

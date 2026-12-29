@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
-import { FilterBar, FilterSelect } from '@/components/FilterBar';
+import { FilterBar, FilterSelect, SearchCell } from '@/components/FilterBar';
 import { ListFooter } from '@/components/ListFooter';
 import { ListError, NoResults } from '@/components/ListStates';
 import { PanelPage } from '@/components/layout/PanelPage';
 import { buttonClasses, EmptyState, useToast } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { useSearchInput } from '@/lib/useSearchInput';
+import { useUrlFilters } from '@/lib/useUrlFilters';
 import { JOB_STATUSES, type JobStatus, type ManualJobCloseReason } from '@/types/enums';
 import type { JobListItem } from '@/types/job';
 import { canManageJobs } from './jobPermissions';
@@ -28,29 +29,11 @@ export function JobsPage() {
   const canManage = canManageJobs(role);
   const careersSlug = user?.kind === 'company' ? user.tenant.slug : undefined;
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  const pageParam = Number(searchParams.get('page'));
-  const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
-  const statusParam = searchParams.get('status');
-  const status: JobStatus | '' = JOB_STATUSES.includes(statusParam as JobStatus)
-    ? (statusParam as JobStatus)
-    : '';
+  const { searchParams, page, change } = useUrlFilters<'status' | 'q'>();
+  const status: JobStatus | '' = JOB_STATUSES.find((value) => value === searchParams.get('status')) ?? '';
   const search = searchParams.get('q') ?? '';
 
-  const setParam = (key: 'page' | 'status' | 'q', value: string) => {
-    setSearchParams(
-      (previous) => {
-        const next = new URLSearchParams(previous);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        if (key !== 'page') next.delete('page');
-        return next;
-      },
-      { replace: true },
-    );
-  };
-
-  const [searchInput, setSearchInput] = useSearchInput(search, (value) => setParam('q', value));
+  const [searchInput, setSearchInput] = useSearchInput(search, (value) => change({ q: value }));
 
   const { data, isLoading, isError, refetch } = useJobs({
     page,
@@ -130,15 +113,13 @@ export function JobsPage() {
         submitting={close.isPending}
       />
       <FilterBar
-        search={searchInput}
-        onSearchChange={setSearchInput}
-        searchPlaceholder={t('jobs.searchPlaceholder')}
+        lead={<SearchCell value={searchInput} onChange={setSearchInput} placeholder={t('jobs.searchPlaceholder')} />}
         activeFilterCount={status ? 1 : 0}
       >
         <FilterSelect
           label={t('jobs.col.status')}
           value={status}
-          onChange={(value) => setParam('status', value)}
+          onChange={(value) => change({ status: value })}
           choices={JOB_STATUSES.map((value) => ({ value, label: t(`status.${value}`) }))}
         />
       </FilterBar>
@@ -154,14 +135,11 @@ export function JobsPage() {
             total={t('jobs.rows', { count: data?.totalCount ?? 0 })}
             page={page}
             pageCount={data?.totalPages ?? 1}
-            onPageChange={(nextPage) => setParam('page', String(nextPage))}
+            onPageChange={(nextPage) => change({ page: String(nextPage) })}
           />
         </>
       ) : hasFilters ? (
-        <NoResults
-          description={t('jobs.empty.filtered')}
-          onClear={() => setSearchParams({}, { replace: true })}
-        />
+        <NoResults description={t('jobs.empty.filtered')} onClear={() => change({ status: '', q: '' })} />
       ) : (
         <div className="sheet-padding">
           <EmptyState

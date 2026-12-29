@@ -1,16 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, FieldGroup, FieldRow, Input, Modal, Select, Textarea, useToast } from '@/components/ui';
-import { toApiError } from '@/lib/problemDetails';
-import {
-  DEFAULT_INTERVIEW_DURATION,
-  INTERVIEW_DURATION_OPTIONS,
-  INTERVIEW_TYPES,
-  type InterviewType,
-} from '@/types/enums';
+import { Button, Field, FieldGroup, FieldRow, Modal, Select, Textarea, useToast } from '@/components/ui';
+import { DEFAULT_INTERVIEW_DURATION, INTERVIEW_TYPES, type InterviewType } from '@/types/enums';
+import { useInterviewErrors } from '../useInterviewErrors';
 import { useScheduleInterview } from '../useInterviews';
-import { MINIMUM_LEAD_MINUTES, isSlotTooSoon, toScheduledAt } from '../scheduleValidation';
 import { InterviewerPicker } from './InterviewerPicker';
+import { DurationField, readSlot, SlotFields, type SlotErrors } from './SlotFields';
 
 interface ScheduleInterviewModalProps {
   open: boolean;
@@ -19,17 +14,6 @@ interface ScheduleInterviewModalProps {
   candidateName: string;
   jobTitle: string;
   onScheduled?: (id: string) => void;
-}
-
-interface FormErrors {
-  date?: string;
-  time?: string;
-}
-
-/* Local date, so it doesn't slip a day near midnight. The future-time check covers past times today. */
-function localDateInputValue(date: Date): string {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 10);
 }
 
 /* Local date and time are sent as UTC. Interviewers are optional when scheduling. */
@@ -43,6 +27,7 @@ export function ScheduleInterviewModal({
 }: ScheduleInterviewModalProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const { conflictMessage } = useInterviewErrors();
   const schedule = useScheduleInterview();
 
   const [type, setType] = useState<InterviewType>(INTERVIEW_TYPES[0]);
@@ -51,7 +36,7 @@ export function ScheduleInterviewModal({
   const [durationMinutes, setDurationMinutes] = useState<number>(DEFAULT_INTERVIEW_DURATION);
   const [interviewerUserIds, setInterviewerUserIds] = useState<string[]>([]);
   const [notes, setNotes] = useState('');
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [errors, setErrors] = useState<SlotErrors>({});
 
   // Reset when the modal opens. Done during render, not in an effect, so the old draft is never painted.
   const [prevOpen, setPrevOpen] = useState(open);
@@ -76,16 +61,9 @@ export function ScheduleInterviewModal({
   };
 
   const handleSubmit = () => {
-    const nextErrors: FormErrors = {};
-    if (!date) nextErrors.date = t('interviews.form.dateRequired');
-    if (!time) nextErrors.time = t('interviews.form.timeRequired');
-
-    const scheduledAt = toScheduledAt(date, time);
-    if (scheduledAt && isSlotTooSoon(scheduledAt))
-      nextErrors.time = t('interviews.form.whenTooSoon', { count: MINIMUM_LEAD_MINUTES });
-
-    if (Object.keys(nextErrors).length > 0 || !scheduledAt) {
-      setErrors(nextErrors);
+    const slot = readSlot(date, time, t);
+    if ('errors' in slot) {
+      setErrors(slot.errors);
       return;
     }
 
@@ -93,7 +71,7 @@ export function ScheduleInterviewModal({
       {
         applicationId,
         type,
-        scheduledAtUtc: scheduledAt.toISOString(),
+        scheduledAtUtc: slot.scheduledAt.toISOString(),
         durationMinutes,
         interviewerUserIds,
         notes: notes.trim() || undefined,
@@ -111,13 +89,6 @@ export function ScheduleInterviewModal({
         },
       },
     );
-  };
-
-  const conflictMessage = (error: unknown): string | null => {
-    const { code } = toApiError(error);
-    if (code === 'interview.interviewer_conflict') return t('interviews.conflict.interviewer');
-    if (code === 'interview.candidate_conflict') return t('interviews.conflict.candidate');
-    return null;
   };
 
   return (
@@ -151,55 +122,21 @@ export function ScheduleInterviewModal({
                 </Select>
               )}
             </Field>
-            <Field label={t('interviews.form.duration')}>
-              {({ id }) => (
-                <Select
-                  id={id}
-                  value={durationMinutes}
-                  onChange={(event) => setDurationMinutes(Number(event.target.value))}
-                >
-                  {INTERVIEW_DURATION_OPTIONS.map((value) => (
-                    <option key={value} value={value}>
-                      {t('interviews.minutesShort', { count: value })}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
+            <DurationField value={durationMinutes} onChange={setDurationMinutes} />
           </FieldRow>
-          <FieldRow>
-            <Field label={t('interviews.form.date')} error={errors.date}>
-              {({ id, describedById, invalid }) => (
-                <Input
-                  id={id}
-                  type="date"
-                  min={localDateInputValue(new Date())}
-                  aria-describedby={describedById}
-                  invalid={invalid}
-                  value={date}
-                  onChange={(event) => {
-                    setDate(event.target.value);
-                    setErrors({});
-                  }}
-                />
-              )}
-            </Field>
-            <Field label={t('interviews.form.time')} error={errors.time}>
-              {({ id, describedById, invalid }) => (
-                <Input
-                  id={id}
-                  type="time"
-                  aria-describedby={describedById}
-                  invalid={invalid}
-                  value={time}
-                  onChange={(event) => {
-                    setTime(event.target.value);
-                    setErrors({});
-                  }}
-                />
-              )}
-            </Field>
-          </FieldRow>
+          <SlotFields
+            date={date}
+            time={time}
+            errors={errors}
+            onDateChange={(value) => {
+              setDate(value);
+              setErrors({});
+            }}
+            onTimeChange={(value) => {
+              setTime(value);
+              setErrors({});
+            }}
+          />
           <Field label={t('interviews.form.notes')}>
             {({ id }) => (
               <Textarea

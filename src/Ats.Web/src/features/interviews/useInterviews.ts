@@ -97,12 +97,12 @@ export function useInterviewFeedback(id: string) {
   });
 }
 
-/* Also invalidates the feedback list: submitting un-withholds the panel's feedback for this user. */
+/* Refreshes after a failure too: the feedback may already be in. Submitting reveals what the others wrote. */
 export function useSubmitFeedback(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: SubmitFeedbackRequest) => submitFeedback(id, body),
-    onSuccess: () => {
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: interviewDetailKey(id) });
       queryClient.invalidateQueries({ queryKey: interviewFeedbackKey(id) });
     },

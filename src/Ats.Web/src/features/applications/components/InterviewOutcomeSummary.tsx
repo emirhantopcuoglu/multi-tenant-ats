@@ -25,7 +25,7 @@ export function InterviewOutcomeSummary({ outcome }: { outcome: ApplicationInter
         </h2>
       )}
       <p className="text-text-muted">
-        {t('applicationDetail.outcome.progress', { submitted: feedbackCount, expected: expectedFeedbackCount })}
+        {t('interviews.feedback.progress', { submitted: feedbackCount, expected: expectedFeedbackCount })}
       </p>
       {feedbackCount > 0 && (
         <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">

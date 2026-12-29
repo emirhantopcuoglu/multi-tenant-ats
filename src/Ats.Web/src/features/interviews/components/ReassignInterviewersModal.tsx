@@ -45,7 +45,7 @@ export function ReassignInterviewersModal({
       description={t('interviews.reassign.description')}
       footer={
         <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>
             {t('common.cancel')}
           </Button>
           <Button
@@ -61,7 +61,7 @@ export function ReassignInterviewersModal({
       <InterviewerPicker selectedIds={selected} onToggle={toggle} />
 
       {selected.length === 0 && (
-        <p className="pt-2 text-sm text-danger">{t('interviews.reassign.atLeastOne')}</p>
+        <p className="mt-2 text-sm font-semibold text-danger">{t('interviews.reassign.atLeastOne')}</p>
       )}
     </Modal>
   );

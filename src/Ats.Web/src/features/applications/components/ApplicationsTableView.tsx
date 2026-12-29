@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/app/auth/auth-context';
-import { FilterBar, FilterSelect } from '@/components/FilterBar';
+import { FilterBar, FilterSelect, SearchCell } from '@/components/FilterBar';
 import { ListFooter } from '@/components/ListFooter';
 import { ListError, NoResults } from '@/components/ListStates';
 import { buttonClasses, EmptyState } from '@/components/ui';
@@ -36,9 +36,13 @@ export function ApplicationsTableView({ filters, searchInput, onSearchInputChang
   return (
     <>
       <FilterBar
-        search={searchInput}
-        onSearchChange={onSearchInputChange}
-        searchPlaceholder={t('applications.searchPlaceholder')}
+        lead={
+          <SearchCell
+            value={searchInput}
+            onChange={onSearchInputChange}
+            placeholder={t('applications.searchPlaceholder')}
+          />
+        }
         activeFilterCount={[jobId, stageId, status].filter(Boolean).length}
       >
         <FilterSelect
