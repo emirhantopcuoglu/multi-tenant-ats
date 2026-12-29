@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { cn } from '@/lib/cn';
 import { buttonClasses, type ButtonSize, type ButtonVariant } from './buttonClasses';
 
@@ -6,6 +6,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   leadingIcon?: ReactNode;
+  ref?: Ref<HTMLButtonElement>;
 }
 
 export function Button({

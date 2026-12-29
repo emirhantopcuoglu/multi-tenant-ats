@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/Markdown';
 import { Skeleton } from '@/components/ui';
-import { cn, focusRing } from '@/lib/cn';
 import { ApplyBox } from './components/ApplyBox';
+import { BackHeading } from './components/BackHeading';
 import { BenefitList } from './components/BenefitList';
 import { CompanyCard } from './components/CompanyCard';
 import { JobFactRow } from './components/JobFactRow';
 import { PublicLayout } from './components/PublicLayout';
 import { PublicNotFound } from './components/PublicNotFound';
-import { titleClasses } from './components/titleClasses';
 import { usePublicCompany } from './usePublicCompany';
 import { usePublicJob } from './usePublicJobs';
 
@@ -18,12 +17,12 @@ function JobHeading({ slug, companyName, children }: { slug: string; companyName
   const { t } = useTranslation();
 
   return (
-    <>
-      <Link to={`/${slug}`} className={cn('rounded-sm text-text-muted hover:text-text', focusRing)}>
-        {companyName ? t('public.detail.allJobsAt', { name: companyName }) : t('public.detail.allJobs')}
-      </Link>
-      <h1 className={cn(titleClasses, 'mt-2 wrap-break-word md:mt-4')}>{children}</h1>
-    </>
+    <BackHeading
+      to={`/${slug}`}
+      label={companyName ? t('public.detail.allJobsAt', { name: companyName }) : t('public.detail.allJobs')}
+    >
+      {children}
+    </BackHeading>
   );
 }
 

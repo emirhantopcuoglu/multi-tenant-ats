@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type ChangeEvent, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input, Select } from '@/components/ui';
 import {
@@ -18,11 +18,13 @@ interface PhoneInputProps {
   onChange: (value: string) => void;
   describedById?: string;
   invalid?: boolean;
+  /* The number box, so a form can move the focus to it. */
+  ref?: Ref<HTMLInputElement>;
 }
 
 /* Controlled: the composed string in the form is the source of truth. The only local state is the
    dial country chosen while the digits are still empty. */
-export function PhoneInput({ id, value, onChange, describedById, invalid }: PhoneInputProps) {
+export function PhoneInput({ id, value, onChange, describedById, invalid, ref }: PhoneInputProps) {
   const { t } = useTranslation();
   const parsed = parsePhoneValue(value);
   const [emptyStateIso, setEmptyStateIso] = useState(parsed.country.iso);
@@ -37,6 +39,7 @@ export function PhoneInput({ id, value, onChange, describedById, invalid }: Phon
   /* Reformatting moves the caret to the end. Remember how many digits were left of it and put it back
      after that digit; counting digits survives punctuation changes. */
   const inputRef = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => inputRef.current!);
   const pendingCaretDigits = useRef<number | null>(null);
 
   useLayoutEffect(() => {

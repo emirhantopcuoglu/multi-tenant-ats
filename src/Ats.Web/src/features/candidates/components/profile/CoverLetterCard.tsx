@@ -8,7 +8,7 @@ import { Button, useToast } from '@/components/ui';
 import { ExpandableText } from '@/components/ExpandableText';
 import { coverLetterError } from '../../coverLetter';
 import { useSetCandidateCoverLetter } from '../../useCandidateProfile';
-import { CoverLetterTextarea } from '../CoverLetterTextarea';
+import { CoverLetterField } from '../CoverLetterField';
 import { ProfileSection } from './ProfileSection';
 
 /* Edited in place: a long text is easier to write in the page than in a dialog. */
@@ -87,8 +87,8 @@ function CoverLetterForm({ coverLetter, onDone }: { coverLetter: string | null; 
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-3">
-      <CoverLetterTextarea
-        aria-label={t('candidateProfile.coverLetter.heading')}
+      <CoverLetterField
+        label={t('candidateProfile.coverLetter.heading')}
         placeholder={t('candidateProfile.coverLetter.placeholder')}
         length={typed.length}
         error={formState.errors.coverLetter?.message}
