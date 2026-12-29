@@ -19,6 +19,7 @@ export { Modal, ModalActions } from './Modal';
 export { Dropdown, type DropdownAction } from './Dropdown';
 export { Tabs, TabPanel, type TabItem } from './Tabs';
 export { Tooltip } from './Tooltip';
+export { Popover } from './Popover';
 export { InfoPopover } from './InfoPopover';
 export { ToastProvider } from './toast/ToastProvider';
 export { useToast, type ToastOptions, type ToastTone } from './toast/toast-context';

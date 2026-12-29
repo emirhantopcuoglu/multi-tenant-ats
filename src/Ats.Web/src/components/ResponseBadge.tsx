@@ -1,8 +1,8 @@
 import { MessageCircleReply, Reply } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CompanyLogo, type CompanyLogoSize } from '@/components/CompanyLogo';
-import { InfoPopover } from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { Popover } from '@/components/ui';
+import { cn, focusRing } from '@/lib/cn';
 
 interface LogoProps {
   name: string;
@@ -17,6 +17,7 @@ const MARK_SIZES: Record<CompanyLogoSize, { box: string; icon: number }> = {
   md: { box: 'h-5 w-5', icon: 12 },
   lg: { box: 'h-6 w-6', icon: 13 },
   xl: { box: 'h-7 w-7', icon: 15 },
+  '2xl': { box: 'h-8 w-8', icon: 17 },
 };
 
 /* For lists: a small mark on the logo's corner. The logo is hidden from screen readers, so the mark
@@ -42,20 +43,6 @@ export function LogoWithResponseMark({ hasResponseBadge, size = 'md', ...logo }:
   );
 }
 
-/* For the company's own page: a slowly turning ring around the logo, sized for the xl logo. The
-   chip next to the name says what it means. */
-export function LogoWithResponseRing({ hasResponseBadge, ...logo }: Omit<LogoProps, 'size'>) {
-  if (!hasResponseBadge) return <CompanyLogo size="xl" {...logo} />;
-
-  return (
-    <span aria-hidden="true" className="response-ring inline-flex shrink-0 rounded-[21px] p-[3px]">
-      <span className="inline-flex rounded-[18px] bg-bg p-[2px]">
-        <CompanyLogo size="xl" {...logo} />
-      </span>
-    </span>
-  );
-}
-
 /* The badge as one line of text, for job lists. */
 export function ResponseBadgeLabel({ className }: { className?: string }) {
   const { t } = useTranslation();
@@ -68,15 +55,24 @@ export function ResponseBadgeLabel({ className }: { className?: string }) {
   );
 }
 
-/* The badge's name with what it means behind the "i". */
-export function ResponseBadgeChip() {
+/* The badge where a company introduces itself; tapping it says what it means. */
+export function ResponseBadge({ className }: { className?: string }) {
   const { t } = useTranslation();
 
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-success-bg py-0.5 pl-2.5 pr-1 text-xs font-medium text-success">
-      <MessageCircleReply size={13} aria-hidden="true" />
-      {t('responseBadge.label')}
-      <InfoPopover label={t('responseBadge.about')}>{t('responseBadge.explanation')}</InfoPopover>
-    </span>
+    <Popover
+      trigger={
+        <button
+          type="button"
+          className={cn('flex cursor-pointer items-start gap-1.5 rounded-sm text-left font-bold text-accent', focusRing, className)}
+        >
+          <Reply size={16} strokeWidth={2.5} aria-hidden="true" className="mt-1 shrink-0" />
+          <span className="underline decoration-dotted decoration-1 underline-offset-4">{t('responseBadge.label')}</span>
+        </button>
+      }
+    >
+      <p>{t('responseBadge.explanation')}</p>
+      <p className="mt-2 text-text-muted">{t('responseBadge.basis')}</p>
+    </Popover>
   );
 }

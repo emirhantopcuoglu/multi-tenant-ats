@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LogoWithResponseMark, ResponseBadgeChip } from '@/components/ResponseBadge';
+import { LogoWithResponseMark, ResponseBadge } from '@/components/ResponseBadge';
 import { Status, Tag, Button, Card, Skeleton } from '@/components/ui';
 import { Markdown } from '@/components/Markdown';
 import { useAuth } from '@/app/auth/auth-context';
@@ -202,13 +202,13 @@ function CompanyCard({ slug, company }: { slug: string; company: PublicCompanyPr
                 rel="noopener noreferrer"
                 className="text-accent hover:underline"
               >
-                {t('public.careers.website')}
+                {t('public.detail.visitWebsite')}
               </a>
             )}
           </div>
         </div>
       </div>
-      {company.hasResponseBadge && <ResponseBadgeChip />}
+      {company.hasResponseBadge && <ResponseBadge />}
       {company.description && (
         <p className="line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-text-muted">
           {company.description}

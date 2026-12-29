@@ -137,7 +137,8 @@ export function MarketplacePage() {
 
   return (
     <PublicLayout
-      isHome
+      hasLargeTitle
+      isFlush
       title={<HomeTitle totals={totalsQuery.data} isLoading={totalsQuery.isLoading} />}
       belowSheet={!user && <HomePitch />}
     >

@@ -26,6 +26,11 @@ export interface Job {
   canBeRepublished: boolean;
 }
 
+/* The public list shows when a job was published. */
+export interface PublicJob extends Job {
+  publishedAtUtc: string | null;
+}
+
 /* The company's own list; the public list has no count. */
 export interface JobListItem extends Job {
   applicationCount: number;
