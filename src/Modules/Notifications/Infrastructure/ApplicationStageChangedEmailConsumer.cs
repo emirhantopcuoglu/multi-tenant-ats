@@ -67,8 +67,7 @@ public sealed class ApplicationStageChangedEmailConsumer
 
         await _emailSender.SendAsync(
             message.CandidateEmail,
-            _emailText.Get(EmailTextKeys.Application.StageChangedSubject, language),
-            body,
+            new EmailMessage(_emailText.Get(EmailTextKeys.Application.StageChangedSubject, language), body, language),
             ct);
     }
 }

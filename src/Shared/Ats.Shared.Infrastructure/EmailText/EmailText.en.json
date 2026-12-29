@@ -1,9 +1,16 @@
 {
+  "layout.footer": "This email was sent about an Ats account.",
+  "layout.plainLink": "If the button doesn't work, use this link:",
+
   "candidate.verifyEmail.subject": "Verify your email address",
-  "candidate.verifyEmail.body": "<p>Hi {0},</p>\n<p>Confirm this address to finish setting up your candidate account. You need to do this once before you can apply to a job.</p>\n<p><a href=\"{1}\">Verify my email address</a></p>\n<p>This link expires in {2} hours and can be used once. If you did not create an account, ignore this email.</p>",
+  "candidate.verifyEmail.body": "<p>Hi {0},</p>\n<p>Confirm this address to finish setting up your candidate account. You need to do this once before you can apply to a job.</p>",
+  "candidate.verifyEmail.button": "Verify my email address",
+  "candidate.verifyEmail.note": "<p>This link expires in {0} hours and can be used once. If you did not create an account, ignore this email.</p>",
 
   "candidate.resetPassword.subject": "Reset your password",
-  "candidate.resetPassword.body": "<p>A request was made to reset the password of your candidate account.</p>\n<p><a href=\"{0}\">Choose a new password</a></p>\n<p>This link expires in 1 hour and can be used once. If you did not request this, ignore this email — your current password still works.</p>",
+  "candidate.resetPassword.body": "<p>A request was made to reset the password of your candidate account.</p>",
+  "candidate.resetPassword.button": "Choose a new password",
+  "candidate.resetPassword.note": "<p>This link expires in 1 hour and can be used once. If you did not request this, ignore this email — your current password still works.</p>",
 
   "candidate.passwordReset.subject": "Your password was reset",
   "candidate.passwordReset.body": "<p>The password of your candidate account was just reset, and every signed-in session was ended.</p>\n<p>If you did this, no action is needed — sign in with your new password.</p>\n<p>If you did not, someone else may have access to your email — please contact us immediately.</p>",
@@ -12,7 +19,9 @@
   "candidate.passwordChanged.body": "<p>The password of your candidate account was just changed.</p>\n<p>If you made this change, no action is needed.</p>\n<p>If you did not, someone else may have access to your account — please contact us immediately.</p>",
 
   "candidate.emailChangeConfirm.subject": "Confirm your new email address",
-  "candidate.emailChangeConfirm.body": "<p>A request was made to use this address as the login email of a candidate account.</p>\n<p><a href=\"{0}\">Confirm the email change</a></p>\n<p>This link expires in 1 hour and can be used once. If you did not request this, ignore this email.</p>",
+  "candidate.emailChangeConfirm.body": "<p>A request was made to use this address as the login email of a candidate account.</p>",
+  "candidate.emailChangeConfirm.button": "Confirm the email change",
+  "candidate.emailChangeConfirm.note": "<p>This link expires in 1 hour and can be used once. If you did not request this, ignore this email.</p>",
 
   "candidate.emailChanged.subject": "Your login email was changed",
   "candidate.emailChanged.body": "<p>The login email of your candidate account was just changed to a new address.</p>\n<p>If you made this change, no action is needed.</p>\n<p>If you did not, someone else may have access to your account — please contact us immediately.</p>",
@@ -21,19 +30,25 @@
   "candidate.deletionRequested.body": "<p>Hi {0},</p>\n<p>We received a request to delete your candidate account. It will be deleted for good after {1}.</p>\n<p>If you change your mind, sign in before then and cancel the deletion.</p>\n<p>If you did not make this request, sign in now, cancel the deletion and change your password.</p>",
 
   "company.confirmEmail.subject": "Confirm your email address",
-  "company.confirmEmail.body": "<p>Hi {0},</p>\n<p>Confirm this address to finish setting up your Ats workspace. You need to do this once before you can sign in.</p>\n<p><a href=\"{1}\">Confirm my email address</a></p>\n<p>This link expires in {2} hours. If you did not create an account, ignore this email.</p>",
+  "company.confirmEmail.body": "<p>Hi {0},</p>\n<p>Confirm this address to finish setting up your Ats workspace. You need to do this once before you can sign in.</p>",
+  "company.confirmEmail.button": "Confirm my email address",
+  "company.confirmEmail.note": "<p>This link expires in {0} hours. If you did not create an account, ignore this email.</p>",
 
   "company.alreadyRegistered.subject": "Someone tried to register with your email",
   "company.alreadyRegistered.body": "<p>Hi {0},</p>\n<p>Someone tried to create a new Ats workspace with this address, but it already has an account.</p>\n<p>If it was you, sign in instead, or use \"Forgot password\" on the sign-in page. If not, you can ignore this email.</p>",
 
   "company.resetPassword.subject": "Reset your password",
-  "company.resetPassword.body": "<p>A request was made to reset the password of your Ats account.</p>\n<p><a href=\"{0}\">Choose a new password</a></p>\n<p>This link expires in {1} minutes and can be used once. If you did not request this, ignore this email — your current password still works.</p>",
+  "company.resetPassword.body": "<p>A request was made to reset the password of your Ats account.</p>",
+  "company.resetPassword.button": "Choose a new password",
+  "company.resetPassword.note": "<p>This link expires in {0} minutes and can be used once. If you did not request this, ignore this email — your current password still works.</p>",
 
   "company.passwordReset.subject": "Your password was reset",
   "company.passwordReset.body": "<p>The password of your Ats account was just reset, and every signed-in session was ended.</p>\n<p>If you did this, no action is needed — sign in with your new password.</p>\n<p>If you did not, someone else may have access to your email — please contact your administrator immediately.</p>",
 
   "company.invitation.subject": "You're invited to Ats",
-  "company.invitation.body": "<p>You have been invited to join as <strong>{0}</strong>.</p>\n<p><a href=\"{1}\">Accept the invitation</a></p>\n<p>This link expires in {2} days.</p>",
+  "company.invitation.body": "<p>You have been invited to join as <strong>{0}</strong>.</p>",
+  "company.invitation.button": "Accept the invitation",
+  "company.invitation.note": "<p>This link expires in {0} days.</p>",
 
   "application.submitted.subject": "We received your application",
   "application.submitted.body": "<p>Hi {0},</p>\n<p>Thanks for applying to <strong>{1}</strong>. We have received your application and our team will review it shortly.</p>\n<p>We'll be in touch.</p>",
@@ -66,9 +81,11 @@
 
   "interview.dateFormat": "dddd, MMMM d, yyyy 'at' h:mm tt 'UTC'",
 
-  "interview.joinLine": "<p>When the room opens, you can join from My interviews: <a href=\"{0}\">{0}</a></p>",
-  "interview.joinLineUnchanged": "<p>You still join from My interviews: <a href=\"{0}\">{0}</a></p>",
-  "interview.joinLineNow": "<p>The interview room is open. You can join from My interviews: <a href=\"{0}\">{0}</a></p>",
+  "interview.button": "View interview",
+
+  "interview.joinLine": "<p>When the room opens, you can join from My interviews.</p>",
+  "interview.joinLineUnchanged": "<p>You still join from My interviews.</p>",
+  "interview.joinLineNow": "<p>The interview room is open. You can join from My interviews.</p>",
 
   "interview.phoneLine.scheduled": "<p>This is a phone interview — the interviewer will call you at the scheduled time.</p>",
   "interview.phoneLine.rescheduled": "<p>This is a phone interview — the interviewer will call you at the new time.</p>",

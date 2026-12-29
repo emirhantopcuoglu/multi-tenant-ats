@@ -66,8 +66,7 @@ public sealed class ApplicationRejectedConsumer : IConsumer<ApplicationRejectedI
 
         await _emailSender.SendAsync(
             message.CandidateEmail,
-            _emailText.Get(EmailTextKeys.Application.RejectedSubject, language),
-            body,
+            new EmailMessage(_emailText.Get(EmailTextKeys.Application.RejectedSubject, language), body, language),
             ct);
     }
 }

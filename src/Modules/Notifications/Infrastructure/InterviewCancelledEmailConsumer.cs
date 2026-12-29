@@ -72,8 +72,7 @@ public sealed class InterviewCancelledEmailConsumer
 
         await _emailSender.SendAsync(
             message.CandidateEmail,
-            _emailText.Get(EmailTextKeys.Interview.CancelledSubject, language),
-            body,
+            new EmailMessage(_emailText.Get(EmailTextKeys.Interview.CancelledSubject, language), body, language),
             ct);
     }
 }
