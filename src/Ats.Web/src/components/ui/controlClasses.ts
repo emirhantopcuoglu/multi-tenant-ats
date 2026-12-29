@@ -4,12 +4,17 @@ import { cn } from '@/lib/cn';
 /* True inside a Field, whose cell already draws the border and the error mark. */
 export const FieldCellContext = createContext(false);
 
+const FOCUS_CLASSES = 'focus-within:bg-accent-subtle focus-within:shadow-[inset_3px_0_var(--accent)]';
+
+/* For a row of cells that share their lines, such as the job search. */
+export const flushCellClasses = cn('h-full px-4 py-3 transition-colors md:px-4.5 lg:px-7 lg:py-3.5', FOCUS_CLASSES);
+
 export function fieldCellClasses(invalid: boolean): string {
   return cn(
     'rounded-md border bg-bg px-4 py-2.5 transition-colors',
     invalid
       ? 'border-danger shadow-[inset_3px_0_var(--danger)]'
-      : 'border-field focus-within:border-accent focus-within:bg-accent-subtle focus-within:shadow-[inset_3px_0_var(--accent)]',
+      : cn('border-field focus-within:border-accent', FOCUS_CLASSES),
   );
 }
 

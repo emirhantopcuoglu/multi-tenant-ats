@@ -1,4 +1,4 @@
-import { MessageCircleReply } from 'lucide-react';
+import { MessageCircleReply, Reply } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CompanyLogo, type CompanyLogoSize } from '@/components/CompanyLogo';
 import { InfoPopover } from '@/components/ui';
@@ -53,6 +53,18 @@ export function LogoWithResponseRing({ hasResponseBadge, ...logo }: Omit<LogoPro
         <CompanyLogo size="xl" {...logo} />
       </span>
     </span>
+  );
+}
+
+/* The badge as one line of text, for job lists. */
+export function ResponseBadgeLabel({ className }: { className?: string }) {
+  const { t } = useTranslation();
+
+  return (
+    <p className={cn('flex items-start gap-1.5 text-sm/snug font-bold text-accent', className)}>
+      <Reply size={14} strokeWidth={2.5} aria-hidden="true" className="mt-0.5 shrink-0" />
+      {t('responseBadge.label')}
+    </p>
   );
 }
 

@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getMarketplaceTotals, listMarketplaceJobs, type MarketplaceJobFilters } from './marketplaceApi';
 
-const PAGE_SIZE = 20;
+/* Fills whole rows of both two and three columns. */
+const PAGE_SIZE = 18;
 const TOTALS_STALE_MS = 60_000;
 
 export const marketplaceJobsKey = (page: number, filters: MarketplaceJobFilters) =>

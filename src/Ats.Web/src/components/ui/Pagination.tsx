@@ -14,7 +14,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
 
   return (
     <nav aria-label={t('common.pagination.label')} className="flex items-center gap-2.5">
-      <span className="mr-1 tabular-nums text-text-muted">
+      <span className="mr-auto pr-1 tabular-nums text-text-muted">
         {page} / {pageCount}
       </span>
       <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
