@@ -143,7 +143,7 @@ const videoIn = (tile: Locator) => tile.locator('video');
 /* Frames from the other side are playing, with their voice on the same stream. */
 async function expectLiveMedia(tile: Locator) {
   const video = videoIn(tile);
-  await expect(tile.getByText('Connecting…')).toBeHidden({ timeout: 20_000 });
+  await expect(tile.getByText('Connecting')).toBeHidden({ timeout: 20_000 });
   await expect
     .poll(() => video.evaluate((element) => (element as unknown as PlayingVideo).videoWidth), { timeout: 20_000 })
     .toBeGreaterThan(0);
@@ -199,11 +199,11 @@ test('a candidate and an interviewer see and hear each other through the relay',
   const candidate = await signedInPage(browser, baseURL!, '/candidate/login', booked.candidate);
   await candidate.goto('/candidate/interviews');
   await candidate.getByRole('link', { name: 'Join room' }).click();
-  await expect(candidate.getByRole('heading', { name: 'Backend Developer' })).toBeVisible();
+  await expect(candidate.getByRole('heading', { name: 'Technical interview' })).toBeVisible();
   await candidate.getByRole('button', { name: 'Test your connection' }).click();
   await expect(candidate.getByRole('status')).toHaveText('Your connection is good for the call.', { timeout: 30_000 });
   await candidate.getByRole('button', { name: 'Join the call' }).click();
-  await expect(candidate.getByText('Waiting for the others to join…')).toBeVisible();
+  await expect(candidate.getByText('Waiting for the others to join')).toBeVisible();
 
   const interviewer = await signedInPage(browser, baseURL!, '/login', booked.interviewer);
   await interviewer.goto(`/interview-room/${booked.roomToken}`);
@@ -220,7 +220,7 @@ test('a candidate and an interviewer see and hear each other through the relay',
   await expect(candidateTile.getByText('Camera off')).toBeHidden();
 
   await interviewer.getByRole('button', { name: 'Leave the call' }).click();
-  await expect(candidate.getByText('Waiting for the others to join…')).toBeVisible();
+  await expect(candidate.getByText('Waiting for the others to join')).toBeVisible();
   await expectDevicesOff(interviewer);
   expect(await devicesOn(candidate)).toEqual(['audio', 'video']);
 });
@@ -410,13 +410,13 @@ test("the call carries on while one side's connection to the server comes back",
   await candidate.route('**/interview-room/*/ticket', (route) => route.abort());
   await connections[0].close();
 
-  await expect(candidate.getByText('Your connection dropped. Reconnecting…')).toBeVisible();
-  await expect(candidateTile.getByText('Their connection dropped. Waiting for them…')).toBeVisible();
+  await expect(candidate.getByText('Your connection dropped, reconnecting')).toBeVisible();
+  await expect(candidateTile.getByText('Their connection dropped, waiting for them')).toBeVisible();
   await expectNewFrames(candidateTile);
 
   await candidate.unroute('**/interview-room/*/ticket');
-  await expect(candidate.getByText('Your connection dropped. Reconnecting…')).toBeHidden({ timeout: 20_000 });
-  await expect(candidateTile.getByText('Their connection dropped. Waiting for them…')).toBeHidden();
+  await expect(candidate.getByText('Your connection dropped, reconnecting')).toBeHidden({ timeout: 20_000 });
+  await expect(candidateTile.getByText('Their connection dropped, waiting for them')).toBeHidden();
   // The same streams: the same session came back and no link was opened again.
   for (const tile of [interviewerTile, candidateTile]) {
     const isSameStream = await videoIn(tile).evaluate(
@@ -452,9 +452,9 @@ test('on a line too narrow for both, the picture stops for a while and the voice
   await Promise.all(
     tiles.map((tile) => expect(tile.getByText(/^(Weak|Very weak) connection$/)).toBeVisible({ timeout: 20_000 })),
   );
-  const pausedNote = 'Weak connection, so the picture is paused. The voice goes on.';
+  const pausedNote = 'The picture is paused, the sound goes on.';
   await expect(candidateTile.getByText(pausedNote)).toBeVisible({ timeout: 30_000 });
-  await expect(candidate.getByText("Weak connection: they hear you but can't see you.")).toBeVisible();
+  await expect(candidate.getByText("Weak connection. They hear you but don't see you.")).toBeVisible();
   await expect.poll(() => voicePacketsPerSecond(interviewer), { timeout: 10_000 }).toBeGreaterThan(45);
   // Only their upload is narrow: they still see the other side.
   await expect(interviewerTile.getByText(pausedNote)).toBeHidden();
@@ -497,12 +497,12 @@ test('joining from a second tab asks first, then moves the call there', async ({
   const secondTab = await firstTab.context().newPage();
   await secondTab.goto(`/interview-room/${booked.roomToken}`);
   await secondTab.getByRole('button', { name: 'Join the call' }).click();
-  const openElsewhere = "You're in this call in another tab or on another device. Moving it here closes it there.";
+  const openElsewhere = 'The call is open somewhere else';
   await expect(secondTab.getByText(openElsewhere)).toBeVisible();
   // Asking leaves the call where it was.
   await expect(firstTab.getByRole('region', { name: 'Interviewer' })).toBeVisible();
 
-  await secondTab.getByRole('button', { name: 'Move here' }).click();
+  await secondTab.getByRole('button', { name: 'Continue here' }).click();
 
   await expectLiveMedia(secondTab.getByRole('region', { name: 'Interviewer' }));
   await expect(firstTab.getByText(openElsewhere)).toBeVisible();
@@ -525,11 +525,11 @@ test('cancelling the interview during the call sends both out and says why', asy
   await cancelInterview(request, booked);
 
   for (const page of [candidate, interviewer]) {
-    await expect(page.getByText('This interview was cancelled.')).toBeVisible();
+    await expect(page.getByText('This interview was cancelled')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Join again' })).toBeHidden();
   }
   await candidate.getByRole('button', { name: 'Back to the lobby' }).click();
-  await expect(candidate.getByText('This interview is no longer scheduled.')).toBeVisible();
+  await expect(candidate.getByText('This interview is no longer scheduled')).toBeVisible();
   await expect(candidate.getByRole('button', { name: 'Join the call' })).toBeHidden();
 });
 
@@ -549,12 +549,12 @@ test('an interviewer ends the call for everyone after confirming, and the room s
   await interviewer.getByRole('button', { name: 'End for everyone' }).click();
 
   for (const page of [candidate, interviewer]) {
-    await expect(page.getByText('The interview has ended.')).toBeVisible();
+    await expect(page.getByText('The call has ended')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Join again' })).toBeHidden();
     await expectDevicesOff(page);
   }
-  await candidate.getByRole('button', { name: 'Back to the lobby' }).click();
-  await expect(candidate.getByText('This interview has already ended.')).toBeVisible();
+  await candidate.reload();
+  await expect(candidate.getByText('This interview has ended')).toBeVisible();
   await expect(candidate.getByRole('button', { name: 'Join the call' })).toBeHidden();
 });
 
@@ -565,7 +565,7 @@ test('the call comes back after the relay restarts', { tag: '@restart' }, async 
 
   restart('ats-coturn');
 
-  await Promise.all(tiles.map((tile) => expect(tile.getByText('Connecting…')).toBeVisible({ timeout: 20_000 })));
+  await Promise.all(tiles.map((tile) => expect(tile.getByText('Connecting')).toBeVisible({ timeout: 20_000 })));
   await expectCallIsBack(tiles);
 });
 
@@ -573,7 +573,7 @@ test('the call comes back after the API restarts', { tag: '@restart' }, async ({
   test.setTimeout(120_000);
   const { roomToken, candidate, interviewer } = await signInBoth(browser, request, baseURL!);
   const tiles = await joinBoth(roomToken, candidate, interviewer);
-  const notes = [candidate, interviewer].map((page) => page.getByText('Your connection dropped. Reconnecting…'));
+  const notes = [candidate, interviewer].map((page) => page.getByText('Your connection dropped, reconnecting'));
 
   restart('ats-api');
 

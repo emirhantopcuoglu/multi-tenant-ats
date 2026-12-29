@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { installFakeMediaDevices, removeFakeMediaDevices } from '@/test/fakeMediaDevices';
-import { DeviceTest } from './DeviceTest';
+import { LobbyChecks } from './LobbyChecks';
 import { useLocalMedia } from './useLocalMedia';
 
 /* i18next is stubbed; `t` returns the key. */
@@ -10,12 +10,14 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 
+vi.mock('./NetworkTest', () => ({ NetworkTest: () => <p>network test</p> }));
+
 /* The page owns the media in the app; this stands in for it. */
 function Lobby() {
-  return <DeviceTest media={useLocalMedia()} />;
+  return <LobbyChecks media={useLocalMedia()} roomToken="room-token" userName="Elif Karaca" />;
 }
 
-describe('DeviceTest', () => {
+describe('LobbyChecks', () => {
   beforeAll(() => {
     // jsdom has no MediaStream; the preview only wraps the track in one.
     globalThis.MediaStream ??= class {} as unknown as typeof MediaStream;
@@ -52,8 +54,8 @@ describe('DeviceTest', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.lobby.start' }));
 
-    expect(await screen.findByRole('button', { name: 'interviewRoom.lobby.retry' })).toBeInTheDocument();
-    expect(screen.getAllByText('interviewRoom.lobby.error.denied')).toHaveLength(2);
+    expect(await screen.findByRole('button', { name: 'common.retry' })).toBeInTheDocument();
+    expect(screen.getAllByText('interviewRoom.lobby.error.denied.title')).toHaveLength(2);
   });
 
   describe('in a browser that can choose the speaker', () => {
@@ -68,7 +70,7 @@ describe('DeviceTest', () => {
         const media = useLocalMedia();
         return (
           <>
-            <DeviceTest media={media} />
+            <LobbyChecks media={media} roomToken="room-token" userName="Elif Karaca" />
             <output>{media.speakerId}</output>
           </>
         );
@@ -102,5 +104,6 @@ describe('DeviceTest', () => {
 
     expect(screen.getByText('interviewRoom.lobby.unsupported')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'interviewRoom.lobby.start' })).toBeNull();
+    expect(screen.getByText('network test')).toBeInTheDocument();
   });
 });

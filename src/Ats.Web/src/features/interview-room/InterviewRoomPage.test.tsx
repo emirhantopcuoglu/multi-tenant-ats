@@ -10,24 +10,23 @@ import { InterviewRoomPage } from './InterviewRoomPage';
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
-vi.mock('@/app/auth/auth-context', () => ({ useAuth: () => ({ isAuthenticated: true, isLoading: false }) }));
+vi.mock('@/app/auth/auth-context', () => ({ useAuth: () => ({ user: null, isAuthenticated: true, isLoading: false }) }));
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }));
 vi.mock('@/components/LanguageSwitcher', () => ({ LanguageSwitcher: () => null }));
-vi.mock('./lobby/DeviceTest', () => ({ DeviceTest: () => <p>device test</p> }));
-vi.mock('./lobby/NetworkTest', () => ({ NetworkTest: () => <p>network test</p> }));
+vi.mock('./lobby/LobbyChecks', () => ({ LobbyChecks: () => <p>lobby checks</p> }));
 const callScreens = vi.hoisted(() => ({ mounts: 0 }));
 vi.mock('./call/CallScreen', async () => {
   const { useEffect } = await import('react');
   return {
     CallScreen: ({
       isMovingHere,
-      canEndForEveryone,
+      room,
       onRejoin,
       onMoveHere,
       onLeave,
     }: {
       isMovingHere: boolean;
-      canEndForEveryone: boolean;
+      room: InterviewRoomInfo;
       onRejoin(): void;
       onMoveHere(): void;
       onLeave(): void;
@@ -37,7 +36,7 @@ vi.mock('./call/CallScreen', async () => {
         <>
           <p>call screen</p>
           <p>{isMovingHere ? 'moving here' : 'joining'}</p>
-          <p>{canEndForEveryone ? 'can end for everyone' : 'can only leave'}</p>
+          <p>{room.canEndForEveryone ? 'can end for everyone' : 'can only leave'}</p>
           <button onClick={onRejoin}>join again</button>
           <button onClick={onMoveHere}>move here</button>
           <button onClick={onLeave}>back to lobby</button>
@@ -101,22 +100,20 @@ describe('InterviewRoomPage', () => {
   it.each<InterviewRoomState>(['TooEarly', 'Open'])('should offer the lobby checks when the room is %s', async (state) => {
     renderRoom(state);
 
-    expect(await screen.findByText('device test')).toBeInTheDocument();
-    expect(screen.getByText('network test')).toBeInTheDocument();
+    expect(await screen.findByText('lobby checks')).toBeInTheDocument();
   });
 
   it.each<InterviewRoomState>(['Ended', 'Unavailable'])('should not offer them when the room is %s', async (state) => {
     renderRoom(state);
 
-    expect(await screen.findByText(`interviewRoom.state.${state}`)).toBeInTheDocument();
-    expect(screen.queryByText('device test')).toBeNull();
-    expect(screen.queryByText('network test')).toBeNull();
+    expect(await screen.findByText(`interviewRoom.over.${state}`)).toBeInTheDocument();
+    expect(screen.queryByText('lobby checks')).toBeNull();
   });
 
   it('should offer to join only once the room is open', async () => {
     renderRoom('TooEarly');
 
-    expect(await screen.findByText('device test')).toBeInTheDocument();
+    expect(await screen.findByText('lobby checks')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'interviewRoom.join' })).toBeNull();
   });
 
@@ -203,7 +200,7 @@ describe('InterviewRoomPage', () => {
 
     renderRoom('Open');
 
-    expect(await screen.findByText('interviewRoom.errorTitle')).toBeInTheDocument();
+    expect(await screen.findByText('interviewRoom.loadError')).toBeInTheDocument();
   });
 
   it('should stay in the call when the room cannot be read again after a change of network', async () => {
@@ -250,8 +247,7 @@ describe('InterviewRoomPage', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'back to lobby' }));
 
-    expect(await screen.findByText('interviewRoom.state.Unavailable')).toBeInTheDocument();
-    expect(screen.queryByText('interviewRoom.state.Open')).toBeNull();
+    expect(await screen.findByText('interviewRoom.over.Unavailable')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'interviewRoom.join' })).toBeNull();
   });
 });

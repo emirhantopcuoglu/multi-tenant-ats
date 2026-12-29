@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BrandLink } from '@/components/BrandLink';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { FrameHeader } from '@/components/layout/FrameHeader';
 import type { Audience } from '../audience';
 
 /* What the product offers on the dark frame, and the form on a sheet next to it (below it on phones).
@@ -31,13 +29,7 @@ export function AuthLayout({
   return (
     <div className="min-h-screen bg-frame">
       <div className="mx-auto flex min-h-screen max-w-[90rem] flex-col">
-        <header className="dark flex h-16 shrink-0 items-center justify-between px-4 text-text md:h-20 md:px-7 lg:px-11">
-          <BrandLink to="/" />
-          <div className="flex items-center md:gap-1">
-            <LanguageSwitcher />
-            <ThemeToggle />
-          </div>
-        </header>
+        <FrameHeader />
 
         <div className="flex-1 px-1.5 pb-1.5 md:grid md:grid-cols-[minmax(0,1fr)_27.5rem] md:gap-6.5 md:pb-4 md:pl-7 md:pr-4 md:pt-2.5 lg:grid-cols-[minmax(0,1fr)_33.75rem] lg:gap-10 lg:pl-11">
           <div className="dark px-3 pb-5 pt-3 text-text md:px-0 md:py-10">

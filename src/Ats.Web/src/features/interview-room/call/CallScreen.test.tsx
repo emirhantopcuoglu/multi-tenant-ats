@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/components/ui';
+import type { InterviewRoomInfo } from '../interviewRoomApi';
 import type { LocalMedia } from '../lobby/useLocalMedia';
 import type { CallEnd } from './callEnd';
 import { CallScreen } from './CallScreen';
@@ -18,6 +20,7 @@ import { useScreenWakeLock } from './useScreenWakeLock';
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
+vi.mock('@/components/layout/FrameHeader', () => ({ FrameHeader: () => null }));
 vi.mock('./useCall', () => ({ useCall: vi.fn() }));
 vi.mock('./useScreenShare', () => ({ useScreenShare: vi.fn() }));
 vi.mock('./useScreenWakeLock', () => ({ useScreenWakeLock: vi.fn() }));
@@ -53,6 +56,17 @@ const interviewerTile = () =>
   screen.getByRole('region', { name: 'Selin Kaya (interviewRoom.call.role.Interviewer)' });
 const camera = { kind: 'video' } as MediaStreamTrack;
 
+const room: InterviewRoomInfo = {
+  interviewId: 'interview-1',
+  jobTitle: 'Backend Engineer',
+  type: 'Technical',
+  scheduledAtUtc: '2026-12-22T10:00:00Z',
+  durationMinutes: 60,
+  state: 'Open',
+  opensAtUtc: '2026-12-22T09:50:00Z',
+  canEndForEveryone: false,
+};
+
 function renderCall(
   state: CallState,
   tracks: LocalMedia['tracks'] = { audio: null, video: null },
@@ -76,15 +90,17 @@ function renderCall(
   const callScreen = () => (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
-        <CallScreen
-          roomToken="room-token"
-          media={media}
-          isMovingHere={false}
-          canEndForEveryone={canEndForEveryone}
-          onLeave={onLeave}
-          onRejoin={onRejoin}
-          onMoveHere={onMoveHere}
-        />
+        <MemoryRouter>
+          <CallScreen
+            roomToken="room-token"
+            media={media}
+            isMovingHere={false}
+            room={{ ...room, canEndForEveryone }}
+            onLeave={onLeave}
+            onRejoin={onRejoin}
+            onMoveHere={onMoveHere}
+          />
+        </MemoryRouter>
       </ToastProvider>
     </QueryClientProvider>
   );
@@ -112,6 +128,30 @@ describe('CallScreen', () => {
 
     expect(screen.getByText('interviewRoom.call.waiting')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  describe('ten minutes after the start', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ now: new Date('2026-12-22T10:10:00Z') });
+      return () => vi.useRealTimers();
+    });
+    const hint = () => screen.queryByText('interviewRoom.call.noShowHint');
+
+    it('should tell a waiting interviewer what to do about a candidate who never came', () => {
+      renderCall(joinedWith(), undefined, true);
+      expect(hint()).toBeInTheDocument();
+    });
+
+    it('should not say so to the candidate', () => {
+      renderCall(joinedWith());
+      expect(hint()).toBeNull();
+    });
+
+    it('should not say so once somebody was there', () => {
+      const { rerenderCall } = renderCall(joinedWith(peer()), undefined, true);
+      rerenderCall(joinedWith());
+      expect(hint()).toBeNull();
+    });
   });
 
   it('should show each other participant under their name and role', () => {
@@ -194,7 +234,7 @@ describe('CallScreen', () => {
   it('should say why the own camera did not open, until the person closes the note', () => {
     const { media } = renderCall(joinedWith(peer()), undefined, false, { errors: { audio: null, video: 'inUse' } });
     const note = screen.getByRole('alert');
-    expect(note).toHaveTextContent('interviewRoom.lobby.error.inUse');
+    expect(note).toHaveTextContent('interviewRoom.lobby.error.inUse.title');
 
     fireEvent.click(within(note).getByRole('button', { name: 'common.close' }));
 
@@ -409,9 +449,9 @@ describe('CallScreen', () => {
 
       fireEvent.click(chat.button('openUnread'));
       rerenderCall(callWith(from(1, 'merhaba'), from(2, 'selam', null), from(3, 'görüldü')));
-      expect(chat.button('close')).toHaveTextContent('');
+      expect(chat.button('close')).not.toHaveTextContent('1');
       fireEvent.click(chat.button('close'));
-      expect(chat.button('open')).toHaveTextContent('');
+      expect(chat.button('open')).not.toHaveTextContent('1');
 
       rerenderCall(callWith(from(3, 'görüldü'), from(4, 'yeni')));
       expect(chat.button('openUnread')).toHaveTextContent('1');
@@ -486,7 +526,7 @@ describe('CallScreen', () => {
   it('should explain why the call ended and offer to join again', () => {
     const { onRejoin } = renderCall({ status: 'ended', reason: 'full' });
 
-    expect(screen.getByText('interviewRoom.call.ended.full')).toBeInTheDocument();
+    expect(screen.getByText('interviewRoom.call.ended.full.title')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.rejoin' }));
     expect(onRejoin).toHaveBeenCalled();
   });
@@ -494,16 +534,26 @@ describe('CallScreen', () => {
   it('should offer to move the call here when it is open in another tab', () => {
     const { onRejoin, onMoveHere } = renderCall({ status: 'ended', reason: 'elsewhere' });
 
-    expect(screen.getByText('interviewRoom.call.ended.elsewhere')).toBeInTheDocument();
+    expect(screen.getByText('interviewRoom.call.ended.elsewhere.title')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.moveHere' }));
     expect(onMoveHere).toHaveBeenCalled();
     expect(onRejoin).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [true, 'interviewRoom.call.writeFeedback', '/interviews/interview-1'],
+    [false, 'interviewRoom.call.viewApplications', '/candidate/applications'],
+  ])('should send people on once the interview is over (interviewer: %s)', (isInterviewer, name, href) => {
+    renderCall({ status: 'ended', reason: 'ended' }, undefined, isInterviewer);
+
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+    expect(screen.queryByRole('button', { name: 'interviewRoom.call.rejoin' })).toBeNull();
+  });
+
   it('should say why the person was sent out and not offer a way back into the call', () => {
     const { onLeave } = renderCall({ status: 'ended', reason: 'cancelled' });
 
-    expect(screen.getByText('interviewRoom.call.ended.cancelled')).toBeInTheDocument();
+    expect(screen.getByText('interviewRoom.call.ended.cancelled.title')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'interviewRoom.call.rejoin' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'interviewRoom.call.backToLobby' }));
     expect(onLeave).toHaveBeenCalled();

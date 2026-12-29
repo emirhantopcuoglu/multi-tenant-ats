@@ -1117,21 +1117,17 @@
   },
   "interviewRoom": {
     "signInTitle": "Sign in to open this room",
-    "signInBody": "This link leads to an interview room. Sign in as a candidate or a company user to continue.",
+    "membersOnly": "Only the invited candidate and the interviewers can open it.",
+    "candidateSignIn": "Candidate sign-in",
+    "companySignIn": "Company sign-in",
     "notFoundTitle": "Room not found",
-    "notFoundBody": "This link is invalid, or you don't have access to this interview.",
-    "errorTitle": "Something went wrong",
-    "errorBody": "Couldn't load this interview room. Please try again.",
-    "openBody": "The room is open. Join the call when you're ready.",
+    "notFoundBody": "The link is invalid, or this account doesn't have access to the interview.",
+    "loadError": "The room couldn't be loaded",
     "join": "Join the call",
-    "tooEarlyBody": "The room opens at {{time}}.",
-    "endedBody": "This interview has already ended.",
-    "unavailableBody": "This interview is no longer scheduled.",
-    "state": {
-      "TooEarly": "Not yet open",
-      "Open": "Open",
-      "Ended": "Ended",
-      "Unavailable": "Unavailable"
+    "tooEarly": "The room opens at {{time}}. This page updates by itself.",
+    "over": {
+      "Ended": "This interview has ended",
+      "Unavailable": "This interview is no longer scheduled"
     },
     "entry": {
       "join": "Join room",
@@ -1140,14 +1136,14 @@
       "testDevices": "Test your devices"
     },
     "lobby": {
-      "title": "Device check",
-      "intro": "Try your camera, microphone and speaker before the interview. Nobody sees or hears you.",
-      "start": "Test camera and microphone",
-      "starting": "Starting the camera…",
-      "retry": "Try again",
       "camera": "Camera",
       "microphone": "Microphone",
       "speaker": "Speaker",
+      "devices": "Devices",
+      "intro": "Test your camera, microphone and speaker before the call.",
+      "private": "Your picture and sound are not sent to anyone.",
+      "start": "Test camera and microphone",
+      "starting": "Starting the camera",
       "cameraOff": "Camera off",
       "cameraTurnOn": "Turn camera on",
       "cameraTurnOff": "Turn camera off",
@@ -1156,58 +1152,77 @@
       "micLevel": "Microphone level",
       "micHint": "The bar should move when you speak.",
       "playTone": "Play test sound",
-      "toneFailed": "Couldn't play the sound.",
+      "toneFailed": "The sound couldn't be played.",
+      "noDevice": "No device found",
       "unnamedDevice": "Device {{number}}",
-      "unsupported": "This browser can't reach a camera or microphone. Use a current Chrome, Edge, Firefox or Safari.",
+      "unsupported": "This browser can't use a camera or microphone. Use a recent version of Chrome, Edge, Firefox or Safari.",
       "error": {
-        "denied": "{{device}} access was blocked. Allow it from the camera icon in the address bar and try again.",
-        "notFound": "{{device}} not found. Check that it is connected and try again.",
-        "inUse": "{{device}} may be open in another app. Close that app and try again.",
-        "unknown": "{{device}} couldn't be started."
+        "denied": {
+          "title": "{{device}} access is blocked",
+          "hint": "Allow it from the camera icon in the address bar."
+        },
+        "notFound": {
+          "title": "{{device}} not found",
+          "hint": "Connect the device and try again."
+        },
+        "inUse": {
+          "title": "{{device}} is not available",
+          "hint": "It may be open in another app."
+        },
+        "unknown": {
+          "title": "{{device}} couldn't be started",
+          "hint": "Reloading the page may help."
+        }
       }
     },
     "network": {
-      "title": "Connection test",
-      "intro": "Shows whether your internet is good enough for a video call. It takes a few seconds.",
       "start": "Test your connection",
-      "checking": "Testing…",
+      "checking": "Testing",
       "again": "Test again",
-      "failed": "The test could not start. Reload the page and try again.",
-      "unsupported": "This browser does not support video calls. Use a recent version of Chrome, Edge, Firefox or Safari.",
+      "failed": "The test couldn't be started. Reloading the page may help.",
+      "unsupported": "This browser doesn't support video calls.",
       "result": {
         "good": "Your connection is good for the call.",
-        "slow": "The connection is slow, so there may be some stutter.",
+        "slow": "Your connection is slow, so the call may stutter.",
         "blocked": "This network can't connect to the call. Try another network."
       }
     },
     "call": {
-      "connecting": "Connecting to the call…",
-      "waiting": "Waiting for the others to join…",
-      "peerConnecting": "Connecting…",
-      "peerDropped": "Their connection dropped. Waiting for them…",
-      "picturePaused": "Weak connection, so the picture is paused. The voice goes on.",
-      "ownPicturePaused": "Weak connection: they hear you but can't see you.",
-      "reconnecting": "Your connection dropped. Reconnecting…",
+      "connecting": "Connecting to the call",
+      "waiting": "Waiting for the others to join",
+      "noShowHint": "The interview started {{count}} minutes ago. If the candidate doesn't join, you can record a no-show on the interview page.",
+      "peerConnecting": "Connecting",
+      "peerDropped": "Their connection dropped, waiting for them",
+      "picturePaused": "The picture is paused, the sound goes on.",
+      "ownPicturePaused": "Weak connection. They hear you but don't see you.",
+      "reconnecting": "Your connection dropped, reconnecting",
       "you": "You",
       "leave": "Leave the call",
       "rejoin": "Join again",
-      "moveHere": "Move here",
+      "moveHere": "Continue here",
       "backToLobby": "Back to the lobby",
+      "writeFeedback": "Write feedback",
+      "viewApplications": "Go to my applications",
       "share": "Share your screen",
       "stopSharing": "Stop sharing",
       "otherSharing": "Someone else is sharing their screen",
       "peerSharing": "Sharing their screen",
       "ownSharing": "You're sharing your screen",
-      "shareFailed": "Your screen couldn't be shared. Try again.",
+      "shareFailed": "Your screen couldn't be shared",
+      "caption": {
+        "micOff": "Microphone off",
+        "share": "Share screen",
+        "leave": "Leave"
+      },
       "chat": {
         "title": "Chat",
         "open": "Open the chat",
         "openUnread": "Open the chat, {{count}} new",
         "close": "Close the chat",
         "messages": "Messages",
-        "notKept": "Only people in the call right now see the messages. They aren't saved and are gone once you leave.",
+        "notKept": "Messages are not saved and are deleted when you leave.",
         "write": "Write a message",
-        "alone": "Wait for someone to join before writing",
+        "alone": "Nobody else is in the call",
         "send": "Send"
       },
       "quality": {
@@ -1218,26 +1233,60 @@
       "endForEveryone": "End the call for everyone",
       "endDialog": {
         "title": "End the call for everyone?",
-        "description": "Everyone is sent out and the room closes. You can record the outcome and your feedback on the interview's page.",
+        "description": "Everyone is disconnected and the room closes.",
         "confirm": "End for everyone",
-        "failed": "The call couldn't be ended. Try again."
+        "failed": "The call couldn't be ended"
       },
       "role": {
         "Candidate": "Candidate",
         "Interviewer": "Interviewer"
       },
       "ended": {
-        "left": "You left the call.",
-        "full": "The room is full: at most one candidate and three interviewers at a time.",
-        "notOpen": "The room isn't open right now.",
-        "notFound": "You can't join this call.",
-        "unavailable": "The call can't be reached right now. Try again shortly.",
-        "elsewhere": "You're in this call in another tab or on another device. Moving it here closes it there.",
-        "lost": "You lost the connection to the call.",
-        "cancelled": "This interview was cancelled.",
-        "rescheduled": "The interview moved to another time. You can come back when the room opens then.",
-        "ended": "The interview has ended.",
-        "removedFromPanel": "You're no longer on this interview's panel."
+        "left": {
+          "title": "You left the call",
+          "body": "You can join again while the room is open."
+        },
+        "full": {
+          "title": "The room is full",
+          "body": "One candidate and up to three interviewers can join a call."
+        },
+        "notOpen": {
+          "title": "The room isn't open",
+          "body": "Try again when it opens."
+        },
+        "notFound": {
+          "title": "You can't join this call",
+          "body": "This account doesn't have access to the interview."
+        },
+        "unavailable": {
+          "title": "The call can't be reached",
+          "body": "Try again in a few minutes."
+        },
+        "elsewhere": {
+          "title": "The call is open somewhere else",
+          "body": "Continuing here closes it in the other tab or on the other device."
+        },
+        "lost": {
+          "title": "The connection to the call was lost",
+          "body": "Check your internet connection and try again."
+        },
+        "cancelled": {
+          "title": "This interview was cancelled",
+          "body": "If a new interview is scheduled, you get an email."
+        },
+        "rescheduled": {
+          "title": "The interview moved to another time",
+          "body": "The room opens shortly before the new time."
+        },
+        "removedFromPanel": {
+          "title": "You're no longer an interviewer here",
+          "body": "The interviewers of this interview have changed."
+        },
+        "ended": {
+          "title": "The call has ended",
+          "interviewer": "You can send your feedback now.",
+          "candidate": "You get a notification when your application moves on."
+        }
       }
     }
   },
