@@ -21,15 +21,27 @@ export type CellPlace =
 const placeClasses: Record<CellPlace, string> = {
   title: 'max-md:block max-md:w-full max-md:pr-28',
   line: "max-md:block max-md:text-left max-md:text-text-muted max-md:[&:has(~[data-place=line])]:mr-1 max-md:[&:has(~[data-place=line])]:after:content-[',']",
-  corner: 'max-md:absolute max-md:right-4 max-md:top-4',
+  corner: 'max-md:absolute max-md:right-4 max-md:top-3.5',
   action: 'max-md:absolute max-md:bottom-2 max-md:right-2',
   hidden: 'max-md:hidden',
   wide: 'max-lg:hidden',
 };
 
-export function Table({ children }: { children: ReactNode }) {
+interface TableProps {
+  /* Reaches the edges of the sheet, with the text in line with the page heading. */
+  isFlush?: boolean;
+  children: ReactNode;
+}
+
+export function Table({ isFlush = false, children }: TableProps) {
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card">
+    <div
+      className={
+        isFlush
+          ? '[--table-edge:var(--sheet-padding)]'
+          : 'overflow-hidden rounded-lg border border-border bg-card [--table-edge:1.25rem]'
+      }
+    >
       {/* relative: an absolutely positioned cell, such as an sr-only header, scrolls with the table
           instead of widening the page. */}
       <div className="relative overflow-x-auto">
@@ -76,7 +88,7 @@ export function TH({ place, className, children, ...rest }: THProps) {
   return (
     <th
       className={cn(
-        'px-3 py-3 text-left text-sm font-semibold text-text-muted first:pl-5 last:pr-5',
+        'px-3 py-3 text-left text-sm font-semibold text-text-muted first:pl-(--table-edge) last:pr-(--table-edge)',
         place && placeClasses[place],
         className,
       )}
@@ -95,7 +107,7 @@ export function TD({ place = 'line', className, children, ...rest }: TDProps) {
   return (
     <td
       data-place={place}
-      className={cn('text-text md:px-3 md:py-3.5 md:first:pl-5 md:last:pr-5', placeClasses[place], className)}
+      className={cn('text-text md:px-3 md:py-3.5 md:first:pl-(--table-edge) md:last:pr-(--table-edge)', placeClasses[place], className)}
       {...rest}
     >
       {children}

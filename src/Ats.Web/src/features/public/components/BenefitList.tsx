@@ -1,11 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { BENEFIT_ICONS } from '@/lib/benefits';
-import type { Benefit } from '@/types/enums';
+import { BENEFITS, type Benefit } from '@/types/enums';
 
 /* Nothing at all when the company picked none. A benefit this build doesn't know is skipped. */
 export function BenefitList({ benefits, title }: { benefits: Benefit[]; title: string }) {
   const { t } = useTranslation();
-  const known = benefits.filter((benefit) => BENEFIT_ICONS[benefit] !== undefined);
+  const known = benefits.filter((benefit) => BENEFITS.includes(benefit));
   if (known.length === 0) return null;
 
   return (

@@ -5,13 +5,20 @@ import { MANUAL_JOB_CLOSE_REASONS, type ManualJobCloseReason } from '@/types/enu
 
 interface CloseJobDialogProps {
   open: boolean;
+  applicationCount: number;
   onOpenChange: (open: boolean) => void;
   onConfirm: (reason: ManualJobCloseReason) => void;
   submitting: boolean;
 }
 
 /* No reason is preselected, so a hurried click can't record the wrong one. */
-export function CloseJobDialog({ open, onOpenChange, onConfirm, submitting }: CloseJobDialogProps) {
+export function CloseJobDialog({
+  open,
+  applicationCount,
+  onOpenChange,
+  onConfirm,
+  submitting,
+}: CloseJobDialogProps) {
   const { t } = useTranslation();
   const [reason, setReason] = useState<ManualJobCloseReason | ''>('');
   const [error, setError] = useState(false);
@@ -39,10 +46,15 @@ export function CloseJobDialog({ open, onOpenChange, onConfirm, submitting }: Cl
       open={open}
       onOpenChange={onOpenChange}
       title={t('jobs.closeDialog.title')}
-      description={t('jobs.closeDialog.description')}
+      description={
+        <>
+          {t('jobs.closeDialog.description')}
+          {applicationCount > 0 && ` ${t('jobs.closeDialog.keptApplications', { count: applicationCount })}`}
+        </>
+      }
       footer={
         <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>
             {t('common.cancel')}
           </Button>
           <Button variant="danger" onClick={handleConfirm} disabled={submitting}>

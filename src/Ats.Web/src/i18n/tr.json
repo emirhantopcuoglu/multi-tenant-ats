@@ -29,6 +29,14 @@
     "noAccess": {
       "title": "Bu sayfaya erişim yetkiniz yok",
       "body": "Yetki almak için şirket yöneticinize başvurun."
+    },
+    "filters": {
+      "search": "Ara",
+      "all": "Tümü",
+      "toggle": "Filtre",
+      "toggleWithCount": "Filtre ({{count}})",
+      "clear": "Filtreleri temizle",
+      "noResults": "Sonuç bulunamadı"
     }
   },
   "nav": {
@@ -42,24 +50,19 @@
   },
   "jobs": {
     "newJob": "Yeni ilan",
-    "searchPlaceholder": "Başlığa göre ara…",
-    "filterStatus": "Duruma göre filtrele",
-    "allStatuses": "Tüm durumlar",
-    "rowActions": "Satır işlemleri",
-    "rows_one": "{{count}} ilan",
-    "rows_other": "{{count}} ilan",
-    "loadError": "İlanlar yüklenemedi.",
+    "searchPlaceholder": "Başlığa göre",
+    "rowActions": "İşlemler: {{title}}",
+    "rows_one": "{{count, number}} ilan",
+    "rows_other": "{{count, number}} ilan",
+    "loadError": "İlanlar yüklenemedi",
     "retry": "Tekrar dene",
-    "formPlaceholder": "İlan formu 3.2 adımında gelecek.",
     "col": {
-      "title": "Başlık",
+      "title": "İlan",
       "location": "Konum",
       "type": "Tür",
-      "level": "Seviye",
-      "workArrangement": "Çalışma şekli",
       "applications": "Başvuru",
       "status": "Durum",
-      "created": "Oluşturulma"
+      "actions": "İşlemler"
     },
     "action": {
       "view": "İlanı görüntüle",
@@ -71,30 +74,34 @@
     },
     "empty": {
       "title": "Henüz ilan yok",
-      "body": "İşe almaya başlamak için ilk ilanını oluştur.",
-      "filtered": "Filtrelerine uyan ilan yok."
+      "body": "Oluşturduğunuz ilanlar burada listelenir.",
+      "filtered": "Seçilen filtrelere uygun ilan bulunmuyor."
     },
     "toast": {
       "published": "İlan yayınlandı.",
       "closed": "İlan kapatıldı.",
       "archived": "İlan arşivlendi.",
-      "error": "İşlem başarısız. Lütfen tekrar dene.",
+      "error": "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
       "republished": "İlan yeniden yayınlandı."
     },
     "expiresOn": "{{date}} tarihine kadar açık",
     "closeReason": {
       "Filled": "Pozisyon dolduruldu",
-      "Cancelled": "Alım iptal edildi",
+      "Cancelled": "İşe alım iptal edildi",
       "Expired": "Süresi doldu"
     },
     "closeDialog": {
       "title": "İlan kapatılsın mı?",
-      "description": "İlan kariyer sayfandan kalkar ve yeni başvuru almaz. Elindeki başvurular panoda kalır.",
+      "description": "İlan kariyer sayfanızdan kaldırılır ve yeni başvuru almaz.",
+      "keptApplications_one": "Mevcut {{count, number}} başvuru korunur.",
+      "keptApplications_other": "Mevcut {{count, number}} başvuru korunur.",
       "reasonLabel": "Sebep",
-      "reasonPlaceholder": "Bir sebep seç",
-      "reasonRequired": "Bir sebep seç.",
+      "reasonPlaceholder": "Seçilmedi",
+      "reasonRequired": "Sebep seçilmesi zorunludur.",
       "confirm": "İlanı kapat"
-    }
+    },
+    "careersPage": "Kariyer sayfası",
+    "notPublished": "Henüz yayınlanmadı"
   },
   "applications": {
     "searchPlaceholder": "Aday ara…",
@@ -104,8 +111,8 @@
     "allStages": "Tüm aşamalar",
     "filterStatus": "Duruma göre filtrele",
     "allStatuses": "Tüm durumlar",
-    "rows_one": "{{count}} başvuru",
-    "rows_other": "{{count}} başvuru",
+    "rows_one": "{{count, number}} başvuru",
+    "rows_other": "{{count, number}} başvuru",
     "loadError": "Başvurular yüklenemedi.",
     "retry": "Tekrar dene",
     "col": {
@@ -721,10 +728,7 @@
     "editTitle": "İlanı düzenle",
     "title": "Başlık",
     "description": "Açıklama",
-    "descriptionHint": "Markdown desteklenir.",
-    "write": "Yaz",
-    "preview": "Önizleme",
-    "previewEmpty": "Henüz önizlenecek bir şey yok.",
+    "preview": "Önizle",
     "department": "Departman",
     "city": "Şehir",
     "country": "Ülke",
@@ -734,14 +738,11 @@
     "employmentType": "Çalışma türü",
     "experienceLevel": "Deneyim seviyesi",
     "workArrangement": "Çalışma şekli",
-    "salary": "Maaş aralığı (opsiyonel)",
     "salaryMin": "Alt",
     "salaryMax": "Üst",
     "currency": "Para birimi",
-    "currencyPlaceholder": "Para birimi seçin",
-    "benefits": "Yan haklar (isteğe bağlı)",
-    "benefitsHint": "İşaretlediklerin ilan sayfasında görünür.",
-    "saveDraft": "Taslak olarak kaydet",
+    "currencyPlaceholder": "Seçilmedi",
+    "saveDraft": "Taslak kaydet",
     "saveChanges": "Değişiklikleri kaydet",
     "publish": "Yayınla",
     "titleMax": "Başlık en fazla {{count}} karakter olmalı.",
@@ -754,7 +755,21 @@
     "descriptionRequiredToPublish": "Yayınlamak için açıklama zorunludur.",
     "savedToast": "İlan kaydedildi.",
     "publishedToast": "İlan yayınlandı.",
-    "loadError": "Bu ilan yüklenemedi."
+    "loadError": "İlan yüklenemedi",
+    "sections": {
+      "posting": "İlan",
+      "postingHint": "İlanın başlığı ve açıklaması.",
+      "conditions": "Koşullar",
+      "conditionsHint": "Adaylar ilanları bu bilgilere göre filtreler.",
+      "salary": "Maaş",
+      "salaryHint": "İsteğe bağlı. Girilirse ilanda gösterilir.",
+      "benefits": "Yan haklar",
+      "benefitsHint": "İsteğe bağlı. Bu ilana özel yan haklar."
+    },
+    "descriptionPlaceholder": "Görev tanımı ve aranan nitelikler",
+    "markdownHint": "Biçimlendirme için Markdown kullanılabilir.",
+    "backToWriting": "Düzenlemeye dön",
+    "backToJobs": "İlanlara dön"
   },
   "authSwitch": {
     "label": "Hesap türü",

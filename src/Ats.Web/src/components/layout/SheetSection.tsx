@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 
-interface SettingsSectionProps {
+interface SheetSectionProps {
   title: string;
   description: ReactNode;
   children: ReactNode;
 }
 
-/* What the setting does on the left, its form or button on the right. */
-export function SettingsSection({ title, description, children }: SettingsSectionProps) {
+/* What the section is for on the left, its form or button on the right. */
+export function SheetSection({ title, description, children }: SheetSectionProps) {
   return (
     <section className="sheet-padding grid items-center gap-x-11 gap-y-4 border-b border-border py-5.5 last:border-b-0 md:grid-cols-[1fr_1.3fr] md:py-7">
       <div className="min-w-0 space-y-1.5 self-start">

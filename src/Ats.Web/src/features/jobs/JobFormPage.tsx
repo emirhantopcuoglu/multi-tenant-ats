@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PageHeader } from '@/components/layout/PageHeader';
-import { Button, Card, Skeleton, useToast } from '@/components/ui';
+import { PanelPage } from '@/components/layout/PanelPage';
+import { buttonClasses, EmptyState, Skeleton, useToast } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { isConcurrencyConflict } from '@/lib/problemDetails';
 import { canManageJobs } from './jobPermissions';
@@ -25,7 +25,7 @@ export function JobFormPage() {
   const { toast } = useToast();
   const { role } = useAuth();
 
-  const { data: job, isLoading, isError } = useJob(id);
+  const { data: job, isLoading } = useJob(id);
   const { create, update } = useJobForm();
   const { publish } = useJobActions();
 
@@ -35,28 +35,17 @@ export function JobFormPage() {
 
   if (!canManageJobs(role)) return <Navigate to="/jobs" replace />;
 
-  if (isEdit && isLoading) {
+  const title = t(isEdit ? 'jobForm.editTitle' : 'jobForm.createTitle');
+
+  if (isEdit && !job) {
     return (
-      <Card className="max-w-3xl">
-        <Skeleton className="h-72 w-full" />
-      </Card>
+      <PanelPage title={title} back={{ to: '/jobs', label: t('nav.jobs') }}>
+        <div className="sheet-padding py-5 md:py-7">
+          {isLoading ? <Skeleton className="h-72 w-full" /> : <JobNotLoaded />}
+        </div>
+      </PanelPage>
     );
   }
-
-  if (isEdit && (isError || !job)) {
-    return (
-      <Card className="max-w-3xl space-y-3 text-center">
-        <p className="text-sm text-text-muted">{t('jobForm.loadError')}</p>
-        <Button variant="secondary" onClick={() => navigate('/jobs')}>
-          {t('common.cancel')}
-        </Button>
-      </Card>
-    );
-  }
-
-  const defaultValues = isEdit && job ? jobToValues(job) : emptyJobValues();
-  const showPublish = !isEdit || job?.status === 'Draft';
-  const submitting = create.isPending || update.isPending || publish.isPending;
 
   const handleSubmit = async (values: JobFormValues, doPublish: boolean) => {
     const body = valuesToRequest(values);
@@ -73,18 +62,27 @@ export function JobFormPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <PageHeader title={t(isEdit ? 'jobForm.editTitle' : 'jobForm.createTitle')} />
-      <div className="max-w-3xl">
-        <JobForm
-          defaultValues={defaultValues}
-          mode={isEdit ? 'edit' : 'create'}
-          showPublish={showPublish}
-          submitting={submitting}
-          onSubmit={handleSubmit}
-          onCancel={() => navigate('/jobs')}
-        />
-      </div>
-    </div>
+    <JobForm
+      title={title}
+      defaultValues={job ? jobToValues(job) : emptyJobValues()}
+      isDraft={!job || job.status === 'Draft'}
+      submitting={create.isPending || update.isPending || publish.isPending}
+      onSubmit={handleSubmit}
+    />
+  );
+}
+
+function JobNotLoaded() {
+  const { t } = useTranslation();
+  return (
+    <EmptyState
+      title={t('jobForm.loadError')}
+      description={t('common.errorRetry')}
+      action={
+        <Link to="/jobs" className={buttonClasses('secondary')}>
+          {t('jobForm.backToJobs')}
+        </Link>
+      }
+    />
   );
 }

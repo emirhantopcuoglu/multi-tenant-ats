@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button, useToast } from '@/components/ui';
 import { downloadCandidateData } from '../../candidateAccountApi';
-import { SettingsSection } from './SettingsSection';
+import { SheetSection } from '@/components/layout/SheetSection';
 
 export function DownloadDataSection() {
   const { t } = useTranslation();
@@ -18,13 +18,13 @@ export function DownloadDataSection() {
   });
 
   return (
-    <SettingsSection
+    <SheetSection
       title={t('candidateSettings.download.title')}
       description={t('candidateSettings.download.description')}
     >
       <Button variant="secondary" disabled={download.isPending} onClick={() => download.mutate()}>
         {t('candidateSettings.download.submit')}
       </Button>
-    </SettingsSection>
+    </SheetSection>
   );
 }

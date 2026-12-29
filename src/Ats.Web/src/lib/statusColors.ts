@@ -14,7 +14,7 @@ export type StatusTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger'
 export const jobStatusTone: Record<JobStatus, StatusTone> = {
   Draft: 'neutral',
   Published: 'success',
-  Closed: 'warning',
+  Closed: 'neutral',
   Archived: 'neutral',
 };
 
