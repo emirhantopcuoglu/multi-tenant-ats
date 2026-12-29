@@ -6,7 +6,7 @@
     "switchLanguage": "TR, İngilizceye geç",
     "mainMenu": "Ana menü",
     "save": "Kaydet",
-    "cancel": "İptal",
+    "cancel": "Vazgeç",
     "openMenu": "Menüyü aç",
     "accountMenu": "Hesap menüsü",
     "close": "Kapat",
@@ -155,20 +155,14 @@
   "applicationProfile": {
     "back": "Başvuruya dön",
     "title": "Aday profili",
-    "age_one": "{{count}} yaş",
-    "age_other": "{{count}} yaş",
     "ageLabel": "Yaş",
-    "loadError": "Profil yüklenemedi.",
+    "loadError": "Profil yüklenemedi",
     "retry": "Tekrar dene",
     "notShared": {
       "title": "Aday profilini paylaşmıyor",
       "body": "Geri çekilen ya da verileri silinen başvurularda ve silinmekte olan hesaplarda profil gösterilmez."
     },
-    "empty": {
-      "experiences": "Deneyim eklenmemiş.",
-      "educations": "Eğitim bilgisi eklenmemiş.",
-      "certificates": "Sertifika veya kurs eklenmemiş."
-    }
+    "empty": "Eklenmemiş."
   },
   "applicationDetail": {
     "back": "Başvurulara dön",
@@ -960,19 +954,15 @@
   },
   "candidateProfile": {
     "title": "Profilim",
-    "subtitle": "Kişisel bilgilerin, deneyim ve eğitimin, CV'n ve ön yazın.",
-    "loadError": "Profilin yüklenemedi.",
-    "notProvided": "Eklenmedi",
+    "loadError": "Profilin yüklenemedi",
     "edit": "Düzenle",
     "personal": {
       "heading": "Kişisel bilgiler",
       "dialogTitle": "Kişisel bilgileri düzenle",
-      "fullName": "Ad Soyad",
       "email": "E-posta",
-      "changeEmail": "Değiştir",
       "firstName": "Ad",
       "lastName": "Soyad",
-      "phone": "Telefon numarası",
+      "phone": "Telefon",
       "phoneInvalid": "Geçerli bir telefon numarası gir.",
       "phoneCountryCode": "Ülke kodu",
       "birthDate": "Doğum tarihi",
@@ -987,13 +977,12 @@
       "location": "Konum",
       "militaryStatus": "Askerlik durumu",
       "drivingLicenses": "Ehliyet",
-      "notSelected": "Seçilmedi"
+      "notSelected": "Seçilmedi",
+      "addDetail": "Ekle: {{label}}"
     },
     "coverLetter": {
       "heading": "Ön yazı",
-      "description": "Başvururken hazır gelir; istersen ilana özel değiştirebilirsin.",
-      "empty": "Henüz ön yazı eklemedin.",
-      "add": "Ekle",
+      "empty": "Ekleyeceğin ön yazı başvuru formuna hazır gelir.",
       "placeholder": "Kendini ve neden iyi bir aday olduğunu birkaç paragrafta anlat.",
       "clear": "Temizle",
       "saved": "Ön yazı kaydedildi.",
@@ -1007,21 +996,19 @@
       "end": "Bitiş",
       "month": "Ay",
       "year": "Yıl",
-      "present": "Devam ediyor",
-      "editEntry": "Düzenle: {{name}}",
-      "removeEntry": "Sil: {{name}}",
       "removeTitle": "Bu kayıt silinsin mi?",
       "removeDescription": "\"{{name}}\" profilinden kaldırılacak.",
       "removeConfirm": "Sil",
       "saved": "Kaydedildi.",
       "removed": "Silindi.",
       "saveError": "Kaydedilemedi. Tekrar dene.",
-      "removeError": "Silinemedi. Tekrar dene."
+      "removeError": "Silinemedi. Tekrar dene.",
+      "ongoing": "{{start}}, sürüyor",
+      "entryMenu": "İşlemler: {{name}}",
+      "empty": "Henüz eklemedin."
     },
     "experiences": {
       "heading": "Deneyim",
-      "description": "Çalıştığın yerler ve pozisyonların.",
-      "empty": "Henüz deneyim eklemedin.",
       "addTitle": "Deneyim ekle",
       "editTitle": "Deneyimi düzenle",
       "limit": "En fazla {{count}} deneyim ekleyebilirsin.",
@@ -1029,12 +1016,10 @@
       "positionPlaceholder": "ör. Backend Geliştirici",
       "company": "Şirket",
       "companyPlaceholder": "ör. Kumsal Lojistik",
-      "ongoing": "Halen burada çalışıyorum"
+      "ongoing": "Hâlâ burada çalışıyorum"
     },
     "educations": {
       "heading": "Eğitim",
-      "description": "Okulların, bölümlerin ve mezuniyet tarihlerin.",
-      "empty": "Henüz eğitim bilgisi eklemedin.",
       "addTitle": "Eğitim ekle",
       "editTitle": "Eğitimi düzenle",
       "limit": "En fazla {{count}} eğitim ekleyebilirsin.",
@@ -1047,8 +1032,6 @@
     },
     "certificates": {
       "heading": "Sertifika ve kurslar",
-      "description": "Aldığın sertifikalar ve bitirdiğin kurslar.",
-      "empty": "Henüz sertifika veya kurs eklemedin.",
       "addTitle": "Sertifika veya kurs ekle",
       "editTitle": "Sertifikayı düzenle",
       "limit": "En fazla {{count}} sertifika veya kurs ekleyebilirsin.",
@@ -1243,15 +1226,18 @@
     },
     "cv": {
       "heading": "CV",
-      "description": "CV'nizi bir kez yükleyin, her başvuruda yeniden kullanın.",
-      "uploadedOn": "{{date}} tarihinde yüklendi",
+      "uploadTitle": "CV'ni yükle",
+      "uploadHint": "Yüklediğin CV başvurularında kullanılır.",
+      "dropLabel": "Dosyayı sürükle veya seç",
+      "uploadedOn": "Yüklenme: {{date}}",
       "download": "İndir",
-      "replaceHint": "Yeni dosya yüklerseniz yukarıdakinin yerini alır.",
       "uploaded": "CV yüklendi",
-      "uploadError": "CV yüklenemedi.",
+      "uploadError": "CV yüklenemedi. Tekrar dene.",
+      "removeTitle": "CV kaldırılsın mı?",
+      "removeDescription": "CV profilinden kaldırılacak. Gönderdiğin başvurular etkilenmez.",
       "removed": "CV kaldırıldı",
-      "removeError": "CV kaldırılamadı.",
-      "downloadError": "İndirme bağlantısı oluşturulamadı."
+      "removeError": "CV kaldırılamadı. Tekrar dene.",
+      "downloadError": "CV indirilemedi. Tekrar dene."
     }
   },
   "cancelAccountDeletion": {

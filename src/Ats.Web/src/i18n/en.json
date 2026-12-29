@@ -155,20 +155,14 @@
   "applicationProfile": {
     "back": "Back to application",
     "title": "Candidate profile",
-    "age_one": "{{count}} year old",
-    "age_other": "{{count}} years old",
     "ageLabel": "Age",
-    "loadError": "The profile couldn't be loaded.",
+    "loadError": "Could not load the profile",
     "retry": "Try again",
     "notShared": {
       "title": "The candidate isn't sharing their profile",
       "body": "Profiles aren't shown for withdrawn or erased applications, or for accounts being deleted."
     },
-    "empty": {
-      "experiences": "No experience added.",
-      "educations": "No education added.",
-      "certificates": "No certificates or courses added."
-    }
+    "empty": "Not added."
   },
   "applicationDetail": {
     "back": "Back to applications",
@@ -960,19 +954,15 @@
   },
   "candidateProfile": {
     "title": "My profile",
-    "subtitle": "Your personal details, experience, education, CV and cover letter.",
-    "loadError": "Couldn't load your profile.",
-    "notProvided": "Not added",
+    "loadError": "Could not load your profile",
     "edit": "Edit",
     "personal": {
       "heading": "Personal details",
       "dialogTitle": "Edit personal details",
-      "fullName": "Full name",
       "email": "Email",
-      "changeEmail": "Change",
       "firstName": "First name",
       "lastName": "Last name",
-      "phone": "Phone number",
+      "phone": "Phone",
       "phoneInvalid": "Enter a valid phone number.",
       "phoneCountryCode": "Country code",
       "birthDate": "Birth date",
@@ -987,13 +977,12 @@
       "location": "Location",
       "militaryStatus": "Military service",
       "drivingLicenses": "Driving licence",
-      "notSelected": "Not selected"
+      "notSelected": "Not selected",
+      "addDetail": "Add: {{label}}"
     },
     "coverLetter": {
       "heading": "Cover letter",
-      "description": "Filled in when you apply; you can change it for each job.",
-      "empty": "You haven't added a cover letter yet.",
-      "add": "Add",
+      "empty": "A cover letter you add here is filled in when you apply.",
       "placeholder": "Introduce yourself and say why you'd be a good fit in a few paragraphs.",
       "clear": "Clear",
       "saved": "Cover letter saved.",
@@ -1007,21 +996,19 @@
       "end": "End",
       "month": "Month",
       "year": "Year",
-      "present": "Present",
-      "editEntry": "Edit {{name}}",
-      "removeEntry": "Remove {{name}}",
       "removeTitle": "Remove this entry?",
       "removeDescription": "\"{{name}}\" will be removed from your profile.",
       "removeConfirm": "Remove",
       "saved": "Saved.",
       "removed": "Removed.",
       "saveError": "Couldn't save. Try again.",
-      "removeError": "Couldn't remove. Try again."
+      "removeError": "Couldn't remove. Try again.",
+      "ongoing": "{{start}} – present",
+      "entryMenu": "Options: {{name}}",
+      "empty": "Nothing added yet."
     },
     "experiences": {
       "heading": "Experience",
-      "description": "Where you've worked and your positions.",
-      "empty": "You haven't added any experience yet.",
       "addTitle": "Add experience",
       "editTitle": "Edit experience",
       "limit": "You can add up to {{count}} experience entries.",
@@ -1033,8 +1020,6 @@
     },
     "educations": {
       "heading": "Education",
-      "description": "Your schools, departments and graduation dates.",
-      "empty": "You haven't added any education yet.",
       "addTitle": "Add education",
       "editTitle": "Edit education",
       "limit": "You can add up to {{count}} education entries.",
@@ -1047,8 +1032,6 @@
     },
     "certificates": {
       "heading": "Certificates and courses",
-      "description": "Certificates you hold and courses you've completed.",
-      "empty": "You haven't added any certificates or courses yet.",
       "addTitle": "Add a certificate or course",
       "editTitle": "Edit certificate",
       "limit": "You can add up to {{count}} certificates or courses.",
@@ -1243,15 +1226,18 @@
     },
     "cv": {
       "heading": "CV",
-      "description": "Upload your CV once and reuse it on every application.",
-      "uploadedOn": "Uploaded {{date}}",
+      "uploadTitle": "Upload your CV",
+      "uploadHint": "Your CV is used in your applications.",
+      "dropLabel": "Drop a file or choose one",
+      "uploadedOn": "Uploaded: {{date}}",
       "download": "Download",
-      "replaceHint": "Uploading a new file replaces the one above.",
       "uploaded": "CV uploaded",
-      "uploadError": "The CV could not be uploaded.",
+      "uploadError": "Could not upload the CV. Try again.",
+      "removeTitle": "Remove your CV?",
+      "removeDescription": "The CV will be removed from your profile. Applications you already sent are not affected.",
       "removed": "CV removed",
-      "removeError": "The CV could not be removed.",
-      "downloadError": "The download link could not be created."
+      "removeError": "Could not remove the CV. Try again.",
+      "downloadError": "Could not download the CV. Try again."
     }
   },
   "cancelAccountDeletion": {

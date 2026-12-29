@@ -11,7 +11,13 @@ export function FieldGroup({ children }: { children: ReactNode }) {
   );
 }
 
+interface FieldRowProps {
+  /* For fields too wide to share a phone's width. */
+  isStackedOnPhones?: boolean;
+  children: ReactNode;
+}
+
 /* Two fields side by side in a group. */
-export function FieldRow({ children }: { children: ReactNode }) {
-  return <div className={cn(cellsClasses, 'grid-cols-2')}>{children}</div>;
+export function FieldRow({ isStackedOnPhones = false, children }: FieldRowProps) {
+  return <div className={cn(cellsClasses, isStackedOnPhones ? 'md:grid-cols-2' : 'grid-cols-2')}>{children}</div>;
 }

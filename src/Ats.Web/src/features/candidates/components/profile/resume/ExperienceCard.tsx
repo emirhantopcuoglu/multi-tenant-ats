@@ -2,9 +2,8 @@ import { useMemo } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Briefcase } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Field, Input } from '@/components/ui';
+import { Field, FieldGroup, Input } from '@/components/ui';
 import type { CandidateExperience } from '../../../resumeApi';
 import { summarizeExperience } from '../../../resumeFormat';
 import {
@@ -16,7 +15,7 @@ import {
   RESUME_TEXT_MAX_LENGTH,
   toIsoMonth,
 } from '../../../resumeRules';
-import { PeriodFields } from './PeriodFields';
+import { OngoingField, PeriodFields } from './PeriodFields';
 import { ResumeFormActions, ResumeSectionCard } from './ResumeSectionCard';
 import { useEntrySaver } from './useEntrySaver';
 
@@ -26,7 +25,6 @@ export function ExperienceCard({ experiences }: { experiences: CandidateExperien
   return (
     <ResumeSectionCard
       section="experiences"
-      icon={Briefcase}
       entries={experiences}
       summarize={(experience) => summarizeExperience(experience, t, i18n.language)}
       renderForm={(experience, onDone) => <ExperienceForm experience={experience} onDone={onDone} />}
@@ -79,34 +77,35 @@ function ExperienceForm({ experience, onDone }: { experience: CandidateExperienc
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={onSubmit} noValidate className="space-y-4">
-        <Field label={t('candidateProfile.experiences.position')} error={formState.errors.position?.message}>
-          {({ id, describedById, invalid }) => (
-            <Input
-              id={id}
-              maxLength={RESUME_TEXT_MAX_LENGTH}
-              placeholder={t('candidateProfile.experiences.positionPlaceholder')}
-              aria-describedby={describedById}
-              invalid={invalid}
-              {...register('position')}
-            />
-          )}
-        </Field>
-
-        <Field label={t('candidateProfile.experiences.company')} error={formState.errors.company?.message}>
-          {({ id, describedById, invalid }) => (
-            <Input
-              id={id}
-              maxLength={RESUME_TEXT_MAX_LENGTH}
-              placeholder={t('candidateProfile.experiences.companyPlaceholder')}
-              aria-describedby={describedById}
-              invalid={invalid}
-              {...register('company')}
-            />
-          )}
-        </Field>
-
-        <PeriodFields ongoingLabel={t('candidateProfile.experiences.ongoing')} />
+      <form onSubmit={onSubmit} noValidate className="space-y-5">
+        <FieldGroup>
+          <Field label={t('candidateProfile.experiences.position')} error={formState.errors.position?.message}>
+            {({ id, describedById, invalid }) => (
+              <Input
+                id={id}
+                maxLength={RESUME_TEXT_MAX_LENGTH}
+                placeholder={t('candidateProfile.experiences.positionPlaceholder')}
+                aria-describedby={describedById}
+                invalid={invalid}
+                {...register('position')}
+              />
+            )}
+          </Field>
+          <Field label={t('candidateProfile.experiences.company')} error={formState.errors.company?.message}>
+            {({ id, describedById, invalid }) => (
+              <Input
+                id={id}
+                maxLength={RESUME_TEXT_MAX_LENGTH}
+                placeholder={t('candidateProfile.experiences.companyPlaceholder')}
+                aria-describedby={describedById}
+                invalid={invalid}
+                {...register('company')}
+              />
+            )}
+          </Field>
+          <PeriodFields />
+        </FieldGroup>
+        <OngoingField label={t('candidateProfile.experiences.ongoing')} />
 
         <ResumeFormActions onCancel={onDone} canSave={!isSaving && (experience === null || formState.isDirty)} />
       </form>

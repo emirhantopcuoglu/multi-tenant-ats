@@ -1,16 +1,17 @@
 import { useState, type ReactNode } from 'react';
-import { Pencil, Plus, Trash2, type LucideIcon } from 'lucide-react';
+import { EllipsisVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, IconButton, Modal, ModalActions, useToast } from '@/components/ui';
+import { Button, Dropdown, IconButton, Modal, ModalActions, useToast } from '@/components/ui';
 import type { ResumeEntries, ResumeSection } from '../../../resumeApi';
 import type { EntrySummary } from '../../../resumeFormat';
 import { RESUME_LIMITS } from '../../../resumeRules';
 import { useRemoveResumeEntry } from '../../../useCandidateProfile';
+import { EntryRow } from '../EntryRow';
 import { ProfileSection } from '../ProfileSection';
+import { RemoveDialog } from '../RemoveDialog';
 
 interface ResumeSectionCardProps<S extends ResumeSection> {
   section: S;
-  icon: LucideIcon;
   entries: ResumeEntries[S][];
   summarize: (entry: ResumeEntries[S]) => EntrySummary;
   /* Null entry means adding. Mounted only while the dialog is open, so it starts from the saved entry. */
@@ -20,7 +21,6 @@ interface ResumeSectionCardProps<S extends ResumeSection> {
 /* One list per section: add and edit in a dialog, remove after a confirmation. */
 export function ResumeSectionCard<S extends ResumeSection>({
   section,
-  icon,
   entries,
   summarize,
   renderForm,
@@ -38,35 +38,36 @@ export function ResumeSectionCard<S extends ResumeSection>({
   return (
     <>
       <ProfileSection
-        icon={icon}
         title={t(`candidateProfile.${keys}.heading`)}
-        description={t(`candidateProfile.${keys}.description`)}
         action={
-          <Button
-            variant="secondary"
-            leadingIcon={<Plus size={14} aria-hidden="true" />}
-            disabled={isFull}
-            onClick={() => setEditing({ entry: null })}
-          >
+          <Button variant="ghost" size="sm" disabled={isFull} onClick={() => setEditing({ entry: null })}>
             {t('candidateProfile.resume.add')}
           </Button>
         }
       >
         {entries.length === 0 ? (
-          <p className="text-sm text-text-muted">{t(`candidateProfile.${keys}.empty`)}</p>
+          <p className="text-text-muted">{t('candidateProfile.resume.empty')}</p>
         ) : (
-          <ul className="divide-y divide-divider">
-            {entries.map((entry) => (
-              <EntryRow
-                key={entry.id}
-                summary={summarize(entry)}
-                onEdit={() => setEditing({ entry })}
-                onRemove={() => setRemoving(entry)}
-              />
-            ))}
+          <ul>
+            {entries.map((entry) => {
+              const summary = summarize(entry);
+              return (
+                <EntryRow
+                  key={entry.id}
+                  summary={summary}
+                  menu={
+                    <EntryMenu
+                      name={summary.title}
+                      onEdit={() => setEditing({ entry })}
+                      onRemove={() => setRemoving(entry)}
+                    />
+                  }
+                />
+              );
+            })}
           </ul>
         )}
-        {isFull && <p className="mt-3 text-xs text-text-muted">{t(`candidateProfile.${keys}.limit`, { count: limit })}</p>}
+        {isFull && <p className="mt-3 text-text-muted">{t(`candidateProfile.${keys}.limit`, { count: limit })}</p>}
       </ProfileSection>
 
       <Modal
@@ -87,30 +88,23 @@ export function ResumeSectionCard<S extends ResumeSection>({
   );
 }
 
-function EntryRow({ summary, onEdit, onRemove }: { summary: EntrySummary; onEdit: () => void; onRemove: () => void }) {
+function EntryMenu({ name, onEdit, onRemove }: { name: string; onEdit: () => void; onRemove: () => void }) {
   const { t } = useTranslation();
 
   return (
-    <li className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-      <div className="min-w-0 flex-1">
-        <p className="break-words text-sm font-medium text-text">{summary.title}</p>
-        <p className="break-words text-sm text-text-muted">{summary.subtitle}</p>
-        <p className="mt-0.5 text-xs text-text-muted">{summary.meta}</p>
-      </div>
-      <div className="flex shrink-0 gap-1.5">
+    <Dropdown
+      trigger={
         <IconButton
-          aria-label={t('candidateProfile.resume.editEntry', { name: summary.title })}
-          icon={<Pencil size={15} aria-hidden="true" />}
-          onClick={onEdit}
+          aria-label={t('candidateProfile.resume.entryMenu', { name })}
+          icon={<EllipsisVertical size={18} aria-hidden="true" />}
+          className="-mr-2.5 shrink-0"
         />
-        <IconButton
-          tone="danger"
-          aria-label={t('candidateProfile.resume.removeEntry', { name: summary.title })}
-          icon={<Trash2 size={15} aria-hidden="true" />}
-          onClick={onRemove}
-        />
-      </div>
-    </li>
+      }
+      items={[
+        { key: 'edit', label: t('candidateProfile.edit'), onSelect: onEdit },
+        { key: 'remove', label: t('candidateProfile.resume.removeConfirm'), onSelect: onRemove, tone: 'danger' },
+      ]}
+    />
   );
 }
 
@@ -138,21 +132,14 @@ function RemoveEntryDialog({ section, entryId, name, onClose }: RemoveEntryDialo
   };
 
   return (
-    <Modal
+    <RemoveDialog
       open={entryId !== null}
-      onOpenChange={(open) => !open && onClose()}
       title={t('candidateProfile.resume.removeTitle')}
       description={t('candidateProfile.resume.removeDescription', { name })}
-      footer={
-        <>
-          <Button variant="ghost" onClick={onClose} disabled={remove.isPending}>
-            {t('common.cancel')}
-          </Button>
-          <Button variant="danger" onClick={confirm} disabled={remove.isPending}>
-            {t('candidateProfile.resume.removeConfirm')}
-          </Button>
-        </>
-      }
+      confirmLabel={t('candidateProfile.resume.removeConfirm')}
+      isRemoving={remove.isPending}
+      onConfirm={confirm}
+      onClose={onClose}
     />
   );
 }
@@ -163,7 +150,7 @@ export function ResumeFormActions({ onCancel, canSave }: { onCancel: () => void;
 
   return (
     <ModalActions>
-      <Button variant="ghost" onClick={onCancel}>
+      <Button variant="secondary" onClick={onCancel}>
         {t('common.cancel')}
       </Button>
       <Button type="submit" disabled={!canSave}>

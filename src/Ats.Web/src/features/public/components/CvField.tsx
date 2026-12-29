@@ -31,10 +31,6 @@ export function CvDropZone({ label, onSelect, file, error, disabled, buttonRef }
   const [isDragging, setIsDragging] = useState(false);
 
   const openPicker = () => inputRef.current?.click();
-  const handleFiles = (files: FileList | null) => {
-    const picked = files?.[0];
-    if (picked) onSelect(picked);
-  };
 
   const description = (title: string, details: string) => (
     <span className="min-w-0">
@@ -58,7 +54,8 @@ export function CvDropZone({ label, onSelect, file, error, disabled, buttonRef }
       onDrop={(event) => {
         event.preventDefault();
         setIsDragging(false);
-        if (!disabled) handleFiles(event.dataTransfer.files);
+        const dropped = event.dataTransfer.files[0];
+        if (!disabled && dropped) onSelect(dropped);
       }}
     >
       {file ? (
@@ -93,18 +90,31 @@ export function CvDropZone({ label, onSelect, file, error, disabled, buttonRef }
           <Upload size={20} aria-hidden="true" className="shrink-0" />
         </button>
       )}
-      <input
-        ref={inputRef}
-        type="file"
-        accept={CV_ACCEPT}
-        className="hidden"
-        onChange={(event) => {
-          handleFiles(event.target.files);
-          // Without this, choosing the same file again wouldn't be reported.
-          event.target.value = '';
-        }}
-      />
+      <CvFileInput ref={inputRef} onSelect={onSelect} />
     </div>
+  );
+}
+
+interface CvFileInputProps {
+  ref: Ref<HTMLInputElement>;
+  onSelect: (file: File) => void;
+}
+
+/* Hidden; the button next to it opens the picker through the ref. */
+export function CvFileInput({ ref, onSelect }: CvFileInputProps) {
+  return (
+    <input
+      ref={ref}
+      type="file"
+      accept={CV_ACCEPT}
+      className="hidden"
+      onChange={(event) => {
+        const picked = event.target.files?.[0];
+        if (picked) onSelect(picked);
+        // Without this, choosing the same file again wouldn't be reported.
+        event.target.value = '';
+      }}
+    />
   );
 }
 

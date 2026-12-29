@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { textLinkClasses } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
 /* Static class names, so Tailwind sees them. */
@@ -8,11 +9,10 @@ const CLAMP_CLASSES = { 3: 'line-clamp-3', 6: 'line-clamp-6' } as const;
 interface ExpandableTextProps {
   text: string;
   lines: keyof typeof CLAMP_CLASSES;
-  className?: string;
 }
 
 /* Long text cut to a few lines. The toggle shows only when the text is actually cut. */
-export function ExpandableText({ text, lines, className }: ExpandableTextProps) {
+export function ExpandableText({ text, lines }: ExpandableTextProps) {
   const { t } = useTranslation();
   const paragraphRef = useRef<HTMLParagraphElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -31,7 +31,7 @@ export function ExpandableText({ text, lines, className }: ExpandableTextProps) 
     <div>
       <p
         ref={paragraphRef}
-        className={cn('whitespace-pre-line break-words text-sm', !isExpanded && CLAMP_CLASSES[lines], className)}
+        className={cn('whitespace-pre-line wrap-break-word', !isExpanded && CLAMP_CLASSES[lines])}
       >
         {text}
       </p>
@@ -39,7 +39,7 @@ export function ExpandableText({ text, lines, className }: ExpandableTextProps) 
         <button
           type="button"
           onClick={() => setIsExpanded((expanded) => !expanded)}
-          className="mt-1.5 text-xs font-medium text-accent hover:underline"
+          className={cn('mt-2', textLinkClasses)}
         >
           {isExpanded ? t('common.showLess') : t('common.showMore')}
         </button>
