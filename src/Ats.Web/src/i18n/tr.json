@@ -739,6 +739,10 @@
     "register": {
       "candidate": "Aday kaydı",
       "company": "Şirket kaydı"
+    },
+    "forgotPassword": {
+      "candidate": "Aday",
+      "company": "Şirket"
     }
   },
   "signIn": {
@@ -788,34 +792,82 @@
       "signIn": "Giriş yapın"
     }
   },
+  "accountLink": {
+    "invalidTitle": "Bağlantı geçersiz",
+    "invalidText": "Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış.",
+    "send": "Bağlantı gönder",
+    "sendFailed": "Bağlantı gönderilemedi",
+    "backToSignIn": "Girişe dön",
+    "retry": "Tekrar dene"
+  },
+  "passwordReset": {
+    "slogan": "Parola\nsıfırlama",
+    "title": "Parolamı unuttum",
+    "text": "Kayıtlı e-posta adresine sıfırlama bağlantısı gönderilir.",
+    "sentText": "Bu adrese kayıtlı bir hesap varsa sıfırlama bağlantısı gönderildi. Bağlantı 1 saat geçerlidir.",
+    "newPassword": "Yeni parola",
+    "repeatedPassword": "Yeni parola, tekrar",
+    "failed": "Parola değiştirilemedi",
+    "doneTitle": "Parola değiştirildi",
+    "requestNew": "Yeni bağlantı iste",
+    "candidate": {
+      "sentTitle": "E-postanı kontrol et",
+      "newTitle": "Yeni parola belirle",
+      "newText": "Diğer cihazlardaki oturumların kapatılır.",
+      "doneText": "Yeni parolanla giriş yapabilirsin."
+    },
+    "company": {
+      "sentTitle": "E-postanızı kontrol edin",
+      "newTitle": "Yeni parola belirleyin",
+      "newText": "Diğer cihazlardaki oturumlarınız kapatılır.",
+      "doneText": "Yeni parolanızla giriş yapabilirsiniz."
+    }
+  },
+  "invitation": {
+    "slogan": "Ekibinize\nkatılın",
+    "title": "Daveti kabul edin",
+    "text": "Bilgilerinizi girerek hesabınızı oluşturun.",
+    "accept": "Kabul et ve katıl",
+    "accepted": "Hesabınız hazır. Giriş yapabilirsiniz.",
+    "failed": "Davet kabul edilemedi",
+    "invalid": {
+      "title": "Davet geçersiz",
+      "text": "Sizi davet eden kişiden yeni bir davet isteyin."
+    },
+    "emailTaken": {
+      "title": "Hesabınız zaten var",
+      "text": "Davet edilen e-posta adresiyle açılmış bir hesap var."
+    }
+  },
+  "emailConfirmation": {
+    "slogan": "E-posta\nonayı",
+    "checking": "E-posta adresi onaylanıyor…",
+    "failed": "E-posta adresi onaylanamadı",
+    "pendingTitle": "Gelen kutunuzu kontrol edin",
+    "pendingText": "{{email}} adresine onay bağlantısı gönderildi. Giriş yapabilmek için bağlantıyı açarak e-posta adresinizi onaylayın.",
+    "newLinkText": "Bu adrese kayıtlı, onay bekleyen bir hesap varsa yeni bağlantı gönderildi.",
+    "candidate": {
+      "doneTitle": "E-posta adresin onaylandı",
+      "doneText": "Artık ilanlara başvurabilirsin.",
+      "browseJobs": "İlanlara bak",
+      "invalidText": "Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış. Başvurularım sayfasından yeni bir bağlantı isteyebilirsin."
+    },
+    "company": {
+      "doneTitle": "E-posta adresiniz onaylandı",
+      "doneText": "Artık giriş yapabilirsiniz.",
+      "invalidText": "Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış. Yeni bir bağlantı için e-posta adresinizi girin."
+    }
+  },
+  "accountStatus": {
+    "slogan": "Hesap\ndurumu"
+  },
   "candidateAuth": {
     "brandHead": "İşi bul.\nHer başvurunu takip et.",
     "brandSub": "Açık pozisyonları ara, dakikalar içinde başvur, süreci tek yerden izle.",
     "publicSignIn": "Giriş yap",
     "publicRegister": "Hesap oluştur",
     "myApplications": "Başvurularım",
-    "myInterviews": "Mülakatlarım",
-    "forgotPassword": {
-      "title": "Şifrenizi sıfırlayın",
-      "subtitle": "E-postanızı girin, yeni şifre belirlemeniz için bir bağlantı gönderelim.",
-      "submit": "Sıfırlama bağlantısı gönder",
-      "sentTitle": "E-postanızı kontrol edin",
-      "sentBody": "Bu adrese ait bir hesap varsa, yeni şifre belirlemeniz için bir bağlantı gönderdik. Bağlantı 1 saat içinde geçerliliğini yitirir.",
-      "backToSignIn": "Girişe dön",
-      "failed": "Sıfırlama bağlantısı gönderilemedi. Tekrar deneyin."
-    },
-    "resetPassword": {
-      "title": "Yeni şifre belirleyin",
-      "subtitle": "Hesabınız için yeni bir şifre seçin. Bu işlem diğer tüm cihazlardaki oturumları kapatır.",
-      "newPassword": "Yeni şifre",
-      "confirmPassword": "Yeni şifreyi doğrulayın",
-      "submit": "Yeni şifreyi kaydet",
-      "missingToken": "Bu bağlantıda token eksik. Yeni bir bağlantı isteyin.",
-      "invalidLink": "Bu sıfırlama bağlantısı geçersiz, süresi dolmuş veya daha önce kullanılmış.",
-      "requestNew": "Yeni bağlantı isteyin",
-      "doneTitle": "Şifre güncellendi",
-      "doneBody": "Yeni şifrenizle giriş yapın. Diğer tüm oturumlar kapatıldı."
-    }
+    "myInterviews": "Mülakatlarım"
   },
   "candidatePortal": {
     "applicationsTitle": "Başvurularım",
@@ -873,18 +925,14 @@
       "error": "Başvurunuz geri çekilemedi. Lütfen tekrar deneyin."
     },
     "verifyEmail": {
-      "bannerTitle": "E-posta adresinizi doğrulayın",
-      "bannerBody": "{{email}} adresine bir onay bağlantısı gönderdik. Bir ilana başvurabilmek için önce onaylamanız gerekiyor.",
+      "bannerTitle": "E-posta adresini onayla",
+      "bannerBody": "{{email}} adresine onay bağlantısı gönderildi. Başvuru yapabilmek için e-posta adresini onaylaman gerekiyor.",
       "resend": "Bağlantıyı yeniden gönder",
       "resent": "Onay bağlantısı {{email}} adresine gönderildi.",
-      "resendError": "Bağlantı gönderilemedi. Lütfen tekrar deneyin.",
+      "resendError": "Bağlantı gönderilemedi. Daha sonra tekrar dene.",
       "blockedTitle": "Önce e-posta adresini onayla",
       "blockedBody": "Başvuru yapabilmek için {{email}} adresine gönderilen bağlantıyla e-posta adresini onaylaman gerekiyor.",
-      "goToApplications": "Başvurularıma git",
-      "successTitle": "E-posta adresi onaylandı",
-      "successBody": "Teşekkürler — artık ilanlara başvurabilirsiniz.",
-      "failedTitle": "Bu bağlantı artık geçerli değil",
-      "failedBody": "Doğrulama bağlantıları 24 saat sonra geçersiz olur ve yalnızca bir kez kullanılabilir. Giriş yapıp başvurularım sayfasından yenisini gönderin."
+      "goToApplications": "Başvurularıma git"
     }
   },
   "candidateProfile": {
@@ -1132,7 +1180,6 @@
       "passwordSubtitle": "Değişiklikten sonra bu oturumun açık kalır; diğer tüm oturumların kapatılır.",
       "newPassword": "Yeni şifre",
       "confirmPassword": "Yeni şifre (tekrar)",
-      "passwordMismatch": "Şifreler eşleşmiyor.",
       "passwordSubmit": "Şifreyi değiştir",
       "passwordChanged": "Şifren değiştirildi.",
       "passwordChangeError": "Şifre değiştirilemedi. Tekrar dene.",
@@ -1186,31 +1233,31 @@
   },
   "cancelAccountDeletion": {
     "title": "Hesabın silinecek",
-    "description": "Hesabın {{date}} tarihinden sonra kalıcı olarak silinecek. Fikrini değiştirdiysen silmeyi iptal edebilirsin.",
+    "text": "Hesabın {{date}} tarihinden sonra kalıcı olarak silinir. Bu tarihe kadar silme işlemini iptal edebilirsin.",
     "confirm": "Silmeyi iptal et",
     "done": "Silme iptal edildi, hesabın yeniden aktif.",
-    "failed": "Silme iptal edilemedi. Tekrar dene.",
-    "signOut": "Çıkış yap",
+    "failed": "Silme iptal edilemedi",
     "inProgressTitle": "Hesabın siliniyor",
-    "inProgressDescription": "Bekleme süresi doldu. Hesabın bir gün içinde kalıcı olarak silinecek ve bu artık iptal edilemez."
+    "inProgressText": "Bekleme süresi doldu, işlem iptal edilemez."
   },
   "reactivateAccount": {
     "title": "Hesabın dondurulmuş",
-    "description": "Hesabın donuk olduğu sürece her şey duraklatılır. Kaldığın yerden devam etmek için yeniden aktifleştir.",
-    "confirm": "Hesabı yeniden aktifleştir",
-    "done": "Tekrar hoş geldin — hesabın yeniden aktif.",
-    "failed": "Hesap yeniden aktifleştirilemedi. Tekrar dene.",
-    "signOut": "Çıkış yap"
+    "text": "Devam etmek için hesabını yeniden aktifleştir.",
+    "confirm": "Yeniden aktifleştir",
+    "done": "Hesabın yeniden aktif.",
+    "failed": "Hesap aktifleştirilemedi"
   },
   "confirmEmailChange": {
-    "title": "E-posta değişikliğini onayla",
-    "description": "Bu adresi yeni giriş e-postan yapmak için aşağıdaki butona tıkla.",
+    "title": "Yeni e-postanı onayla",
+    "text": "Onayladığında giriş e-postan değişir ve tüm oturumların kapatılır.",
     "confirm": "Değişikliği onayla",
-    "success": "E-posta adresin değiştirildi.",
-    "successHint": "Tüm oturumların kapatıldı. Yeni e-postanla tekrar giriş yap.",
-    "goToLogin": "Girişe git",
-    "missingToken": "Bu bağlantıda onay kodu eksik. E-postadaki bağlantıyı yeniden aç.",
-    "failed": "Bu bağlantı geçersiz, süresi dolmuş ya da daha önce kullanılmış."
+    "failed": "E-posta adresi değiştirilemedi",
+    "doneTitle": "E-posta adresin değişti",
+    "doneText": "Yeni e-posta adresinle giriş yapabilirsin.",
+    "invalidText": "Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış. Değişikliği ayarlardan yeniden isteyebilirsin.",
+    "emailTakenTitle": "Bu adres kullanılamıyor",
+    "emailTakenText": "Bu e-posta adresiyle açılmış başka bir hesap var. Ayarlardan farklı bir adres girebilirsin.",
+    "goToSettings": "Ayarlara git"
   },
   "notifications": {
     "title": "Bildirimler",
@@ -1245,47 +1292,6 @@
     "firstName": "Ad",
     "lastName": "Soyad",
     "slugPlaceholder": "sirketiniz",
-    "pwHint": "En az 8 karakter.",
-    "invTitle": "Davetini kabul et",
-    "invSub": "Ekibe katılmak için adını ve bir parola belirle.",
-    "acceptBtn": "Kabul et ve katıl",
-    "setPassword": "Bir parola seç",
-    "invitationAccepted": "Hesabın hazır. Lütfen giriş yap.",
-    "missingToken": "Bu davet bağlantısında token eksik.",
-    "forgotPassword": {
-      "title": "Şifrenizi sıfırlayın",
-      "subtitle": "Kurumsal e-postanızı girin, yeni şifre belirlemeniz için bir bağlantı gönderelim.",
-      "submit": "Sıfırlama bağlantısı gönder",
-      "sentTitle": "E-postanızı kontrol edin",
-      "sentBody": "Bu adrese ait bir hesap varsa, yeni şifre belirlemeniz için bir bağlantı gönderdik. Bağlantı 1 saat içinde geçerliliğini yitirir.",
-      "backToSignIn": "Girişe dön",
-      "failed": "Sıfırlama bağlantısı gönderilemedi. Tekrar deneyin."
-    },
-    "resetPassword": {
-      "title": "Yeni şifre belirleyin",
-      "subtitle": "Hesabınız için yeni bir şifre seçin. Bu işlem diğer tüm cihazlardaki oturumları kapatır.",
-      "newPassword": "Yeni şifre",
-      "confirmPassword": "Yeni şifreyi doğrulayın",
-      "submit": "Yeni şifreyi kaydet",
-      "missingToken": "Bu bağlantı eksik. Yeni bir bağlantı isteyin.",
-      "invalidLink": "Bu sıfırlama bağlantısı geçersiz, süresi dolmuş veya daha önce kullanılmış.",
-      "requestNew": "Yeni bağlantı isteyin",
-      "doneTitle": "Şifre güncellendi",
-      "doneBody": "Yeni şifrenizle giriş yapın. Diğer tüm oturumlar kapatıldı."
-    },
-    "confirmEmail": {
-      "pendingTitle": "Gelen kutunuzu kontrol edin",
-      "pendingBody": "{{email}} adresine bir onay bağlantısı gönderdik. Çalışma alanınızı tamamlamak için açın — giriş yapabilmek için önce onaylamanız gerekiyor.",
-      "successTitle": "E-posta adresi onaylandı",
-      "successBody": "Artık giriş yapabilirsiniz.",
-      "failedTitle": "Bu onay bağlantısı artık geçerli değil",
-      "failedBody": "Onay bağlantıları 24 saat sonra geçersiz olur. E-posta adresinizi girin, yenisini gönderelim.",
-      "resendLabel": "E-posta adresi",
-      "resendAction": "Yeni bağlantı gönder",
-      "resendSent": "Bu adrese ait bir hesap varsa yeni bağlantı yolda.",
-      "resendError": "Bağlantı gönderilemedi. Lütfen tekrar deneyin.",
-      "goToLogin": "Girişe dön"
-    },
     "emailPlaceholder": "ornek@eposta.com"
   },
   "validation": {
@@ -1304,13 +1310,10 @@
     "monthYearRequired": "Ay ve yıl seç.",
     "futureMonth": "Gelecekteki bir ay seçilemez.",
     "tooOld": "En fazla {{count}} yıl öncesi seçilebilir.",
-    "endBeforeStart": "Bitiş, başlangıçtan önce olamaz."
+    "endBeforeStart": "Bitiş, başlangıçtan önce olamaz.",
+    "passwordMismatch": "Parolalar eşleşmiyor."
   },
   "authError": {
-    "invitationInvalid": "Bu davet geçersiz veya süresi dolmuş.",
-    "emailInUse": "Bu e-posta ile bir kullanıcı zaten var.",
-    "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-    "confirmationInvalid": "Bu onay bağlantısı geçersiz, süresi dolmuş veya kullanılmış.",
     "tryLater": {
       "candidate": "Lütfen daha sonra tekrar dene.",
       "company": "Lütfen daha sonra tekrar deneyin."

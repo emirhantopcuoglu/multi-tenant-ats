@@ -10,9 +10,9 @@ import { slugify, slugifyWhileTyping } from '@/lib/slugify';
 import { AUTH_PATHS, returnTarget, type Audience } from '../audience';
 import { AudienceSwitch } from '../components/AudienceSwitch';
 import { AuthLayout } from '../components/AuthLayout';
-import { PASSWORD_MIN_LENGTH } from '../companyPassword';
+import { NewPasswordField } from '../components/NewPasswordField';
 import { createSignUpSchema, SLUG_MAX_LENGTH, type SignUpValues } from '../signUpSchema';
-import { RegistrationPendingPage } from './ConfirmEmailPage';
+import { RegistrationPendingPage } from './RegistrationPendingPage';
 
 // Display only; the real host is set at deploy time.
 const WORKSPACE_HOST = 'ats.app';
@@ -79,13 +79,7 @@ export function SignUpPage({ audience }: { audience: Audience }) {
     }
   });
 
-  if (registeredEmail) {
-    return (
-      <AuthLayout title={t('auth.confirmEmail.pendingTitle')}>
-        <RegistrationPendingPage email={registeredEmail} />
-      </AuthLayout>
-    );
-  }
+  if (registeredEmail) return <RegistrationPendingPage email={registeredEmail} />;
 
   return (
     <AuthLayout
@@ -116,23 +110,12 @@ export function SignUpPage({ audience }: { audience: Audience }) {
               />
             )}
           </Field>
-          <Field
+          <NewPasswordField
+            audience={audience}
             label={t('auth.password')}
-            hint={isCompany && !errors.password && t('signUp.passwordHint')}
             error={errors.password?.message}
-          >
-            {({ id, describedById, invalid }) => (
-              <Input
-                id={id}
-                type="password"
-                autoComplete="new-password"
-                placeholder={t('signUp.passwordPlaceholder', { count: PASSWORD_MIN_LENGTH })}
-                aria-describedby={describedById}
-                invalid={invalid}
-                {...register('password')}
-              />
-            )}
-          </Field>
+            registration={register('password')}
+          />
           <FieldRow>
             <Field label={t('auth.firstName')} error={errors.firstName?.message}>
               {({ id, describedById, invalid }) => (

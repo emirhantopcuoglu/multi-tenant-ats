@@ -27,8 +27,6 @@ import { PublicNotFound } from '@/features/public/components/PublicNotFound';
 import { PublicApplyPage } from '@/features/public/PublicApplyPage';
 import { PlaygroundPage } from '@/features/playground/PlaygroundPage';
 import { ConfirmEmailChangePage } from '@/features/candidates/pages/ConfirmEmailChangePage';
-import { CandidateForgotPasswordPage } from '@/features/candidates/pages/CandidateForgotPasswordPage';
-import { CandidateResetPasswordPage } from '@/features/candidates/pages/CandidateResetPasswordPage';
 import { CandidateVerifyEmailPage } from '@/features/candidates/pages/CandidateVerifyEmailPage';
 import { CandidateApplicationsPage } from '@/features/candidates/pages/CandidateApplicationsPage';
 import { CandidateApplicationDetailPage } from '@/features/candidates/pages/CandidateApplicationDetailPage';
@@ -54,16 +52,16 @@ export default function App() {
       <Route path="/register" element={<SignUpPage audience="company" />} />
       <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
       {/* Both paths are reserved in SlugPolicy so a company slug can't shadow them. */}
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage audience="company" />} />
+      <Route path="/reset-password" element={<ResetPasswordPage audience="company" />} />
       <Route path="/candidate/login" element={<SignInPage audience="candidate" />} />
       <Route path="/candidate/register" element={<SignUpPage audience="candidate" />} />
       <Route path="/candidate/confirm-email" element={<ConfirmEmailChangePage />} />
       {/* Anonymous: opened from an email client with no session; the token is the credential. */}
       <Route path="/candidate/verify-email" element={<CandidateVerifyEmailPage />} />
       <Route path="/confirm-email" element={<ConfirmEmailPage />} />
-      <Route path="/candidate/forgot-password" element={<CandidateForgotPasswordPage />} />
-      <Route path="/candidate/reset-password" element={<CandidateResetPasswordPage />} />
+      <Route path="/candidate/forgot-password" element={<ForgotPasswordPage audience="candidate" />} />
+      <Route path="/candidate/reset-password" element={<ResetPasswordPage audience="candidate" />} />
       <Route path="/playground" element={<PlaygroundPage />} />
       {/* Either a candidate or a company interviewer may open it; the page checks which. */}
       <Route path="/interview-room/:roomToken" element={<InterviewRoomPage />} />

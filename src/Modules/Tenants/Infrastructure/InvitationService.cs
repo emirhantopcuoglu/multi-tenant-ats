@@ -115,6 +115,9 @@ public sealed class InvitationService : IInvitationService
         await _db.SaveChangesAsync(ct);
 
         var created = await _userManager.CreateAsync(user, password);
+        // Two companies can invite the same person; the account belongs to the first one accepted.
+        if (created.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateUserName)))
+            return Result.Failure(InvitationErrors.EmailInUse);
         if (!created.Succeeded)
             return Result.Failure(InvitationErrors.CreationFailed(Describe(created)));
 

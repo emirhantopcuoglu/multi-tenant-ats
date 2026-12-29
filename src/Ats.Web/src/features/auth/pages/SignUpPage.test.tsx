@@ -16,7 +16,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('../components/AuthLayout', () => ({
   AuthLayout: ({ children }: { children: ReactNode }) => <main>{children}</main>,
 }));
-vi.mock('./ConfirmEmailPage', () => ({
+vi.mock('./RegistrationPendingPage', () => ({
   RegistrationPendingPage: ({ email }: { email: string }) => <p>pending {email}</p>,
 }));
 

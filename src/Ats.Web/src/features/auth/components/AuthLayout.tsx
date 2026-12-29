@@ -18,11 +18,11 @@ export function AuthLayout({
   subtitle?: ReactNode;
   audience?: Audience;
   /* Takes the place of the default slogan. */
-  pitch?: { slogan: string; text: string };
+  pitch?: { slogan: string; text?: string };
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  const { slogan, text } =
+  const { slogan, text }: { slogan: string; text?: string } =
     pitch ??
     (audience === 'candidate'
       ? { slogan: t('candidateAuth.brandHead'), text: t('candidateAuth.brandSub') }
@@ -45,14 +45,12 @@ export function AuthLayout({
             <p className="whitespace-pre-line text-balance font-display text-[2rem]/[1.04] font-extrabold tracking-[-0.045em] md:text-[2.625rem]/[1.04] lg:text-[3.875rem]/[1.04]">
               {slogan}
             </p>
-            <p className="mt-5 max-w-[36ch] text-text-muted max-md:hidden md:text-lg">
-              {text}
-            </p>
+            {text && <p className="mt-5 max-w-[36ch] text-text-muted max-md:hidden md:text-lg">{text}</p>}
           </div>
 
           <main className="grid content-center gap-4.5 rounded-[10px] bg-bg px-4 pb-7 pt-5.5 text-text *:min-w-0 md:px-7 md:py-8 lg:px-11 lg:py-10">
             <div>
-              <h1 className="text-[1.625rem]/tight font-extrabold tracking-[-0.035em] md:text-[2rem]/tight">{title}</h1>
+              <h1 className="text-balance text-[1.625rem]/tight font-extrabold tracking-[-0.035em] md:text-[2rem]/tight">{title}</h1>
               {subtitle && <p className="mt-1.5 text-text-muted">{subtitle}</p>}
             </div>
             {children}

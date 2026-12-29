@@ -739,6 +739,10 @@
     "register": {
       "candidate": "Candidate sign up",
       "company": "Company sign up"
+    },
+    "forgotPassword": {
+      "candidate": "Candidate",
+      "company": "Company"
     }
   },
   "signIn": {
@@ -788,34 +792,82 @@
       "signIn": "Sign in"
     }
   },
+  "accountLink": {
+    "invalidTitle": "This link is not valid",
+    "invalidText": "The link has expired or was already used.",
+    "send": "Send link",
+    "sendFailed": "Could not send the link",
+    "backToSignIn": "Back to sign in",
+    "retry": "Try again"
+  },
+  "passwordReset": {
+    "slogan": "Password\nreset",
+    "title": "Forgot your password?",
+    "text": "A reset link is sent to your registered email address.",
+    "sentText": "If there is an account with this address, a reset link has been sent. The link is valid for 1 hour.",
+    "newPassword": "New password",
+    "repeatedPassword": "New password, again",
+    "failed": "Could not change the password",
+    "doneTitle": "Password changed",
+    "requestNew": "Request a new link",
+    "candidate": {
+      "sentTitle": "Check your email",
+      "newTitle": "Set a new password",
+      "newText": "You will be signed out on your other devices.",
+      "doneText": "You can sign in with your new password."
+    },
+    "company": {
+      "sentTitle": "Check your email",
+      "newTitle": "Set a new password",
+      "newText": "You will be signed out on your other devices.",
+      "doneText": "You can sign in with your new password."
+    }
+  },
+  "invitation": {
+    "slogan": "Join\nyour team",
+    "title": "Accept the invitation",
+    "text": "Enter your details to create your account.",
+    "accept": "Accept and join",
+    "accepted": "Your account is ready. You can sign in.",
+    "failed": "Could not accept the invitation",
+    "invalid": {
+      "title": "This invitation is not valid",
+      "text": "Ask the person who invited you for a new one."
+    },
+    "emailTaken": {
+      "title": "You already have an account",
+      "text": "There is already an account with the invited email address."
+    }
+  },
+  "emailConfirmation": {
+    "slogan": "Email\nconfirmation",
+    "checking": "Confirming your email address…",
+    "failed": "Could not confirm the email address",
+    "pendingTitle": "Check your inbox",
+    "pendingText": "A confirmation link has been sent to {{email}}. Open it to confirm your email address, then sign in.",
+    "newLinkText": "If there is an unconfirmed account with this address, a new link has been sent.",
+    "candidate": {
+      "doneTitle": "Email address confirmed",
+      "doneText": "You can now apply to jobs.",
+      "browseJobs": "Browse jobs",
+      "invalidText": "The link has expired or was already used. You can request a new one from My applications."
+    },
+    "company": {
+      "doneTitle": "Email address confirmed",
+      "doneText": "You can sign in now.",
+      "invalidText": "The link has expired or was already used. Enter your email address to get a new one."
+    }
+  },
+  "accountStatus": {
+    "slogan": "Account\nstatus"
+  },
   "candidateAuth": {
     "brandHead": "Find the job.\nTrack every application.",
     "brandSub": "Search open positions, apply in minutes and follow the process in one place.",
     "publicSignIn": "Sign in",
     "publicRegister": "Create account",
     "myApplications": "My applications",
-    "myInterviews": "My interviews",
-    "forgotPassword": {
-      "title": "Reset your password",
-      "subtitle": "Enter your email and we'll send you a link to choose a new password.",
-      "submit": "Send reset link",
-      "sentTitle": "Check your email",
-      "sentBody": "If an account exists for that address, we've sent a link to choose a new password. It expires in 1 hour.",
-      "backToSignIn": "Back to sign in",
-      "failed": "Couldn't send the reset link. Try again."
-    },
-    "resetPassword": {
-      "title": "Choose a new password",
-      "subtitle": "Pick a new password for your account. This signs out every other device.",
-      "newPassword": "New password",
-      "confirmPassword": "Confirm new password",
-      "submit": "Set new password",
-      "missingToken": "This link is missing its token. Request a new one.",
-      "invalidLink": "This reset link is invalid, expired or already used.",
-      "requestNew": "Request a new link",
-      "doneTitle": "Password updated",
-      "doneBody": "Sign in with your new password. All other sessions have been signed out."
-    }
+    "myInterviews": "My interviews"
   },
   "candidatePortal": {
     "applicationsTitle": "My applications",
@@ -873,18 +925,14 @@
       "error": "Your application couldn't be withdrawn. Please try again."
     },
     "verifyEmail": {
-      "bannerTitle": "Verify your email address",
-      "bannerBody": "We sent a confirmation link to {{email}}. You need to confirm it before you can apply to a job.",
+      "bannerTitle": "Confirm your email address",
+      "bannerBody": "A confirmation link has been sent to {{email}}. You need to confirm your email address before you can apply.",
       "resend": "Resend link",
       "resent": "Confirmation link sent to {{email}}.",
-      "resendError": "Couldn't send the link. Please try again.",
+      "resendError": "Could not send the link. Please try again later.",
       "blockedTitle": "Confirm your email address first",
       "blockedBody": "To apply, you need to confirm your email address with the link sent to {{email}}.",
-      "goToApplications": "Go to my applications",
-      "successTitle": "Email address confirmed",
-      "successBody": "Thanks — you can now apply to jobs.",
-      "failedTitle": "This link no longer works",
-      "failedBody": "Verification links expire after 24 hours and can only be used once. Sign in and resend a new one from your applications page."
+      "goToApplications": "Go to my applications"
     }
   },
   "candidateProfile": {
@@ -1132,7 +1180,6 @@
       "passwordSubtitle": "After the change you stay signed in here; all your other sessions are signed out.",
       "newPassword": "New password",
       "confirmPassword": "Confirm new password",
-      "passwordMismatch": "Passwords don't match.",
       "passwordSubmit": "Change password",
       "passwordChanged": "Password changed.",
       "passwordChangeError": "Couldn't change your password. Try again.",
@@ -1186,31 +1233,31 @@
   },
   "cancelAccountDeletion": {
     "title": "Your account will be deleted",
-    "description": "Your account will be deleted for good after {{date}}. If you changed your mind, you can cancel the deletion.",
+    "text": "Your account is permanently deleted after {{date}}. You can cancel the deletion until then.",
     "confirm": "Cancel deletion",
     "done": "Deletion cancelled, your account is active again.",
-    "failed": "Couldn't cancel the deletion. Try again.",
-    "signOut": "Sign out",
+    "failed": "Could not cancel the deletion",
     "inProgressTitle": "Your account is being deleted",
-    "inProgressDescription": "The waiting period is over. Your account will be deleted for good within a day, and this can no longer be cancelled."
+    "inProgressText": "The waiting period is over and the deletion can no longer be cancelled."
   },
   "reactivateAccount": {
     "title": "Your account is frozen",
-    "description": "Everything is paused while your account is frozen. Reactivate it to pick up where you left off.",
-    "confirm": "Reactivate account",
-    "done": "Welcome back — your account is active again.",
-    "failed": "Couldn't reactivate your account. Try again.",
-    "signOut": "Sign out"
+    "text": "Reactivate your account to continue.",
+    "confirm": "Reactivate",
+    "done": "Your account is active again.",
+    "failed": "Could not reactivate the account"
   },
   "confirmEmailChange": {
-    "title": "Confirm email change",
-    "description": "Click the button below to make this address your new sign-in email.",
+    "title": "Confirm your new email",
+    "text": "Your sign-in email changes and you are signed out everywhere.",
     "confirm": "Confirm change",
-    "success": "Your email was changed.",
-    "successHint": "All your sessions were signed out. Sign in again with your new email.",
-    "goToLogin": "Go to sign in",
-    "missingToken": "This link is missing its code. Open the link from the email again.",
-    "failed": "This link is invalid, expired or already used."
+    "failed": "Could not change the email address",
+    "doneTitle": "Your email address was changed",
+    "doneText": "You can sign in with your new email address.",
+    "invalidText": "The link has expired or was already used. You can request the change again in your settings.",
+    "emailTakenTitle": "This address can't be used",
+    "emailTakenText": "Another account uses this email address. You can enter a different one in your settings.",
+    "goToSettings": "Go to settings"
   },
   "notifications": {
     "title": "Notifications",
@@ -1245,47 +1292,6 @@
     "firstName": "First name",
     "lastName": "Last name",
     "slugPlaceholder": "your-company",
-    "pwHint": "At least 8 characters.",
-    "invTitle": "Accept your invitation",
-    "invSub": "Set your name and a password to join the team.",
-    "acceptBtn": "Accept & join workspace",
-    "setPassword": "Choose a password",
-    "invitationAccepted": "Your account is ready. Please sign in.",
-    "missingToken": "This invitation link is missing its token.",
-    "forgotPassword": {
-      "title": "Reset your password",
-      "subtitle": "Enter your work email and we'll send you a link to choose a new password.",
-      "submit": "Send reset link",
-      "sentTitle": "Check your email",
-      "sentBody": "If an account exists for that address, we've sent a link to choose a new password. It expires in 1 hour.",
-      "backToSignIn": "Back to sign in",
-      "failed": "Couldn't send the reset link. Try again."
-    },
-    "resetPassword": {
-      "title": "Choose a new password",
-      "subtitle": "Pick a new password for your account. This signs out every other device.",
-      "newPassword": "New password",
-      "confirmPassword": "Confirm new password",
-      "submit": "Set new password",
-      "missingToken": "This link is incomplete. Request a new one.",
-      "invalidLink": "This reset link is invalid, expired or already used.",
-      "requestNew": "Request a new link",
-      "doneTitle": "Password updated",
-      "doneBody": "Sign in with your new password. All other sessions have been signed out."
-    },
-    "confirmEmail": {
-      "pendingTitle": "Check your inbox",
-      "pendingBody": "We sent a confirmation link to {{email}}. Open it to finish setting up your workspace — you need to confirm before you can sign in.",
-      "successTitle": "Email address confirmed",
-      "successBody": "You can sign in now.",
-      "failedTitle": "This confirmation link no longer works",
-      "failedBody": "Confirmation links expire after 24 hours. Enter your email address and we will send a new one.",
-      "resendLabel": "Email address",
-      "resendAction": "Send a new link",
-      "resendSent": "If that address has an account, a new link is on its way.",
-      "resendError": "Couldn't send the link. Please try again.",
-      "goToLogin": "Go to sign in"
-    },
     "emailPlaceholder": "name@example.com"
   },
   "validation": {
@@ -1304,13 +1310,10 @@
     "monthYearRequired": "Pick a month and a year.",
     "futureMonth": "A future month can't be picked.",
     "tooOld": "Can't be more than {{count}} years ago.",
-    "endBeforeStart": "The end can't be before the start."
+    "endBeforeStart": "The end can't be before the start.",
+    "passwordMismatch": "The passwords don't match."
   },
   "authError": {
-    "invitationInvalid": "This invitation is invalid or has expired.",
-    "emailInUse": "A user with this email already exists.",
-    "generic": "Something went wrong. Please try again.",
-    "confirmationInvalid": "This confirmation link is invalid, expired or already used.",
     "tryLater": {
       "candidate": "Please try again later.",
       "company": "Please try again later."

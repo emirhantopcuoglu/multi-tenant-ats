@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { z } from 'zod';
 import { slugify } from '@/lib/slugify';
 import type { Audience } from './audience';
-import { hasRequiredCharacters, PASSWORD_MIN_LENGTH } from './companyPassword';
+import { createPasswordSchema } from './passwordRules';
 
 /* Mirror SlugPolicy on the server. */
 const SLUG_MIN_LENGTH = 2;
@@ -12,13 +12,10 @@ export const SLUG_MAX_LENGTH = 40;
 export function createSignUpSchema(t: TFunction, audience: Audience) {
   const isCompany = audience === 'company';
   const required = z.string().trim().min(1, t('validation.required'));
-  const password = z
-    .string()
-    .min(PASSWORD_MIN_LENGTH, t('validation.passwordMin', { count: PASSWORD_MIN_LENGTH }));
 
   return z.object({
     email: z.string().email(t('validation.email')),
-    password: isCompany ? password.refine(hasRequiredCharacters, t('validation.passwordCharacters')) : password,
+    password: createPasswordSchema(t, audience),
     firstName: required,
     lastName: required,
     companyName: isCompany ? required : z.string(),
