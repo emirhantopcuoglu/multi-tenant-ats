@@ -1,5 +1,52 @@
 # Changelog
 
+## [0.25.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.24.0...v0.25.0) (2026-12-29)
+
+
+### Features
+
+* **applications:** show candidates each profile view and CV download ([#495](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/495)) ([d8cc739](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/d8cc739e98581a97ca3fc2ecb58dec983761f451))
+* **notifications:** rewrite the email texts and name the company ([#490](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/490)) ([5d9c1e8](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/5d9c1e8a85a6f0d93d07c8a5ad6fb0b9d34f9342))
+* **notifications:** send every email in one template ([#489](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/489)) ([50faa70](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/50faa70f3f1868169e736dc15312640dd7607e1a))
+* **web:** merge the two sign-in pages into one ([#474](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/474)) ([0c318a6](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/0c318a6bdfa773458d9cd029a8e609a2dedf15e8))
+* **web:** merge the two sign-up pages into one ([#475](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/475)) ([26359a7](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/26359a76917302afb286ab42f558891a36c054f9))
+* **web:** put public pages in the new frame and add a 404 page ([#468](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/468)) ([bd987e2](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/bd987e2ef5ce1cc8a7e40749ac6ae4126f69af68))
+* **web:** put the company panel in the new frame ([#469](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/469)) ([88d5d39](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/88d5d39873a37ef0ff60574cd4c69818ba98094c))
+* **web:** redesign candidate search and company settings ([#487](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/487)) ([0b25446](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/0b2544614f286bb4670b72f21dd79ce87c7dae22))
+* **web:** redesign the application page ([#485](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/485)) ([5c83e91](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/5c83e915b9a0a14ceca1a9b18be74b40ee11843f))
+* **web:** redesign the application tracking page ([#478](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/478)) ([454f881](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/454f881f8a2ea2d029f19891fb0512b1a8c0e018))
+* **web:** redesign the applications table and board ([#484](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/484)) ([3025e3e](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/3025e3e8006ae6a16c1b8e2c1cca297b7cabbaf8))
+* **web:** redesign the apply form ([#473](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/473)) ([d9fca9a](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/d9fca9a05ab5333447ff3b0cbaa074970a728325))
+* **web:** redesign the candidate profile pages ([#480](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/480)) ([31e6d0a](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/31e6d0ab2eb67928c576fab9fb7552f60cc30826))
+* **web:** redesign the candidate settings page ([#481](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/481)) ([70d136f](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/70d136fd886feb51a81676b6b00fc26f71135795))
+* **web:** redesign the candidate's applications list ([#477](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/477)) ([022ee20](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/022ee20929c8b53692e790ab4dd8ad8a0718d81a))
+* **web:** redesign the company page ([#471](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/471)) ([545e0e1](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/545e0e1bd07c491127deaa34fa940d507d337c34))
+* **web:** redesign the home page ([#470](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/470)) ([346246b](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/346246bd3512528d5c4e1d2c786d1bf82926f49a))
+* **web:** redesign the interview pages ([#486](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/486)) ([0919ea2](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/0919ea2d8433d7f87eaf84e8dbd802ba4b1b1cf3))
+* **web:** redesign the interview room ([#488](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/488)) ([29c6302](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/29c63023d1bd3cce81c98d08f4812857505312b6))
+* **web:** redesign the interviews and notifications pages ([#479](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/479)) ([5ebb601](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/5ebb6019c615ae6dc17da4e451cb062a02fc94aa))
+* **web:** redesign the job page ([#472](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/472)) ([a08833c](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/a08833c36f29827a144d0b1853b3d89027bdc734))
+* **web:** redesign the jobs list and the job form ([#483](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/483)) ([b83ae13](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/b83ae134867faf6e0283f28319049c87bae8fbe2))
+* **web:** redesign the panel overview ([#482](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/482)) ([80f1099](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/80f10996e7459e14f3a69af930fd391c7c457a19))
+* **web:** redesign the password, invite and confirmation screens ([#476](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/476)) ([98ec672](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/98ec67266918fbaeea2b79bba9d2478151d6a1a3))
+* **web:** restyle buttons, form fields and status texts ([#466](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/466)) ([71d3ee6](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/71d3ee6fce6b0cbf36eebb6a314a53d455eda7d6))
+* **web:** restyle dialogs, notices, empty states and tables ([#467](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/467)) ([ec78215](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/ec78215c6517117b85fccdcce75644f52e53c44a))
+* **web:** show the time next to every application date ([#494](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/494)) ([d1b973d](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/d1b973dc26a5194d9437c53efcebb72143ba4cea))
+* **web:** switch to the plum and lilac palette and Red Hat fonts ([#465](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/465)) ([129ffef](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/129ffefe1c42aa8e86abb9c3eda8a8b2accf680e))
+
+
+### Bug Fixes
+
+* **jobs:** filter the job search by country and several cities ([#492](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/492)) ([73d410a](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/73d410ace53aae99b207399a355f02547b32e404))
+* use the original names of countries and cities ([#493](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/493)) ([7a40a0c](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/7a40a0c4d16a2868b8e22e4169c42efa0c257bdc))
+* **web:** make the sign-up consent text formal and shorter ([#496](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/496)) ([f087c3e](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/f087c3e527bab695047968f5d17aa034df93460e))
+* **web:** use one name for the employment type ([#498](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/498)) ([5f80dfd](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/5f80dfd2b7c266d0086576d0f8c65ab132b811a2))
+
+
+### Performance Improvements
+
+* **web:** download the panel, account and call pages on demand ([#497](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/497)) ([09121fd](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/09121fd711b4cff6c2cd6fe32121953486dcd015))
+
 ## [0.24.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.23.0...v0.24.0) (2026-12-24)
 
 
