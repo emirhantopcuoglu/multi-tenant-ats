@@ -2,6 +2,8 @@ using System.Collections.Frozen;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Ats.Modules.Applications.Domain;
+using Ats.Modules.Tenants.Domain;
 using Ats.Shared.Infrastructure;
 using Ats.Shared.Kernel;
 
@@ -90,6 +92,16 @@ public class EmailTextResourceTests
         Assert.Empty(blanks);
     }
 
+    // The kernel keeps its own copy of these names, and an unknown one throws while sending.
+    [Fact]
+    public void Every_role_and_default_stage_should_have_a_translation()
+    {
+        Assert.Equal(Roles.All.Order(), EmailTextKeys.Company.Roles.Order());
+        Assert.Equal(
+            Pipeline.CreateDefault(Guid.NewGuid()).Stages.Select(stage => stage.Name).Order(),
+            EmailTextKeys.Application.Stages.Order());
+    }
+
     [Fact]
     public void An_unknown_language_should_be_served_english_rather_than_throw()
     {
@@ -118,6 +130,8 @@ public class EmailTextResourceTests
     {
         var prefixes = new[]
         {
+            EmailTextKeys.Company.RolePrefix,
+            EmailTextKeys.Application.StagePrefix,
             EmailTextKeys.Interview.TypePrefix,
             EmailTextKeys.Interview.CancelReasonPrefix,
         };
@@ -136,6 +150,12 @@ public class EmailTextResourceTests
                     yield return value;
             }
         }
+
+        foreach (var role in EmailTextKeys.Company.Roles)
+            yield return EmailTextKeys.Company.RolePrefix + role;
+
+        foreach (var stage in EmailTextKeys.Application.Stages)
+            yield return EmailTextKeys.Application.StagePrefix + stage;
 
         foreach (var type in EmailTextKeys.Interview.Types)
             yield return EmailTextKeys.Interview.TypePrefix + type;
