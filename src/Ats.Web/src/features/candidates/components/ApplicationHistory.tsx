@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
+import { DateAndTime } from '@/components/DateAndTime';
 import { Timeline, TimelineItem } from '@/components/ui';
-import { formatShortDay } from '@/lib/formatDay';
 import { stageLabel } from '@/lib/stageLabel';
 import type { CandidateTimelineEntry } from '../candidateApplicationsApi';
 
 /* Newest first. */
 export function ApplicationHistory({ entries }: { entries: CandidateTimelineEntry[] }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const titleOf = ({ type, stageName }: CandidateTimelineEntry): string => {
     switch (type) {
@@ -32,7 +32,7 @@ export function ApplicationHistory({ entries }: { entries: CandidateTimelineEntr
       {[...entries].reverse().map((entry, index) => (
         <TimelineItem
           key={`${entry.type}-${entry.occurredAtUtc}`}
-          date={<time dateTime={entry.occurredAtUtc}>{formatShortDay(entry.occurredAtUtc, i18n.language)}</time>}
+          date={<DateAndTime iso={entry.occurredAtUtc} />}
           title={titleOf(entry)}
           isCurrent={index === 0}
         />

@@ -11,9 +11,9 @@ import {
 } from '@dnd-kit/core';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { DateAndTime } from '@/components/DateAndTime';
 import { KanbanBoard, KanbanCard, KanbanColumn } from '@/components/ui';
 import { cn, focusRing } from '@/lib/cn';
-import { formatDay } from '@/lib/formatDay';
 import { stageLabel } from '@/lib/stageLabel';
 import type { ApplicationListItem, PipelineStage } from '@/types/application';
 
@@ -27,11 +27,10 @@ interface ApplicationsBoardProps {
 }
 
 function CardBody({ application }: { application: ApplicationListItem }) {
-  const { i18n } = useTranslation();
   return (
     <>
       <p className="wrap-break-word font-bold">{application.candidateName}</p>
-      <p className="text-text-muted">{formatDay(application.appliedAtUtc, i18n.language)}</p>
+      <p className="text-text-muted"><DateAndTime iso={application.appliedAtUtc} /></p>
     </>
   );
 }

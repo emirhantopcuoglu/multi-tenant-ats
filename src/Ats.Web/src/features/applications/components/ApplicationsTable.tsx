@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { DateAndTime } from '@/components/DateAndTime';
 import { Status, Table, TableSkeletonRows, THead, TBody, TR, TH, TD } from '@/components/ui';
-import { formatShortDay } from '@/lib/formatDay';
 import { stageLabel } from '@/lib/stageLabel';
 import { applicationStatusTone } from '@/lib/statusColors';
 import type { ApplicationListItem } from '@/types/application';
@@ -26,7 +26,7 @@ function ColumnHeaders() {
 }
 
 export function ApplicationsTable({ applications }: ApplicationsTableProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   return (
@@ -49,7 +49,7 @@ export function ApplicationsTable({ applications }: ApplicationsTableProps) {
             <TD>{application.jobTitle}</TD>
             <TD>{stageLabel(application.stageName, t)}</TD>
             <TD place="hidden" className="whitespace-nowrap text-text-muted">
-              {formatShortDay(application.appliedAtUtc, i18n.language)}
+              <DateAndTime iso={application.appliedAtUtc} />
             </TD>
             <TD place="corner" className="text-right">
               <Status tone={applicationStatusTone[application.status]}>

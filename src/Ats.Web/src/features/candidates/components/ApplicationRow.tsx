@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CompanyLogo } from '@/components/CompanyLogo';
 import { Skeleton, Status } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { formatDay } from '@/lib/formatDay';
-import { formatRelativeTime } from '@/lib/relativeTime';
+import { formatDayAndTime } from '@/lib/formatDay';
 import { stageLabel } from '@/lib/stageLabel';
 import { applicationStatusTone } from '@/lib/statusColors';
 import type { CandidateApplicationItem } from '../candidateApplicationsApi';
@@ -18,7 +17,7 @@ export function ApplicationRow({ application }: { application: CandidateApplicat
   const { t, i18n } = useTranslation();
   const { status, currentStageName, lastCompanyActivityAtUtc } = application;
   const lastInterest = lastCompanyActivityAtUtc
-    ? t('candidatePortal.lastInterest', { time: formatRelativeTime(lastCompanyActivityAtUtc, i18n.language) })
+    ? t('candidatePortal.lastInterest', { time: formatDayAndTime(lastCompanyActivityAtUtc, i18n.language) })
     : t('candidatePortal.notOpenedYet');
 
   return (
@@ -49,7 +48,7 @@ export function ApplicationRow({ application }: { application: CandidateApplicat
           <p>
             {status === 'Active'
               ? lastInterest
-              : t('candidatePortal.appliedOn', { date: formatDay(application.appliedAtUtc, i18n.language) })}
+              : t('candidatePortal.appliedOn', { date: formatDayAndTime(application.appliedAtUtc, i18n.language) })}
           </p>
         </div>
         <Status tone={applicationStatusTone[status]}>{t(`status.${status}`)}</Status>
