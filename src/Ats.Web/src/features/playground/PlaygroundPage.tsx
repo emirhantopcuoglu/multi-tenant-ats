@@ -10,6 +10,7 @@ import {
   EmptyState,
   IconButton,
   Input,
+  KanbanBoard,
   KanbanCard,
   KanbanColumn,
   Modal,
@@ -289,8 +290,8 @@ export function PlaygroundPage() {
         </Section>
 
         <Section title="Pipeline — Kanban">
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            <KanbanColumn title="Applied" count={2}>
+          <KanbanBoard>
+            <KanbanColumn title="Applied" count="2">
               <KanbanCard>
                 <div className="flex items-center gap-2">
                   <Avatar name="Ahmet Kaya" size="sm" />
@@ -299,7 +300,7 @@ export function PlaygroundPage() {
                 <span className="text-xs text-text-muted">DevOps Engineer</span>
               </KanbanCard>
             </KanbanColumn>
-            <KanbanColumn title="Interview" count={1}>
+            <KanbanColumn title="Interview" count="1">
               <KanbanCard>
                 <div className="flex items-center gap-2">
                   <Avatar name="Elif Yılmaz" size="sm" />
@@ -308,7 +309,7 @@ export function PlaygroundPage() {
                 <span className="text-xs text-text-muted">Sr. Frontend Engineer</span>
               </KanbanCard>
             </KanbanColumn>
-          </div>
+          </KanbanBoard>
         </Section>
 
         <Section title="Activity timeline">

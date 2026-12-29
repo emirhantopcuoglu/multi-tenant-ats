@@ -16,7 +16,7 @@
     "errorTitle": "Something went wrong",
     "errorRetry": "Please try again later.",
     "remove": "Remove",
-    "concurrencyConflict": "Someone else changed this first. The latest version is now shown.",
+    "concurrencyConflict": "Another user changed this record. The current details are shown.",
     "editConflict": "Someone else saved this while you were editing, so your changes were not saved. Copy anything you need and reload the page to see their version.",
     "showMore": "Show all",
     "showLess": "Show less",
@@ -37,7 +37,8 @@
       "toggleWithCount": "Filter ({{count}})",
       "clear": "Clear filters",
       "noResults": "No results found"
-    }
+    },
+    "retry": "Try again"
   },
   "nav": {
     "overview": "Overview",
@@ -55,7 +56,6 @@
     "rows_one": "{{count, number}} job",
     "rows_other": "{{count, number}} jobs",
     "loadError": "Jobs could not be loaded",
-    "retry": "Try again",
     "col": {
       "title": "Job",
       "location": "Location",
@@ -104,39 +104,34 @@
     "notPublished": "Not published yet"
   },
   "applications": {
-    "searchPlaceholder": "Search candidates…",
-    "filterJob": "Filter by job",
-    "allJobs": "All jobs",
-    "filterStage": "Filter by stage",
-    "allStages": "All stages",
-    "filterStatus": "Filter by status",
-    "allStatuses": "All statuses",
+    "searchPlaceholder": "Candidate name",
     "rows_one": "{{count, number}} application",
     "rows_other": "{{count, number}} applications",
-    "loadError": "Couldn't load applications.",
-    "retry": "Try again",
+    "loadError": "Applications could not be loaded",
     "col": {
       "candidate": "Candidate",
       "job": "Job",
       "stage": "Stage",
       "status": "Status",
-      "applied": "Applied"
+      "applied": "Date"
     },
     "empty": {
       "title": "No applications yet",
-      "body": "Applications appear here as candidates apply to your jobs.",
-      "filtered": "No applications match your filters."
+      "body": "Applications to your jobs are listed here.",
+      "openCareers": "Open careers page",
+      "filtered": "No applications match the selected filters."
     },
     "view": {
-      "label": "View",
       "table": "Table",
       "board": "Board"
     },
     "selectJob": {
       "title": "Select a job",
-      "body": "Pick a job to see its pipeline board."
+      "body": "The board shows the candidates of the selected job by stage."
     },
-    "moveError": "Couldn't move the application. Please try again."
+    "moveError": "The application could not be moved. Please try again.",
+    "emptyStage": "No candidates in this stage.",
+    "boardLimit": "Showing the first {{shown, number}} of {{total, number}} active applications. You can search for the others by name."
   },
   "candidateSearch": {
     "searchLabel": "Search candidates by name or email",

@@ -16,7 +16,7 @@
     "errorTitle": "Bir hata oluştu",
     "errorRetry": "Lütfen daha sonra tekrar deneyin.",
     "remove": "Kaldır",
-    "concurrencyConflict": "Bu kaydı sizden önce başka biri değiştirdi. Güncel hali gösteriliyor.",
+    "concurrencyConflict": "Bu kayıt başka bir kullanıcı tarafından değiştirildi. Güncel bilgiler gösteriliyor.",
     "editConflict": "Siz düzenlerken bunu başka biri kaydetti, bu yüzden değişiklikleriniz kaydedilmedi. Gerekenleri kopyalayıp güncel hali görmek için sayfayı yenileyin.",
     "showMore": "Tamamını gör",
     "showLess": "Daha az göster",
@@ -37,7 +37,8 @@
       "toggleWithCount": "Filtre ({{count}})",
       "clear": "Filtreleri temizle",
       "noResults": "Sonuç bulunamadı"
-    }
+    },
+    "retry": "Tekrar dene"
   },
   "nav": {
     "overview": "Özet",
@@ -55,7 +56,6 @@
     "rows_one": "{{count, number}} ilan",
     "rows_other": "{{count, number}} ilan",
     "loadError": "İlanlar yüklenemedi",
-    "retry": "Tekrar dene",
     "col": {
       "title": "İlan",
       "location": "Konum",
@@ -104,39 +104,34 @@
     "notPublished": "Henüz yayınlanmadı"
   },
   "applications": {
-    "searchPlaceholder": "Aday ara…",
-    "filterJob": "İlana göre filtrele",
-    "allJobs": "Tüm ilanlar",
-    "filterStage": "Aşamaya göre filtrele",
-    "allStages": "Tüm aşamalar",
-    "filterStatus": "Duruma göre filtrele",
-    "allStatuses": "Tüm durumlar",
+    "searchPlaceholder": "Aday adı",
     "rows_one": "{{count, number}} başvuru",
     "rows_other": "{{count, number}} başvuru",
-    "loadError": "Başvurular yüklenemedi.",
-    "retry": "Tekrar dene",
+    "loadError": "Başvurular yüklenemedi",
     "col": {
       "candidate": "Aday",
       "job": "İlan",
       "stage": "Aşama",
       "status": "Durum",
-      "applied": "Başvuru"
+      "applied": "Tarih"
     },
     "empty": {
       "title": "Henüz başvuru yok",
-      "body": "Adaylar ilanlarına başvurdukça başvurular burada görünür.",
-      "filtered": "Filtrelerine uyan başvuru yok."
+      "body": "İlanlarınıza yapılan başvurular burada listelenir.",
+      "openCareers": "Kariyer sayfasını aç",
+      "filtered": "Seçilen filtrelere uygun başvuru bulunmuyor."
     },
     "view": {
-      "label": "Görünüm",
       "table": "Tablo",
       "board": "Pano"
     },
     "selectJob": {
-      "title": "Bir ilan seç",
-      "body": "Pipeline panosunu görmek için bir ilan seç."
+      "title": "İlan seçin",
+      "body": "Pano, seçilen ilanın adaylarını aşamalarına göre gösterir."
     },
-    "moveError": "Başvuru taşınamadı. Lütfen tekrar dene."
+    "moveError": "Başvuru taşınamadı. Lütfen tekrar deneyin.",
+    "emptyStage": "Bu aşamada aday yok.",
+    "boardLimit": "Toplam {{total, number}} aktif başvurudan ilk {{shown, number}} tanesi gösteriliyor. Diğer adayları adıyla arayabilirsiniz."
   },
   "candidateSearch": {
     "searchLabel": "Adaylarda ada veya e-postaya göre ara",

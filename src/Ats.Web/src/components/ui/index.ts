@@ -42,4 +42,4 @@ export {
   type IconTimelineIcon,
   type IconTimelineTone,
 } from './IconTimeline';
-export { KanbanColumn, KanbanCard } from './Kanban';
+export { KanbanBoard, KanbanColumn, KanbanCard } from './Kanban';
