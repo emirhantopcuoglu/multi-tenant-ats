@@ -257,38 +257,70 @@
     }
   },
   "overview": {
-    "greeting": "Tekrar hoş geldin, {{name}}",
-    "summary": "İşe alım süreçlerinde olup bitenler burada.",
-    "openJobs": "Açık ilanlar",
-    "newApps": "Yeni başvurular",
-    "thisWeek": "bu hafta",
-    "upcomingInterviews": "Yaklaşan mülakatlar",
-    "activeCandidates": "Aktif adaylar",
-    "recentApps": "Son başvurular",
-    "upcomingInt": "Yaklaşan mülakatlar",
-    "noApps": "Henüz başvuru yok.",
-    "noInterviews": "Yaklaşan mülakat yok.",
+    "next": {
+      "today": "Sıradaki mülakat, bugün",
+      "severalToday": "Bugün {{count}} mülakat, sıradaki",
+      "inProgress": "Şu an sürüyor, başlangıç {{time}}",
+      "interviewers_one": "Görüşmeci: {{names}}.",
+      "interviewers_other": "Görüşmeciler: {{names}}.",
+      "viewDetails": "Detayı gör",
+      "noneToday": "Bugün mülakat yok",
+      "nextOne": "Sıradaki:",
+      "viewInterview": "Mülakatı gör",
+      "noMoreToday": "Bugün planlanmış mülakat yok",
+      "missingOutcomes_one": "{{count}} mülakatın sonucu eksik",
+      "missingOutcomes_other": "{{count}} mülakatın sonucu eksik",
+      "missingOutcomesText": "Adaylar karar bekliyor.",
+      "enterOutcomes": "Sonuçları gir",
+      "nothingPlanned": "Planlanmış mülakat yok",
+      "activeCandidates_one": "{{count}} aktif aday var.",
+      "activeCandidates_other": "{{count}} aktif aday var.",
+      "howToSchedule": "Mülakatları adayın başvurusundan planlayabilirsiniz.",
+      "goToApplications": "Başvurulara git",
+      "welcome": "Hoş geldiniz, {{name}}",
+      "firstJob": "İlk ilanınızı yayınlayın",
+      "firstJobText": "İlanınız kariyer sayfanızda ve ana sayfada yer alır.",
+      "createJob": "İlan oluştur",
+      "loadError": "Mülakatlar yüklenemedi"
+    },
+    "stats": {
+      "newApplications": "Yeni başvuru, bu hafta",
+      "openJobs": "Açık ilan",
+      "activeCandidates": "Aktif aday"
+    },
+    "recentApplications": {
+      "title": "Son başvurular",
+      "empty": "Gelen başvurular burada listelenir.",
+      "loadError": "Başvurular yüklenemedi."
+    },
+    "upcoming": {
+      "title": "Sonraki mülakatlar",
+      "empty": "Planlanmış başka mülakat yok."
+    },
+    "setup": {
+      "title": "Sonraki adımlar",
+      "company": "Şirket logosu ve bilgileri",
+      "add": "Ekle",
+      "team": "Ekip üyeleri",
+      "invite": "Davet et",
+      "done": "Tamamlandı"
+    },
     "responseRate": {
-      "title": "Geri dönüş rozeti",
-      "about": "Rozet nasıl hesaplanır",
-      "explanation": "Son {{months}} ayda gelen ve en az {{days}} günlük başvurular sayılır, geri çekilenler sayılmaz. Aşama değiştirmek, reddetmek ya da işe almak geri dönüş sayılır. Adaylar oranınızı görmez, yalnızca rozeti görür.",
+      "title": "Geri dönüş oranı",
+      "about": "Oran nasıl hesaplanır?",
       "state": {
-        "NotEnoughApplications": "Yeterli başvuru yok",
+        "NotEnoughApplications": "Henüz hesaplanmıyor",
         "BelowTarget": "Hedefin altında",
         "Earned": "Rozet sizde"
       },
-      "message": {
-        "NotEnoughApplications": "Rozet, en az {{minimum}} başvuru sayıldığında hesaplanır.",
-        "BelowTarget": "Rozet için oranın en az {{required}} olması gerekiyor. Bekleyen başvuruların aşamasını değiştirerek ya da sonuç vererek geri dönebilirsiniz.",
-        "Earned": "Adaylar şirket sayfanızda ve ilanlarınızda geri dönüş rozetini görüyor."
-      },
-      "answered": "Geri dönülen: {{answered}} / {{counted}} başvuru",
-      "applications": "Sayılan: {{counted}} / {{minimum}} başvuru",
-      "rateSoFar": "Şu anki oran: {{rate}}",
-      "target": "hedef {{required}}",
-      "progressLabel": "Geri dönüş oranı",
+      "nothingCounted": "Oranınız en az {{minimum}} başvurudan sonra hesaplanır.",
+      "counted": "{{counted}} / {{minimum}} başvuru sayıldı.",
+      "belowTarget_one": "Rozet için en az {{required}} gereklidir. Bekleyen {{count}} başvuruya dönüş yaparsanız hedefe ulaşırsınız.",
+      "belowTarget_other": "Rozet için en az {{required}} gereklidir. Bekleyen {{count}} başvuruya dönüş yaparsanız hedefe ulaşırsınız.",
+      "earned": "{{counted}} başvurudan {{answered}} tanesine döndünüz, hedef {{required}}. Adaylar ilanlarınızda “{{badge}}” yazısını görüyor.",
       "countLabel": "Sayılan başvuru",
-      "loadError": "Rozet bilgisi yüklenemedi."
+      "loadError": "Geri dönüş oranı yüklenemedi.",
+      "explanation": "Son {{months}} ayda gelen ve en az {{days}} günlük başvurular sayılır, geri çekilenler sayılmaz. Aşama değiştirmek, reddetmek veya işe almak geri dönüş sayılır. Adaylar oranınızı görmez, yalnızca rozeti görür."
     }
   },
   "settings": {

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { countdownParts, type RoomEntry } from '@/features/interview-room/roomEntry';
+import { countdownParts, type RoomEntry } from './roomEntry';
 import { formatTime } from '@/lib/formatDay';
 
 /* When the room opens, or what happens instead. */

@@ -116,13 +116,3 @@ body {
     transform: translateY(100%);
   }
 }
-
-@keyframes badge-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  60% {
-    transform: scale(1.1);
-  }
-}

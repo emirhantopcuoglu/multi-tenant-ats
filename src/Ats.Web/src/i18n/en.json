@@ -257,38 +257,70 @@
     }
   },
   "overview": {
-    "greeting": "Welcome back, {{name}}",
-    "summary": "Here's what's happening across your hiring.",
-    "openJobs": "Open jobs",
-    "newApps": "New applications",
-    "thisWeek": "this week",
-    "upcomingInterviews": "Upcoming interviews",
-    "activeCandidates": "Active candidates",
-    "recentApps": "Recent applications",
-    "upcomingInt": "Upcoming interviews",
-    "noApps": "No applications yet.",
-    "noInterviews": "No upcoming interviews.",
+    "next": {
+      "today": "Next interview, today",
+      "severalToday": "{{count}} interviews today, next up",
+      "inProgress": "In progress, started at {{time}}",
+      "interviewers_one": "Interviewer: {{names}}.",
+      "interviewers_other": "Interviewers: {{names}}.",
+      "viewDetails": "View details",
+      "noneToday": "No interviews today",
+      "nextOne": "Next:",
+      "viewInterview": "View interview",
+      "noMoreToday": "No interviews planned for today",
+      "missingOutcomes_one": "{{count}} interview has no outcome yet",
+      "missingOutcomes_other": "{{count}} interviews have no outcome yet",
+      "missingOutcomesText": "The candidates are waiting for a decision.",
+      "enterOutcomes": "Enter outcomes",
+      "nothingPlanned": "No interviews planned",
+      "activeCandidates_one": "There is {{count}} active candidate.",
+      "activeCandidates_other": "There are {{count}} active candidates.",
+      "howToSchedule": "You can schedule interviews from a candidate's application.",
+      "goToApplications": "Go to applications",
+      "welcome": "Welcome, {{name}}",
+      "firstJob": "Publish your first job",
+      "firstJobText": "Your job appears on your careers page and on the home page.",
+      "createJob": "Create a job",
+      "loadError": "Could not load interviews"
+    },
+    "stats": {
+      "newApplications": "New applications, this week",
+      "openJobs": "Open jobs",
+      "activeCandidates": "Active candidates"
+    },
+    "recentApplications": {
+      "title": "Recent applications",
+      "empty": "Applications you receive are listed here.",
+      "loadError": "Could not load applications."
+    },
+    "upcoming": {
+      "title": "Next interviews",
+      "empty": "No other interviews planned."
+    },
+    "setup": {
+      "title": "Next steps",
+      "company": "Company logo and details",
+      "add": "Add",
+      "team": "Team members",
+      "invite": "Invite",
+      "done": "Done"
+    },
     "responseRate": {
-      "title": "Response badge",
-      "about": "How the badge is worked out",
-      "explanation": "Applications from the last {{months}} months that are at least {{days}} days old count; withdrawn ones don't. Moving, rejecting or hiring counts as an answer. Candidates never see your rate, only the badge.",
+      "title": "Response rate",
+      "about": "How is the rate calculated?",
       "state": {
-        "NotEnoughApplications": "Not enough applications",
+        "NotEnoughApplications": "Not calculated yet",
         "BelowTarget": "Below target",
         "Earned": "You have the badge"
       },
-      "message": {
-        "NotEnoughApplications": "The badge is worked out once {{minimum}} applications count.",
-        "BelowTarget": "The badge needs a rate of at least {{required}}. You can answer waiting applications by moving them on or giving a decision.",
-        "Earned": "Candidates see the response badge on your company page and jobs."
-      },
-      "answered": "Answered: {{answered}} of {{counted}} applications",
-      "applications": "Counted: {{counted}} of {{minimum}} applications",
-      "rateSoFar": "Rate so far: {{rate}}",
-      "target": "target {{required}}",
-      "progressLabel": "Response rate",
+      "nothingCounted": "Your rate is calculated after at least {{minimum}} applications.",
+      "counted": "{{counted}} / {{minimum}} applications counted.",
+      "belowTarget_one": "The badge needs at least {{required}}. Answer {{count}} waiting application to reach it.",
+      "belowTarget_other": "The badge needs at least {{required}}. Answer {{count}} waiting applications to reach it.",
+      "earned": "You answered {{answered}} of {{counted}} applications, the target is {{required}}. Candidates see “{{badge}}” on your jobs.",
       "countLabel": "Applications counted",
-      "loadError": "Couldn't load the badge."
+      "loadError": "Could not load the response rate.",
+      "explanation": "Applications from the last {{months}} months that are at least {{days}} days old count, withdrawn ones don't. Moving, rejecting or hiring counts as an answer. Candidates never see your rate, only the badge."
     }
   },
   "settings": {

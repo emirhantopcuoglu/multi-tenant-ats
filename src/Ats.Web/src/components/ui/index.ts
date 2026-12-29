@@ -10,7 +10,6 @@ export { Status } from './Status';
 export { Tag } from './Tag';
 export { Avatar, initialsOf } from './Avatar';
 export { Card } from './Card';
-export { StatCard } from './StatCard';
 export { Skeleton } from './Skeleton';
 export { EmptyState } from './EmptyState';
 export { Notice } from './Notice';

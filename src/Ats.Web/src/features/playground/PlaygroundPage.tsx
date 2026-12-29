@@ -16,7 +16,6 @@ import {
   Pagination,
   Select,
   Skeleton,
-  StatCard,
   TabPanel,
   Table,
   Tabs,
@@ -191,15 +190,6 @@ export function PlaygroundPage() {
             <Avatar name="Sarah Chen" size="md" />
             <Avatar name="Mert Demir" size="lg" />
           </Card>
-        </Section>
-
-        <Section title="Stat cards">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="Open jobs" value="12" hint="+2 this week" />
-            <StatCard label="Active candidates" value="148" />
-            <StatCard label="Interviews this week" value="7" />
-            <StatCard label="Offer acceptance" value="86%" />
-          </div>
         </Section>
 
         <Section title="Overlays — modal, dropdown, tooltip, toast">
