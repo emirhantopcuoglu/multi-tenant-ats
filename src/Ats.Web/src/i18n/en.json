@@ -381,14 +381,17 @@
   "public": {
     "companyDashboard": "Company dashboard",
     "careers": {
-      "title": "Open positions",
-      "empty": "There are no open positions right now.",
-      "website": "Visit website",
-      "founded": "Founded in {{year}}",
-      "links": "Company links",
+      "about": "About the company",
+      "employees": "Employees",
+      "founded": "Founded",
+      "website": "Website",
+      "social": "Social media",
       "benefits": "Benefits for every employee",
-      "openCount_one": "{{count}} open role",
-      "openCount_other": "{{count}} open roles"
+      "openCount_one": "{{count}} open position",
+      "openCount_other": "{{count}} open positions",
+      "none": "No open positions",
+      "noneHint": "The company's new positions are listed here.",
+      "browseOthers": "See positions at other companies"
     },
     "detail": {
       "back": "← Back to all positions",
@@ -407,7 +410,8 @@
       "otherJobsAt": "Other open roles at {{name}}",
       "otherJobs": "Other open roles",
       "allJobs": "View all open roles",
-      "viewCompany": "View company page"
+      "viewCompany": "View company page",
+      "visitWebsite": "Visit website"
     },
     "apply": {
       "title": "Apply: {{title}}",
@@ -1378,11 +1382,11 @@
     "Other": "Other"
   },
   "employeeCountRange": {
-    "From1To10": "1–10 employees",
-    "From11To50": "11–50 employees",
-    "From51To200": "51–200 employees",
-    "From201To500": "201–500 employees",
-    "Over500": "500+ employees"
+    "From1To10": "1–10",
+    "From11To50": "11–50",
+    "From51To200": "51–200",
+    "From201To500": "201–500",
+    "Over500": "500+"
   },
   "militaryStatus": {
     "Completed": "Completed",
@@ -1411,8 +1415,8 @@
   },
   "responseBadge": {
     "label": "High response rate to applications",
-    "about": "About the response badge",
-    "explanation": "In the last 12 months this company answered at least 75% of its applications: it moved them on, rejected them or hired. The badge is worked out for companies with at least 20 applications."
+    "explanation": "This company responded to at least 75% of the applications it received in the last 12 months.",
+    "basis": "The badge is calculated for companies with at least 20 applications."
   },
   "empty": {
     "title": "No applications yet",

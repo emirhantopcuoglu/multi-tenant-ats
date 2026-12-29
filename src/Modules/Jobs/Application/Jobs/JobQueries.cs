@@ -9,7 +9,8 @@ namespace Ats.Modules.Jobs.Application.Jobs;
 public sealed record JobDto(
     Guid Id, string Title, string Department, string City, string? Country,
     string EmploymentType, string ExperienceLevel, string WorkArrangement, string Status,
-    string Slug, DateTime CreatedAtUtc, DateTime? ExpiresAtUtc, string? CloseReason, bool CanBeRepublished);
+    string Slug, DateTime CreatedAtUtc, DateTime? PublishedAtUtc, DateTime? ExpiresAtUtc, string? CloseReason,
+    bool CanBeRepublished);
 
 // The company's own list. The public list uses JobDto, so the count stays private.
 public sealed record JobListItemDto(
@@ -106,7 +107,7 @@ public sealed class ListJobsHandler : IQueryHandler<ListJobsQuery, PagedResult<J
             .Select(j => new JobDto(
                 j.Id, j.Title, j.Department, j.City, j.Country,
                 j.EmploymentType.ToString(), j.ExperienceLevel.ToString(), j.WorkArrangement.ToString(),
-                j.Status.ToString(), j.Slug, j.CreatedAtUtc, j.ExpiresAtUtc,
+                j.Status.ToString(), j.Slug, j.CreatedAtUtc, j.PublishedAtUtc, j.ExpiresAtUtc,
                 j.CloseReason == null ? null : j.CloseReason.ToString(),
                 j.Status == JobStatus.Closed && j.CloseReason == JobCloseReason.Expired && j.RepublishedAtUtc == null))
             .ToListAsync(ct);
@@ -149,7 +150,7 @@ public sealed class ListPublicJobsHandler : IQueryHandler<ListPublicJobsQuery, P
             .Select(j => new JobDto(
                 j.Id, j.Title, j.Department, j.City, j.Country,
                 j.EmploymentType.ToString(), j.ExperienceLevel.ToString(), j.WorkArrangement.ToString(),
-                j.Status.ToString(), j.Slug, j.CreatedAtUtc, j.ExpiresAtUtc,
+                j.Status.ToString(), j.Slug, j.CreatedAtUtc, j.PublishedAtUtc, j.ExpiresAtUtc,
                 j.CloseReason == null ? null : j.CloseReason.ToString(),
                 j.Status == JobStatus.Closed && j.CloseReason == JobCloseReason.Expired && j.RepublishedAtUtc == null))
             .ToListAsync(ct);

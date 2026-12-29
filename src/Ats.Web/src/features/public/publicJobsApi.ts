@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/apiClient';
 import type { PagedResult } from '@/types/pagination';
-import type { Job, PublicJobDetail } from '@/types/job';
+import type { PublicJob, PublicJobDetail } from '@/types/job';
 
 /* At the URL root, not /api/v1: the tenant comes from the slug. Sent anonymously. */
 
@@ -8,8 +8,8 @@ export async function listPublicJobs(
   slug: string,
   page = 1,
   pageSize = 20,
-): Promise<PagedResult<Job>> {
-  const { data } = await apiClient.get<PagedResult<Job>>(`/${encodeURIComponent(slug)}/jobs`, {
+): Promise<PagedResult<PublicJob>> {
+  const { data } = await apiClient.get<PagedResult<PublicJob>>(`/${encodeURIComponent(slug)}/jobs`, {
     params: { page, pageSize },
   });
   return data;

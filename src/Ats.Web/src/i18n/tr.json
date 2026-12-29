@@ -381,14 +381,17 @@
   "public": {
     "companyDashboard": "Şirket paneli",
     "careers": {
-      "title": "Açık pozisyonlar",
-      "empty": "Şu anda açık pozisyon bulunmuyor.",
-      "website": "Web sitesine git",
-      "founded": "{{year}} yılında kuruldu",
-      "links": "Şirket bağlantıları",
+      "about": "Şirket hakkında",
+      "employees": "Çalışan",
+      "founded": "Kuruluş",
+      "website": "Web sitesi",
+      "social": "Sosyal medya",
       "benefits": "Tüm çalışanlara sunulan yan haklar",
       "openCount_one": "{{count}} açık pozisyon",
-      "openCount_other": "{{count}} açık pozisyon"
+      "openCount_other": "{{count}} açık pozisyon",
+      "none": "Açık pozisyon bulunmuyor",
+      "noneHint": "Şirketin yeni ilanları burada listelenir.",
+      "browseOthers": "Diğer şirketlerin ilanlarına bak"
     },
     "detail": {
       "back": "← Tüm pozisyonlara dön",
@@ -407,7 +410,8 @@
       "otherJobsAt": "{{name}} şirketindeki diğer açık pozisyonlar",
       "otherJobs": "Diğer açık pozisyonlar",
       "allJobs": "Tüm açık pozisyonları gör",
-      "viewCompany": "Şirket sayfasını görüntüle"
+      "viewCompany": "Şirket sayfasını görüntüle",
+      "visitWebsite": "Web sitesine git"
     },
     "apply": {
       "title": "Başvuru: {{title}}",
@@ -1378,11 +1382,11 @@
     "Other": "Diğer"
   },
   "employeeCountRange": {
-    "From1To10": "1–10 çalışan",
-    "From11To50": "11–50 çalışan",
-    "From51To200": "51–200 çalışan",
-    "From201To500": "201–500 çalışan",
-    "Over500": "500+ çalışan"
+    "From1To10": "1–10",
+    "From11To50": "11–50",
+    "From51To200": "51–200",
+    "From201To500": "201–500",
+    "Over500": "500+"
   },
   "militaryStatus": {
     "Completed": "Yapıldı",
@@ -1411,8 +1415,8 @@
   },
   "responseBadge": {
     "label": "Başvurulara yüksek geri dönüş oranı",
-    "about": "Geri dönüş rozeti hakkında",
-    "explanation": "Bu şirket son 12 ayda aldığı başvuruların en az %75'ine geri dönüş yaptı: aşamayı değiştirdi, reddetti ya da işe aldı. Rozet, en az 20 başvurusu olan şirketler için hesaplanır."
+    "explanation": "Bu şirket son 12 ayda aldığı başvuruların en az %75'ine geri dönüş yaptı.",
+    "basis": "Rozet, en az 20 başvurusu olan şirketler için hesaplanır."
   },
   "empty": {
     "title": "Henüz başvuru yok",

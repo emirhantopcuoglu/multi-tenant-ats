@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { LogoWithResponseMark, LogoWithResponseRing, ResponseBadgeChip } from './ResponseBadge';
+import { LogoWithResponseMark, ResponseBadge } from './ResponseBadge';
 
 /* i18next is stubbed; `t` returns the key. */
 vi.mock('react-i18next', () => ({
@@ -19,21 +19,15 @@ describe('ResponseBadge', () => {
   });
 
   it('should show only the logo when the company has no badge', () => {
-    const { container } = render(
-      <>
-        <LogoWithResponseMark {...logo} hasResponseBadge={false} />
-        <LogoWithResponseRing {...logo} hasResponseBadge={false} />
-      </>,
-    );
+    render(<LogoWithResponseMark {...logo} hasResponseBadge={false} />);
 
     expect(screen.queryByText('responseBadge.label')).toBeNull();
-    expect(container.querySelector('.response-ring')).toBeNull();
   });
 
-  it('should explain the badge when the "i" is tapped', async () => {
-    render(<ResponseBadgeChip />);
+  it('should explain the badge when it is tapped', async () => {
+    render(<ResponseBadge />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'responseBadge.about' }));
+    await userEvent.click(screen.getByRole('button', { name: 'responseBadge.label' }));
 
     expect(screen.getByText('responseBadge.explanation')).toBeVisible();
   });
