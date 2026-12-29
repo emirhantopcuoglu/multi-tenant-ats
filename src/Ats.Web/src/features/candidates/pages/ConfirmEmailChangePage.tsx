@@ -47,7 +47,7 @@ export function ConfirmEmailChangePage() {
         title={deadEnd === 'emailTaken' ? t('confirmEmailChange.emailTakenTitle') : t('accountLink.invalidTitle')}
         text={t(`confirmEmailChange.${deadEnd}Text`)}
       >
-        <Link to="/candidate/settings/security" className={buttonClasses()}>
+        <Link to="/candidate/settings" className={buttonClasses()}>
           {t('confirmEmailChange.goToSettings')}
         </Link>
       </AuthMessage>
