@@ -1,16 +1,25 @@
 import { useState } from 'react';
+import { useIsMutating } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Tabs, TabPanel, type TabItem } from '@/components/ui';
+import { PanelPage } from '@/components/layout/PanelPage';
+import { Button, Tabs, TabPanel, type TabItem } from '@/components/ui';
 import { CompanyTab } from './components/CompanyTab';
+import { InviteUserModal } from './components/InviteUserModal';
 import { UsersTab } from './components/UsersTab';
+import { companyProfileKey, useCompanyProfile } from './useCompanyProfile';
 
 const TABS = { company: 'company', users: 'users' } as const;
 type SettingsTab = (typeof TABS)[keyof typeof TABS];
 
-/* Admin-only via the route guard. Each tab loads its own data. */
+const COMPANY_FORM_ID = 'company-profile';
+
+/* Admin-only via the route guard. The open tab is in the URL, so other pages can link to it. */
 export function SettingsPage() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<SettingsTab>(TABS.company);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab: SettingsTab = searchParams.get('tab') === TABS.users ? TABS.users : TABS.company;
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
 
   const items: TabItem[] = [
     { value: TABS.company, label: t('settings.tabs.company') },
@@ -18,20 +27,44 @@ export function SettingsPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-text">{t('settings.title')}</h1>
-        <p className="text-sm text-text-muted">{t('settings.subtitle')}</p>
-      </div>
-
-      <Tabs value={tab} onValueChange={(value) => setTab(value as SettingsTab)} items={items}>
+    <PanelPage
+      title={t('settings.title')}
+      isActionSticky
+      action={
+        tab === TABS.company ? (
+          <SaveCompanyButton />
+        ) : (
+          <Button onClick={() => setIsInviteOpen(true)}>{t('settings.users.invite')}</Button>
+        )
+      }
+    >
+      <Tabs
+        value={tab}
+        onValueChange={(value) => setSearchParams({ tab: value }, { replace: true })}
+        items={items}
+      >
         <TabPanel value={TABS.company}>
-          <CompanyTab />
+          <CompanyTab formId={COMPANY_FORM_ID} />
         </TabPanel>
         <TabPanel value={TABS.users}>
           <UsersTab />
         </TabPanel>
       </Tabs>
-    </div>
+      <InviteUserModal open={isInviteOpen} onOpenChange={setIsInviteOpen} />
+    </PanelPage>
+  );
+}
+
+/* Sits in the page heading, outside the form it submits. Hidden until there is a form. */
+function SaveCompanyButton() {
+  const { t } = useTranslation();
+  const { data: profile } = useCompanyProfile();
+  const isSaving = useIsMutating({ mutationKey: companyProfileKey }) > 0;
+
+  if (!profile) return null;
+  return (
+    <Button type="submit" form={COMPANY_FORM_ID} disabled={isSaving}>
+      {t('common.save')}
+    </Button>
   );
 }

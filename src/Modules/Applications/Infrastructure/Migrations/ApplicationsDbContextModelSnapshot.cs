@@ -55,8 +55,9 @@ namespace Ats.Modules.Applications.Infrastructure.Migrations
                     b.Property<Guid>("CurrentStageId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("CvDownloadDayCount")
-                        .HasColumnType("integer");
+                    b.PrimitiveCollection<DateTime[]>("CvDownloadsAtUtc")
+                        .IsRequired()
+                        .HasColumnType("timestamp with time zone[]");
 
                     b.Property<string>("CvFileKey")
                         .HasMaxLength(512)
@@ -86,20 +87,15 @@ namespace Ats.Modules.Applications.Infrastructure.Migrations
                     b.Property<DateTime?>("LastCompanyActivityAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime?>("LastCvDownloadedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("LastProfileViewedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<DateTime?>("ModifiedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("ModifiedBy")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("ProfileViewDayCount")
-                        .HasColumnType("integer");
+                    b.PrimitiveCollection<DateTime[]>("ProfileViewsAtUtc")
+                        .IsRequired()
+                        .HasColumnType("timestamp with time zone[]");
 
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(1000)

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Modal, Textarea } from '@/components/ui';
+import { Button, Modal, Textarea, Field } from '@/components/ui';
 
 interface RejectDialogProps {
   open: boolean;
@@ -41,7 +41,7 @@ export function RejectDialog({ open, onOpenChange, onConfirm, submitting }: Reje
       description={t('applicationDetail.reject_modal.description')}
       footer={
         <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>
             {t('common.cancel')}
           </Button>
           <Button variant="danger" onClick={handleConfirm} disabled={submitting}>
@@ -50,23 +50,25 @@ export function RejectDialog({ open, onOpenChange, onConfirm, submitting }: Reje
         </>
       }
     >
-      <div className="space-y-1.5">
-        <label htmlFor="reject-reason" className="block text-sm font-medium text-text">
-          {t('applicationDetail.reject_modal.reasonLabel')}
-        </label>
-        <Textarea
-          id="reject-reason"
-          value={reason}
-          onChange={(event) => {
-            setReason(event.target.value);
-            if (error) setError(false);
-          }}
-          invalid={error}
-          placeholder={t('applicationDetail.reject_modal.reasonPlaceholder')}
-          rows={4}
-        />
-        {error && <p className="text-xs text-danger">{t('applicationDetail.reject_modal.reasonRequired')}</p>}
-      </div>
+      <Field
+        label={t('applicationDetail.reject_modal.reasonLabel')}
+        error={error ? t('applicationDetail.reject_modal.reasonRequired') : undefined}
+      >
+        {({ id, describedById, invalid }) => (
+          <Textarea
+            id={id}
+            value={reason}
+            onChange={(event) => {
+              setReason(event.target.value);
+              if (error) setError(false);
+            }}
+            aria-describedby={describedById}
+            invalid={invalid}
+            placeholder={t('applicationDetail.reject_modal.reasonPlaceholder')}
+            rows={4}
+          />
+        )}
+      </Field>
     </Modal>
   );
 }

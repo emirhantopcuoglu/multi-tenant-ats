@@ -13,6 +13,7 @@ public sealed record CandidateApplicationSummaryDto(
     string JobTitle,
     string CompanyName,
     string CompanySlug,
+    string? CompanyLogoId,
     string JobSlug,
     DateTime AppliedAtUtc,
     string Status,
@@ -92,7 +93,7 @@ public sealed class ListCandidateApplicationsHandler
                 var company = companies[r.TenantId];
                 stages.TryGetValue(r.CurrentStageId, out var stageName);
                 return new CandidateApplicationSummaryDto(
-                    r.Id, job.Title, company.CompanyName, company.Slug,
+                    r.Id, job.Title, company.CompanyName, company.Slug, company.LogoId,
                     job.Slug, r.AppliedAtUtc, r.Status.ToString(), stageName, r.LastCompanyActivityAtUtc);
             })
             .ToList();
@@ -106,8 +107,17 @@ public sealed record CandidatePipelineStageDto(Guid Id, string Name, string Type
 
 public sealed record CandidateTimelineEntryDto(string Type, string? StageName, DateTime OccurredAtUtc);
 
-// DayCount is the number of days with at least one download or view.
-public sealed record CandidateInterestDto(int DayCount, DateTime LastAtUtc);
+// The latest downloads or views, newest first, and how many there are in total.
+public sealed record CandidateInterestDto(int TotalCount, IReadOnlyList<DateTime> LatestAtUtc)
+{
+    public const int LatestCount = 3;
+
+    public static CandidateInterestDto? From(IReadOnlyCollection<DateTime> timesOldestFirst) =>
+        timesOldestFirst.Count == 0
+            ? null
+            : new CandidateInterestDto(
+                timesOldestFirst.Count, timesOldestFirst.Reverse().Take(LatestCount).ToList());
+}
 
 // Its own record so a Shared.Contracts type isn't exposed directly. Room is null for phone screens.
 public sealed record CandidateInterviewDto(
@@ -182,10 +192,8 @@ public sealed class GetCandidateApplicationDetailHandler
                 a.Status,
                 a.AppliedAtUtc,
                 a.FirstViewedAtUtc,
-                a.CvDownloadDayCount,
-                a.LastCvDownloadedAtUtc,
-                a.ProfileViewDayCount,
-                a.LastProfileViewedAtUtc
+                a.CvDownloadsAtUtc,
+                a.ProfileViewsAtUtc
             })
             .FirstOrDefaultAsync(ct);
 
@@ -217,13 +225,10 @@ public sealed class GetCandidateApplicationDetailHandler
         return Result.Success(new CandidateApplicationDetailDto(
             application.Id, job.Title, job.Slug, company.CompanyName, company.Slug,
             application.Status.ToString(), application.AppliedAtUtc, application.FirstViewedAtUtc,
-            ToInterest(application.CvDownloadDayCount, application.LastCvDownloadedAtUtc),
-            ToInterest(application.ProfileViewDayCount, application.LastProfileViewedAtUtc),
+            CandidateInterestDto.From(application.CvDownloadsAtUtc),
+            CandidateInterestDto.From(application.ProfileViewsAtUtc),
             application.CurrentStageId, stages, timeline, interviewDtos));
     }
-
-    private static CandidateInterestDto? ToInterest(int dayCount, DateTime? lastAtUtc) =>
-        lastAtUtc is { } last ? new CandidateInterestDto(dayCount, last) : null;
 
     private async Task<IReadOnlyList<CandidatePipelineStageDto>> LoadPipelineStagesAsync(
         Guid jobId, Guid tenantId, CancellationToken ct)
@@ -356,6 +361,8 @@ public sealed record ListCandidateInterviewsQuery(Guid CandidateAccountId, int P
 public sealed class ListCandidateInterviewsHandler
     : IQueryHandler<ListCandidateInterviewsQuery, PagedResult<CandidateInterviewSummaryDto>>
 {
+    private const string ScheduledStatus = "Scheduled";
+
     private readonly IApplicationsDbContext _db;
     private readonly IJobDirectory _jobs;
     private readonly ITenantDirectory _tenants;
@@ -398,8 +405,7 @@ public sealed class ListCandidateInterviewsHandler
         var tenantIds = applications.Select(a => a.TenantId).Distinct().ToList();
         var companies = await _tenants.GetSummariesAsync(tenantIds, ct);
 
-        var items = interviews
-            .Where(i => applicationsById.ContainsKey(i.ApplicationId))
+        var items = NextFirst(interviews.Where(i => applicationsById.ContainsKey(i.ApplicationId)), DateTime.UtcNow)
             .Select(i =>
             {
                 var application = applicationsById[i.ApplicationId];
@@ -409,11 +415,23 @@ public sealed class ListCandidateInterviewsHandler
                     i.Id, i.ApplicationId, job?.Title ?? string.Empty, company?.CompanyName ?? string.Empty,
                     i.Type, i.ScheduledAtUtc, i.DurationMinutes, i.Status, CandidateInterviewRoomWindowDto.From(i.Room));
             })
-            .OrderByDescending(i => i.ScheduledAtUtc)
-            .ThenBy(i => i.Id)
             .ToList();
 
         return Result.Success(new PagedResult<CandidateInterviewSummaryDto>(
             items.Skip((page - 1) * pageSize).Take(pageSize).ToList(), page, pageSize, items.Count));
     }
+
+    // The ones ahead from the nearest on, then the rest from the latest back.
+    private static IEnumerable<CandidateInterviewInfo> NextFirst(
+        IEnumerable<CandidateInterviewInfo> interviews, DateTime nowUtc)
+    {
+        var isAhead = interviews.ToLookup(i => i.Status == ScheduledStatus && EndsAtUtc(i) > nowUtc);
+
+        return isAhead[true].OrderBy(i => i.ScheduledAtUtc).ThenBy(i => i.Id)
+            .Concat(isAhead[false].OrderByDescending(i => i.ScheduledAtUtc).ThenBy(i => i.Id));
+    }
+
+    // The room stays open a little longer than the planned time.
+    private static DateTime EndsAtUtc(CandidateInterviewInfo interview) =>
+        interview.Room?.ClosesAtUtc ?? interview.ScheduledAtUtc.AddMinutes(interview.DurationMinutes);
 }

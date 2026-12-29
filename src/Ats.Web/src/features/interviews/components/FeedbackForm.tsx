@@ -1,106 +1,63 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Select, Textarea, useToast } from '@/components/ui';
+import { Button, ChoiceGroup, Field, Textarea, useToast } from '@/components/ui';
 import { toApiError } from '@/lib/problemDetails';
 import { FEEDBACK_RECOMMENDATIONS, type FeedbackRecommendation } from '@/types/enums';
 import { useSubmitFeedback } from '../useInterviews';
-import { StarRating } from './StarRating';
 
-interface FeedbackFormProps {
-  interviewId: string;
-}
+const RATINGS = [1, 2, 3, 4, 5];
 
-const MIN_RATING = 1;
-
-/* The parent decides eligibility, but the backend has the final say: a 409 duplicate shows the
-   submitted state, "not eligible" or 403 shows a message. */
-export function FeedbackForm({ interviewId }: FeedbackFormProps) {
+/* Shown until the interviewer has sent theirs; it can't be changed afterwards. The server has the final say
+   on who may send one. */
+export function FeedbackForm({ interviewId }: { interviewId: string }) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const submit = useSubmitFeedback(interviewId);
-
-  const [rating, setRating] = useState(0);
-  const [recommendation, setRecommendation] = useState<FeedbackRecommendation | ''>('');
+  const [rating, setRating] = useState<number | null>(null);
+  const [recommendation, setRecommendation] = useState<FeedbackRecommendation | null>(null);
   const [comments, setComments] = useState('');
-  const [errors, setErrors] = useState<{ rating?: string; recommendation?: string }>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [showsErrors, setShowsErrors] = useState(false);
 
-  if (submitted) {
-    return <p className="text-sm text-success">{t('interviews.feedback.submitted')}</p>;
-  }
+  const errorMessage = (error: unknown): string => {
+    const { code } = toApiError(error);
+    if (code === 'interview.duplicate_feedback') return t('interviews.feedback.alreadySent');
+    return code === 'interview.feedback_not_eligible' || code === 'http_403'
+      ? t('interviews.feedback.notEligible')
+      : t('interviews.toast.error');
+  };
 
   const handleSubmit = () => {
-    const nextErrors: typeof errors = {};
-    if (rating < MIN_RATING) nextErrors.rating = t('interviews.feedback.ratingRequired');
-    if (!recommendation) nextErrors.recommendation = t('interviews.feedback.recommendationRequired');
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
+    if (rating === null || recommendation === null) {
+      setShowsErrors(true);
       return;
     }
-
-    setServerError(null);
     submit.mutate(
-      { rating, recommendation: recommendation as FeedbackRecommendation, comments: comments.trim() || undefined },
+      { rating, recommendation, comments: comments.trim() || undefined },
       {
-        onSuccess: () => {
-          setSubmitted(true);
-          toast({ title: t('interviews.feedback.toast'), tone: 'success' });
-        },
-        onError: (error) => {
-          const { code } = toApiError(error);
-          if (code === 'interview.duplicate_feedback') {
-            setSubmitted(true);
-            return;
-          }
-          setServerError(
-            code === 'interview.feedback_not_eligible' || code === 'http_403'
-              ? t('interviews.feedback.notEligible')
-              : t('interviews.toast.error'),
-          );
-        },
+        onSuccess: () => toast({ title: t('interviews.feedback.toast'), tone: 'success' }),
+        onError: (error) => toast({ title: errorMessage(error), tone: 'danger' }),
       },
     );
   };
 
   return (
     <div className="space-y-4">
-      <Field label={t('interviews.feedback.rating')} error={errors.rating}>
-        {({ describedById }) => (
-          <StarRating
-            value={rating}
-            onChange={(next) => {
-              setRating(next);
-              if (errors.rating) setErrors((current) => ({ ...current, rating: undefined }));
-            }}
-            ariaLabel={t('interviews.feedback.rating')}
-            describedById={describedById}
-          />
-        )}
-      </Field>
-
-      <Field label={t('interviews.feedback.recommendation')} error={errors.recommendation}>
-        {({ id, describedById, invalid }) => (
-          <Select
-            id={id}
-            aria-describedby={describedById}
-            invalid={invalid}
-            value={recommendation}
-            onChange={(event) => {
-              setRecommendation(event.target.value as FeedbackRecommendation);
-              if (errors.recommendation) setErrors((current) => ({ ...current, recommendation: undefined }));
-            }}
-          >
-            <option value="">{t('interviews.feedback.recommendationPlaceholder')}</option>
-            {FEEDBACK_RECOMMENDATIONS.map((value) => (
-              <option key={value} value={value}>
-                {t(`recommendation.${value}`)}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
-
+      <ChoiceGroup
+        legend={t('interviews.feedback.rating')}
+        className="grid-cols-5"
+        value={rating}
+        onChange={setRating}
+        choices={RATINGS.map((value) => ({ value, label: String(value) }))}
+        error={showsErrors && rating === null ? t('interviews.feedback.ratingRequired') : undefined}
+      />
+      <ChoiceGroup
+        legend={t('interviews.feedback.recommendation')}
+        className="grid-cols-2 lg:grid-cols-4"
+        value={recommendation}
+        onChange={setRecommendation}
+        choices={FEEDBACK_RECOMMENDATIONS.map((value) => ({ value, label: t(`recommendation.${value}`) }))}
+        error={showsErrors && recommendation === null ? t('interviews.feedback.recommendationRequired') : undefined}
+      />
       <Field label={t('interviews.feedback.comments')}>
         {({ id }) => (
           <Textarea
@@ -112,9 +69,6 @@ export function FeedbackForm({ interviewId }: FeedbackFormProps) {
           />
         )}
       </Field>
-
-      {serverError && <p className="text-sm text-danger">{serverError}</p>}
-
       <Button onClick={handleSubmit} disabled={submit.isPending}>
         {t('interviews.feedback.submit')}
       </Button>

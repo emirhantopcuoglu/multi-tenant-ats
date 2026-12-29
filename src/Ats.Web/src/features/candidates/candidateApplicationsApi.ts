@@ -8,6 +8,7 @@ export interface CandidateApplicationItem {
   jobTitle: string;
   companyName: string;
   companySlug: string;
+  companyLogoId: string | null;
   jobSlug: string;
   appliedAtUtc: string;
   status: ApplicationStatus;
@@ -39,10 +40,10 @@ export interface CandidateTimelineEntry {
   occurredAtUtc: string;
 }
 
-/* dayCount is the number of days with at least one download or view. */
+/* The latest three downloads or views, newest first, and how many there are in total. */
 export interface CandidateInterest {
-  dayCount: number;
-  lastAtUtc: string;
+  totalCount: number;
+  latestAtUtc: string[];
 }
 
 export interface CandidateInterview {

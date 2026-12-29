@@ -1,11 +1,15 @@
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Skeleton, Table, THead, TBody, TR, TH, TD } from '@/components/ui';
+import { Table, TableSkeletonRows, THead, TBody, TR, TH, TD } from '@/components/ui';
 import type { CandidateSearchResult } from '../candidateSearchApi';
 
 interface CandidateSearchTableProps {
   candidates: CandidateSearchResult[];
-  onSelect: (candidate: CandidateSearchResult) => void;
 }
+
+/* Candidates have no page of their own, so a row opens their applications. By email, since names repeat. */
+const applicationsPathOf = (candidate: CandidateSearchResult) =>
+  `/applications?q=${encodeURIComponent(candidate.email)}`;
 
 function ColumnHeaders() {
   const { t } = useTranslation();
@@ -13,12 +17,15 @@ function ColumnHeaders() {
     <TR>
       <TH>{t('candidateSearch.col.name')}</TH>
       <TH>{t('candidateSearch.col.email')}</TH>
-      <TH>{t('candidateSearch.col.phone')}</TH>
+      <TH className="text-right">{t('candidateSearch.col.phone')}</TH>
     </TR>
   );
 }
 
-export function CandidateSearchTable({ candidates, onSelect }: CandidateSearchTableProps) {
+export function CandidateSearchTable({ candidates }: CandidateSearchTableProps) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+
   return (
     <Table>
       <THead>
@@ -26,17 +33,20 @@ export function CandidateSearchTable({ candidates, onSelect }: CandidateSearchTa
       </THead>
       <TBody>
         {candidates.map((candidate) => (
-          <TR
-            key={candidate.id}
-            interactive
-            onClick={() => onSelect(candidate)}
-            className="cursor-pointer"
-          >
-            <TD className="font-medium">
-              {candidate.firstName} {candidate.lastName}
+          <TR key={candidate.id} onClick={() => navigate(applicationsPathOf(candidate))}>
+            <TD place="title">
+              <Link
+                to={applicationsPathOf(candidate)}
+                onClick={(event) => event.stopPropagation()}
+                className="wrap-anywhere font-bold hover:underline"
+              >
+                {candidate.firstName} {candidate.lastName}
+              </Link>
             </TD>
-            <TD className="text-text-muted">{candidate.email}</TD>
-            <TD className="whitespace-nowrap text-text-muted">{candidate.phone ?? '—'}</TD>
+            <TD className="wrap-anywhere">{candidate.email}</TD>
+            <TD place={candidate.phone ? 'line' : 'hidden'} className="whitespace-nowrap md:text-right">
+              {candidate.phone ?? t('candidateSearch.noPhone')}
+            </TD>
           </TR>
         ))}
       </TBody>
@@ -51,15 +61,7 @@ export function CandidateSearchTableSkeleton() {
         <ColumnHeaders />
       </THead>
       <TBody>
-        {Array.from({ length: 6 }).map((_, rowIndex) => (
-          <TR key={rowIndex} interactive>
-            {Array.from({ length: 3 }).map((__, cellIndex) => (
-              <TD key={cellIndex}>
-                <Skeleton className="h-4 w-full max-w-32" />
-              </TD>
-            ))}
-          </TR>
-        ))}
+        <TableSkeletonRows places={['title', 'line', 'hidden']} />
       </TBody>
     </Table>
   );

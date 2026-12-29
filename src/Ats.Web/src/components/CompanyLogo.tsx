@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
-import { companyInitials, companyLogoUrl, initialsTileStyle } from '@/lib/companyLogo';
+import { companyInitials, companyLogoUrl } from '@/lib/companyLogo';
 
-export type CompanyLogoSize = 'sm' | 'md' | 'lg' | 'xl';
+export type CompanyLogoSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
 const SIZE_CLASSES: Record<CompanyLogoSize, string> = {
-  sm: 'h-8 w-8 rounded-lg text-xs',
-  md: 'h-10 w-10 rounded-lg text-sm',
-  lg: 'h-12 w-12 rounded-xl text-base',
-  xl: 'h-18 w-18 rounded-2xl text-2xl',
+  sm: 'h-8 w-8 rounded-md text-xs',
+  md: 'h-10 w-10 rounded-md text-sm',
+  lg: 'h-12 w-12 rounded-md text-base',
+  xl: 'h-18 w-18 rounded-lg text-2xl',
+  '2xl': 'h-23 w-23 rounded-lg text-[2rem]',
 };
 
 interface CompanyLogoProps {
@@ -16,12 +17,14 @@ interface CompanyLogoProps {
   slug: string;
   logoId: string | null;
   size?: CompanyLogoSize;
+  /* On the dark frame, where the initials need a white tile. */
+  isOnFrame?: boolean;
   className?: string;
 }
 
 /* Squares for companies, circles for people. Hidden from screen readers: the name is always next to
    it. A logo that fails to load falls back to the initials. */
-export function CompanyLogo({ name, slug, logoId, size = 'md', className }: CompanyLogoProps) {
+export function CompanyLogo({ name, slug, logoId, size = 'md', isOnFrame = false, className }: CompanyLogoProps) {
   const [failedLogoId, setFailedLogoId] = useState<string | null>(null);
   const showLogo = logoId !== null && logoId !== failedLogoId;
   const boxClasses = cn('inline-flex shrink-0 items-center justify-center overflow-hidden', SIZE_CLASSES[size], className);
@@ -46,8 +49,11 @@ export function CompanyLogo({ name, slug, logoId, size = 'md', className }: Comp
   return (
     <span
       aria-hidden="true"
-      style={initialsTileStyle(name)}
-      className={cn(boxClasses, 'font-semibold tracking-wide text-white')}
+      className={cn(
+        boxClasses,
+        'font-display font-extrabold',
+        isOnFrame ? 'bg-white text-highlight-fg' : 'bg-logo-tile text-white',
+      )}
     >
       {companyInitials(name)}
     </span>

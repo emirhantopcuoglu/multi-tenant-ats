@@ -28,7 +28,7 @@ export function DrivingLicenseSelect({ id, labelId, value, onChange }: DrivingLi
           id={id}
           type="button"
           aria-labelledby={`${labelId} ${valueId}`}
-          className="flex h-9.5 w-full items-center justify-between gap-2 rounded-lg border border-border bg-bg px-3 text-left text-sm outline-none transition-shadow focus:border-accent focus:ring-3 focus:ring-accent-subtle"
+          className="flex w-full items-center justify-between gap-2 py-0.5 text-left text-base outline-none"
         >
           <span id={valueId} className={cn('truncate', value.length > 0 ? 'text-text' : 'text-text-muted')}>
             {value.length > 0 ? value.join(', ') : t('candidateProfile.personal.notSelected')}
@@ -40,7 +40,7 @@ export function DrivingLicenseSelect({ id, labelId, value, onChange }: DrivingLi
         <DropdownMenu.Content
           align="start"
           sideOffset={6}
-          className="z-50 grid w-[var(--radix-dropdown-menu-trigger-width)] grid-cols-3 gap-1 rounded-xl border border-border bg-elevated p-1.5 shadow-card"
+          className="z-50 grid w-[var(--radix-dropdown-menu-trigger-width)] min-w-64 grid-cols-3 gap-1 rounded-lg border border-border bg-elevated p-1.5 shadow-card"
         >
           {DRIVING_LICENSE_CLASSES.map((licenseClass) => (
             <DropdownMenu.CheckboxItem
@@ -48,11 +48,11 @@ export function DrivingLicenseSelect({ id, labelId, value, onChange }: DrivingLi
               checked={value.includes(licenseClass)}
               onCheckedChange={(checked) => toggle(licenseClass, checked)}
               onSelect={(event) => event.preventDefault()}
-              className="group flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-text outline-none data-[highlighted]:bg-divider"
+              className="group flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm text-text outline-none data-[highlighted]:bg-accent-subtle max-md:py-3"
             >
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded border border-border bg-bg group-data-[state=checked]:border-accent group-data-[state=checked]:bg-accent">
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border border-field bg-bg group-data-[state=checked]:border-highlight group-data-[state=checked]:bg-highlight">
                 <DropdownMenu.ItemIndicator>
-                  <Check size={12} strokeWidth={3} className="text-accent-fg" aria-hidden="true" />
+                  <Check size={12} strokeWidth={3} className="text-highlight-fg" aria-hidden="true" />
                 </DropdownMenu.ItemIndicator>
               </span>
               {licenseClass}

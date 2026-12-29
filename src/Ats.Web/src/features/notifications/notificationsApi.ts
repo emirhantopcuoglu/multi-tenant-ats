@@ -1,18 +1,9 @@
 import { apiClient } from '@/lib/apiClient';
 import type { PagedResult } from '@/types/pagination';
 
-/* `type` stays a string so an older bundle copes with new types. */
-export const KNOWN_NOTIFICATION_TYPES = [
-  'ApplicationStageChanged',
-  'InterviewScheduled',
-  'ApplicationViewed',
-  'ApplicationCvDownloaded',
-  'NewApplication',
-  'InterviewReminder',
-] as const;
-
 export interface NotificationItem {
   id: string;
+  /* A string, so an older bundle copes with new types. */
   type: string;
   /* Shape depends on `type`; read defensively in notificationText.ts. */
   payload: Record<string, unknown>;

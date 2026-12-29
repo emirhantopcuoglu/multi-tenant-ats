@@ -63,38 +63,32 @@ export function CompanyLogoField({ profile, version, onSaved }: CompanyLogoField
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <CompanyLogo name={profile.companyName} slug={profile.slug} logoId={profile.logoId} size="xl" />
-      <div className="min-w-0 flex-1 space-y-2">
-        <div>
-          <p className="text-sm font-medium text-text">{t('settings.company.logo.label')}</p>
-          <p className="text-xs text-text-muted">{t('settings.company.logo.hint')}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" disabled={isBusy} onClick={() => fileInput.current?.click()}>
-            {t(profile.logoId ? 'settings.company.logo.replace' : 'settings.company.logo.upload')}
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <CompanyLogo name={profile.companyName} slug={profile.slug} logoId={profile.logoId} size="lg" />
+        <Button variant="secondary" size="sm" disabled={isBusy} onClick={() => fileInput.current?.click()}>
+          {t(profile.logoId ? 'settings.company.logo.replace' : 'settings.company.logo.upload')}
+        </Button>
+        {profile.logoId && (
+          <Button variant="ghost" size="sm" disabled={isBusy} onClick={handleRemove}>
+            {t('settings.company.logo.remove')}
           </Button>
-          {profile.logoId && (
-            <Button variant="ghost" disabled={isBusy} onClick={handleRemove}>
-              {t('settings.company.logo.remove')}
-            </Button>
-          )}
-        </div>
-        {error && (
-          <p role="alert" className="text-xs text-danger">
-            {error}
-          </p>
         )}
-        <input
-          ref={fileInput}
-          type="file"
-          accept={ACCEPTED_TYPES.join(',')}
-          className="sr-only"
-          tabIndex={-1}
-          aria-label={t('settings.company.logo.label')}
-          onChange={handleFileChosen}
-        />
       </div>
+      {error && (
+        <p role="alert" className="text-sm font-semibold text-danger">
+          {error}
+        </p>
+      )}
+      <input
+        ref={fileInput}
+        type="file"
+        accept={ACCEPTED_TYPES.join(',')}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label={t('settings.company.logo.label')}
+        onChange={handleFileChosen}
+      />
     </div>
   );
 }

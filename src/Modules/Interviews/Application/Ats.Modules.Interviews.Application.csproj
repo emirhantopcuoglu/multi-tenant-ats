@@ -9,7 +9,7 @@
   <ItemGroup>
     <!-- Abstractions only: this layer publishes integration events through IPublishEndpoint but
          never touches the transport. -->
-    <PackageReference Include="MassTransit.Abstractions" Version="8.5.12" />
+    <PackageReference Include="MassTransit.Abstractions" Version="8.5.13" />
     <PackageReference Include="MediatR" Version="12.5.0" />
     <PackageReference Include="FluentValidation" Version="12.2.0" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />

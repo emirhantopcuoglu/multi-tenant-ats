@@ -13,7 +13,7 @@ test('a company can register, confirm its email from the mail and sign in', asyn
   await page.getByLabel('Last name').fill('Kaya');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Create workspace' }).click();
+  await page.getByRole('button', { name: 'Create company account' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Check your inbox' })).toBeVisible();
 
   await page.goto(await linkFromLatestMail(request, email, 'http://localhost:8080/confirm-email'));

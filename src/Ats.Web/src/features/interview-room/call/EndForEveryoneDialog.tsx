@@ -27,7 +27,7 @@ export function EndForEveryoneDialog({ roomToken, open, onOpenChange }: EndForEv
       description={t('interviewRoom.call.endDialog.description')}
       footer={
         <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={end.isPending}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={end.isPending}>
             {t('common.cancel')}
           </Button>
           <Button variant="danger" onClick={() => end.mutate()} disabled={end.isPending}>

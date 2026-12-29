@@ -1,10 +1,13 @@
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Badge, Card, EmptyState, Skeleton } from '@/components/ui';
-import { BenefitList } from './components/BenefitList';
-import { CompanyHeader } from './components/CompanyHeader';
+import { buttonClasses, EmptyState, Skeleton } from '@/components/ui';
+import { cn } from '@/lib/cn';
+import { CompanyAbout } from './components/CompanyAbout';
+import { CompanyHeading, CompanyHeadingSkeleton } from './components/CompanyHeading';
+import { CompanyJobRow } from './components/CompanyJobRow';
 import { PublicLayout } from './components/PublicLayout';
 import { PublicNotFound } from './components/PublicNotFound';
+import { hasCompanyAbout } from './hasCompanyAbout';
 import { usePublicCompany } from './usePublicCompany';
 import { usePublicJobs } from './usePublicJobs';
 
@@ -19,69 +22,57 @@ export function PublicCareersPage() {
     return <PublicNotFound />;
   }
 
-  if (companyQuery.isLoading || jobsQuery.isLoading) {
+  const company = companyQuery.data;
+  const jobs = jobsQuery.data?.items;
+
+  if (!company || !jobs) {
     return (
-      <PublicLayout>
-        <div className="space-y-8">
-          <Skeleton className="h-24 w-full" />
-          <div className="space-y-3">
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-          </div>
+      <PublicLayout heading={<CompanyHeadingSkeleton />}>
+        <div aria-busy="true" aria-label={t('common.loading')} className="space-y-6">
+          <Skeleton className="h-20 w-full lg:w-3/5" />
+          <Skeleton className="h-20 w-full lg:w-3/5" />
+          <Skeleton className="h-20 w-full lg:w-3/5" />
         </div>
       </PublicLayout>
     );
   }
 
-  const company = companyQuery.data;
-  const jobs = jobsQuery.data?.items ?? [];
+  const hasAbout = hasCompanyAbout(company);
 
   return (
-    <PublicLayout>
-      <div className="space-y-8">
-        {company ? (
-          <CompanyHeader company={company} />
-        ) : (
-          <h1 className="text-2xl font-semibold tracking-tight">{slug}</h1>
-        )}
-
-        {company && <BenefitList benefits={company.benefits} title={t('public.careers.benefits')} />}
-
-        <div className="space-y-4">
-          <h2 className="text-lg font-semibold tracking-tight">
-            {t('public.careers.title')}
-            {company && company.openJobCount > 0 && (
-              <span className="ml-2 text-sm font-normal text-text-muted">
-                {t('public.careers.openCount', { count: company.openJobCount })}
-              </span>
-            )}
-          </h2>
-
+    <PublicLayout heading={<CompanyHeading company={company} />} isFlush>
+      <div className={cn('grid min-h-full', hasAbout && 'lg:grid-cols-[1.75fr_1fr]')}>
+        <section className="min-w-0">
           {jobs.length === 0 ? (
-            <EmptyState title={t('public.careers.empty')} />
-          ) : (
-            <ul className="space-y-3">
-              {jobs.map((job) => (
-                <li key={job.id}>
-                  <Link to={`/${slug}/jobs/${job.slug}`} className="block">
-                    <Card className="space-y-2 transition-colors hover:border-accent">
-                      <h3 className="text-base font-semibold text-text">{job.title}</h3>
-                      <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
-                        <span>{job.department}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{job.country ? `${job.city}, ${job.country}` : job.city}</span>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <Badge tone="neutral">{t(`employmentType.${job.employmentType}`)}</Badge>
-                        <Badge tone="neutral">{t(`experienceLevel.${job.experienceLevel}`)}</Badge>
-                      </div>
-                    </Card>
+            <div className="sheet-padding">
+              <EmptyState
+                title={t('public.careers.none')}
+                description={t('public.careers.noneHint')}
+                action={
+                  <Link to="/" className={buttonClasses()}>
+                    {t('public.careers.browseOthers')}
                   </Link>
-                </li>
-              ))}
-            </ul>
+                }
+              />
+            </div>
+          ) : (
+            <>
+              <h2 className="sheet-padding pt-5 text-xl font-extrabold tracking-tight md:pt-6.5">
+                {t('public.careers.openCount', { count: company.openJobCount })}
+              </h2>
+              <ul>
+                {jobs.map((job) => (
+                  <CompanyJobRow key={job.id} slug={slug} job={job} />
+                ))}
+              </ul>
+            </>
           )}
-        </div>
+        </section>
+        {hasAbout && (
+          <section className="sheet-padding min-w-0 border-t border-border py-5 md:py-6.5 lg:border-l lg:border-t-0">
+            <CompanyAbout company={company} />
+          </section>
+        )}
       </div>
     </PublicLayout>
   );

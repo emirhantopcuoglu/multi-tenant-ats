@@ -185,7 +185,7 @@ public sealed class TenantProfileServiceTests
         var first = await UpdateAsync(
             tenantId, new UpdateTenantProfileRequest("We build rockets.", null, null, loadedByBoth.Value.Version));
         var second = () => UpdateAsync(
-            tenantId, new UpdateTenantProfileRequest(null, null, "Istanbul", loadedByBoth.Value.Version));
+            tenantId, new UpdateTenantProfileRequest(null, null, "İstanbul", loadedByBoth.Value.Version));
 
         Assert.True(first.IsSuccess);
         await Assert.ThrowsAsync<DbUpdateConcurrencyException>(second);
@@ -202,10 +202,10 @@ public sealed class TenantProfileServiceTests
         var first = await UpdateAsync(
             tenantId, new UpdateTenantProfileRequest("We build rockets.", null, null, loaded.Value.Version));
         var second = await UpdateAsync(
-            tenantId, new UpdateTenantProfileRequest("We build rockets.", null, "Istanbul", first.Value.Version));
+            tenantId, new UpdateTenantProfileRequest("We build rockets.", null, "İstanbul", first.Value.Version));
 
         Assert.True(second.IsSuccess);
-        Assert.Equal("Istanbul", (await GetAsync(tenantId)).Value.Location);
+        Assert.Equal("İstanbul", (await GetAsync(tenantId)).Value.Location);
     }
 
     private static UpdateTenantProfileRequest DetailedRequest(uint version) => new(

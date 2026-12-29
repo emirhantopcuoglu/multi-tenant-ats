@@ -29,7 +29,7 @@ public sealed class CoturnRelayTests : IClassFixture<CoturnContainerFixture>
     {
         var relay = Issue(CoturnContainerFixture.Secret, DateTime.UtcNow.AddHours(1));
 
-        var output = await _coturn.RunClientAsync(relay, "-y");
+        var output = await _coturn.RelayMessagesAsync(relay);
 
         Assert.Matches("tot_recv_msgs=[1-9]", output);
     }
@@ -40,7 +40,7 @@ public sealed class CoturnRelayTests : IClassFixture<CoturnContainerFixture>
         var relay = Issue(CoturnContainerFixture.Secret, DateTime.UtcNow.AddHours(1));
 
         var outputs = await Task.WhenAll(
-            Enumerable.Range(0, ClientsSideBySide).Select(_ => _coturn.RunClientAsync(relay, "-y", "-m", AddressesPerClient)));
+            Enumerable.Range(0, ClientsSideBySide).Select(_ => _coturn.RelayMessagesAsync(relay, "-m", AddressesPerClient)));
 
         Assert.All(outputs, output =>
         {

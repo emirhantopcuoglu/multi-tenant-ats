@@ -1,31 +1,23 @@
 import { useState } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import { Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Skeleton } from '@/components/ui';
+import { IconButton, Skeleton } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { formatRelativeTime } from '@/lib/relativeTime';
 import type { NotificationItem } from '../notificationsApi';
 import { renderNotification } from '../notificationText';
-import type { candidateNotifications, companyNotifications } from '../useNotifications';
+import type { NotificationHooks } from '../useNotifications';
 
 const DROPDOWN_PAGE_SIZE = 5;
 const MAX_BADGE_COUNT = 9;
 
 interface NotificationBellProps {
-  hooks: typeof candidateNotifications | typeof companyNotifications;
+  hooks: NotificationHooks;
   /* e.g. "/candidate/applications" or "/applications". */
   applicationBasePath: string;
   notificationsPath: string;
-}
-
-function BellIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-    </svg>
-  );
 }
 
 /* Shared by the candidate and company headers. Built on Radix DropdownMenu directly because the
@@ -58,26 +50,28 @@ export function NotificationBell({ hooks, applicationBasePath, notificationsPath
   return (
     <DropdownMenu.Root open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenu.Trigger asChild>
-        <button
-          type="button"
+        <IconButton
           aria-label={t('notifications.bellLabel')}
-          className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-bg text-text transition-colors hover:bg-divider"
-        >
-          <BellIcon />
-          {unreadCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-none text-accent-fg">
-              {badgeText}
-            </span>
-          )}
-        </button>
+          className="relative"
+          icon={
+            <>
+              <Bell size={20} aria-hidden="true" />
+              {unreadCount > 0 && (
+                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-[3px] bg-highlight px-0.5 text-[11px] font-bold leading-none text-highlight-fg">
+                  {badgeText}
+                </span>
+              )}
+            </>
+          }
+        />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="end"
           sideOffset={6}
-          className="z-50 w-80 rounded-xl border border-border bg-elevated p-1.5 shadow-card"
+          className="z-50 w-80 max-w-[calc(100vw-1rem)] rounded-lg border border-border bg-elevated p-1.5 shadow-card"
         >
-          <div className="px-2.5 py-2 text-sm font-semibold text-text">
+          <div className="px-2.5 py-2 font-bold text-text">
             {t('notifications.title')}
           </div>
           <DropdownMenu.Separator className="my-1.5 h-px bg-divider" />
@@ -98,20 +92,20 @@ export function NotificationBell({ hooks, applicationBasePath, notificationsPath
                 <DropdownMenu.Item
                   key={item.id}
                   onSelect={() => openNotification(item)}
-                  className="flex cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 outline-none transition-colors data-[highlighted]:bg-divider"
+                  className="flex cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 outline-none transition-colors data-[highlighted]:bg-accent-subtle"
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'mt-1.5 h-2 w-2 shrink-0 rounded-full',
-                      isUnread ? 'bg-accent' : 'bg-transparent',
+                      'mt-1.5 h-2 w-2 shrink-0 rounded-[2px]',
+                      isUnread ? 'bg-highlight' : 'bg-transparent',
                     )}
                   />
                   <span className="min-w-0 space-y-0.5">
                     <span
                       className={cn(
                         'block text-sm leading-snug',
-                        isUnread ? 'font-medium text-text' : 'text-text-muted',
+                        isUnread ? 'font-bold text-text' : 'text-text-muted',
                       )}
                     >
                       {renderNotification(item, t, i18n.language).text}
@@ -133,14 +127,14 @@ export function NotificationBell({ hooks, applicationBasePath, notificationsPath
                 event.preventDefault();
                 markAllRead.mutate();
               }}
-              className="cursor-pointer rounded-lg px-2.5 py-2 text-sm text-text outline-none transition-colors data-[highlighted]:bg-divider"
+              className="cursor-pointer rounded-lg px-2.5 py-2 text-sm text-text outline-none transition-colors data-[highlighted]:bg-accent-subtle"
             >
               {t('notifications.markAllRead')}
             </DropdownMenu.Item>
           )}
           <DropdownMenu.Item
             onSelect={() => navigate(notificationsPath)}
-            className="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium text-accent outline-none transition-colors data-[highlighted]:bg-divider"
+            className="cursor-pointer rounded-lg px-2.5 py-2 text-sm font-medium text-accent outline-none transition-colors data-[highlighted]:bg-accent-subtle"
           >
             {t('notifications.viewAll')}
           </DropdownMenu.Item>

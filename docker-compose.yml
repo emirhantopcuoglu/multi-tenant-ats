@@ -38,7 +38,9 @@ x-api-environment: &api-environment
   CandidatePasswordReset__ResetBaseUrl: ${WEB_URL:-http://localhost:8080}/candidate/reset-password
   CandidateEmailVerification__ConfirmBaseUrl: ${WEB_URL:-http://localhost:8080}/candidate/verify-email
   EmailConfirmation__ConfirmBaseUrl: ${WEB_URL:-http://localhost:8080}/confirm-email
-  InterviewEmail__CandidateInterviewsUrl: ${WEB_URL:-http://localhost:8080}/candidate/interviews
+  CandidateEmail__InterviewsUrl: ${WEB_URL:-http://localhost:8080}/candidate/interviews
+  CandidateEmail__ApplicationsUrl: ${WEB_URL:-http://localhost:8080}/candidate/applications
+  CandidateEmail__JobsUrl: ${WEB_URL:-http://localhost:8080}/
   Turn__Secret: *turn-secret
   Turn__Urls__0: turn:localhost:3478?transport=udp
   Turn__Urls__1: turn:localhost:3478?transport=tcp
@@ -126,7 +128,7 @@ services:
 
   # Catches every mail the app sends; the inbox is at http://localhost:8025.
   mailpit:
-    image: axllent/mailpit:v1.34.0
+    image: axllent/mailpit:v1.35.1
     container_name: ats-mailpit
     ports:
       - "1025:1025"  # SMTP
@@ -135,7 +137,7 @@ services:
   minio:
     # minio/minio is no longer published on Docker Hub; Chainguard builds the same server. Its free
     # tier only has a latest tag, so the digest pins the version.
-    image: cgr.dev/chainguard/minio:latest@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
+    image: cgr.dev/chainguard/minio:latest@sha256:33c0bd052ced5ed23feb802e08c43dc241129ceeccec4182be87fdfb7cccfcf7
     container_name: ats-minio
     command: server /data --console-address ":9001"
     environment:
@@ -206,7 +208,7 @@ services:
   # they are dropped after 14 days. A policy, unlike a queue argument, also applies to queues that
   # already exist, and setting it again on every start is harmless.
   rabbitmq-policies:
-    image: curlimages/curl:8.23.0
+    image: curlimages/curl:8.24.0
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -261,7 +263,7 @@ services:
       - "4318:4318"    # OTLP HTTP
 
   seq:
-    image: datalust/seq:2026.1.17526
+    image: datalust/seq:2026.2.17959
     container_name: ats-seq
     environment:
       # No authentication — dev-only convenience. Set SEQ_FIRSTRUN_ADMINPASSWORDHASH and remove
@@ -275,7 +277,7 @@ services:
       - ats-seq-data:/data
 
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     container_name: ats-prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
@@ -293,7 +295,7 @@ services:
       - "host.docker.internal:host-gateway"
 
   grafana:
-    image: grafana/grafana:13.3.2
+    image: grafana/grafana:13.4.0
     container_name: ats-grafana
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin

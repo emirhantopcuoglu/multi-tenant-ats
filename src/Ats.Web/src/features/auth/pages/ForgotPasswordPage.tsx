@@ -1,89 +1,52 @@
-import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input } from '@/components/ui';
+import { buttonClasses, textLinkClasses } from '@/components/ui';
+import { AUTH_PATHS, type Audience } from '../audience';
+import { AudienceSwitch } from '../components/AudienceSwitch';
 import { AuthLayout } from '../components/AuthLayout';
+import { AuthMessage } from '../components/AuthMessage';
+import { EmailForm } from '../components/EmailForm';
 import { requestPasswordReset } from '../passwordResetApi';
 
-/* Same "if an account exists" wording for every address, so it can't reveal who has an account. */
-export function ForgotPasswordPage() {
+export function ForgotPasswordPage({ audience }: { audience: Audience }) {
   const { t } = useTranslation();
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [isSent, setIsSent] = useState(false);
 
-  const schema = useMemo(
-    () => z.object({ email: z.string().email(t('validation.email')) }),
-    [t],
-  );
-  type ForgotForm = z.infer<typeof schema>;
-
-  const { register, handleSubmit, formState } = useForm<ForgotForm>({
-    resolver: zodResolver(schema),
-    defaultValues: { email: '' },
-  });
-
-  const onSubmit = handleSubmit(async (values) => {
-    setFormError(null);
-    try {
-      await requestPasswordReset(values.email);
-      setIsSubmitted(true);
-    } catch {
-      // Only network or rate-limit errors get here.
-      setFormError(t('auth.forgotPassword.failed'));
-    }
-  });
-
-  if (isSubmitted) {
+  if (isSent) {
+    // "If there is an account" for every address, so it can't reveal who has one.
     return (
-      <AuthLayout
-        title={t('auth.forgotPassword.sentTitle')}
-        subtitle={t('auth.forgotPassword.sentBody')}
+      <AuthMessage
+        audience={audience}
+        slogan={t('passwordReset.slogan')}
+        title={t(`passwordReset.${audience}.sentTitle`)}
+        text={t('passwordReset.sentText')}
       >
-        <Link to="/login" className="block text-sm text-accent hover:underline">
-          {t('auth.forgotPassword.backToSignIn')}
+        <Link to={AUTH_PATHS[audience].login} className={buttonClasses()}>
+          {t('accountLink.backToSignIn')}
         </Link>
-      </AuthLayout>
+      </AuthMessage>
     );
   }
 
   return (
     <AuthLayout
-      title={t('auth.forgotPassword.title')}
-      subtitle={t('auth.forgotPassword.subtitle')}
+      audience={audience}
+      pitch={{ slogan: t('passwordReset.slogan') }}
+      title={t('passwordReset.title')}
+      subtitle={t('passwordReset.text')}
     >
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        {formError && (
-          <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
-            {formError}
-          </div>
-        )}
-
-        <Field label={t('auth.email')} error={formState.errors.email?.message}>
-          {({ id, describedById, invalid }) => (
-            <Input
-              id={id}
-              type="email"
-              autoComplete="email"
-              aria-describedby={describedById}
-              invalid={invalid}
-              {...register('email')}
-            />
-          )}
-        </Field>
-
-        <Button type="submit" className="w-full" disabled={formState.isSubmitting}>
-          {t('auth.forgotPassword.submit')}
-        </Button>
-      </form>
-
-      <p className="text-sm text-text-muted">
-        <Link to="/login" className="text-accent hover:underline">
-          {t('auth.forgotPassword.backToSignIn')}
-        </Link>
-      </p>
+      <AudienceSwitch active={audience} variant="forgotPassword" />
+      <EmailForm
+        audience={audience}
+        onSend={async (email) => {
+          await requestPasswordReset(audience, email);
+          setIsSent(true);
+        }}
+      />
+      <Link to={AUTH_PATHS[audience].login} className={`${textLinkClasses} justify-self-start`}>
+        {t('accountLink.backToSignIn')}
+      </Link>
     </AuthLayout>
   );
 }

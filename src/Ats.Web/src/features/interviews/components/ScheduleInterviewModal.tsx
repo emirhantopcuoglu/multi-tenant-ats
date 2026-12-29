@@ -1,34 +1,19 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input, Modal, Select, Textarea, useToast } from '@/components/ui';
-import { toApiError } from '@/lib/problemDetails';
-import {
-  DEFAULT_INTERVIEW_DURATION,
-  INTERVIEW_DURATION_OPTIONS,
-  INTERVIEW_TYPES,
-  type InterviewType,
-} from '@/types/enums';
+import { Button, Field, FieldGroup, FieldRow, Modal, Select, Textarea, useToast } from '@/components/ui';
+import { DEFAULT_INTERVIEW_DURATION, INTERVIEW_TYPES, type InterviewType } from '@/types/enums';
+import { useInterviewErrors } from '../useInterviewErrors';
 import { useScheduleInterview } from '../useInterviews';
-import { MINIMUM_LEAD_MINUTES, isSlotTooSoon, toScheduledAt } from '../scheduleValidation';
 import { InterviewerPicker } from './InterviewerPicker';
+import { DurationField, readSlot, SlotFields, type SlotErrors } from './SlotFields';
 
 interface ScheduleInterviewModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   applicationId: string;
-  candidateName?: string;
+  candidateName: string;
+  jobTitle: string;
   onScheduled?: (id: string) => void;
-}
-
-interface FormErrors {
-  date?: string;
-  time?: string;
-}
-
-/* Local date, so it doesn't slip a day near midnight. The future-time check covers past times today. */
-function localDateInputValue(date: Date): string {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 10);
 }
 
 /* Local date and time are sent as UTC. Interviewers are optional when scheduling. */
@@ -37,10 +22,12 @@ export function ScheduleInterviewModal({
   onOpenChange,
   applicationId,
   candidateName,
+  jobTitle,
   onScheduled,
 }: ScheduleInterviewModalProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const { conflictMessage } = useInterviewErrors();
   const schedule = useScheduleInterview();
 
   const [type, setType] = useState<InterviewType>(INTERVIEW_TYPES[0]);
@@ -49,7 +36,7 @@ export function ScheduleInterviewModal({
   const [durationMinutes, setDurationMinutes] = useState<number>(DEFAULT_INTERVIEW_DURATION);
   const [interviewerUserIds, setInterviewerUserIds] = useState<string[]>([]);
   const [notes, setNotes] = useState('');
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [errors, setErrors] = useState<SlotErrors>({});
 
   // Reset when the modal opens. Done during render, not in an effect, so the old draft is never painted.
   const [prevOpen, setPrevOpen] = useState(open);
@@ -66,22 +53,17 @@ export function ScheduleInterviewModal({
     }
   }
 
-  const toggleInterviewer = (id: string) =>
+  const toggleInterviewer = (id: string) => {
     setInterviewerUserIds((current) =>
       current.includes(id) ? current.filter((existing) => existing !== id) : [...current, id],
     );
+    setErrors({});
+  };
 
   const handleSubmit = () => {
-    const nextErrors: FormErrors = {};
-    if (!date) nextErrors.date = t('interviews.form.dateRequired');
-    if (!time) nextErrors.time = t('interviews.form.timeRequired');
-
-    const scheduledAt = toScheduledAt(date, time);
-    if (scheduledAt && isSlotTooSoon(scheduledAt))
-      nextErrors.time = t('interviews.form.whenTooSoon', { count: MINIMUM_LEAD_MINUTES });
-
-    if (Object.keys(nextErrors).length > 0 || !scheduledAt) {
-      setErrors(nextErrors);
+    const slot = readSlot(date, time, t);
+    if ('errors' in slot) {
+      setErrors(slot.errors);
       return;
     }
 
@@ -89,7 +71,7 @@ export function ScheduleInterviewModal({
       {
         applicationId,
         type,
-        scheduledAtUtc: scheduledAt.toISOString(),
+        scheduledAtUtc: slot.scheduledAt.toISOString(),
         durationMinutes,
         interviewerUserIds,
         notes: notes.trim() || undefined,
@@ -100,121 +82,75 @@ export function ScheduleInterviewModal({
           toast({ title: t('interviews.toast.scheduled'), tone: 'success' });
           onScheduled?.(id);
         },
-        onError: (error) => toast({ title: conflictMessage(error), tone: 'danger' }),
+        onError: (error) => {
+          const conflict = conflictMessage(error);
+          if (conflict) setErrors({ time: conflict });
+          else toast({ title: t('interviews.toast.error'), tone: 'danger' });
+        },
       },
     );
-  };
-
-  const conflictMessage = (error: unknown): string => {
-    const { code } = toApiError(error);
-    if (code === 'interview.interviewer_conflict') return t('interviews.conflict.interviewer');
-    if (code === 'interview.candidate_conflict') return t('interviews.conflict.candidate');
-    return t('interviews.toast.error');
   };
 
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title={t('interviews.scheduleTitle')}
-      description={t('interviews.scheduleSub')}
-      className="max-w-lg"
+      title={t('interviews.schedule')}
+      description={`${candidateName}, ${jobTitle}`}
       footer={
         <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={schedule.isPending}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={schedule.isPending}>
             {t('common.cancel')}
           </Button>
           <Button onClick={handleSubmit} disabled={schedule.isPending}>
-            {t('interviews.schedule')}
+            {t('interviews.form.submit')}
           </Button>
         </>
       }
     >
-      <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
-        <div className="space-y-1.5">
-          <span className="block text-sm font-medium text-text">{t('interviews.form.candidate')}</span>
-          <p className="text-sm text-text-muted">{candidateName ?? '—'}</p>
-        </div>
-
-        <Field label={t('interviews.form.type')}>
-          {({ id }) => (
-            <Select id={id} value={type} onChange={(event) => setType(event.target.value as InterviewType)}>
-              {INTERVIEW_TYPES.map((value) => (
-                <option key={value} value={value}>
-                  {t(`interviewType.${value}`)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label={t('interviews.form.date')} error={errors.date}>
-            {({ id, describedById, invalid }) => (
-              <Input
+      <div className="space-y-4">
+        <FieldGroup>
+          <FieldRow>
+            <Field label={t('interviews.form.type')}>
+              {({ id }) => (
+                <Select id={id} value={type} onChange={(event) => setType(event.target.value as InterviewType)}>
+                  {INTERVIEW_TYPES.map((value) => (
+                    <option key={value} value={value}>
+                      {t(`interviewType.${value}`)}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <DurationField value={durationMinutes} onChange={setDurationMinutes} />
+          </FieldRow>
+          <SlotFields
+            date={date}
+            time={time}
+            errors={errors}
+            onDateChange={(value) => {
+              setDate(value);
+              setErrors({});
+            }}
+            onTimeChange={(value) => {
+              setTime(value);
+              setErrors({});
+            }}
+          />
+          <Field label={t('interviews.form.notes')}>
+            {({ id }) => (
+              <Textarea
                 id={id}
-                type="date"
-                min={localDateInputValue(new Date())}
-                aria-describedby={describedById}
-                invalid={invalid}
-                value={date}
-                onChange={(event) => setDate(event.target.value)}
+                rows={2}
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                placeholder={t('interviews.form.notesPlaceholder')}
               />
             )}
           </Field>
+        </FieldGroup>
 
-          <Field label={t('interviews.form.time')} error={errors.time}>
-            {({ id, describedById, invalid }) => (
-              <Input
-                id={id}
-                type="time"
-                aria-describedby={describedById}
-                invalid={invalid}
-                value={time}
-                onChange={(event) => setTime(event.target.value)}
-              />
-            )}
-          </Field>
-        </div>
-
-        <div className="space-y-1.5">
-          <span className="block text-sm font-medium text-text">{t('interviews.form.duration')}</span>
-          <div className="flex flex-wrap gap-2">
-            {INTERVIEW_DURATION_OPTIONS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={durationMinutes === value}
-                onClick={() => setDurationMinutes(value)}
-                className={
-                  'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ' +
-                  (durationMinutes === value
-                    ? 'border-transparent bg-accent text-accent-fg'
-                    : 'border-border bg-card text-text hover:bg-divider')
-                }
-              >
-                {t('interviews.minutesShort', { count: value })}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <span className="block text-sm font-medium text-text">{t('interviews.form.interviewers')}</span>
-          <InterviewerPicker selectedIds={interviewerUserIds} onToggle={toggleInterviewer} />
-        </div>
-
-        <Field label={t('interviews.form.notes')}>
-          {({ id }) => (
-            <Textarea
-              id={id}
-              rows={3}
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              placeholder={t('interviews.form.notesPlaceholder')}
-            />
-          )}
-        </Field>
+        <InterviewerPicker selectedIds={interviewerUserIds} onToggle={toggleInterviewer} />
       </div>
     </Modal>
   );

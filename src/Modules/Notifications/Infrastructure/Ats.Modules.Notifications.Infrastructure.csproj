@@ -8,7 +8,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="MassTransit.Abstractions" Version="8.5.12" />
+    <PackageReference Include="MassTransit.Abstractions" Version="8.5.13" />
     <PackageReference Include="prometheus-net" Version="8.2.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.23" />
     <!-- Explicit so consumers resolve Relational at 9.0.9: Npgsql 9.0.4 only asks for 9.0.1, and a

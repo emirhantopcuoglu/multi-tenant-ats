@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Ats.Shared.Infrastructure;
+using Ats.Shared.Kernel;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -34,9 +35,11 @@ public sealed class MailKitEmailSenderTests : IAsyncLifetime
                 Port = _mailpit.GetMappedPublicPort(SmtpPort),
                 FromAddress = "noreply@ats.test"
             }),
+            new JsonEmailTextProvider(),
             NullLogger<MailKitEmailSender>.Instance);
 
-        await sender.SendAsync("deniz.aksoy@example.test", "Your application arrived", "<p>Hello Deniz</p>");
+        await sender.SendAsync(
+            "deniz.aksoy@example.test", new EmailMessage("Your application arrived", "<p>Hello Deniz</p>", "en"));
 
         using var http = new HttpClient
         {

@@ -2,147 +2,133 @@ import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input } from '@/components/ui';
+import { Button, buttonClasses, Field, FieldGroup, Input, Notice } from '@/components/ui';
 import { toApiError } from '@/lib/problemDetails';
+import { AUTH_PATHS, type Audience } from '../audience';
 import { AuthLayout } from '../components/AuthLayout';
+import { AuthMessage } from '../components/AuthMessage';
+import { NewPasswordField } from '../components/NewPasswordField';
 import { resetPassword } from '../passwordResetApi';
+import { createPasswordSchema } from '../passwordRules';
 
-/* Mirrors Identity's minimum; the server enforces it. */
-const PASSWORD_MIN = 8;
-
-/* A rejected password, which the user can fix, as opposed to a dead link. */
-const PASSWORD_REJECTED_CODE = 'auth.password_rejected';
+type Outcome = 'done' | 'invalidLink' | 'failed';
 
 /* The token is only used on submit, so a mail scanner opening the link can't spend it. Afterwards
    the user signs in; no session is handed out. */
-export function ResetPasswordPage() {
+export function ResetPasswordPage({ audience }: { audience: Audience }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isDone, setIsDone] = useState(false);
-
-  const userId = searchParams.get('userId');
   const token = searchParams.get('token');
+  const userId = searchParams.get('userId') ?? undefined;
+  const isLinkComplete = Boolean(token) && (audience === 'candidate' || Boolean(userId));
+  const [outcome, setOutcome] = useState<Outcome | null>(isLinkComplete ? null : 'invalidLink');
 
   const schema = useMemo(
     () =>
       z
-        .object({
-          newPassword: z
-            .string()
-            .min(PASSWORD_MIN, t('validation.passwordMin', { count: PASSWORD_MIN })),
-          confirmPassword: z.string(),
-        })
-        .refine((values) => values.newPassword === values.confirmPassword, {
-          path: ['confirmPassword'],
-          message: t('candidateSettings.security.passwordMismatch'),
+        .object({ newPassword: createPasswordSchema(t, audience), repeatedPassword: z.string() })
+        .refine((values) => values.newPassword === values.repeatedPassword, {
+          path: ['repeatedPassword'],
+          message: t('validation.passwordMismatch'),
         }),
-    [t],
+    [t, audience],
   );
-  type ResetForm = z.infer<typeof schema>;
-
-  const { register, handleSubmit, formState } = useForm<ResetForm>({
+  const { register, handleSubmit, setError, formState } = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: { newPassword: '', confirmPassword: '' },
+    defaultValues: { newPassword: '', repeatedPassword: '' },
   });
+  const { errors } = formState;
 
-  const onSubmit = handleSubmit(async (values) => {
-    setFormError(null);
+  const onSubmit = handleSubmit(async ({ newPassword }) => {
+    if (!token) return;
+    setOutcome(null);
     try {
-      await resetPassword({ userId: userId!, token: token!, newPassword: values.newPassword });
-      setIsDone(true);
+      await resetPassword(audience, { userId, token, newPassword });
+      setOutcome('done');
     } catch (error) {
-      const apiError = toApiError(error);
-      setFormError(
-        apiError.code === PASSWORD_REJECTED_CODE
-          ? (apiError.message ?? t('auth.resetPassword.invalidLink'))
-          : t('auth.resetPassword.invalidLink'),
-      );
+      switch (toApiError(error).code) {
+        case 'auth.invalid_password_reset_token':
+        case 'candidate_password_reset.invalid_token':
+          setOutcome('invalidLink');
+          break;
+        case 'auth.password_rejected':
+          setError('newPassword', { message: t('validation.passwordCharacters') }, { shouldFocus: true });
+          break;
+        default:
+          setOutcome('failed');
+      }
     }
   });
 
-  if (!userId || !token) {
+  if (outcome === 'invalidLink') {
     return (
-      <AuthLayout
-        title={t('auth.resetPassword.title')}
-        subtitle={t('auth.resetPassword.missingToken')}
+      <AuthMessage
+        audience={audience}
+        slogan={t('passwordReset.slogan')}
+        title={t('accountLink.invalidTitle')}
+        text={t('accountLink.invalidText')}
       >
-        <Link to="/forgot-password" className="text-sm text-accent hover:underline">
-          {t('auth.resetPassword.requestNew')}
+        <Link to={AUTH_PATHS[audience].forgotPassword} className={buttonClasses()}>
+          {t('passwordReset.requestNew')}
         </Link>
-      </AuthLayout>
+      </AuthMessage>
     );
   }
 
-  if (isDone) {
+  if (outcome === 'done') {
     return (
-      <AuthLayout
-        title={t('auth.resetPassword.doneTitle')}
-        subtitle={t('auth.resetPassword.doneBody')}
+      <AuthMessage
+        audience={audience}
+        slogan={t('passwordReset.slogan')}
+        title={t('passwordReset.doneTitle')}
+        text={t(`passwordReset.${audience}.doneText`)}
       >
-        <Button
-          type="button"
-          className="w-full"
-          onClick={() => navigate('/login', { replace: true })}
-        >
-          {t('confirmEmailChange.goToLogin')}
-        </Button>
-      </AuthLayout>
+        <Link to={AUTH_PATHS[audience].login} replace className={buttonClasses()}>
+          {t('auth.signInBtn')}
+        </Link>
+      </AuthMessage>
     );
   }
 
   return (
     <AuthLayout
-      title={t('auth.resetPassword.title')}
-      subtitle={t('auth.resetPassword.subtitle')}
+      audience={audience}
+      pitch={{ slogan: t('passwordReset.slogan') }}
+      title={t(`passwordReset.${audience}.newTitle`)}
+      subtitle={t(`passwordReset.${audience}.newText`)}
     >
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        {formError && (
-          <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
-            {formError}{' '}
-            <Link to="/forgot-password" className="underline">
-              {t('auth.resetPassword.requestNew')}
-            </Link>
-          </div>
-        )}
+      {outcome === 'failed' && (
+        <Notice tone="danger" role="alert" title={t('passwordReset.failed')}>
+          {t(`authError.tryLater.${audience}`)}
+        </Notice>
+      )}
 
-        <Field
-          label={t('auth.resetPassword.newPassword')}
-          error={formState.errors.newPassword?.message}
-        >
-          {({ id, describedById, invalid }) => (
-            <Input
-              id={id}
-              type="password"
-              autoComplete="new-password"
-              aria-describedby={describedById}
-              invalid={invalid}
-              {...register('newPassword')}
-            />
-          )}
-        </Field>
+      <form onSubmit={onSubmit} className="grid gap-4.5" noValidate>
+        <FieldGroup>
+          <NewPasswordField
+            audience={audience}
+            label={t('passwordReset.newPassword')}
+            error={errors.newPassword?.message}
+            registration={register('newPassword')}
+          />
+          <Field label={t('passwordReset.repeatedPassword')} error={errors.repeatedPassword?.message}>
+            {({ id, describedById, invalid }) => (
+              <Input
+                id={id}
+                type="password"
+                autoComplete="new-password"
+                aria-describedby={describedById}
+                invalid={invalid}
+                {...register('repeatedPassword')}
+              />
+            )}
+          </Field>
+        </FieldGroup>
 
-        <Field
-          label={t('auth.resetPassword.confirmPassword')}
-          error={formState.errors.confirmPassword?.message}
-        >
-          {({ id, describedById, invalid }) => (
-            <Input
-              id={id}
-              type="password"
-              autoComplete="new-password"
-              aria-describedby={describedById}
-              invalid={invalid}
-              {...register('confirmPassword')}
-            />
-          )}
-        </Field>
-
-        <Button type="submit" className="w-full" disabled={formState.isSubmitting}>
-          {t('auth.resetPassword.submit')}
+        <Button type="submit" disabled={formState.isSubmitting}>
+          {t('common.save')}
         </Button>
       </form>
     </AuthLayout>

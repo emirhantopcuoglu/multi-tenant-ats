@@ -1,65 +1,44 @@
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui';
+import { Status } from '@/components/ui';
 import { recommendationTone } from '@/lib/statusColors';
 import { FEEDBACK_RECOMMENDATIONS } from '@/types/enums';
 import type { ApplicationInterviewOutcome } from '@/types/interview';
 
-interface InterviewOutcomeSummaryProps {
-  outcome: ApplicationInterviewOutcome | undefined;
-}
+const MAX_RATING = 5;
 
-/* Feedback summary across the application's interviews. Renders nothing when there are none. */
-export function InterviewOutcomeSummary({ outcome }: InterviewOutcomeSummaryProps) {
-  const { t } = useTranslation();
+/* Feedback across the application's interviews. Nothing until there is an interview to rate. */
+export function InterviewOutcomeSummary({ outcome }: { outcome: ApplicationInterviewOutcome }) {
+  const { t, i18n } = useTranslation();
+  const { averageRating, expectedFeedbackCount, feedbackCount, recommendationCounts } = outcome;
 
-  if (!outcome || outcome.totalCount === 0) return null;
-
-  const isFeedbackComplete =
-    outcome.expectedFeedbackCount > 0 && outcome.feedbackCount >= outcome.expectedFeedbackCount;
+  if (expectedFeedbackCount === 0) return null;
 
   return (
-    <div className="space-y-3 rounded-2xl bg-divider/60 px-4 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-medium text-text">{t('applicationDetail.outcome.title')}</span>
-        {outcome.averageRating !== null && (
-          <span className="text-sm text-text">
-            {t('interviews.feedback.average', { rating: outcome.averageRating.toFixed(1) })}
+    <section className="mb-5 border-b border-border pb-5 md:mb-6.5 md:pb-6.5">
+      {averageRating !== null && (
+        <h2 className="mb-3.5">
+          <span className="block text-sm text-text-muted">{t('applicationDetail.outcome.average')}</span>
+          <span className="mt-1 block text-[2.5rem]/none font-extrabold tracking-[-0.03em]">
+            {averageRating.toLocaleString(i18n.language, { maximumFractionDigits: 1 })}
+            <span className="text-xl font-semibold tracking-normal text-text-muted"> / {MAX_RATING}</span>
           </span>
-        )}
-      </div>
-
-      {/* A slot that passed with nothing recorded. */}
-      {outcome.awaitingOutcomeCount > 0 && (
-        <p className="text-sm text-warning">
-          {t('applicationDetail.outcome.awaiting', { count: outcome.awaitingOutcomeCount })}
-        </p>
+        </h2>
       )}
-
-      <p className="text-sm text-text-muted">
-        {t('interviews.feedback.progress', {
-          submitted: outcome.feedbackCount,
-          expected: outcome.expectedFeedbackCount,
-        })}
+      <p className="text-text-muted">
+        {t('interviews.feedback.progress', { submitted: feedbackCount, expected: expectedFeedbackCount })}
       </p>
-
-      {/* Enum order, most negative first. */}
-      {outcome.feedbackCount > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {FEEDBACK_RECOMMENDATIONS.map((recommendation) => {
-            const count = outcome.recommendationCounts[recommendation] ?? 0;
-            if (count === 0) return null;
-            return (
-              <Badge key={recommendation} tone={recommendationTone[recommendation]}>
-                {t(`recommendation.${recommendation}`)} · {count}
-              </Badge>
-            );
-          })}
-        </div>
+      {feedbackCount > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+          {/* Enum order, most negative first. */}
+          {FEEDBACK_RECOMMENDATIONS.filter((value) => recommendationCounts[value]).map((value) => (
+            <li key={value}>
+              <Status tone={recommendationTone[value]}>
+                {t(`recommendation.${value}`)}: {recommendationCounts[value]}
+              </Status>
+            </li>
+          ))}
+        </ul>
       )}
-
-      {isFeedbackComplete && outcome.awaitingOutcomeCount === 0 && (
-        <p className="text-sm text-text">{t('applicationDetail.outcome.readyForDecision')}</p>
-      )}
-    </div>
+    </section>
   );
 }

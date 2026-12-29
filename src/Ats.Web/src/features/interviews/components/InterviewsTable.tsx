@@ -1,13 +1,16 @@
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Badge, Skeleton, Table, THead, TBody, TR, TH, TD } from '@/components/ui';
+import { Table, TableSkeletonRows, THead, TBody, TR, TH, TD } from '@/components/ui';
+import { formatDayAndTime } from '@/lib/formatDay';
 import type { InterviewListItem } from '@/types/interview';
-import { InterviewerAvatars } from './InterviewerAvatars';
+import { useInterviewerNames } from '../useInterviewerNames';
 import { InterviewStatusBadge } from './InterviewStatusBadge';
 
 interface InterviewsTableProps {
   interviews: InterviewListItem[];
-  onSelect: (id: string) => void;
 }
+
+const interviewPathOf = (interview: InterviewListItem) => `/interviews/${interview.id}`;
 
 function ColumnHeaders() {
   const { t } = useTranslation();
@@ -16,19 +19,17 @@ function ColumnHeaders() {
       <TH>{t('interviews.col.candidate')}</TH>
       <TH>{t('interviews.col.type')}</TH>
       <TH>{t('interviews.col.when')}</TH>
-      <TH>{t('interviews.col.duration')}</TH>
-      <TH>{t('interviews.col.status')}</TH>
-      <TH>{t('interviews.col.interviewers')}</TH>
+      <TH place="wide">{t('interviews.col.duration')}</TH>
+      <TH place="wide">{t('interviews.col.interviewers')}</TH>
+      <TH className="text-right">{t('interviews.col.status')}</TH>
     </TR>
   );
 }
 
-export function InterviewsTable({ interviews, onSelect }: InterviewsTableProps) {
+export function InterviewsTable({ interviews }: InterviewsTableProps) {
   const { t, i18n } = useTranslation();
-  const dateTimeFormatter = new Intl.DateTimeFormat(i18n.language, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+  const navigate = useNavigate();
+  const interviewerNames = useInterviewerNames();
 
   return (
     <Table>
@@ -37,27 +38,26 @@ export function InterviewsTable({ interviews, onSelect }: InterviewsTableProps) 
       </THead>
       <TBody>
         {interviews.map((interview) => (
-          <TR
-            key={interview.id}
-            interactive
-            onClick={() => onSelect(interview.id)}
-            className="cursor-pointer"
-          >
-            <TD className="font-medium">{interview.candidateName || '—'}</TD>
-            <TD>
-              <Badge tone="neutral">{t(`interviewType.${interview.type}`)}</Badge>
+          <TR key={interview.id} onClick={() => navigate(interviewPathOf(interview))}>
+            <TD place="title">
+              <Link
+                to={interviewPathOf(interview)}
+                onClick={(event) => event.stopPropagation()}
+                className="wrap-anywhere font-bold hover:underline"
+              >
+                {interview.candidateName}
+              </Link>
             </TD>
-            <TD className="whitespace-nowrap text-text-muted">
-              {dateTimeFormatter.format(new Date(interview.scheduledAtUtc))}
+            <TD>{t(`interviewType.${interview.type}`)}</TD>
+            <TD className="whitespace-nowrap font-bold">
+              {formatDayAndTime(interview.scheduledAtUtc, i18n.language)}
             </TD>
-            <TD className="whitespace-nowrap text-text-muted">
+            <TD place="wide" className="whitespace-nowrap">
               {t('interviews.minutesShort', { count: interview.durationMinutes })}
             </TD>
-            <TD>
+            <TD place="wide">{interviewerNames(interview.interviewerUserIds)}</TD>
+            <TD place="corner" className="text-right">
               <InterviewStatusBadge interview={interview} />
-            </TD>
-            <TD>
-              <InterviewerAvatars interviewerUserIds={interview.interviewerUserIds} />
             </TD>
           </TR>
         ))}
@@ -73,15 +73,7 @@ export function InterviewsTableSkeleton() {
         <ColumnHeaders />
       </THead>
       <TBody>
-        {Array.from({ length: 6 }).map((_, rowIndex) => (
-          <TR key={rowIndex} interactive>
-            {Array.from({ length: 6 }).map((__, cellIndex) => (
-              <TD key={cellIndex}>
-                <Skeleton className="h-4 w-full max-w-32" />
-              </TD>
-            ))}
-          </TR>
-        ))}
+        <TableSkeletonRows places={['title', 'line', 'hidden', 'wide', 'wide', 'corner']} />
       </TBody>
     </Table>
   );

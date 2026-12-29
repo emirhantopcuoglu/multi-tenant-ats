@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Modal, Select, Textarea } from '@/components/ui';
+import { Button, Modal, Select, Textarea, Field, FieldGroup } from '@/components/ui';
 import { stageLabel } from '@/lib/stageLabel';
 import type { PipelineStage } from '@/types/application';
 
@@ -55,61 +55,60 @@ export function CorrectStageDialog({
       description={t('applicationDetail.correct_stage_modal.description')}
       footer={
         <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>
             {t('common.cancel')}
           </Button>
-          <Button variant="secondary" onClick={handleConfirm} disabled={submitting}>
+          <Button onClick={handleConfirm} disabled={submitting}>
             {t('applicationDetail.correct_stage_modal.confirm')}
           </Button>
         </>
       }
     >
-      <div className="space-y-4">
-        <div className="space-y-1.5">
-          <label htmlFor="correct-stage-target" className="block text-sm font-medium text-text">
-            {t('applicationDetail.correct_stage_modal.stageLabel')}
-          </label>
-          <Select
-            id="correct-stage-target"
-            value={targetStageId}
-            onChange={(event) => {
-              setTargetStageId(event.target.value);
-              if (stageError) setStageError(false);
-            }}
-            invalid={stageError}
-          >
-            <option value="">{t('applicationDetail.correct_stage_modal.stagePlaceholder')}</option>
-            {stageOptions.map((stage) => (
-              <option key={stage.id} value={stage.id}>
-                {stageLabel(stage.name, t)}
-              </option>
-            ))}
-          </Select>
-          {stageError && (
-            <p className="text-xs text-danger">{t('applicationDetail.correct_stage_modal.stageRequired')}</p>
+      <FieldGroup>
+        <Field
+          label={t('applicationDetail.correct_stage_modal.stageLabel')}
+          error={stageError ? t('applicationDetail.correct_stage_modal.stageRequired') : undefined}
+        >
+          {({ id, describedById, invalid }) => (
+            <Select
+              id={id}
+              value={targetStageId}
+              onChange={(event) => {
+                setTargetStageId(event.target.value);
+                if (stageError) setStageError(false);
+              }}
+              aria-describedby={describedById}
+              invalid={invalid}
+            >
+              <option value="">{t('applicationDetail.correct_stage_modal.stagePlaceholder')}</option>
+              {stageOptions.map((stage) => (
+                <option key={stage.id} value={stage.id}>
+                  {stageLabel(stage.name, t)}
+                </option>
+              ))}
+            </Select>
           )}
-        </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="correct-stage-reason" className="block text-sm font-medium text-text">
-            {t('applicationDetail.correct_stage_modal.reasonLabel')}
-          </label>
-          <Textarea
-            id="correct-stage-reason"
-            value={reason}
-            onChange={(event) => {
-              setReason(event.target.value);
-              if (reasonError) setReasonError(false);
-            }}
-            invalid={reasonError}
-            placeholder={t('applicationDetail.correct_stage_modal.reasonPlaceholder')}
-            rows={3}
-          />
-          {reasonError && (
-            <p className="text-xs text-danger">{t('applicationDetail.correct_stage_modal.reasonRequired')}</p>
+        </Field>
+        <Field
+          label={t('applicationDetail.correct_stage_modal.reasonLabel')}
+          error={reasonError ? t('applicationDetail.correct_stage_modal.reasonRequired') : undefined}
+        >
+          {({ id, describedById, invalid }) => (
+            <Textarea
+              id={id}
+              value={reason}
+              onChange={(event) => {
+                setReason(event.target.value);
+                if (reasonError) setReasonError(false);
+              }}
+              aria-describedby={describedById}
+              invalid={invalid}
+              placeholder={t('applicationDetail.correct_stage_modal.reasonPlaceholder')}
+              rows={3}
+            />
           )}
-        </div>
-      </div>
+        </Field>
+      </FieldGroup>
     </Modal>
   );
 }

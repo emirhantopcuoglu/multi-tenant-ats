@@ -2,100 +2,125 @@ import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input, useToast } from '@/components/ui';
-import { acceptInvitation } from '@/features/auth/authApi';
-import { toApiError } from '@/lib/problemDetails';
+import { Button, buttonClasses, Field, FieldGroup, FieldRow, Input, Notice, useToast } from '@/components/ui';
 import type { Language } from '@/i18n';
+import { toApiError } from '@/lib/problemDetails';
+import { AUTH_PATHS } from '../audience';
+import { acceptInvitation } from '../authApi';
 import { AuthLayout } from '../components/AuthLayout';
-import { authErrorMessage } from '../authErrorMessage';
+import { AuthMessage } from '../components/AuthMessage';
+import { NewPasswordField } from '../components/NewPasswordField';
+import { createPasswordSchema } from '../passwordRules';
 
-const PASSWORD_MIN = 8;
+type Failure = 'invalid' | 'emailTaken' | 'other';
 
 export function AcceptInvitationPage() {
   const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [formError, setFormError] = useState<string | null>(null);
-
   const token = searchParams.get('token');
+  const [failure, setFailure] = useState<Failure | null>(token ? null : 'invalid');
 
-  const schema = useMemo(
-    () =>
-      z.object({
-        firstName: z.string().min(1, t('validation.required')),
-        lastName: z.string().min(1, t('validation.required')),
-        password: z.string().min(PASSWORD_MIN, t('validation.passwordMin', { count: PASSWORD_MIN })),
-      }),
-    [t],
-  );
-  type AcceptForm = z.infer<typeof schema>;
-
-  const { register, handleSubmit, formState } = useForm<AcceptForm>({
+  const schema = useMemo(() => {
+    const required = z.string().trim().min(1, t('validation.required'));
+    return z.object({ firstName: required, lastName: required, password: createPasswordSchema(t, 'company') });
+  }, [t]);
+  const { register, handleSubmit, formState } = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
+    defaultValues: { firstName: '', lastName: '', password: '' },
   });
+  const { errors } = formState;
 
   const onSubmit = handleSubmit(async (values) => {
     if (!token) return;
-    setFormError(null);
+    setFailure(null);
     try {
       // From now on this person gets email in the language they're using here.
-      await acceptInvitation({
-        token,
-        ...values,
-        preferredLanguage: i18n.resolvedLanguage as Language,
-      });
-      // No tokens are returned, so send them to login.
-      toast({ title: t('auth.invitationAccepted'), tone: 'success' });
-      navigate('/login', { replace: true });
+      await acceptInvitation({ token, ...values, preferredLanguage: i18n.resolvedLanguage as Language });
     } catch (error) {
-      setFormError(authErrorMessage(toApiError(error), t));
+      setFailure(toFailure(error));
+      return;
     }
+    // No tokens are returned, so send them to sign in.
+    toast({ title: t('invitation.accepted'), tone: 'success' });
+    navigate(AUTH_PATHS.company.login, { replace: true });
   });
 
-  if (!token) {
+  if (failure === 'invalid' || failure === 'emailTaken') {
     return (
-      <AuthLayout title={t('auth.invTitle')} subtitle={t('auth.missingToken')}>
-        <span />
-      </AuthLayout>
+      <AuthMessage
+        audience="company"
+        slogan={t('invitation.slogan')}
+        title={t(`invitation.${failure}.title`)}
+        text={t(`invitation.${failure}.text`)}
+      >
+        <Link to={AUTH_PATHS.company.login} className={buttonClasses('secondary')}>
+          {t('auth.signInBtn')}
+        </Link>
+      </AuthMessage>
     );
   }
 
   return (
-    <AuthLayout title={t('auth.invTitle')} subtitle={t('auth.invSub')}>
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        {formError && (
-          <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
-            {formError}
-          </div>
-        )}
+    <AuthLayout pitch={{ slogan: t('invitation.slogan') }} title={t('invitation.title')} subtitle={t('invitation.text')}>
+      {failure === 'other' && (
+        <Notice tone="danger" role="alert" title={t('invitation.failed')}>
+          {t('authError.tryLater.company')}
+        </Notice>
+      )}
 
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t('auth.firstName')} error={formState.errors.firstName?.message}>
-            {({ id, describedById, invalid }) => (
-              <Input id={id} autoComplete="given-name" aria-describedby={describedById} invalid={invalid} {...register('firstName')} />
-            )}
-          </Field>
-          <Field label={t('auth.lastName')} error={formState.errors.lastName?.message}>
-            {({ id, describedById, invalid }) => (
-              <Input id={id} autoComplete="family-name" aria-describedby={describedById} invalid={invalid} {...register('lastName')} />
-            )}
-          </Field>
-        </div>
+      <form onSubmit={onSubmit} className="grid gap-4.5" noValidate>
+        <FieldGroup>
+          <FieldRow>
+            <Field label={t('auth.firstName')} error={errors.firstName?.message}>
+              {({ id, describedById, invalid }) => (
+                <Input
+                  id={id}
+                  autoComplete="given-name"
+                  aria-describedby={describedById}
+                  invalid={invalid}
+                  {...register('firstName')}
+                />
+              )}
+            </Field>
+            <Field label={t('auth.lastName')} error={errors.lastName?.message}>
+              {({ id, describedById, invalid }) => (
+                <Input
+                  id={id}
+                  autoComplete="family-name"
+                  aria-describedby={describedById}
+                  invalid={invalid}
+                  {...register('lastName')}
+                />
+              )}
+            </Field>
+          </FieldRow>
+          <NewPasswordField
+            audience="company"
+            label={t('auth.password')}
+            error={errors.password?.message}
+            registration={register('password')}
+          />
+        </FieldGroup>
 
-        <Field label={t('auth.setPassword')} error={formState.errors.password?.message}>
-          {({ id, describedById, invalid }) => (
-            <Input id={id} type="password" autoComplete="new-password" aria-describedby={describedById} invalid={invalid} {...register('password')} />
-          )}
-        </Field>
-        <p className="-mt-2 text-xs text-text-muted">{t('auth.pwHint')}</p>
-
-        <Button type="submit" className="w-full" disabled={formState.isSubmitting}>
-          {t('auth.acceptBtn')}
+        <Button type="submit" disabled={formState.isSubmitting}>
+          {t('invitation.accept')}
         </Button>
       </form>
     </AuthLayout>
   );
+}
+
+function toFailure(error: unknown): Failure {
+  switch (toApiError(error).code) {
+    case 'invite.invalid_token':
+      return 'invalid';
+    case 'invite.email_in_use':
+      return 'emailTaken';
+    default:
+      return 'other';
+  }
 }

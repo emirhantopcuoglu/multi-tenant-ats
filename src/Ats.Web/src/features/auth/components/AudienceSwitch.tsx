@@ -1,51 +1,56 @@
-import { Link } from 'react-router-dom';
+import { useId } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/cn';
+import { AUTH_PATHS, type Audience } from '../audience';
 
-const PATHS = {
-  candidate: { login: '/candidate/login', register: '/candidate/register' },
-  company: { login: '/login', register: '/register' },
-} as const;
+const AUDIENCES: Audience[] = ['candidate', 'company'];
 
-type Audience = keyof typeof PATHS;
-
-/* Job seeker / employer switch on every auth screen. Router state is passed on so a candidate keeps
-   their return target. */
+/* Each side has its own address, so a link can open the right one. */
 export function AudienceSwitch({
   active,
   variant,
-  state,
 }: {
   active: Audience;
-  variant: 'login' | 'register';
-  state?: unknown;
+  variant: keyof (typeof AUTH_PATHS)[Audience];
 }) {
   const { t } = useTranslation();
-
-  const pill = (audience: Audience, label: string) =>
-    audience === active ? (
-      <span
-        aria-current="page"
-        className="flex-1 rounded-md bg-accent px-3 py-1.5 text-center text-sm font-medium text-accent-fg"
-      >
-        {label}
-      </span>
-    ) : (
-      <Link
-        to={PATHS[audience][variant]}
-        state={state}
-        className="flex-1 rounded-md px-3 py-1.5 text-center text-sm text-text-muted transition-colors hover:text-text"
-      >
-        {label}
-      </Link>
-    );
+  const navigate = useNavigate();
+  const location = useLocation();
+  const name = useId();
 
   return (
-    <nav
+    <div
+      role="radiogroup"
       aria-label={t('authSwitch.label')}
-      className="flex rounded-lg border border-border bg-card p-1"
+      className="relative isolate grid grid-cols-2 rounded-lg bg-accent-subtle p-1 has-focus-visible:ring-2 has-focus-visible:ring-accent has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-bg"
     >
-      {pill('candidate', t('authSwitch.candidate'))}
-      {pill('company', t('authSwitch.company'))}
-    </nav>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'absolute inset-y-1 left-1 -z-10 w-[calc(50%-0.25rem)] rounded-md bg-highlight transition-transform duration-200 motion-reduce:transition-none',
+          active === 'company' && 'translate-x-full',
+        )}
+      />
+      {AUDIENCES.map((audience) => (
+        <label
+          key={audience}
+          className={cn(
+            'cursor-pointer px-1 py-2.5 text-center font-bold transition-colors',
+            audience === active ? 'text-highlight-fg' : 'text-text-muted hover:text-text',
+          )}
+        >
+          <input
+            type="radio"
+            name={name}
+            className="sr-only"
+            checked={audience === active}
+            // The state holds the page to go back to after signing in.
+            onChange={() => navigate(AUTH_PATHS[audience][variant], { replace: true, state: location.state })}
+          />
+          {t(`authSwitch.${variant}.${audience}`)}
+        </label>
+      ))}
+    </div>
   );
 }

@@ -155,21 +155,28 @@ public sealed class ListPublicJobFeedHandlerTests : IAsyncLifetime
         Assert.Equal("Office Manager", result.Value.Items[0].Title);
     }
 
-    [Fact]
-    public async Task should_filter_by_location_fragment()
+    [Theory]
+    [InlineData("Türkiye", new string[0], new[] { "Ankara", "İstanbul", "İzmir" })]
+    [InlineData("Türkiye", new[] { "İstanbul", "İzmir" }, new[] { "İstanbul", "İzmir" })]
+    // A city of another country is ignored, like any other unknown value.
+    [InlineData("Türkiye", new[] { "Berlin" }, new[] { "Ankara", "İstanbul", "İzmir" })]
+    [InlineData("Atlantis", new[] { "İstanbul" }, new[] { "Ankara", "Berlin", "İstanbul", "İzmir" })]
+    [InlineData(null, new[] { "İstanbul" }, new[] { "Ankara", "Berlin", "İstanbul", "İzmir" })]
+    public async Task should_filter_by_country_and_any_of_its_cities(
+        string? country, string[] cities, string[] expectedCities)
     {
-        // Arrange: locations are free text, so the filter must match substrings case-insensitively
+        // Arrange
         var acmeId = await SeedTenantAsync("Acme Inc", "acme");
-        await SeedPublishedJobAsync(acmeId, "Office Manager", location: "Istanbul, TR");
-        await SeedPublishedJobAsync(acmeId, "Backend Engineer", location: "Remote (EU)");
+        await SeedPublishedJobAsync(acmeId, "Job 1", city: "İstanbul", country: "Türkiye");
+        await SeedPublishedJobAsync(acmeId, "Job 2", city: "İzmir", country: "Türkiye");
+        await SeedPublishedJobAsync(acmeId, "Job 3", city: "Ankara", country: "Türkiye");
+        await SeedPublishedJobAsync(acmeId, "Job 4", city: "Berlin", country: "Germany");
 
         // Act
-        var result = await HandleAsync(new ListPublicJobFeedQuery(Location: "istanbul"));
+        var result = await HandleAsync(new ListPublicJobFeedQuery(Country: country, Cities: cities));
 
         // Assert
-        Assert.True(result.IsSuccess);
-        Assert.Single(result.Value.Items);
-        Assert.Equal("Office Manager", result.Value.Items[0].Title);
+        Assert.Equal(expectedCities, result.Value.Items.Select(job => job.City).Order());
     }
 
     [Fact]
@@ -243,18 +250,19 @@ public sealed class ListPublicJobFeedHandlerTests : IAsyncLifetime
         EmploymentType employmentType = EmploymentType.FullTime,
         ExperienceLevel experienceLevel = ExperienceLevel.Mid,
         WorkArrangement workArrangement = WorkArrangement.Remote,
-        string location = "Remote")
-        => SeedJobAsync(tenantId, title, publish: true, employmentType, experienceLevel, workArrangement, location);
+        string city = "İstanbul", string country = "Türkiye")
+        => SeedJobAsync(
+            tenantId, title, publish: true, employmentType, experienceLevel, workArrangement, city, country);
 
     private Task SeedDraftJobAsync(Guid tenantId, string title)
         => SeedJobAsync(
             tenantId, title, publish: false,
-            EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.Remote, "Remote");
+            EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.Remote, "İstanbul", "Türkiye");
 
     private async Task SeedJobAsync(
         Guid tenantId, string title, bool publish,
         EmploymentType employmentType, ExperienceLevel experienceLevel,
-        WorkArrangement workArrangement, string location)
+        WorkArrangement workArrangement, string city, string country)
     {
         // The save-changes interceptor stamps TenantId from the ambient tenant, so seeding under
         // FixedTenant(tenantId) ties the job to that company.
@@ -263,7 +271,7 @@ public sealed class ListPublicJobFeedHandlerTests : IAsyncLifetime
             PostgresContainerFixture.BuildJobsOptions(_fixture.ConnectionString, tenant), tenant);
 
         var job = Job.Create(
-            title, "A role", "Engineering", location, null,
+            title, "A role", "Engineering", city, country,
             employmentType, experienceLevel, workArrangement, salaryRange: null, createdBy: Guid.NewGuid());
         if (publish)
             job.Publish();

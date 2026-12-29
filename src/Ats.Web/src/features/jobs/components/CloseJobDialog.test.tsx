@@ -15,7 +15,7 @@ describe('CloseJobDialog', () => {
   it('asks for a reason instead of closing without one', async () => {
     const onConfirm = vi.fn();
     const user = userEvent.setup();
-    render(<CloseJobDialog open onOpenChange={() => {}} onConfirm={onConfirm} submitting={false} />);
+    render(<CloseJobDialog open applicationCount={0} onOpenChange={() => {}} onConfirm={onConfirm} submitting={false} />);
 
     await user.click(confirmButton());
 
@@ -26,7 +26,7 @@ describe('CloseJobDialog', () => {
   it('confirms with the chosen reason', async () => {
     const onConfirm = vi.fn();
     const user = userEvent.setup();
-    render(<CloseJobDialog open onOpenChange={() => {}} onConfirm={onConfirm} submitting={false} />);
+    render(<CloseJobDialog open applicationCount={0} onOpenChange={() => {}} onConfirm={onConfirm} submitting={false} />);
 
     await user.selectOptions(screen.getByRole('combobox'), 'Filled');
     await user.click(confirmButton());
@@ -34,9 +34,18 @@ describe('CloseJobDialog', () => {
     expect(onConfirm).toHaveBeenCalledWith('Filled');
   });
 
+  it('says the applications are kept only when there are any', () => {
+    const props = { open: true, onOpenChange: () => {}, onConfirm: () => {}, submitting: false };
+    const { rerender } = render(<CloseJobDialog {...props} applicationCount={0} />);
+    expect(screen.queryByText(/keptApplications/)).toBeNull();
+
+    rerender(<CloseJobDialog {...props} applicationCount={18} />);
+    expect(screen.getByText(/keptApplications/)).toBeInTheDocument();
+  });
+
   // Expired belongs to the system; offering it would let a company fake the one-time republish.
   it('does not offer expired as a reason', () => {
-    render(<CloseJobDialog open onOpenChange={() => {}} onConfirm={() => {}} submitting={false} />);
+    render(<CloseJobDialog open applicationCount={0} onOpenChange={() => {}} onConfirm={() => {}} submitting={false} />);
 
     expect(screen.queryByRole('option', { name: 'jobs.closeReason.Expired' })).toBeNull();
   });

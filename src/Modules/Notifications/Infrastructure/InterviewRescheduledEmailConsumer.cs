@@ -1,5 +1,4 @@
 using System.Net;
-using Ats.Shared.Contracts.CandidateAccounts;
 using Ats.Shared.Contracts.Notifications;
 using Ats.Shared.Kernel;
 using MassTransit;
@@ -15,22 +14,22 @@ public sealed class InterviewRescheduledEmailConsumer
 {
     private readonly IEmailSender _emailSender;
     private readonly IEmailTextProvider _emailText;
-    private readonly ICandidateAccountReader _candidateAccounts;
+    private readonly CandidateEmailContextReader _emailContext;
     private readonly IIdempotencyGuard _idempotencyGuard;
-    private readonly InterviewEmailOptions _emailOptions;
+    private readonly CandidateEmailOptions _emailOptions;
     private readonly ILogger<InterviewRescheduledEmailConsumer> _logger;
 
     public InterviewRescheduledEmailConsumer(
         IEmailSender emailSender,
         IEmailTextProvider emailText,
-        ICandidateAccountReader candidateAccounts,
+        CandidateEmailContextReader emailContext,
         IIdempotencyGuard idempotencyGuard,
-        IOptions<InterviewEmailOptions> emailOptions,
+        IOptions<CandidateEmailOptions> emailOptions,
         ILogger<InterviewRescheduledEmailConsumer> logger)
     {
         _emailSender = emailSender;
         _emailText = emailText;
-        _candidateAccounts = candidateAccounts;
+        _emailContext = emailContext;
         _idempotencyGuard = idempotencyGuard;
         _emailOptions = emailOptions.Value;
         _logger = logger;
@@ -59,34 +58,29 @@ public sealed class InterviewRescheduledEmailConsumer
 
     private async Task SendAsync(InterviewRescheduledIntegrationEvent message, CancellationToken ct)
     {
-        var language = await _candidateAccounts.GetPreferredLanguageByEmailAsync(message.CandidateEmail, ct);
+        var (language, company) = await _emailContext.GetAsync(message.CandidateEmail, message.TenantId, ct);
+        var hasRoom = message.RoomToken is not null;
 
-        var interviewType = InterviewEmailFormatting.TypeName(message.InterviewType, _emailText, language);
-        var previous = InterviewEmailFormatting.FormatUtc(message.PreviousScheduledAtUtc, _emailText, language);
-        var updated = InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language);
-
-        // Joining still goes through My interviews, and the email says so. Phone screens have no room.
-        var joinLine = message.RoomToken is not null
-            ? InterviewEmailFormatting.JoinLine(
-                _emailOptions.CandidateInterviewsUrl, EmailTextKeys.Interview.JoinLineUnchanged,
-                _emailText, language)
-            : _emailText.Get(EmailTextKeys.Interview.PhoneLineRescheduled, language);
-
+        // Names and titles are typed by people and go into HTML.
         var body = _emailText.Get(
             EmailTextKeys.Interview.RescheduledBody,
             language,
             WebUtility.HtmlEncode(message.CandidateFirstName),
-            interviewType,
             WebUtility.HtmlEncode(message.JobTitle),
-            previous,
-            updated,
-            message.DurationMinutes,
-            joinLine);
+            company,
+            InterviewEmailFormatting.TypeName(message.InterviewType, _emailText, language),
+            InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language),
+            InterviewEmailFormatting.Details(message.DurationMinutes, hasRoom, _emailText, language),
+            _emailText.Get(
+                hasRoom ? EmailTextKeys.Interview.JoinLine : EmailTextKeys.Interview.PhoneLine, language),
+            InterviewEmailFormatting.FormatUtc(message.PreviousScheduledAtUtc, _emailText, language));
 
         await _emailSender.SendAsync(
             message.CandidateEmail,
-            _emailText.Get(EmailTextKeys.Interview.RescheduledSubject, language),
-            body,
+            new EmailMessage(_emailText.Get(EmailTextKeys.Interview.RescheduledSubject, language), body, language)
+            {
+                Button = InterviewEmailFormatting.InterviewsButton(_emailOptions, _emailText, language)
+            },
             ct);
     }
 }

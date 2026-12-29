@@ -1,88 +1,121 @@
 {
-  "candidate.verifyEmail.subject": "E-posta adresinizi doğrulayın",
-  "candidate.verifyEmail.body": "<p>Merhaba {0},</p>\n<p>Aday hesabınızı tamamlamak için bu adresi doğrulayın. Bir ilana başvurabilmeniz için bunu bir kez yapmanız gerekiyor.</p>\n<p><a href=\"{1}\">E-posta adresimi doğrula</a></p>\n<p>Bu bağlantı {2} saat içinde geçerliliğini yitirir ve yalnızca bir kez kullanılabilir. Bir hesap oluşturmadıysanız bu e-postayı yok sayın.</p>",
+  "layout.footer": "Bu e-posta Ats hesabıyla ilgili olarak gönderildi.",
+  "layout.plainLink": "Buton çalışmazsa bu bağlantı kullanılabilir:",
 
-  "candidate.resetPassword.subject": "Şifrenizi sıfırlayın",
-  "candidate.resetPassword.body": "<p>Aday hesabınızın şifresini sıfırlamak için bir talep alındı.</p>\n<p><a href=\"{0}\">Yeni bir şifre belirleyin</a></p>\n<p>Bu bağlantı 1 saat içinde geçerliliğini yitirir ve yalnızca bir kez kullanılabilir. Bu talebi siz yapmadıysanız e-postayı yok sayın — mevcut şifreniz çalışmaya devam eder.</p>",
+  "candidate.verifyEmail.subject": "E-posta adresini onayla",
+  "candidate.verifyEmail.body": "<p>Merhaba {0},</p>\n<p>Başvuru yapabilmek için bu adresin sana ait olduğunu onayla.</p>",
+  "candidate.verifyEmail.button": "Adresimi onayla",
+  "candidate.verifyEmail.note": "<p>Bağlantı {0} saat geçerlidir ve bir kez kullanılabilir. Hesabı sen açmadıysan bu e-postayı yok sayabilirsin.</p>",
 
-  "candidate.passwordReset.subject": "Şifreniz sıfırlandı",
-  "candidate.passwordReset.body": "<p>Aday hesabınızın şifresi az önce sıfırlandı ve açık olan tüm oturumlar sonlandırıldı.</p>\n<p>Bunu siz yaptıysanız yapmanız gereken bir şey yok — yeni şifrenizle giriş yapın.</p>\n<p>Siz yapmadıysanız başkası e-posta hesabınıza erişiyor olabilir — lütfen hemen bizimle iletişime geçin.</p>",
+  "candidate.resetPassword.subject": "Parolanı sıfırla",
+  "candidate.resetPassword.body": "<p>Aday hesabın için parola sıfırlama talebi alındı.</p>",
+  "candidate.resetPassword.button": "Yeni parola belirle",
+  "candidate.resetPassword.note": "<p>Bağlantı 1 saat geçerlidir ve bir kez kullanılabilir. Talep sana ait değilse bu e-postayı yok sayabilirsin, parolan değişmez.</p>",
 
-  "candidate.passwordChanged.subject": "Şifreniz değiştirildi",
-  "candidate.passwordChanged.body": "<p>Aday hesabınızın şifresi az önce değiştirildi.</p>\n<p>Bu değişikliği siz yaptıysanız yapmanız gereken bir şey yok.</p>\n<p>Siz yapmadıysanız başkası hesabınıza erişiyor olabilir — lütfen hemen bizimle iletişime geçin.</p>",
+  "candidate.passwordReset.subject": "Parolan sıfırlandı",
+  "candidate.passwordReset.body": "<p>Aday hesabının parolası sıfırlandı ve tüm oturumlar kapatıldı.</p>\n<p>Bu işlemi sen yapmadıysan e-posta hesabının parolasını değiştir, ardından Ats parolanı yeniden sıfırla.</p>",
 
-  "candidate.emailChangeConfirm.subject": "Yeni e-posta adresinizi onaylayın",
-  "candidate.emailChangeConfirm.body": "<p>Bu adresin bir aday hesabının giriş e-postası olarak kullanılması için bir talep alındı.</p>\n<p><a href=\"{0}\">E-posta değişikliğini onayla</a></p>\n<p>Bu bağlantı 1 saat içinde geçerliliğini yitirir ve yalnızca bir kez kullanılabilir. Bu talebi siz yapmadıysanız e-postayı yok sayın.</p>",
+  "candidate.passwordChanged.subject": "Parolan değiştirildi",
+  "candidate.passwordChanged.body": "<p>Aday hesabının parolası değiştirildi.</p>\n<p>Bu işlemi sen yapmadıysan giriş sayfasındaki “Parolamı unuttum” bağlantısıyla parolanı hemen sıfırla.</p>",
 
-  "candidate.emailChanged.subject": "Giriş e-postanız değiştirildi",
-  "candidate.emailChanged.body": "<p>Aday hesabınızın giriş e-postası az önce yeni bir adresle değiştirildi.</p>\n<p>Bu değişikliği siz yaptıysanız yapmanız gereken bir şey yok.</p>\n<p>Siz yapmadıysanız başkası hesabınıza erişiyor olabilir — lütfen hemen bizimle iletişime geçin.</p>",
+  "candidate.emailChangeConfirm.subject": "Yeni e-posta adresini onayla",
+  "candidate.emailChangeConfirm.body": "<p>Aday hesabına bundan sonra bu adresle giriş yapmak için adresi onayla.</p>",
+  "candidate.emailChangeConfirm.button": "Adresimi onayla",
+  "candidate.emailChangeConfirm.note": "<p>Bağlantı 1 saat geçerlidir ve bir kez kullanılabilir. Talep sana ait değilse bu e-postayı yok sayabilirsin.</p>",
 
-  "candidate.deletionRequested.subject": "Hesabınız silinecek",
-  "candidate.deletionRequested.body": "<p>Merhaba {0},</p>\n<p>Aday hesabınızı silme talebinizi aldık. Hesabınız {1} tarihinden sonra kalıcı olarak silinecek.</p>\n<p>Fikrinizi değiştirirseniz bu tarihten önce giriş yapıp silmeyi iptal edebilirsiniz.</p>\n<p>Bu talebi siz yapmadıysanız hemen giriş yapın, silmeyi iptal edin ve şifrenizi değiştirin.</p>",
+  "candidate.emailChanged.subject": "Giriş adresin değiştirildi",
+  "candidate.emailChanged.body": "<p>Aday hesabının e-posta adresi değiştirildi. Bu adresle artık giriş yapılamaz.</p>\n<p>Bu işlemi sen yapmadıysan hemen bizimle iletişime geç.</p>",
+
+  "candidate.deletionRequested.subject": "Hesabın silinecek",
+  "candidate.deletionRequested.body": "<p>Merhaba {0},</p>\n<p>Hesap silme talebin alındı. Hesabının kalıcı olarak silineceği tarih: <strong>{1}</strong>.</p>\n<p>Vazgeçersen bu tarihten önce giriş yaparak silme işlemini iptal edebilirsin. Talep sana ait değilse silme işlemini iptal et ve parolanı değiştir.</p>",
 
   "company.confirmEmail.subject": "E-posta adresinizi onaylayın",
-  "company.confirmEmail.body": "<p>Merhaba {0},</p>\n<p>Ats çalışma alanınızı tamamlamak için bu adresi onaylayın. Giriş yapabilmeniz için bunu bir kez yapmanız gerekiyor.</p>\n<p><a href=\"{1}\">E-posta adresimi onayla</a></p>\n<p>Bu bağlantı {2} saat içinde geçerliliğini yitirir. Bir hesap oluşturmadıysanız bu e-postayı yok sayın.</p>",
+  "company.confirmEmail.body": "<p>Merhaba {0},</p>\n<p>Şirket hesabınıza giriş yapabilmek için bu adresin size ait olduğunu onaylayın.</p>",
+  "company.confirmEmail.button": "Adresimi onayla",
+  "company.confirmEmail.note": "<p>Bağlantı {0} saat geçerlidir. Hesabı siz açmadıysanız bu e-postayı yok sayabilirsiniz.</p>",
 
-  "company.alreadyRegistered.subject": "E-posta adresinizle kayıt olunmaya çalışıldı",
-  "company.alreadyRegistered.body": "<p>Merhaba {0},</p>\n<p>Bu adresle yeni bir Ats çalışma alanı oluşturulmaya çalışıldı, ancak bu adresin zaten bir hesabı var.</p>\n<p>Siz denediyseniz giriş yapın ya da giriş sayfasındaki \"Şifremi unuttum\" bağlantısını kullanın. Siz değilseniz bu e-postayı yok sayabilirsiniz.</p>",
+  "company.alreadyRegistered.subject": "Bu adresle kayıtlı bir hesap var",
+  "company.alreadyRegistered.body": "<p>Merhaba {0},</p>\n<p>Bu e-posta adresiyle yeni bir şirket hesabı açılmak istendi. Adres zaten kayıtlı olduğu için yeni hesap açılmadı.</p>\n<p>Talep size aitse mevcut hesabınızla giriş yapabilirsiniz. Değilse bu e-postayı yok sayabilirsiniz.</p>",
 
-  "company.resetPassword.subject": "Şifrenizi sıfırlayın",
-  "company.resetPassword.body": "<p>Ats hesabınızın şifresini sıfırlamak için bir talep alındı.</p>\n<p><a href=\"{0}\">Yeni bir şifre belirleyin</a></p>\n<p>Bu bağlantı {1} dakika içinde geçerliliğini yitirir ve yalnızca bir kez kullanılabilir. Bu talebi siz yapmadıysanız e-postayı yok sayın — mevcut şifreniz çalışmaya devam eder.</p>",
+  "company.resetPassword.subject": "Parolanızı sıfırlayın",
+  "company.resetPassword.body": "<p>Şirket hesabınız için parola sıfırlama talebi alındı.</p>",
+  "company.resetPassword.button": "Yeni parola belirle",
+  "company.resetPassword.note": "<p>Bağlantı {0} dakika geçerlidir ve bir kez kullanılabilir. Talep size ait değilse bu e-postayı yok sayabilirsiniz, parolanız değişmez.</p>",
 
-  "company.passwordReset.subject": "Şifreniz sıfırlandı",
-  "company.passwordReset.body": "<p>Ats hesabınızın şifresi az önce sıfırlandı ve açık olan tüm oturumlar sonlandırıldı.</p>\n<p>Bunu siz yaptıysanız yapmanız gereken bir şey yok — yeni şifrenizle giriş yapın.</p>\n<p>Siz yapmadıysanız başkası e-posta hesabınıza erişiyor olabilir — lütfen hemen yöneticinizle iletişime geçin.</p>",
+  "company.passwordReset.subject": "Parolanız sıfırlandı",
+  "company.passwordReset.body": "<p>Şirket hesabınızın parolası sıfırlandı ve tüm oturumlar kapatıldı.</p>\n<p>Bu işlemi siz yapmadıysanız e-posta hesabınızın parolasını değiştirin ve yöneticinize bilgi verin.</p>",
 
-  "company.invitation.subject": "Ats'e davet edildiniz",
-  "company.invitation.body": "<p><strong>{0}</strong> rolüyle katılmanız için davet edildiniz.</p>\n<p><a href=\"{1}\">Daveti kabul et</a></p>\n<p>Bu bağlantı {2} gün içinde geçerliliğini yitirir.</p>",
+  "company.invitation.subject": "Ekibe davet edildiniz",
+  "company.invitation.body": "<p><strong>{0}</strong> sizi Ats üzerindeki ekibine davet etti. Rolünüz: {1}.</p>",
+  "company.invitation.button": "Daveti kabul et",
+  "company.invitation.note": "<p>Bağlantı {0} gün geçerlidir.</p>",
 
-  "application.submitted.subject": "Başvurunuzu aldık",
-  "application.submitted.body": "<p>Merhaba {0},</p>\n<p><strong>{1}</strong> ilanına başvurduğunuz için teşekkürler. Başvurunuz bize ulaştı, ekibimiz kısa süre içinde inceleyecek.</p>\n<p>Sizinle tekrar iletişime geçeceğiz.</p>",
+  "company.role.Admin": "Yönetici",
+  "company.role.Recruiter": "İşe alım uzmanı",
+  "company.role.HiringManager": "İşe alım müdürü",
+  "company.role.ReadOnly": "Salt okunur",
 
-  "application.rejected.subject": "Başvurunuzla ilgili güncelleme",
-  "application.rejected.body": "<p>Merhaba {0},</p>\n<p>{1} ilanına gösterdiğiniz ilgi ve başvurunuza ayırdığınız zaman için teşekkür ederiz.</p>\n<p>Dikkatli bir değerlendirmenin ardından, başvurunuzla bu aşamada devam etmeme kararı aldık.</p>\n<p>İlginiz için teşekkür eder, deneyiminize uygun yeni ilanlarımıza başvurmanızı dileriz. Size başarılar dileriz.</p>",
+  "application.button": "Başvurumu gör",
 
-  "application.hired.subject": "Tebrikler — işe alındınız",
-  "application.hired.body": "<p>Merhaba {0},</p>\n<p>Güzel bir haberimiz var — şirket sizi {1} pozisyonu için işe alma kararı aldı. Tebrikler!</p>\n<p>Sonraki adımlar için sizinle doğrudan iletişime geçecekler.</p>",
+  "application.submitted.subject": "Başvurun alındı",
+  "application.submitted.body": "<p>Merhaba {0},</p>\n<p><strong>{1}</strong> başvurun {2} ekibine ulaştı. Başvurunun durumu değiştiğinde e-posta ile bilgilendirileceksin.</p>",
 
-  "application.stageChanged.subject": "Başvurunuz bir sonraki aşamaya geçti",
-  "application.stageChanged.body": "<p>Merhaba {0},</p>\n<p><strong>{1}</strong> ilanına yaptığınız başvuru <strong>{2}</strong> aşamasına geçti.</p>\n<p>Sonraki adımlar için sizinle iletişime geçeceğiz.</p>",
+  "application.rejected.subject": "Başvurun hakkında",
+  "application.rejected.body": "<p>Merhaba {0},</p>\n<p>{2} bünyesindeki {1} için gösterdiğin ilgiye ve ayırdığın zamana teşekkür ederiz.</p>\n<p>Dikkatli bir değerlendirmenin ardından, ne yazık ki bu pozisyon için başvurunla ilerlenmemesine karar verildi.</p>\n<p>Bu karar yalnızca bu pozisyon için geçerli. Deneyimine uygun diğer ilanlara başvurabilirsin. Kariyerinde başarılar dileriz.</p>",
+  "application.jobsButton": "Açık pozisyonları gör",
 
-  "application.fallbackRole": "başvurduğunuz pozisyon",
+  "application.hired.subject": "Tebrikler, işe alındın",
+  "application.hired.body": "<p>Merhaba {0},</p>\n<p>{2}, {1} için seni işe almaya karar verdi. Tebrikler!</p>\n<p>Şirket, sonraki adımlar için seninle iletişime geçecek.</p>",
 
-  "interview.scheduled.subject": "Mülakatınız planlandı",
-  "interview.scheduled.body": "<p>Merhaba {0},</p>\n<p><strong>{1}</strong> ilanına yaptığınız başvuru için bir mülakat planlandı.</p>\n<p>Tür: {2}<br/>\nTarih: {3}<br/>\nSüre: {4} dakika</p>\n{5}\n<p>Sizinle görüşmeyi dört gözle bekliyoruz.</p>",
+  "application.stageChanged.subject": "Başvurun yeni bir aşamada",
+  "application.stageChanged.body": "<p>Merhaba {0},</p>\n<p>{3}, <strong>{1}</strong> başvurunu yeni bir aşamaya taşıdı: <strong>{2}</strong>.</p>",
 
-  "interview.rescheduled.subject": "Mülakatınızın tarihi değişti",
-  "interview.rescheduled.body": "<p>Merhaba {0},</p>\n<p><strong>{2}</strong> ilanı için planlanan <strong>{1}</strong> mülakatınızın tarihi değişti.</p>\n<p>Önceki tarih: <s>{3}</s><br/>\nYeni tarih: <strong>{4}</strong><br/>\nSüre: {5} dakika</p>\n{6}\n<p>Lütfen takviminizi güncelleyin. Sizinle görüşmeyi dört gözle bekliyoruz.</p>",
+  "application.role": "<strong>{0}</strong> pozisyonu",
+  "application.fallbackRole": "başvurduğun pozisyon",
 
-  "interview.cancelled.subject": "Mülakatınız iptal edildi",
-  "interview.cancelled.body": "<p>Merhaba {0},</p>\n<p><strong>{2}</strong> ilanı için {3} tarihine planlanan <strong>{1}</strong> mülakatınız iptal edildi.</p>\n<p>{4}</p>",
+  "application.stage.Applied": "Başvurdu",
+  "application.stage.Screening": "Ön eleme",
+  "application.stage.Interview": "Mülakat",
+  "application.stage.Offer": "Teklif",
+  "application.stage.Hired": "İşe alındı",
+  "application.stage.Rejected": "Reddedildi",
 
-  "interview.reminder.dayBefore.subject": "Hatırlatma: mülakatınız yarın",
-  "interview.reminder.dayBefore.body": "<p>Merhaba {0},</p>\n<p><strong>{2}</strong> ilanı için <strong>{1}</strong> mülakatınızı hatırlatmak isteriz.</p>\n<p>Tarih: <strong>{3}</strong><br/>\nSüre: {4} dakika</p>\n{5}\n<p>Bu saate artık uyamıyorsanız lütfen en kısa sürede bize bildirin.</p>",
+  "interview.button": "Mülakatı gör",
 
-  "interview.reminder.startingSoon.subject": "Mülakatınız birazdan başlıyor",
-  "interview.reminder.startingSoon.body": "<p>Merhaba {0},</p>\n<p><strong>{2}</strong> ilanı için <strong>{1}</strong> mülakatınız birazdan başlıyor.</p>\n<p>Tarih: <strong>{3}</strong><br/>\nSüre: {4} dakika</p>\n{5}",
+  "interview.scheduled.subject": "Mülakatın planlandı",
+  "interview.scheduled.body": "<p>Merhaba {0},</p>\n<p>{2}, <strong>{1}</strong> başvurun için {3} planladı.</p>\n<p><strong>{4}</strong><br/>\n{5}</p>\n<p>{6}</p>",
 
-  "interview.dateFormat": "d MMMM yyyy dddd, HH:mm 'UTC'",
+  "interview.rescheduled.subject": "Mülakatının zamanı değişti",
+  "interview.rescheduled.body": "<p>Merhaba {0},</p>\n<p>{2}, <strong>{1}</strong> başvurun için planlanan {3} için yeni bir zaman belirledi.</p>\n<p><strong>{4}</strong><br/>\n{5}</p>\n<p>Önceki zaman: {7}</p>\n<p>{6}</p>",
 
-  "interview.joinLine": "<p>Oda açıldığında Mülakatlarım sayfasından katılabilirsiniz: <a href=\"{0}\">{0}</a></p>",
-  "interview.joinLineUnchanged": "<p>Odaya yine Mülakatlarım sayfasından katılabilirsiniz: <a href=\"{0}\">{0}</a></p>",
-  "interview.joinLineNow": "<p>Mülakat odası açıldı. Mülakatlarım sayfasından katılabilirsiniz: <a href=\"{0}\">{0}</a></p>",
+  "interview.cancelled.subject": "Mülakatın iptal edildi",
+  "interview.cancelled.body": "<p>Merhaba {0},</p>\n<p><strong>{1}</strong> başvurun için {2} tarafından planlanan {3} iptal edildi.</p>\n<p>Planlanan zaman: {4}</p>\n<p>{5}</p>",
 
-  "interview.phoneLine.scheduled": "<p>Bu bir telefon mülakatı — görüşmeci planlanan saatte sizi arayacak.</p>",
-  "interview.phoneLine.rescheduled": "<p>Bu bir telefon mülakatı — görüşmeci yeni saatte sizi arayacak.</p>",
-  "interview.phoneLine.startingSoon": "<p>Bu bir telefon mülakatı — telefonunuzu yanınızda bulundurun, görüşmeci birazdan sizi arayacak.</p>",
+  "interview.reminder.dayBefore.subject": "Hatırlatma: mülakatın yarın",
+  "interview.reminder.dayBefore.body": "<p>Merhaba {0},</p>\n<p><strong>{1}</strong> başvurun için {2} tarafından planlanan {3} yarın yapılacak.</p>\n<p><strong>{4}</strong><br/>\n{5}</p>\n<p>{6}</p>",
 
-  "interview.type.PhoneScreen": "Telefon Görüşmesi",
-  "interview.type.Technical": "Teknik",
-  "interview.type.Cultural": "Kültürel Uyum",
-  "interview.type.Final": "Final",
+  "interview.reminder.startingSoon.subject": "Mülakatın birazdan başlıyor",
+  "interview.reminder.startingSoon.body": "<p>Merhaba {0},</p>\n<p><strong>{1}</strong> başvurun için {2} tarafından planlanan {3} birazdan başlıyor.</p>\n<p><strong>{4}</strong><br/>\n{5}</p>\n<p>{6}</p>",
 
-  "interview.cancelReason.Rescheduling": "Kısa süre içinde yeni bir tarihle sizinle iletişime geçeceğiz — yapmanız gereken bir şey yok.",
-  "interview.cancelReason.CandidateRequested": "Bu mülakat sizin talebiniz üzerine iptal edildi. Yeniden planlamak istediğinizde bize haber verin.",
-  "interview.cancelReason.CandidateWithdrew": "Bu, süreçten çekilme kararınızın bir sonucudur. Ayırdığınız zaman için teşekkür eder, gelecekteki pozisyonlar için sizden haber almayı umarız.",
-  "interview.cancelReason.PositionClosed": "Pozisyon artık açık olmadığı için bu mülakat yeniden planlanmayacak. Ayırdığınız zaman için teşekkür eder, bu olumsuz haber için üzgün olduğumuzu belirtmek isteriz.",
-  "interview.cancelReason.ApplicationRejected": "Başvurunuz artık ilerlemediği için bu mülakat gerçekleşmeyecek. Sürece ayırdığınız zaman için teşekkür ederiz.",
-  "interview.cancelReason.unknown": "Yeni bir tarih uygun olduğunda sizinle iletişime geçeceğiz. Sabrınız için teşekkür ederiz."
+  "interview.dateFormat": "d MMMM dddd, HH:mm 'UTC'",
+
+  "interview.details.video": "{0} dakika, görüntülü görüşme",
+  "interview.details.phone": "{0} dakika",
+
+  "interview.joinLine": "Oda açıldığında Mülakatlarım sayfasından katılabilirsin.",
+  "interview.joinLineNow": "Oda açıldı. Mülakatlarım sayfasından katılabilirsin.",
+  "interview.phoneLine": "Görüşmeci planlanan saatte seni arayacak.",
+  "interview.phoneLineStartingSoon": "Görüşmeci birazdan seni arayacak.",
+
+  "interview.type.PhoneScreen": "telefon görüşmesi",
+  "interview.type.Technical": "teknik mülakat",
+  "interview.type.Cultural": "kültürel mülakat",
+  "interview.type.Final": "final mülakatı",
+
+  "interview.cancelReason.Rescheduling": "Yeni zaman belirlendiğinde e-posta ile bilgilendirileceksin.",
+  "interview.cancelReason.CandidateRequested": "Mülakat senin isteğin üzerine iptal edildi. Yeni bir mülakat planlanırsa e-posta ile bilgilendirileceksin.",
+  "interview.cancelReason.CandidateWithdrew": "Başvurunu geri çektiğin için bu mülakat yapılmayacak.",
+  "interview.cancelReason.PositionClosed": "Pozisyon kapandığı için yeni bir mülakat planlanmayacak. Ayırdığın zaman için teşekkür ederiz.",
+  "interview.cancelReason.ApplicationRejected": "Başvurun olumsuz sonuçlandığı için bu mülakat yapılmayacak. Ayırdığın zaman için teşekkür ederiz.",
+  "interview.cancelReason.unknown": "Yeni bir mülakat planlanırsa e-posta ile bilgilendirileceksin."
 }

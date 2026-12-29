@@ -1,19 +1,24 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, EmptyState, Pagination, useToast } from '@/components/ui';
+import { ExternalLink } from 'lucide-react';
+import { FilterBar, FilterSelect, SearchCell } from '@/components/FilterBar';
+import { ListFooter } from '@/components/ListFooter';
+import { ListError, NoResults } from '@/components/ListStates';
+import { PanelPage } from '@/components/layout/PanelPage';
+import { buttonClasses, EmptyState, useToast } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
+import { useSearchInput } from '@/lib/useSearchInput';
+import { useUrlFilters } from '@/lib/useUrlFilters';
 import { JOB_STATUSES, type JobStatus, type ManualJobCloseReason } from '@/types/enums';
-import type { Job } from '@/types/job';
+import type { JobListItem } from '@/types/job';
 import { canManageJobs } from './jobPermissions';
 import { useJobActions, useJobs } from './useJobs';
-import { JobsToolbar } from './components/JobsToolbar';
 import { JobsTable, JobsTableSkeleton } from './components/JobsTable';
 import type { JobAction } from './components/JobRowActions';
 import { CloseJobDialog } from './components/CloseJobDialog';
 
 const PAGE_SIZE = 20;
-const SEARCH_DEBOUNCE_MS = 350;
 
 /* Filters and page live in the URL; search is debounced into it. */
 export function JobsPage() {
@@ -24,35 +29,11 @@ export function JobsPage() {
   const canManage = canManageJobs(role);
   const careersSlug = user?.kind === 'company' ? user.tenant.slug : undefined;
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  const pageParam = Number(searchParams.get('page'));
-  const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
-  const statusParam = searchParams.get('status');
-  const status: JobStatus | '' = JOB_STATUSES.includes(statusParam as JobStatus)
-    ? (statusParam as JobStatus)
-    : '';
+  const { searchParams, page, change } = useUrlFilters<'status' | 'q'>();
+  const status: JobStatus | '' = JOB_STATUSES.find((value) => value === searchParams.get('status')) ?? '';
   const search = searchParams.get('q') ?? '';
 
-  const setParam = (key: 'page' | 'status' | 'q', value: string) => {
-    setSearchParams(
-      (previous) => {
-        const next = new URLSearchParams(previous);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        if (key !== 'page') next.delete('page');
-        return next;
-      },
-      { replace: true },
-    );
-  };
-
-  const [searchInput, setSearchInput] = useState(search);
-  useEffect(() => {
-    const handle = setTimeout(() => {
-      if (searchInput.trim() !== search) setParam('q', searchInput.trim());
-    }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(handle);
-  }, [searchInput, search]);
+  const [searchInput, setSearchInput] = useSearchInput(search, (value) => change({ q: value }));
 
   const { data, isLoading, isError, refetch } = useJobs({
     page,
@@ -62,7 +43,7 @@ export function JobsPage() {
   });
 
   const { publish, close, republish, archive } = useJobActions();
-  const [closingJob, setClosingJob] = useState<Job | null>(null);
+  const [closingJob, setClosingJob] = useState<JobListItem | null>(null);
 
   const notify = (done: 'published' | 'closed' | 'republished' | 'archived', onSuccess?: () => void) => ({
     onSuccess: () => {
@@ -72,7 +53,7 @@ export function JobsPage() {
     onError: () => toast({ title: t('jobs.toast.error'), tone: 'danger' }),
   });
 
-  const handleAction = (job: Job, action: JobAction) => {
+  const handleAction = (job: JobListItem, action: JobAction) => {
     switch (action) {
       case 'view':
         if (careersSlug) window.open(`/${careersSlug}/jobs/${job.slug}`, '_blank', 'noopener');
@@ -100,68 +81,74 @@ export function JobsPage() {
   };
 
   const jobs = data?.items ?? [];
-  const hasFilters = status !== '' || search.trim() !== '';
+  const hasFilters = status !== '' || search !== '';
+  const newJobLink = (
+    <Link to="/jobs/new" className={buttonClasses()}>
+      {t('jobs.newJob')}
+    </Link>
+  );
 
   return (
-    <div className="space-y-5">
+    <PanelPage
+      title={t('nav.jobs')}
+      action={
+        <>
+          {careersSlug && (
+            <a href={`/${careersSlug}`} target="_blank" rel="noreferrer" className={buttonClasses('secondary')}>
+              {t('jobs.careersPage')}
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
+          )}
+          {canManage && newJobLink}
+        </>
+      }
+    >
       <CloseJobDialog
         open={closingJob !== null}
+        applicationCount={closingJob?.applicationCount ?? 0}
         onOpenChange={(open) => {
           if (!open) setClosingJob(null);
         }}
         onConfirm={handleClose}
         submitting={close.isPending}
       />
-      <JobsToolbar
-        searchValue={searchInput}
-        onSearchChange={setSearchInput}
-        status={status}
-        onStatusChange={(value) => setParam('status', value)}
-        canManage={canManage}
-        onNewJob={() => navigate('/jobs/new')}
-        careersSlug={careersSlug}
-      />
+      <FilterBar
+        lead={<SearchCell value={searchInput} onChange={setSearchInput} placeholder={t('jobs.searchPlaceholder')} />}
+        activeFilterCount={status ? 1 : 0}
+      >
+        <FilterSelect
+          label={t('jobs.col.status')}
+          value={status}
+          onChange={(value) => change({ status: value })}
+          choices={JOB_STATUSES.map((value) => ({ value, label: t(`status.${value}`) }))}
+        />
+      </FilterBar>
 
       {isLoading ? (
         <JobsTableSkeleton />
       ) : isError ? (
-        <Card>
-          <EmptyState
-            title={t('jobs.loadError')}
-            action={
-              <Button variant="secondary" onClick={() => refetch()}>
-                {t('jobs.retry')}
-              </Button>
-            }
-          />
-        </Card>
-      ) : jobs.length === 0 ? (
-        <Card>
-          <EmptyState
-            title={t(hasFilters ? 'jobs.empty.filtered' : 'jobs.empty.title')}
-            description={hasFilters ? undefined : t('jobs.empty.body')}
-            action={
-              canManage && !hasFilters ? (
-                <Button onClick={() => navigate('/jobs/new')}>{t('jobs.newJob')}</Button>
-              ) : undefined
-            }
-          />
-        </Card>
-      ) : (
-        <div className="space-y-4">
+        <ListError title={t('jobs.loadError')} onRetry={() => void refetch()} />
+      ) : jobs.length > 0 ? (
+        <>
           <JobsTable jobs={jobs} canManage={canManage} onAction={handleAction} />
-          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <p className="text-sm text-text-muted">
-              {t('jobs.rows', { count: data?.totalCount ?? 0 })}
-            </p>
-            <Pagination
-              page={page}
-              pageCount={data?.totalPages ?? 1}
-              onPageChange={(nextPage) => setParam('page', String(nextPage))}
-            />
-          </div>
+          <ListFooter
+            total={t('jobs.rows', { count: data?.totalCount ?? 0 })}
+            page={page}
+            pageCount={data?.totalPages ?? 1}
+            onPageChange={(nextPage) => change({ page: String(nextPage) })}
+          />
+        </>
+      ) : hasFilters ? (
+        <NoResults description={t('jobs.empty.filtered')} onClear={() => change({ status: '', q: '' })} />
+      ) : (
+        <div className="sheet-padding">
+          <EmptyState
+            title={t('jobs.empty.title')}
+            description={t('jobs.empty.body')}
+            action={canManage && newJobLink}
+          />
         </div>
       )}
-    </div>
+    </PanelPage>
   );
 }

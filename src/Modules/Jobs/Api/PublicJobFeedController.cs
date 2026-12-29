@@ -26,12 +26,13 @@ public sealed class PublicJobFeedController : ControllerBase
         [FromQuery] string? employmentType = null,
         [FromQuery] string? experienceLevel = null,
         [FromQuery] string? workArrangement = null,
-        [FromQuery] string? location = null,
+        [FromQuery] string? country = null,
+        [FromQuery(Name = "city")] string[]? cities = null,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20)
     {
         var result = await _sender.Send(new ListPublicJobFeedQuery(
-            page, pageSize, search, employmentType, experienceLevel, workArrangement, location));
+            page, pageSize, search, employmentType, experienceLevel, workArrangement, country, cities));
         return Ok(result.Value);
     }
 }

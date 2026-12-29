@@ -1,9 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Card, EmptyState, Skeleton } from '@/components/ui';
-import { PublicLayout } from '@/features/public/components/PublicLayout';
+import { Button, buttonClasses } from '@/components/ui';
+import { toApiError } from '@/lib/problemDetails';
+import { AuthMessage } from '@/features/auth/components/AuthMessage';
 import { useVerifyCandidateEmail } from '../useCandidateEmailVerification';
+
+const INVALID_LINK_CODE = 'candidate_email_verification.invalid_token';
 
 /* Verifies on mount: clicking the link is the confirmation. No auth guard; it may be opened on
    another device. */
@@ -23,34 +26,51 @@ export function CandidateVerifyEmailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  const backToApplications = (
-    <Link to="/candidate/applications" className="text-sm font-medium text-accent hover:underline">
-      {t('candidatePortal.verifyEmail.goToApplications')}
-    </Link>
-  );
+  const slogan = t('emailConfirmation.slogan');
 
-  return (
-    <PublicLayout>
-      <Card className="py-12">
-        {token.length === 0 || verify.isError ? (
-          <EmptyState
-            title={t('candidatePortal.verifyEmail.failedTitle')}
-            description={t('candidatePortal.verifyEmail.failedBody')}
-            action={backToApplications}
-          />
-        ) : verify.isSuccess ? (
-          <EmptyState
-            title={t('candidatePortal.verifyEmail.successTitle')}
-            description={t('candidatePortal.verifyEmail.successBody')}
-            action={backToApplications}
-          />
-        ) : (
-          <div className="space-y-3" aria-busy="true">
-            <Skeleton className="h-6 w-48" />
-            <Skeleton className="h-4 w-full max-w-md" />
-          </div>
-        )}
-      </Card>
-    </PublicLayout>
-  );
+  if (verify.isSuccess) {
+    return (
+      <AuthMessage
+        audience="candidate"
+        slogan={slogan}
+        title={t('emailConfirmation.candidate.doneTitle')}
+        text={t('emailConfirmation.candidate.doneText')}
+      >
+        <Link to="/" className={buttonClasses()}>
+          {t('emailConfirmation.candidate.browseJobs')}
+        </Link>
+      </AuthMessage>
+    );
+  }
+
+  if (token.length === 0 || (verify.isError && toApiError(verify.error).code === INVALID_LINK_CODE)) {
+    return (
+      <AuthMessage
+        audience="candidate"
+        slogan={slogan}
+        title={t('accountLink.invalidTitle')}
+        text={t('emailConfirmation.candidate.invalidText')}
+      >
+        {/* The banner there sends a new link. */}
+        <Link to="/candidate/applications" className={buttonClasses()}>
+          {t('candidatePortal.verifyEmail.goToApplications')}
+        </Link>
+      </AuthMessage>
+    );
+  }
+
+  if (verify.isError) {
+    return (
+      <AuthMessage
+        audience="candidate"
+        slogan={slogan}
+        title={t('emailConfirmation.failed')}
+        text={t('authError.tryLater.candidate')}
+      >
+        <Button onClick={() => verify.mutate(token)}>{t('accountLink.retry')}</Button>
+      </AuthMessage>
+    );
+  }
+
+  return <AuthMessage audience="candidate" slogan={slogan} title={t('emailConfirmation.checking')} />;
 }

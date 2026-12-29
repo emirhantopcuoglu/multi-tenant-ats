@@ -15,7 +15,7 @@ const closedJob = (overrides: Partial<Job>): Job => ({
   title: 'Veri Mühendisi',
   department: 'Data',
   city: 'Ankara',
-  country: 'Turkey',
+  country: 'Türkiye',
   employmentType: 'FullTime',
   experienceLevel: 'Mid',
   workArrangement: 'OnSite',

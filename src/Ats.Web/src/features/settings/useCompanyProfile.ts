@@ -19,6 +19,7 @@ export function useCompanyProfile() {
 export function useUpdateCompanyProfile() {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: companyProfileKey,
     mutationFn: updateCompanyProfile,
     onSuccess: (profile) => queryClient.setQueryData(companyProfileKey, profile),
   });
@@ -27,6 +28,7 @@ export function useUpdateCompanyProfile() {
 export function useUploadCompanyLogo() {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: companyProfileKey,
     mutationFn: ({ file, version }: { file: File; version: number }) => uploadCompanyLogo(file, version),
     onSuccess: (profile) => queryClient.setQueryData(companyProfileKey, profile),
   });
@@ -35,6 +37,7 @@ export function useUploadCompanyLogo() {
 export function useRemoveCompanyLogo() {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: companyProfileKey,
     mutationFn: removeCompanyLogo,
     onSuccess: (profile) => queryClient.setQueryData(companyProfileKey, profile),
   });

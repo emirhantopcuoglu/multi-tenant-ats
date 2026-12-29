@@ -1,21 +1,14 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileText } from 'lucide-react';
 import { Button, useToast } from '@/components/ui';
-import { CvDropZone } from '@/features/public/components/CvField';
-import { validateCvFile, type CvFileError } from '@/features/public/cvFile';
-import { toApiError } from '@/lib/problemDetails';
+import { CvDropZone, CvFileInput } from '@/features/public/components/CvField';
+import { formatDay } from '@/lib/formatDay';
+import { cvErrorKeyFrom, CV_ERROR_KEYS, validateCvFile } from '@/features/public/cvFile';
 import { getCandidateCvDownloadUrl, type CandidateCv } from '../candidateProfileApi';
 import { useRemoveCandidateCv, useUploadCandidateCv } from '../useCandidateProfile';
-import { ProfileSection } from './profile/ProfileSection';
-
-/* Shared with the apply form. 'file.content_mismatch' only comes from the server (magic bytes). */
-const FILE_ERROR_KEYS = {
-  'file.empty': 'public.apply.fileEmpty',
-  'file.too_large': 'public.apply.fileTooLarge',
-  'file.unsupported_type': 'public.apply.fileUnsupported',
-  'file.content_mismatch': 'public.apply.fileMismatch',
-} as const satisfies Record<CvFileError | 'file.content_mismatch', string>;
+import { ColumnSection } from '@/components/layout/ColumnSection';
+import { RemoveDialog } from './profile/RemoveDialog';
 
 /* Choosing a file uploads it right away; there's no form to submit. */
 export function CandidateCvCard({ cv }: { cv: CandidateCv | null }) {
@@ -27,26 +20,20 @@ export function CandidateCvCard({ cv }: { cv: CandidateCv | null }) {
   const [error, setError] = useState<string | undefined>(undefined);
   const [isPreparingDownload, setIsPreparingDownload] = useState(false);
 
-  const dateFormatter = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
+  const [isRemoving, setIsRemoving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const select = (file: File) => {
     const code = validateCvFile(file);
     if (code) {
-      setError(t(FILE_ERROR_KEYS[code]));
+      setError(t(CV_ERROR_KEYS[code]));
       return;
     }
     setError(undefined);
 
     upload.mutate(file, {
       onSuccess: () => toast({ title: t('candidateSettings.cv.uploaded'), tone: 'success' }),
-      onError: (failure) => {
-        const { code: failureCode } = toApiError(failure);
-        setError(
-          failureCode in FILE_ERROR_KEYS
-            ? t(FILE_ERROR_KEYS[failureCode as keyof typeof FILE_ERROR_KEYS])
-            : t('candidateSettings.cv.uploadError'),
-        );
-      },
+      onError: (failure) => setError(t(cvErrorKeyFrom(failure) ?? 'candidateSettings.cv.uploadError')),
     });
   };
 
@@ -70,52 +57,71 @@ export function CandidateCvCard({ cv }: { cv: CandidateCv | null }) {
         toast({ title: t('candidateSettings.cv.removed'), tone: 'success' });
       },
       onError: () => toast({ title: t('candidateSettings.cv.removeError'), tone: 'danger' }),
+      onSettled: () => setIsRemoving(false),
     });
   };
 
-  return (
-    <ProfileSection
-      icon={FileText}
-      title={t('candidateSettings.cv.heading')}
-      description={t('candidateSettings.cv.description')}
-    >
-      {cv ? (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2.5">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-text">{cv.fileName}</p>
-              <p className="text-xs text-text-muted">
-                {t('candidateSettings.cv.uploadedOn', {
-                  date: dateFormatter.format(new Date(cv.uploadedAtUtc)),
-                })}
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={download}
-                disabled={isPreparingDownload}
-              >
-                {t('candidateSettings.cv.download')}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={removeCv}
-                disabled={remove.isPending || upload.isPending}
-              >
-                {t('common.remove')}
-              </Button>
-            </div>
-          </div>
+  if (!cv) {
+    return (
+      <ColumnSection title={t('candidateSettings.cv.uploadTitle')}>
+        <p className="mb-3 text-text-muted">{t('candidateSettings.cv.uploadHint')}</p>
+        <CvDropZone
+          label={t('candidateSettings.cv.dropLabel')}
+          onSelect={select}
+          error={error}
+          disabled={upload.isPending}
+        />
+      </ColumnSection>
+    );
+  }
 
-          <p className="text-xs text-text-muted">{t('candidateSettings.cv.replaceHint')}</p>
-          <CvDropZone onSelect={select} error={error} disabled={upload.isPending} />
+  return (
+    <ColumnSection
+      title={t('candidateSettings.cv.heading')}
+      action={
+        <>
+          <Button variant="ghost" size="sm" onClick={() => setIsRemoving(true)} disabled={upload.isPending}>
+            {t('common.remove')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={upload.isPending}
+          >
+            {t('public.apply.changeCv')}
+          </Button>
+        </>
+      }
+    >
+      <CvFileInput ref={fileInputRef} onSelect={select} />
+      <div className="flex items-center gap-3 rounded-md border border-accent bg-accent-subtle px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--accent)]">
+        <FileText size={20} aria-hidden="true" className="shrink-0" />
+        <div className="min-w-0 flex-1">
+          <p className="line-clamp-2 font-bold wrap-anywhere">{cv.fileName}</p>
+          <p className="text-text-muted">
+            {t('candidateSettings.cv.uploadedOn', { date: formatDay(cv.uploadedAtUtc, i18n.language) })}
+          </p>
         </div>
-      ) : (
-        <CvDropZone onSelect={select} error={error} disabled={upload.isPending} />
+        <Button variant="secondary" size="sm" className="shrink-0" onClick={download} disabled={isPreparingDownload}>
+          {t('candidateSettings.cv.download')}
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className="mt-2 font-semibold text-danger">
+          {error}
+        </p>
       )}
-    </ProfileSection>
+
+      <RemoveDialog
+        open={isRemoving}
+        title={t('candidateSettings.cv.removeTitle')}
+        description={t('candidateSettings.cv.removeDescription')}
+        confirmLabel={t('common.remove')}
+        isRemoving={remove.isPending}
+        onConfirm={removeCv}
+        onClose={() => setIsRemoving(false)}
+      />
+    </ColumnSection>
   );
 }

@@ -4,17 +4,29 @@ namespace Ats.Shared.Kernel;
 // of them. Each body is a whole HTML fragment so it translates as one unit.
 public static class EmailTextKeys
 {
+    // Around every email.
+    public static class Layout
+    {
+        public const string Footer = "layout.footer";
+        public const string PlainLink = "layout.plainLink";
+    }
+
     public static class Candidate
     {
         public const string VerifyEmailSubject = "candidate.verifyEmail.subject";
 
-        // {0} first name, {1} confirmation link, {2} hours the link stays valid.
+        // {0} first name.
         public const string VerifyEmailBody = "candidate.verifyEmail.body";
+        public const string VerifyEmailButton = "candidate.verifyEmail.button";
+
+        // {0} hours the link stays valid.
+        public const string VerifyEmailNote = "candidate.verifyEmail.note";
 
         public const string ResetPasswordSubject = "candidate.resetPassword.subject";
 
-        // {0} reset link.
         public const string ResetPasswordBody = "candidate.resetPassword.body";
+        public const string ResetPasswordButton = "candidate.resetPassword.button";
+        public const string ResetPasswordNote = "candidate.resetPassword.note";
 
         public const string PasswordResetSubject = "candidate.passwordReset.subject";
         public const string PasswordResetBody = "candidate.passwordReset.body";
@@ -24,8 +36,9 @@ public static class EmailTextKeys
 
         public const string EmailChangeConfirmSubject = "candidate.emailChangeConfirm.subject";
 
-        // {0} confirmation link.
         public const string EmailChangeConfirmBody = "candidate.emailChangeConfirm.body";
+        public const string EmailChangeConfirmButton = "candidate.emailChangeConfirm.button";
+        public const string EmailChangeConfirmNote = "candidate.emailChangeConfirm.note";
 
         public const string EmailChangedSubject = "candidate.emailChanged.subject";
         public const string EmailChangedBody = "candidate.emailChanged.body";
@@ -40,8 +53,12 @@ public static class EmailTextKeys
     {
         public const string ConfirmEmailSubject = "company.confirmEmail.subject";
 
-        // {0} first name, {1} confirmation link, {2} hours the link stays valid.
+        // {0} first name.
         public const string ConfirmEmailBody = "company.confirmEmail.body";
+        public const string ConfirmEmailButton = "company.confirmEmail.button";
+
+        // {0} hours the link stays valid.
+        public const string ConfirmEmailNote = "company.confirmEmail.note";
 
         public const string AlreadyRegisteredSubject = "company.alreadyRegistered.subject";
 
@@ -50,85 +67,112 @@ public static class EmailTextKeys
 
         public const string ResetPasswordSubject = "company.resetPassword.subject";
 
-        // {0} reset link, {1} minutes the link stays valid.
         public const string ResetPasswordBody = "company.resetPassword.body";
+        public const string ResetPasswordButton = "company.resetPassword.button";
+
+        // {0} minutes the link stays valid.
+        public const string ResetPasswordNote = "company.resetPassword.note";
 
         public const string PasswordResetSubject = "company.passwordReset.subject";
         public const string PasswordResetBody = "company.passwordReset.body";
 
         public const string InvitationSubject = "company.invitation.subject";
 
-        // {0} role name, {1} accept link, {2} days the invitation stays valid.
+        // {0} company name, {1} role name.
         public const string InvitationBody = "company.invitation.body";
+        public const string InvitationButton = "company.invitation.button";
+
+        // {0} days the invitation stays valid.
+        public const string InvitationNote = "company.invitation.note";
+
+        // Followed by a role name, e.g. "company.role.Admin".
+        public const string RolePrefix = "company.role.";
+
+        // Listed here because the kernel can't reference a module's roles.
+        public static readonly IReadOnlyList<string> Roles = ["Admin", "Recruiter", "HiringManager", "ReadOnly"];
     }
 
+    // In every body, {0} is the first name and company names are plain text.
     public static class Application
     {
+        // The button to the application.
+        public const string Button = "application.button";
+
         public const string SubmittedSubject = "application.submitted.subject";
 
-        // {0} first name, {1} job title.
+        // {1} job title, {2} company.
         public const string SubmittedBody = "application.submitted.body";
 
         public const string RejectedSubject = "application.rejected.subject";
 
-        // {0} first name, {1} role phrase (job title or the fallback below).
+        // {1} role phrase, {2} company.
         public const string RejectedBody = "application.rejected.body";
+
+        // The button to the open jobs, under a rejection.
+        public const string JobsButton = "application.jobsButton";
 
         public const string HiredSubject = "application.hired.subject";
 
-        // {0} first name, {1} role phrase.
+        // {1} role phrase, {2} company.
         public const string HiredBody = "application.hired.body";
 
         public const string StageChangedSubject = "application.stageChanged.subject";
 
-        // {0} first name, {1} job title, {2} new stage name.
+        // {1} job title, {2} new stage, {3} company.
         public const string StageChangedBody = "application.stageChanged.body";
 
-        // Used when the job title is missing.
+        // The role phrase: {0} job title, or the fallback when the title is missing.
+        public const string Role = "application.role";
         public const string FallbackRole = "application.fallbackRole";
+
+        // Followed by the name of a default stage, e.g. "application.stage.Applied".
+        public const string StagePrefix = "application.stage.";
+
+        // Listed here because the kernel can't reference a module's domain.
+        public static readonly IReadOnlyList<string> Stages =
+            ["Applied", "Screening", "Interview", "Offer", "Hired", "Rejected"];
     }
 
+    // In every body: {0} first name, {1} job title, {2} company, {3} interview type, {4} when.
+    // Except for a cancellation, also {5} details and {6} how to join.
     public static class Interview
     {
-        public const string ScheduledSubject = "interview.scheduled.subject";
+        // The button to My interviews.
+        public const string Button = "interview.button";
 
-        // {0} first name, {1} job title, {2} interview type, {3} when, {4} duration, {5} join line.
+        public const string ScheduledSubject = "interview.scheduled.subject";
         public const string ScheduledBody = "interview.scheduled.body";
 
         public const string RescheduledSubject = "interview.rescheduled.subject";
 
-        // {0} first name, {1} interview type, {2} job title, {3} previous time, {4} new time,
-        // {5} duration, {6} join line.
+        // Also {7} previous time.
         public const string RescheduledBody = "interview.rescheduled.body";
 
         public const string CancelledSubject = "interview.cancelled.subject";
 
-        // {0} first name, {1} interview type, {2} job title, {3} when, {4} closing sentence.
+        // {5} what happens next, by reason.
         public const string CancelledBody = "interview.cancelled.body";
 
         public const string ReminderDayBeforeSubject = "interview.reminder.dayBefore.subject";
-
-        // {0} first name, {1} interview type, {2} job title, {3} when, {4} duration, {5} join line.
         public const string ReminderDayBeforeBody = "interview.reminder.dayBefore.body";
 
         public const string ReminderStartingSoonSubject = "interview.reminder.startingSoon.subject";
-
-        // Same arguments as the day-before body.
         public const string ReminderStartingSoonBody = "interview.reminder.startingSoon.body";
 
         // A .NET date pattern; field order and the clock format are language choices.
         public const string DateFormat = "interview.dateFormat";
 
-        // {0} the My interviews URL, used twice (href and link text).
+        // {0} minutes.
+        public const string VideoDetails = "interview.details.video";
+        public const string PhoneDetails = "interview.details.phone";
+
         public const string JoinLine = "interview.joinLine";
-        public const string JoinLineUnchanged = "interview.joinLineUnchanged";
 
         // Sent when the room opens, so it says "join now".
         public const string JoinLineNow = "interview.joinLineNow";
 
-        public const string PhoneLineScheduled = "interview.phoneLine.scheduled";
-        public const string PhoneLineRescheduled = "interview.phoneLine.rescheduled";
-        public const string PhoneLineStartingSoon = "interview.phoneLine.startingSoon";
+        public const string PhoneLine = "interview.phoneLine";
+        public const string PhoneLineStartingSoon = "interview.phoneLineStartingSoon";
 
         // Followed by an InterviewType name, e.g. "interview.type.PhoneScreen".
         public const string TypePrefix = "interview.type.";

@@ -1,13 +1,11 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Pencil, UserRound } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button } from '@/components/ui';
+import { Button, textLinkClasses } from '@/components/ui';
 import type { CandidateProfile } from '../../candidateProfileApi';
 import { composePhoneValue, parsePhoneValue } from '../../phoneFormat';
-import { InfoItem } from './InfoItem';
+import { InfoRow } from '@/components/InfoRow';
 import { PersonalInfoDialog } from './PersonalInfoDialog';
-import { ProfileSection } from './ProfileSection';
+import { ColumnSection } from '@/components/layout/ColumnSection';
 
 /* Built from the parts so the date isn't shifted a day by the time zone, as new Date("yyyy-MM-dd") would be. */
 function localDate(isoDate: string): Date {
@@ -24,54 +22,47 @@ export function PersonalInfoCard({ profile }: { profile: CandidateProfile }) {
     ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' }).format(localDate(profile.birthDate))
     : null;
 
+  /* An empty one offers to fill it in. Companies never see it. */
+  const row = (label: string, value: ReactNode) => (
+    <InfoRow label={label}>
+      {value || (
+        <button
+          type="button"
+          aria-label={t('candidateProfile.personal.addDetail', { label })}
+          onClick={() => setIsEditing(true)}
+          className={textLinkClasses}
+        >
+          {t('candidateProfile.resume.add')}
+        </button>
+      )}
+    </InfoRow>
+  );
+
   return (
-    <ProfileSection
-      icon={UserRound}
+    <ColumnSection
       title={t('candidateProfile.personal.heading')}
       action={
-        <Button
-          variant="secondary"
-          leadingIcon={<Pencil size={14} aria-hidden="true" />}
-          onClick={() => setIsEditing(true)}
-        >
+        <Button variant="ghost" size="sm" onClick={() => setIsEditing(true)}>
           {t('candidateProfile.edit')}
         </Button>
       }
     >
-      <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-        <InfoItem label={t('candidateProfile.personal.fullName')}>
-          {profile.firstName} {profile.lastName}
-        </InfoItem>
-        <InfoItem label={t('candidateProfile.personal.email')}>
-          <span className="flex min-w-0 items-baseline gap-2">
-            <span className="truncate">{profile.email}</span>
-            <Link to="/candidate/settings/security" className="shrink-0 text-xs text-accent hover:underline">
-              {t('candidateProfile.personal.changeEmail')}
-            </Link>
-          </span>
-        </InfoItem>
-        <InfoItem label={t('candidateProfile.personal.phone')}>
-          {phone && composePhoneValue(phone.country, phone.nationalDigits)}
-        </InfoItem>
-        <InfoItem label={t('candidateProfile.personal.birthDate')}>{birthDate}</InfoItem>
-        <InfoItem label={t('candidateProfile.personal.location')}>
-          {profile.city && profile.country && `${profile.city}, ${profile.country}`}
-        </InfoItem>
-        <InfoItem label={t('candidateProfile.personal.militaryStatus')}>
-          {profile.militaryStatus && t(`militaryStatus.${profile.militaryStatus}`)}
-        </InfoItem>
-        <InfoItem label={t('candidateProfile.personal.drivingLicenses')}>
-          {profile.drivingLicenses.length > 0 && (
-            <span className="flex flex-wrap gap-1.5">
-              {profile.drivingLicenses.map((licenseClass) => (
-                <Badge key={licenseClass}>{licenseClass}</Badge>
-              ))}
-            </span>
-          )}
-        </InfoItem>
+      <dl>
+        {row(t('candidateProfile.personal.email'), profile.email)}
+        {row(t('candidateProfile.personal.phone'), phone && composePhoneValue(phone.country, phone.nationalDigits))}
+        {row(
+          t('candidateProfile.personal.location'),
+          profile.city && profile.country && `${profile.city}, ${profile.country}`,
+        )}
+        {row(t('candidateProfile.personal.birthDate'), birthDate)}
+        {row(t('candidateProfile.personal.drivingLicenses'), profile.drivingLicenses.join(', '))}
+        {row(
+          t('candidateProfile.personal.militaryStatus'),
+          profile.militaryStatus && t(`militaryStatus.${profile.militaryStatus}`),
+        )}
       </dl>
 
       <PersonalInfoDialog profile={profile} open={isEditing} onOpenChange={setIsEditing} />
-    </ProfileSection>
+    </ColumnSection>
   );
 }

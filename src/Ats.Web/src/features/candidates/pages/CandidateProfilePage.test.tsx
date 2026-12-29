@@ -13,7 +13,12 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 vi.mock('@/features/public/components/PublicLayout', () => ({
-  PublicLayout: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  PublicLayout: ({ title, children }: { title: ReactNode; children: ReactNode }) => (
+    <div>
+      <h1>{title}</h1>
+      {children}
+    </div>
+  ),
 }));
 
 let profile: CandidateProfile;
@@ -21,14 +26,16 @@ const updateProfile = vi.fn();
 const setCoverLetter = vi.fn();
 const saveEntry = vi.fn();
 const removeEntry = vi.fn();
+const uploadCv = vi.fn();
+const removeCv = vi.fn();
 vi.mock('../useCandidateProfile', () => ({
   useSaveResumeEntry: () => ({ mutate: saveEntry, isPending: false }),
   useRemoveResumeEntry: () => ({ mutate: removeEntry, isPending: false }),
   useSetCandidateCoverLetter: () => ({ mutate: setCoverLetter, isPending: false }),
   useCandidateProfile: () => ({ isLoading: false, isError: false, data: profile }),
   useUpdateCandidateProfile: () => ({ mutate: updateProfile, isPending: false }),
-  useUploadCandidateCv: () => ({ mutate: vi.fn(), isPending: false }),
-  useRemoveCandidateCv: () => ({ mutate: vi.fn(), isPending: false }),
+  useUploadCandidateCv: () => ({ mutate: uploadCv, isPending: false }),
+  useRemoveCandidateCv: () => ({ mutate: removeCv, isPending: false }),
 }));
 
 function renderPage() {
@@ -51,14 +58,16 @@ describe('CandidateProfilePage', () => {
     setCoverLetter.mockReset();
     saveEntry.mockReset();
     removeEntry.mockReset();
+    uploadCv.mockReset();
+    removeCv.mockReset();
     profile = {
       id: 'candidate-1',
       email: 'ada@example.test',
       firstName: 'Ada',
       lastName: 'Lovelace',
       phoneNumber: '+905321234567',
-      country: 'Turkey',
-      city: 'Izmir',
+      country: 'Türkiye',
+      city: 'İzmir',
       birthDate: '1995-05-01',
       militaryStatus: null,
       drivingLicenses: ['B', 'A2'],
@@ -70,14 +79,16 @@ describe('CandidateProfilePage', () => {
     };
   });
 
-  it('should show the saved details and mark the empty ones', () => {
+  it('should show the saved details and offer to add the empty ones', async () => {
     renderPage();
 
-    expect(detail('candidateProfile.personal.fullName')).toHaveTextContent('Ada Lovelace');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ada Lovelace');
     expect(detail('candidateProfile.personal.phone')).toHaveTextContent('+90 (532) 123 45 67');
-    expect(detail('candidateProfile.personal.location')).toHaveTextContent('Izmir, Turkey');
-    expect(detail('candidateProfile.personal.militaryStatus')).toHaveTextContent('candidateProfile.notProvided');
-    expect(detail('candidateProfile.personal.drivingLicenses')).toHaveTextContent('BA2');
+    expect(detail('candidateProfile.personal.location')).toHaveTextContent('İzmir, Türkiye');
+    expect(detail('candidateProfile.personal.drivingLicenses')).toHaveTextContent('B, A2');
+
+    await userEvent.click(screen.getByRole('button', { name: 'candidateProfile.personal.addDetail' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('should send the military status and the picked licences in the official order', async () => {
@@ -114,6 +125,34 @@ describe('CandidateProfilePage', () => {
     expect(updateProfile.mock.calls[0][0].militaryStatus).toBeNull();
   });
 
+  describe('CV', () => {
+    const pdf = () => new File(['%PDF-1.7'], 'ada-cv.pdf', { type: 'application/pdf' });
+    const fileInput = () => document.querySelector<HTMLInputElement>('input[type=file]')!;
+
+    it('should ask for a CV first and upload the chosen file', async () => {
+      renderPage();
+
+      expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveTextContent('candidateSettings.cv.uploadTitle');
+      await userEvent.upload(fileInput(), pdf());
+
+      expect(uploadCv.mock.calls[0][0].name).toBe('ada-cv.pdf');
+    });
+
+    it('should replace the saved CV, and remove it only after it is confirmed', async () => {
+      profile.cv = { fileName: 'old-cv.pdf', uploadedAtUtc: '2026-11-12T09:00:00Z' };
+      renderPage();
+      const user = userEvent.setup();
+
+      await user.upload(fileInput(), pdf());
+      expect(uploadCv.mock.calls[0][0].name).toBe('ada-cv.pdf');
+
+      await user.click(screen.getByRole('button', { name: 'common.remove' }));
+      expect(removeCv).not.toHaveBeenCalled();
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'common.remove' }));
+      expect(removeCv).toHaveBeenCalledOnce();
+    });
+  });
+
   describe('cover letter', () => {
     const letter = 'Beş yıldır lojistik yazılımları geliştiriyorum ve bu ekibe katkı vermek isterim.';
     const section = () => screen.getByRole('region', { name: 'candidateProfile.coverLetter.heading' });
@@ -122,7 +161,7 @@ describe('CandidateProfilePage', () => {
       renderPage();
       const user = userEvent.setup();
 
-      await user.click(within(section()).getByRole('button', { name: 'candidateProfile.coverLetter.add' }));
+      await user.click(within(section()).getByRole('button', { name: 'candidateProfile.resume.add' }));
       await user.type(within(section()).getByRole('textbox'), letter);
       await user.click(within(section()).getByRole('button', { name: 'common.save' }));
 
@@ -133,7 +172,7 @@ describe('CandidateProfilePage', () => {
       renderPage();
       const user = userEvent.setup();
 
-      await user.click(within(section()).getByRole('button', { name: 'candidateProfile.coverLetter.add' }));
+      await user.click(within(section()).getByRole('button', { name: 'candidateProfile.resume.add' }));
       await user.type(within(section()).getByRole('textbox'), 'Kısa bir not.');
       await user.click(within(section()).getByRole('button', { name: 'common.save' }));
 
@@ -230,8 +269,9 @@ describe('CandidateProfilePage', () => {
       renderPage();
       const user = userEvent.setup();
 
-      expect(section('candidateProfile.experiences.heading')).toHaveTextContent('Jan 2021 – candidateProfile.resume.present');
-      await user.click(screen.getByRole('button', { name: 'candidateProfile.resume.editEntry' }));
+      expect(section('candidateProfile.experiences.heading')).toHaveTextContent('candidateProfile.resume.ongoing');
+      await user.click(screen.getByRole('button', { name: 'candidateProfile.resume.entryMenu' }));
+      await user.click(screen.getByRole('menuitem', { name: 'candidateProfile.edit' }));
       const dialog = screen.getByRole('dialog');
       expect(within(dialog).getByLabelText('candidateProfile.experiences.ongoing')).toBeChecked();
       await user.clear(within(dialog).getByLabelText('candidateProfile.experiences.position'));
@@ -249,7 +289,8 @@ describe('CandidateProfilePage', () => {
       renderPage();
       const user = userEvent.setup();
 
-      await user.click(screen.getByRole('button', { name: 'candidateProfile.resume.removeEntry' }));
+      await user.click(screen.getByRole('button', { name: 'candidateProfile.resume.entryMenu' }));
+      await user.click(screen.getByRole('menuitem', { name: 'candidateProfile.resume.removeConfirm' }));
       expect(removeEntry).not.toHaveBeenCalled();
       await user.click(screen.getByRole('button', { name: 'candidateProfile.resume.removeConfirm' }));
 

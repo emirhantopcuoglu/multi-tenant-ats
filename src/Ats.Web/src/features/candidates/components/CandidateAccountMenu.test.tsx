@@ -25,7 +25,7 @@ const candidate: CandidateUser = {
 };
 
 describe('CandidateAccountMenu', () => {
-  it('should offer the pages the phone header hides, then sign out', async () => {
+  it('should offer the profile and the settings, then sign out', async () => {
     render(
       <MemoryRouter>
         <CandidateAccountMenu user={candidate} />
@@ -37,8 +37,6 @@ describe('CandidateAccountMenu', () => {
 
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
       'candidateProfile.title',
-      'candidateAuth.myApplications',
-      'candidateAuth.myInterviews',
       'candidateSettings.title',
       'common.signOut',
     ]);

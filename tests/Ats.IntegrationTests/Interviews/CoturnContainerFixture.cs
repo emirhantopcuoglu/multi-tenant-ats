@@ -16,6 +16,8 @@ public sealed class CoturnContainerFixture : IAsyncLifetime
     private const string MessagesPerRun = "3";
     // A refused credential makes the client retry until it is stopped.
     private const string ClientTimeoutSeconds = "3";
+    // Clients that do get through can need longer than that on a busy machine.
+    private const string RelayTimeoutSeconds = "15";
     private static readonly TimeSpan LogWait = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan LogPollInterval = TimeSpan.FromMilliseconds(200);
 
@@ -42,16 +44,11 @@ public sealed class CoturnContainerFixture : IAsyncLifetime
     public Task DisposeAsync() => _container.DisposeAsync().AsTask();
 
     // coturn's own test client, run next to the relay.
-    public async Task<string> RunClientAsync(InterviewRoomRelayCredential relay, params string[] options)
-    {
-        string[] command =
-        [
-            "timeout", ClientTimeoutSeconds, "turnutils_uclient", "-c", "-n", MessagesPerRun,
-            "-u", relay.Username, "-w", relay.Credential, .. options, _address
-        ];
-        var result = await _container.ExecAsync(command);
-        return result.Stdout + result.Stderr;
-    }
+    public Task<string> RunClientAsync(InterviewRoomRelayCredential relay, params string[] options) =>
+        RunClientAsync(ClientTimeoutSeconds, relay, options);
+
+    public Task<string> RelayMessagesAsync(InterviewRoomRelayCredential relay, params string[] options) =>
+        RunClientAsync(RelayTimeoutSeconds, relay, ["-y", .. options]);
 
     // Docker has a log line a moment after coturn writes it.
     public async Task<string> WaitForLogAsync(string text)
@@ -67,6 +64,18 @@ public sealed class CoturnContainerFixture : IAsyncLifetime
 
             await Task.Delay(LogPollInterval);
         }
+    }
+
+    private async Task<string> RunClientAsync(
+        string timeoutSeconds, InterviewRoomRelayCredential relay, string[] options)
+    {
+        string[] command =
+        [
+            "timeout", timeoutSeconds, "turnutils_uclient", "-c", "-n", MessagesPerRun,
+            "-u", relay.Username, "-w", relay.Credential, .. options, _address
+        ];
+        var result = await _container.ExecAsync(command);
+        return result.Stdout + result.Stderr;
     }
 
     private static FilePath ConfigFile(string name) =>

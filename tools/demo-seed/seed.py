@@ -29,7 +29,7 @@ COMPANY = {
     "email": "derya.koc@pergel.example.test", "firstName": "Derya", "lastName": "Koç", "preferredLanguage": "tr",
     "profile": {"description": "Pergel Yazılım, inşaat ve mimarlık ofisleri için proje ve şantiye takip yazılımı "
                                "geliştirir. İstanbul, İzmir ve Ankara'da 45 kişilik bir ekibiz.",
-                "website": "https://pergel.example.test", "location": "Istanbul, Turkey", "sector": "Technology",
+                "website": "https://pergel.example.test", "location": "İstanbul, Türkiye", "sector": "Technology",
                 "employeeCount": "From11To50", "foundedYear": 2017,
                 "linkedInUrl": "https://www.linkedin.com/company/pergel-yazilim-demo",
                 "gitHubUrl": "https://github.com/pergel-yazilim-demo",
@@ -39,27 +39,27 @@ COMPANY = {
 
 JOBS = [
     {"key": "backend", "publish": True, "title": "Backend Geliştirici (.NET)", "department": "Mühendislik",
-     "city": "Istanbul", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Senior",
+     "city": "İstanbul", "country": "Türkiye", "employmentType": "FullTime", "experienceLevel": "Senior",
      "workArrangement": "Hybrid", "salaryMin": 110000, "salaryMax": 145000, "salaryCurrency": "TRY",
      "benefits": ["PrivateHealthInsurance", "MealCard", "FlexibleHours", "LearningBudget", "BirthdayLeave"],
      "description": "Proje ve şantiye takip uygulamamızın API'lerini geliştirecek bir backend geliştirici arıyoruz.\n\n"
                     "Gereksinimler:\n- C# ve ASP.NET Core ile en az 5 yıl deneyim\n- PostgreSQL ve EF Core\n"
                     "- Arka plan işleri ve mesaj kuyrukları\n\nHaftada üç gün İstanbul ofisindeyiz."},
     {"key": "frontend", "publish": True, "title": "Frontend Geliştirici (React)", "department": "Mühendislik",
-     "city": "Izmir", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Mid",
+     "city": "İzmir", "country": "Türkiye", "employmentType": "FullTime", "experienceLevel": "Mid",
      "workArrangement": "Remote", "salaryMin": 75000, "salaryMax": 100000, "salaryCurrency": "TRY",
      "benefits": ["PrivateHealthInsurance", "HomeOfficeAllowance", "FlexibleHours", "LearningBudget", "GymMembership"],
      "description": "Proje planlama ekranlarımızı React ve TypeScript ile geliştirecek bir ekip arkadaşı arıyoruz.\n\n"
                     "Gereksinimler:\n- React ve TypeScript ile en az 3 yıl deneyim\n- Tablo ve grafik ağırlıklı arayüz tecrübesi\n\n"
                     "Tamamen uzaktan çalışıyoruz."},
     {"key": "data", "publish": True, "title": "Veri Analisti", "department": "Veri",
-     "city": "Ankara", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Mid",
+     "city": "Ankara", "country": "Türkiye", "employmentType": "FullTime", "experienceLevel": "Mid",
      "workArrangement": "OnSite", "salaryMin": None, "salaryMax": None, "salaryCurrency": None,
      "benefits": ["MealCard", "TransportationSupport", "PrivatePension", "Bonus"],
      "description": "Müşterilerimizin proje maliyet raporlarını hazırlayacak bir veri analisti arıyoruz.\n\n"
                     "Gereksinimler:\n- SQL ve Python\n- Raporlama ve görselleştirme araçları\n- PostgreSQL"},
     {"key": "intern", "publish": False, "title": "Yazılım Stajyeri", "department": "Mühendislik",
-     "city": "Istanbul", "country": "Turkey", "employmentType": "Internship", "experienceLevel": "Junior",
+     "city": "İstanbul", "country": "Türkiye", "employmentType": "Internship", "experienceLevel": "Junior",
      "workArrangement": "Hybrid", "salaryMin": None, "salaryMax": None, "salaryCurrency": None,
      "benefits": ["MealCard", "TransportationSupport"],
      "description": "Yaz dönemi için yazılım stajyeri arıyoruz. Taslak, henüz yayında değil."},
@@ -71,7 +71,7 @@ COMPANY["jobs"] = JOBS
 CANDIDATE = {
     "label": "Candidate with a profile, a CV and an interview",
     "email": "baran.ergin@example.test", "firstName": "Baran", "lastName": "Ergin",
-    "profile": {"phoneNumber": "+905550004411", "country": "Turkey", "city": "Eskisehir", "birthDate": "1995-09-03",
+    "profile": {"phoneNumber": "+905550004411", "country": "Türkiye", "city": "Eskişehir", "birthDate": "1995-09-03",
                 "militaryStatus": "Completed", "drivingLicenses": ["B"]},
     "resume": {
         "experiences": [
@@ -140,21 +140,21 @@ LODOS = {
     "email": "tolga.er@lodos.example.test", "firstName": "Tolga", "lastName": "Er", "preferredLanguage": "tr",
     "profile": {"description": "Lodos Lojistik, Ege'deki üreticiler için depolama ve dağıtım yapar. İzmir'de iki depo "
                                "ve 120 kişilik bir ekiple çalışıyoruz.",
-                "website": "https://lodos.example.test", "location": "Izmir, Turkey",
+                "website": "https://lodos.example.test", "location": "İzmir, Türkiye",
                 "sector": "LogisticsAndTransportation", "employeeCount": "From51To200", "foundedYear": 2009,
                 "linkedInUrl": "https://www.linkedin.com/company/lodos-lojistik-demo",
                 "benefits": ["PrivateHealthInsurance", "Cafeteria", "TransportationSupport"]},
     "logo": "lodos",
     "jobs": [
         {"key": "operations", "publish": True, "title": "Operasyon Uzmanı", "department": "Operasyon",
-         "city": "Izmir", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Mid",
+         "city": "İzmir", "country": "Türkiye", "employmentType": "FullTime", "experienceLevel": "Mid",
          "workArrangement": "OnSite", "salaryMin": 55000, "salaryMax": 70000, "salaryCurrency": "TRY",
          "benefits": ["PrivateHealthInsurance", "Cafeteria", "TransportationSupport", "Bonus"],
          "description": "Sevkiyat planlamasını ve depo ile müşteri arasındaki iletişimi yürütecek bir operasyon "
                         "uzmanı arıyoruz.\n\nGereksinimler:\n- Lojistik ya da tedarik zincirinde en az 2 yıl\n"
                         "- Excel ve bir depo yönetim sistemi\n- Vardiyalı çalışmaya uygunluk"},
         {"key": "mobile", "publish": True, "title": "Mobil Geliştirici (Flutter)", "department": "Mühendislik",
-         "city": "Izmir", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Mid",
+         "city": "İzmir", "country": "Türkiye", "employmentType": "FullTime", "experienceLevel": "Mid",
          "workArrangement": "Remote", "salaryMin": 80000, "salaryMax": 110000, "salaryCurrency": "TRY",
          "benefits": ["PrivateHealthInsurance", "FlexibleHours", "HomeOfficeAllowance", "LearningBudget",
                       "BirthdayLeave"],
@@ -162,13 +162,13 @@ LODOS = {
                         "arkadaşı arıyoruz.\n\nGereksinimler:\n- Flutter ve Dart ile en az 3 yıl\n"
                         "- Çevrimdışı çalışan uygulama deneyimi\n- REST API entegrasyonu"},
         {"key": "warehouse", "publish": True, "title": "Depo Vardiya Sorumlusu", "department": "Operasyon",
-         "city": "Izmir", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Senior",
+         "city": "İzmir", "country": "Türkiye", "employmentType": "FullTime", "experienceLevel": "Senior",
          "workArrangement": "OnSite", "salaryMin": None, "salaryMax": None, "salaryCurrency": None,
          "benefits": ["LifeInsurance", "PrivatePension", "Cafeteria", "TransportationSupport", "ExtraAnnualLeave"],
          "description": "Gece vardiyasında 25 kişilik depo ekibini yönetecek bir vardiya sorumlusu arıyoruz.\n\n"
                         "Gereksinimler:\n- Depo ya da üretimde ekip yönetimi\n- Forklift belgesi tercih sebebi"},
         {"key": "accounting", "publish": True, "title": "Muhasebe Uzmanı", "department": "Finans",
-         "city": "Izmir", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Mid",
+         "city": "İzmir", "country": "Türkiye", "employmentType": "FullTime", "experienceLevel": "Mid",
          "workArrangement": "Hybrid", "salaryMin": None, "salaryMax": None, "salaryCurrency": None,
          "benefits": [],
          "description": "Fatura, cari hesap ve ay sonu kapanışlarını yürütecek bir muhasebe uzmanı arıyoruz.\n\n"
@@ -182,13 +182,13 @@ DEFNE = {
     "preferredLanguage": "tr",
     "profile": {"description": "Defne, aile hekimleri ve küçük klinikler için randevu ve hasta takip yazılımı "
                                "geliştirir. Ankara merkezli, 60 kişilik bir ekibiz.",
-                "website": "https://defne.example.test", "location": "Ankara, Turkey", "sector": "Healthcare",
+                "website": "https://defne.example.test", "location": "Ankara, Türkiye", "sector": "Healthcare",
                 "employeeCount": "From51To200", "foundedYear": 2014,
                 "linkedInUrl": "https://www.linkedin.com/company/defne-saglik-demo",
                 "benefits": ["PrivateHealthInsurance", "MentalHealthSupport", "FlexibleHours", "LearningBudget"]},
     "jobs": [
         {"key": "product", "publish": True, "title": "Ürün Yöneticisi", "department": "Ürün",
-         "city": "Ankara", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Senior",
+         "city": "Ankara", "country": "Türkiye", "employmentType": "FullTime", "experienceLevel": "Senior",
          "workArrangement": "Hybrid", "salaryMin": 120000, "salaryMax": 150000, "salaryCurrency": "TRY",
          "benefits": ["PrivateHealthInsurance", "MentalHealthSupport", "ExtraParentalLeave", "ChildcareSupport",
                       "FlexibleHours", "StockOptions"],
@@ -196,7 +196,7 @@ DEFNE = {
                         "Gereksinimler:\n- B2B SaaS ürünlerinde en az 5 yıl\n- Kullanıcı araştırması ve veriyle "
                         "karar verme\n- Sağlık sektörü deneyimi artı"},
         {"key": "qa", "publish": True, "title": "QA Mühendisi", "department": "Mühendislik",
-         "city": "Ankara", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Mid",
+         "city": "Ankara", "country": "Türkiye", "employmentType": "FullTime", "experienceLevel": "Mid",
          "workArrangement": "Hybrid", "salaryMin": None, "salaryMax": None, "salaryCurrency": None,
          "benefits": ["MealCard", "TransportationSupport", "LearningBudget", "GymMembership", "BirthdayLeave",
                       "ExtraAnnualLeave"],
@@ -204,7 +204,7 @@ DEFNE = {
                         "Gereksinimler:\n- Playwright ya da Cypress ile otomasyon\n- API testleri\n"
                         "- Test planı yazma deneyimi"},
         {"key": "devops", "publish": True, "title": "DevOps Mühendisi", "department": "Mühendislik",
-         "city": "Istanbul", "country": "Turkey", "employmentType": "FullTime", "experienceLevel": "Senior",
+         "city": "İstanbul", "country": "Türkiye", "employmentType": "FullTime", "experienceLevel": "Senior",
          "workArrangement": "Remote", "salaryMin": 130000, "salaryMax": 170000, "salaryCurrency": "TRY",
          "benefits": ["PrivateHealthInsurance", "LifeInsurance", "PrivatePension", "MentalHealthSupport", "MealCard",
                       "HomeOfficeAllowance", "FlexibleHours", "LearningBudget", "GymMembership", "Bonus",
@@ -221,7 +221,7 @@ SECOND_SET_COMPANIES = [LODOS, DEFNE]
 # their phone number.
 SECOND_SET_CANDIDATES = [
     {"label": "Candidate (Ozan Kılıç)", "email": "ozan.kilic@example.test", "firstName": "Ozan", "lastName": "Kılıç",
-     "profile": {"phoneNumber": "+905550017733", "country": "Turkey", "city": "Izmir", "birthDate": "1996-04-12",
+     "profile": {"phoneNumber": "+905550017733", "country": "Türkiye", "city": "İzmir", "birthDate": "1996-04-12",
                  "militaryStatus": "Postponed", "drivingLicenses": ["A2", "B"]},
      "resume": {
          "experiences": [
@@ -239,7 +239,7 @@ SECOND_SET_CANDIDATES = [
      "applications": [(LODOS, "mobile", "Sahada çalışan ekipler için çevrimdışı Flutter uygulamaları geliştiriyorum."),
                       (DEFNE, "devops", "Uygulamalarımızın dağıtım hattını da ben kurdum, altyapıya geçmek istiyorum.")]},
     {"label": "Candidate (Elif Yalçın)", "email": "elif.yalcin@example.test", "firstName": "Elif", "lastName": "Yalçın",
-     "profile": {"phoneNumber": "+905550028844", "country": "Turkey", "city": "Ankara", "birthDate": "1991-11-02",
+     "profile": {"phoneNumber": "+905550028844", "country": "Türkiye", "city": "Ankara", "birthDate": "1991-11-02",
                  "drivingLicenses": ["B"]},
      "resume": {
          "experiences": [
@@ -258,7 +258,7 @@ SECOND_SET_CANDIDATES = [
      "applications": [(DEFNE, "product", "Klinik yazılımlarında altı yıllık ürün deneyimim var."),
                       (DEFNE, "qa", "Ürün tarafından gelip test süreçlerine katkı verebilirim.")]},
     {"label": "Candidate (Burak Şen)", "email": "burak.sen@example.test", "firstName": "Burak", "lastName": "Şen",
-     "profile": {"phoneNumber": "+905550039955", "country": "Turkey", "city": "Izmir", "birthDate": "1990-07-21",
+     "profile": {"phoneNumber": "+905550039955", "country": "Türkiye", "city": "İzmir", "birthDate": "1990-07-21",
                  "militaryStatus": "Completed", "drivingLicenses": ["B", "C", "CE"]},
      "resume": {
          "experiences": [

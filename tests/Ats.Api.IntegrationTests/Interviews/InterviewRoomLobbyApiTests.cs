@@ -41,7 +41,7 @@ public sealed class InterviewRoomLobbyApiTests
         using var scope = _factory.Services.CreateScope();
         scope.ServiceProvider.GetRequiredService<TenantContext>().SetTenant(tenantId, "room-lobby-tests");
         var job = Job.Create(
-            JobTitle, "Build the candidate portal", "Engineering", "Izmir", "Turkey",
+            JobTitle, "Build the candidate portal", "Engineering", "İzmir", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.Remote, null, Guid.NewGuid());
         var db = scope.ServiceProvider.GetRequiredService<JobsDbContext>();
         db.Jobs.Add(job);

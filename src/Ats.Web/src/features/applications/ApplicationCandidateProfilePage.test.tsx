@@ -7,10 +7,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ApplicationCandidateProfile } from '@/types/application';
 import { ApplicationCandidateProfilePage } from './ApplicationCandidateProfilePage';
 
-/* `t` returns the key, plus the count when there is one, so the age can be checked. */
+/* i18next is stubbed; `t` returns the key. */
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, options?: { count?: number }) => (options?.count === undefined ? key : `${key}:${options.count}`),
+    t: (key: string) => key,
     i18n: { language: 'en' },
   }),
 }));
@@ -67,8 +67,8 @@ describe('ApplicationCandidateProfilePage', () => {
         firstName: 'Ada',
         lastName: 'Lovelace',
         age: 31,
-        country: 'Turkey',
-        city: 'Izmir',
+        country: 'Türkiye',
+        city: 'İzmir',
         militaryStatus: null,
         drivingLicenses: ['B'],
         educations: [],
@@ -81,27 +81,25 @@ describe('ApplicationCandidateProfilePage', () => {
     };
   });
 
-  it('should show the age and the entries in the order they came', () => {
+  it('should show the filled in details and the entries in the order they came', () => {
     renderPage();
 
     expect(screen.getByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument();
-    expect(detail('applicationProfile.ageLabel')).toHaveTextContent('applicationProfile.age:31');
-    expect(detail('candidateProfile.personal.location')).toHaveTextContent('Izmir, Turkey');
-    expect(detail('candidateProfile.personal.militaryStatus')).toHaveTextContent('candidateProfile.notProvided');
+    expect(detail('applicationProfile.ageLabel')).toHaveTextContent('31');
+    expect(detail('candidateProfile.personal.location')).toHaveTextContent('İzmir, Türkiye');
+    expect(screen.queryByText('candidateProfile.personal.militaryStatus')).not.toBeInTheDocument();
 
     const rows = within(section('candidateProfile.experiences.heading')).getAllByRole('listitem');
-    expect(rows.map((row) => row.firstChild?.textContent)).toEqual(['Backend Developer', 'Intern']);
-    expect(rows[0]).toHaveTextContent('Kumsal Lojistik');
-    expect(rows[0]).toHaveTextContent('candidateProfile.resume.present');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('Backend DeveloperKumsal LojistikcandidateProfile.resume.ongoing');
+    expect(rows[1]).toHaveTextContent('InternDortyol YazilimJun 2021 – Sep 2021');
   });
 
   it('should say so when a section has no entries', () => {
     renderPage();
 
-    expect(section('candidateProfile.educations.heading')).toHaveTextContent('applicationProfile.empty.educations');
-    expect(section('candidateProfile.certificates.heading')).toHaveTextContent(
-      'applicationProfile.empty.certificates',
-    );
+    expect(section('candidateProfile.educations.heading')).toHaveTextContent('applicationProfile.empty');
+    expect(section('candidateProfile.certificates.heading')).toHaveTextContent('applicationProfile.empty');
   });
 
   it('should explain a profile that is not shared instead of failing', () => {
@@ -110,7 +108,7 @@ describe('ApplicationCandidateProfilePage', () => {
     renderPage();
 
     expect(screen.getByText('applicationProfile.notShared.title')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'applicationProfile.retry' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'common.retry' })).not.toBeInTheDocument();
     expect(screen.queryByText('candidateProfile.personal.heading')).not.toBeInTheDocument();
   });
 
@@ -119,7 +117,7 @@ describe('ApplicationCandidateProfilePage', () => {
     profileQuery = { isLoading: false, isError: true, error: new Error('Network down'), refetch };
 
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'applicationProfile.retry' }));
+    await userEvent.click(screen.getByRole('button', { name: 'common.retry' }));
 
     expect(refetch).toHaveBeenCalledOnce();
   });

@@ -55,16 +55,24 @@ public sealed class InvitationService : IInvitationService
         // The invitee has no account yet, so use the inviter's language.
         var language = await ResolveInviterLanguageAsync(ct);
 
-        // Role comes from Roles.All, but it is encoded like every other value.
+        var companyName = await _db.Tenants
+            .Where(tenant => tenant.Id == invitation.TenantId)
+            .Select(tenant => tenant.Name)
+            .SingleAsync(ct);
+
         var body = _emailText.Get(
             EmailTextKeys.Company.InvitationBody,
             language,
-            WebUtility.HtmlEncode(role),
-            link,
-            _options.ValidDays);
+            WebUtility.HtmlEncode(companyName),
+            _emailText.Get(EmailTextKeys.Company.RolePrefix + role, language));
+        var message = new EmailMessage(_emailText.Get(EmailTextKeys.Company.InvitationSubject, language), body, language)
+        {
+            Button = new EmailButton(
+                _emailText.Get(EmailTextKeys.Company.InvitationButton, language), link, ShowsUrl: true),
+            HtmlNote = _emailText.Get(EmailTextKeys.Company.InvitationNote, language, _options.ValidDays)
+        };
 
-        await _emailSender.SendAsync(
-            email, _emailText.Get(EmailTextKeys.Company.InvitationSubject, language), body, ct);
+        await _emailSender.SendAsync(email, message, ct);
         return Result.Success();
     }
 
@@ -115,6 +123,9 @@ public sealed class InvitationService : IInvitationService
         await _db.SaveChangesAsync(ct);
 
         var created = await _userManager.CreateAsync(user, password);
+        // Two companies can invite the same person; the account belongs to the first one accepted.
+        if (created.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateUserName)))
+            return Result.Failure(InvitationErrors.EmailInUse);
         if (!created.Succeeded)
             return Result.Failure(InvitationErrors.CreationFailed(Describe(created)));
 

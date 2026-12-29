@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Modal, Select } from '@/components/ui';
+import { Button, ChoiceGroup, Modal } from '@/components/ui';
 import { NO_SHOW_PARTIES, type MarkNoShowRequest, type NoShowParty } from '@/types/interview';
 
 interface NoShowModalProps {
@@ -13,26 +13,22 @@ interface NoShowModalProps {
 /* Asks which side didn't show: an interviewer no-show must not count against the candidate. */
 export function NoShowModal({ open, onOpenChange, submitting, onConfirm }: NoShowModalProps) {
   const { t } = useTranslation();
-  const [party, setParty] = useState<NoShowParty | ''>('');
-  const [error, setError] = useState<string | null>(null);
+  const [party, setParty] = useState<NoShowParty | null>(null);
+  const [hasError, setHasError] = useState(false);
 
-  // Reset when the dialog opens. Done during render, not in an effect, so the old draft is never painted.
+  // Reset when the dialog opens. Done during render, not in an effect, so the old choice is never painted.
   const [prevOpen, setPrevOpen] = useState(open);
   if (prevOpen !== open) {
     setPrevOpen(open);
     if (open) {
-      setParty('');
-      setError(null);
+      setParty(null);
+      setHasError(false);
     }
   }
 
   const handleConfirm = () => {
-    if (!party) {
-      setError(t('interviews.noShow.partyRequired'));
-      return;
-    }
-
-    onConfirm({ party });
+    if (party) onConfirm({ party });
+    else setHasError(true);
   };
 
   return (
@@ -40,39 +36,29 @@ export function NoShowModal({ open, onOpenChange, submitting, onConfirm }: NoSho
       open={open}
       onOpenChange={onOpenChange}
       title={t('interviews.noShow.title')}
-      description={t('interviews.noShow.description')}
       footer={
         <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>
             {t('common.cancel')}
           </Button>
           <Button onClick={handleConfirm} disabled={submitting}>
-            {t('interviews.noShow.confirm')}
+            {t('common.save')}
           </Button>
         </>
       }
     >
-      <Field label={t('interviews.noShow.party')} error={error ?? undefined}>
-        {({ id, describedById, invalid }) => (
-          <Select
-            id={id}
-            aria-describedby={describedById}
-            invalid={invalid}
-            value={party}
-            onChange={(event) => {
-              setParty(event.target.value as NoShowParty);
-              if (error) setError(null);
-            }}
-          >
-            <option value="">{t('interviews.noShow.partyPlaceholder')}</option>
-            {NO_SHOW_PARTIES.map((value) => (
-              <option key={value} value={value}>
-                {t(`noShowParty.${value}`)}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
+      <ChoiceGroup
+        legend={t('interviews.noShow.title')}
+        isLegendHidden
+        className="grid-cols-2"
+        value={party}
+        onChange={(value) => {
+          setParty(value);
+          setHasError(false);
+        }}
+        choices={NO_SHOW_PARTIES.map((value) => ({ value, label: t(`interviews.noShow.party.${value}`) }))}
+        error={hasError ? t('interviews.noShow.partyRequired') : undefined}
+      />
     </Modal>
   );
 }

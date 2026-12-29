@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Button, Modal } from '@/components/ui';
+import { Button, Modal, Notice } from '@/components/ui';
 
 interface WithdrawApplicationDialogProps {
   open: boolean;
@@ -8,6 +8,7 @@ interface WithdrawApplicationDialogProps {
   submitting: boolean;
   jobTitle: string;
   companyName: string;
+  hasPlannedInterview: boolean;
 }
 
 /* Names the job and says that re-applying stays allowed. A plain click is enough: nothing is destroyed. */
@@ -18,6 +19,7 @@ export function WithdrawApplicationDialog({
   submitting,
   jobTitle,
   companyName,
+  hasPlannedInterview,
 }: WithdrawApplicationDialogProps) {
   const { t } = useTranslation();
 
@@ -29,8 +31,8 @@ export function WithdrawApplicationDialog({
       description={t('candidatePortal.withdraw.dialogDescription', { job: jobTitle, company: companyName })}
       footer={
         <>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
-            {t('common.cancel')}
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>
+            {t('candidatePortal.withdraw.dialogCancel')}
           </Button>
           <Button variant="danger" onClick={onConfirm} disabled={submitting}>
             {t('candidatePortal.withdraw.dialogConfirm')}
@@ -38,7 +40,10 @@ export function WithdrawApplicationDialog({
         </>
       }
     >
-      <p className="text-sm text-text-muted">{t('candidatePortal.withdraw.dialogConsequence')}</p>
+      <Notice tone="warning" title={t('candidatePortal.withdraw.irreversible')}>
+        {hasPlannedInterview && t('candidatePortal.withdraw.interviewsCancelled')}{' '}
+        {t('candidatePortal.tracking.withdrawnNote')}
+      </Notice>
     </Modal>
   );
 }

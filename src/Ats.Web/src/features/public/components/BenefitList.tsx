@@ -1,33 +1,23 @@
 import { useTranslation } from 'react-i18next';
-import { BENEFIT_ICONS } from '@/lib/benefits';
-import type { Benefit } from '@/types/enums';
+import { BENEFITS, type Benefit } from '@/types/enums';
 
 /* Nothing at all when the company picked none. A benefit this build doesn't know is skipped. */
 export function BenefitList({ benefits, title }: { benefits: Benefit[]; title: string }) {
   const { t } = useTranslation();
-  const known = benefits.filter((benefit) => BENEFIT_ICONS[benefit] !== undefined);
+  const known = benefits.filter((benefit) => BENEFITS.includes(benefit));
   if (known.length === 0) return null;
 
   return (
-    <section className="space-y-3" aria-labelledby="benefits-heading">
-      <h2 id="benefits-heading" className="text-lg font-semibold tracking-tight">
+    <section aria-labelledby="benefits-heading">
+      <h2 id="benefits-heading" className="text-xl font-extrabold tracking-tight">
         {title}
       </h2>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {known.map((benefit) => {
-          const Icon = BENEFIT_ICONS[benefit];
-          return (
-            <li
-              key={benefit}
-              className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-text"
-            >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-subtle text-accent">
-                <Icon size={16} aria-hidden="true" />
-              </span>
-              {t(`benefit.${benefit}`)}
-            </li>
-          );
-        })}
+      <ul className="mt-2.5 flex flex-wrap gap-2">
+        {known.map((benefit) => (
+          <li key={benefit} className="rounded-[5px] border border-border px-2.5 py-1">
+            {t(`benefit.${benefit}`)}
+          </li>
+        ))}
       </ul>
     </section>
   );

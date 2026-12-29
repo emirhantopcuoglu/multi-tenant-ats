@@ -3,7 +3,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input, Modal, Select, useToast } from '@/components/ui';
+import { Button, Field, FieldGroup, FieldRow, Input, Modal, ModalActions, Select, useToast } from '@/components/ui';
 import { CITIES_BY_COUNTRY, COUNTRIES, type Country } from '@/types/location';
 import { DRIVING_LICENSE_CLASSES, MILITARY_STATUSES } from '@/types/enums';
 import { useUpdateCandidateProfile } from '../../useCandidateProfile';
@@ -40,7 +40,6 @@ export function PersonalInfoDialog({ profile, open, onOpenChange }: PersonalInfo
       open={open}
       onOpenChange={onOpenChange}
       title={t('candidateProfile.personal.dialogTitle')}
-      className="max-w-lg"
     >
       {/* Mounted only while open, so every opening starts from the saved profile. */}
       <PersonalInfoForm profile={profile} onDone={() => onOpenChange(false)} />
@@ -154,56 +153,101 @@ function PersonalInfoForm({ profile, onDone }: { profile: CandidateProfile; onDo
   });
 
   return (
-    <form id={formId} onSubmit={onSubmit} noValidate className="space-y-4">
-      {/* Phone and licences get a full row; next to another field the number box is too narrow. */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('candidateProfile.personal.firstName')} error={formState.errors.firstName?.message}>
-          {({ id, describedById, invalid }) => (
-            <Input id={id} aria-describedby={describedById} invalid={invalid} {...register('firstName')} />
-          )}
-        </Field>
-
-        <Field label={t('candidateProfile.personal.lastName')} error={formState.errors.lastName?.message}>
-          {({ id, describedById, invalid }) => (
-            <Input id={id} aria-describedby={describedById} invalid={invalid} {...register('lastName')} />
-          )}
-        </Field>
-
-        {/* Controller, because a controlled masked input can't use register(). */}
-        <div className="sm:col-span-2">
-          <Field label={t('candidateProfile.personal.phone')} error={formState.errors.phoneNumber?.message}>
+    <form id={formId} onSubmit={onSubmit} noValidate className="space-y-5">
+      <FieldGroup>
+        <FieldRow isStackedOnPhones>
+          <Field label={t('candidateProfile.personal.firstName')} error={formState.errors.firstName?.message}>
             {({ id, describedById, invalid }) => (
+              <Input id={id} aria-describedby={describedById} invalid={invalid} {...register('firstName')} />
+            )}
+          </Field>
+          <Field label={t('candidateProfile.personal.lastName')} error={formState.errors.lastName?.message}>
+            {({ id, describedById, invalid }) => (
+              <Input id={id} aria-describedby={describedById} invalid={invalid} {...register('lastName')} />
+            )}
+          </Field>
+        </FieldRow>
+        {/* Controller, because a controlled masked input can't use register(). */}
+        <Field label={t('candidateProfile.personal.phone')} error={formState.errors.phoneNumber?.message}>
+          {({ id, describedById, invalid }) => (
+            <Controller
+              control={control}
+              name="phoneNumber"
+              render={({ field }) => (
+                <PhoneInput
+                  id={id}
+                  value={field.value}
+                  onChange={field.onChange}
+                  describedById={describedById}
+                  invalid={invalid}
+                />
+              )}
+            />
+          )}
+        </Field>
+        <FieldRow isStackedOnPhones>
+          <Field label={t('candidateProfile.personal.birthDate')} error={formState.errors.birthDate?.message}>
+            {({ id, describedById, invalid }) => (
+              <Input
+                id={id}
+                type="date"
+                min={earliestAllowedBirthDate}
+                max={latestAllowedBirthDate}
+                aria-describedby={describedById}
+                invalid={invalid}
+                {...register('birthDate')}
+              />
+            )}
+          </Field>
+          <Field label={t('candidateProfile.personal.drivingLicenses')}>
+            {({ id, labelId }) => (
               <Controller
                 control={control}
-                name="phoneNumber"
+                name="drivingLicenses"
                 render={({ field }) => (
-                  <PhoneInput
-                    id={id}
-                    value={field.value}
-                    onChange={field.onChange}
-                    describedById={describedById}
-                    invalid={invalid}
-                  />
+                  <DrivingLicenseSelect id={id} labelId={labelId} value={field.value} onChange={field.onChange} />
                 )}
               />
             )}
           </Field>
-        </div>
-
-        <Field label={t('candidateProfile.personal.birthDate')} error={formState.errors.birthDate?.message}>
-          {({ id, describedById, invalid }) => (
-            <Input
-              id={id}
-              type="date"
-              min={earliestAllowedBirthDate}
-              max={latestAllowedBirthDate}
-              aria-describedby={describedById}
-              invalid={invalid}
-              {...register('birthDate')}
-            />
-          )}
-        </Field>
-
+        </FieldRow>
+        <FieldRow isStackedOnPhones>
+          <Field label={t('candidateProfile.personal.country')} error={formState.errors.country?.message}>
+            {({ id, describedById, invalid }) => (
+              <Select
+                id={id}
+                aria-describedby={describedById}
+                invalid={invalid}
+                {...register('country', { onChange: () => setValue('city', '') })}
+              >
+                <option value="">{t('candidateProfile.personal.countryPlaceholder')}</option>
+                {COUNTRIES.map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label={t('candidateProfile.personal.city')} error={formState.errors.city?.message}>
+            {({ id, describedById, invalid }) => (
+              <Select
+                id={id}
+                aria-describedby={describedById}
+                invalid={invalid}
+                disabled={!selectedCountry}
+                {...register('city')}
+              >
+                <option value="">{t('candidateProfile.personal.cityPlaceholder')}</option>
+                {availableCities.map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </FieldRow>
         <Field label={t('candidateProfile.personal.militaryStatus')}>
           {({ id }) => (
             <Select id={id} {...register('militaryStatus')}>
@@ -216,67 +260,16 @@ function PersonalInfoForm({ profile, onDone }: { profile: CandidateProfile; onDo
             </Select>
           )}
         </Field>
+      </FieldGroup>
 
-        <Field label={t('candidateProfile.personal.country')} error={formState.errors.country?.message}>
-          {({ id, describedById, invalid }) => (
-            <Select
-              id={id}
-              aria-describedby={describedById}
-              invalid={invalid}
-              {...register('country', { onChange: () => setValue('city', '') })}
-            >
-              <option value="">{t('candidateProfile.personal.countryPlaceholder')}</option>
-              {COUNTRIES.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-
-        <Field label={t('candidateProfile.personal.city')} error={formState.errors.city?.message}>
-          {({ id, describedById, invalid }) => (
-            <Select
-              id={id}
-              aria-describedby={describedById}
-              invalid={invalid}
-              disabled={!selectedCountry}
-              {...register('city')}
-            >
-              <option value="">{t('candidateProfile.personal.cityPlaceholder')}</option>
-              {availableCities.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-
-        <div className="sm:col-span-2">
-          <Field label={t('candidateProfile.personal.drivingLicenses')}>
-            {({ id, labelId }) => (
-              <Controller
-                control={control}
-                name="drivingLicenses"
-                render={({ field }) => (
-                  <DrivingLicenseSelect id={id} labelId={labelId} value={field.value} onChange={field.onChange} />
-                )}
-              />
-            )}
-          </Field>
-        </div>
-      </div>
-
-      <div className="flex justify-end gap-2 pt-1">
+      <ModalActions>
         <Button variant="secondary" onClick={onDone}>
           {t('common.cancel')}
         </Button>
         <Button type="submit" disabled={!formState.isDirty || update.isPending}>
           {t('common.save')}
         </Button>
-      </div>
+      </ModalActions>
     </form>
   );
 }

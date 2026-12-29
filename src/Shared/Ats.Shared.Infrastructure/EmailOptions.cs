@@ -8,7 +8,7 @@ public sealed class EmailOptions
     public string Host { get; init; } = string.Empty;
     public int Port { get; init; }
     public string FromAddress { get; init; } = string.Empty;
-    public string FromName { get; init; } = "ATS";
+    public string FromName { get; init; } = "Ats";
     public bool UseSsl { get; init; } = false;
     public string? Username { get; init; }
     public string? Password { get; init; }

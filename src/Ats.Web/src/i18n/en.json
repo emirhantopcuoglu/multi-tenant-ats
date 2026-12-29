@@ -1,25 +1,44 @@
 {
   "common": {
     "appName": "Ats",
-    "toggleTheme": "Toggle light / dark",
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme",
+    "switchLanguage": "EN, switch to Turkish",
+    "mainMenu": "Main menu",
     "save": "Save",
     "cancel": "Cancel",
-    "openMenu": "Open menu",
     "accountMenu": "Account menu",
     "close": "Close",
-    "closeMenu": "Close menu",
     "signOut": "Sign out",
-    "viewCareers": "View careers page",
-    "errorTitle": "Something went wrong",
     "errorRetry": "Please try again later.",
     "remove": "Remove",
-    "concurrencyConflict": "Someone else changed this first. The latest version is now shown.",
+    "concurrencyConflict": "Another user changed this record. The current details are shown.",
     "editConflict": "Someone else saved this while you were editing, so your changes were not saved. Copy anything you need and reload the page to see their version.",
     "showMore": "Show all",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "loading": "Loading",
+    "pagination": {
+      "label": "Pages",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "noAccess": {
+      "title": "You don't have access to this page",
+      "body": "Ask your company admin for access."
+    },
+    "filters": {
+      "search": "Search",
+      "all": "All",
+      "toggle": "Filter",
+      "toggleWithCount": "Filter ({{count}})",
+      "clear": "Clear filters",
+      "noResults": "No results found"
+    },
+    "retry": "Try again"
   },
   "nav": {
     "overview": "Overview",
+    "menu": "Menu",
     "jobs": "Jobs",
     "applications": "Applications",
     "interviews": "Interviews",
@@ -28,24 +47,18 @@
   },
   "jobs": {
     "newJob": "New job",
-    "searchPlaceholder": "Search by title…",
-    "filterStatus": "Filter by status",
-    "allStatuses": "All statuses",
-    "rowActions": "Row actions",
-    "rows_one": "{{count}} job",
-    "rows_other": "{{count}} jobs",
-    "loadError": "Couldn't load jobs.",
-    "retry": "Try again",
-    "formPlaceholder": "The job form arrives in step 3.2.",
+    "searchPlaceholder": "By title",
+    "rowActions": "Actions: {{title}}",
+    "rows_one": "{{count, number}} job",
+    "rows_other": "{{count, number}} jobs",
+    "loadError": "Jobs could not be loaded",
     "col": {
-      "title": "Title",
+      "title": "Job",
       "location": "Location",
       "type": "Type",
-      "level": "Level",
-      "workArrangement": "Work arrangement",
       "applications": "Applications",
       "status": "Status",
-      "created": "Created"
+      "actions": "Actions"
     },
     "action": {
       "view": "View job post",
@@ -57,14 +70,14 @@
     },
     "empty": {
       "title": "No jobs yet",
-      "body": "Create your first job posting to start hiring.",
-      "filtered": "No jobs match your filters."
+      "body": "The jobs you create are listed here.",
+      "filtered": "No jobs match the selected filters."
     },
     "toast": {
       "published": "Job published.",
       "closed": "Job closed.",
       "archived": "Job archived.",
-      "error": "Action failed. Please try again.",
+      "error": "The action could not be completed. Please try again.",
       "republished": "Job published again."
     },
     "expiresOn": "Open until {{date}}",
@@ -75,96 +88,89 @@
     },
     "closeDialog": {
       "title": "Close this job?",
-      "description": "The posting comes off your careers page and takes no new applications. The applications you already have stay on the board.",
+      "description": "The job is removed from your careers page and takes no new applications.",
+      "keptApplications_one": "The {{count, number}} existing application is kept.",
+      "keptApplications_other": "The {{count, number}} existing applications are kept.",
       "reasonLabel": "Reason",
-      "reasonPlaceholder": "Choose a reason",
-      "reasonRequired": "Choose a reason.",
+      "reasonPlaceholder": "Not selected",
+      "reasonRequired": "A reason is required.",
       "confirm": "Close job"
-    }
+    },
+    "careersPage": "Careers page",
+    "notPublished": "Not published yet"
   },
   "applications": {
-    "searchPlaceholder": "Search candidates…",
-    "filterJob": "Filter by job",
-    "allJobs": "All jobs",
-    "filterStage": "Filter by stage",
-    "allStages": "All stages",
-    "filterStatus": "Filter by status",
-    "allStatuses": "All statuses",
-    "rows_one": "{{count}} application",
-    "rows_other": "{{count}} applications",
-    "loadError": "Couldn't load applications.",
-    "retry": "Try again",
+    "searchPlaceholder": "Candidate name",
+    "rows_one": "{{count, number}} application",
+    "rows_other": "{{count, number}} applications",
+    "loadError": "Applications could not be loaded",
     "col": {
       "candidate": "Candidate",
       "job": "Job",
       "stage": "Stage",
       "status": "Status",
-      "applied": "Applied"
+      "applied": "Date"
     },
     "empty": {
       "title": "No applications yet",
-      "body": "Applications appear here as candidates apply to your jobs.",
-      "filtered": "No applications match your filters."
+      "body": "Applications to your jobs are listed here.",
+      "openCareers": "Open careers page",
+      "filtered": "No applications match the selected filters."
     },
     "view": {
-      "label": "View",
       "table": "Table",
       "board": "Board"
     },
     "selectJob": {
       "title": "Select a job",
-      "body": "Pick a job to see its pipeline board."
+      "body": "The board shows the candidates of the selected job by stage."
     },
-    "moveError": "Couldn't move the application. Please try again."
+    "moveError": "The application could not be moved. Please try again.",
+    "emptyStage": "No candidates in this stage.",
+    "boardLimit": "Showing the first {{shown, number}} of {{total, number}} active applications. You can search for the others by name."
   },
   "candidateSearch": {
-    "searchLabel": "Search candidates by name or email",
-    "searchPlaceholder": "Search by name or email…",
-    "rows_one": "{{count}} candidate",
-    "rows_other": "{{count}} candidates",
-    "loadError": "Couldn't search candidates.",
-    "retry": "Try again",
+    "title": "Search candidates",
+    "searchLabel": "Name or email",
+    "searchPlaceholder": "For example, Elif",
+    "submit": "Search",
+    "rows_one": "{{count, number}} candidate",
+    "rows_other": "{{count, number}} candidates",
+    "loadError": "Candidates could not be loaded",
+    "noPhone": "None",
+    "noResults": "No candidates match “{{term}}”.",
     "col": {
-      "name": "Name",
+      "name": "Candidate",
       "email": "Email",
       "phone": "Phone"
     },
     "prompt": {
-      "title": "Search your candidate pool",
-      "body": "Type a name or email address to search everyone who has applied to your jobs. Phone numbers and CV contents are not searchable."
-    },
-    "noResults": {
-      "title": "No candidates match \"{{term}}\"",
-      "body": "Only names and email addresses are searched. Check the spelling, or try a single word."
+      "title": "Search your candidates",
+      "body": "Find people who applied to your jobs by name or email. Phone numbers and CVs are not searched."
     }
   },
   "applicationProfile": {
     "back": "Back to application",
     "title": "Candidate profile",
-    "age_one": "{{count}} year old",
-    "age_other": "{{count}} years old",
     "ageLabel": "Age",
-    "loadError": "The profile couldn't be loaded.",
-    "retry": "Try again",
+    "loadError": "Could not load the profile",
     "notShared": {
-      "title": "The candidate isn't sharing their profile",
-      "body": "Profiles aren't shown for withdrawn or erased applications, or for accounts being deleted."
+      "title": "Profile unavailable",
+      "body": "The candidate withdrew the application or deleted their account."
     },
-    "empty": {
-      "experiences": "No experience added.",
-      "educations": "No education added.",
-      "certificates": "No certificates or courses added."
-    }
+    "empty": "Not added."
   },
   "applicationDetail": {
+    "title": "Application",
     "back": "Back to applications",
+    "stages": "Stages",
     "moveStage": "Move stage",
-    "correctStage": "Correct stage (fix a mistake)",
-    "scheduleAnotherInterview": "Schedule another interview",
+    "correctStage": "Correct the stage",
     "hire": "Hire",
     "reject": "Reject",
     "viewProfile": "View profile",
-    "notFound": "This application could not be found.",
+    "notFound": "Application not found",
+    "loadError": "Could not load the application",
     "tabs": {
       "cv": "CV",
       "cover": "Cover letter",
@@ -174,320 +180,401 @@
     },
     "cv": {
       "open": "Open CV",
-      "none": "No CV was attached to this application."
+      "openError": "Could not open the CV. Please try again.",
+      "none": "This application has no CV."
     },
     "cover": {
-      "none": "No cover letter was provided."
+      "none": "No cover letter."
     },
     "analysis": {
-      "processing": "The CV is still being analyzed. Check back shortly.",
-      "error": "Couldn't load the CV analysis.",
-      "empty": "No analysis details were extracted.",
+      "processing": {
+        "title": "Reading the CV",
+        "body": "This can take a few minutes. You can open the CV in the meantime."
+      },
+      "failed": {
+        "title": "Analysis unavailable",
+        "body": "You can open the CV and review it yourself. The application is not affected."
+      },
       "fitTitle": "Fit for this job",
       "fitRating": {
         "Strong": "Strong fit",
         "Moderate": "Moderate fit",
         "Weak": "Weak fit"
       },
-      "matchedRequirements": "Matches the job's requirements",
-      "missingRequirements": "Not shown in the CV",
-      "experience": "Total experience",
-      "years_one": "{{count}} year",
-      "years_other": "{{count}} years",
+      "experience_one": "Total experience: {{count}} year",
+      "experience_other": "Total experience: {{count}} years",
+      "matchedRequirements": "Matches the job",
+      "missingRequirements": "Not found in the CV",
       "skills": "Skills",
       "positions": "Recent positions",
       "education": "Education"
     },
+    "interviews": {
+      "next": "Interview",
+      "view": "View",
+      "empty": "No interviews scheduled.",
+      "error": "Could not load the interviews."
+    },
     "activity": {
+      "recent": "Recent activity",
       "empty": "No activity yet.",
-      "error": "Couldn't load the activity.",
+      "error": "Could not load the activity.",
       "submitted": "Application submitted",
       "viewed": "Application viewed",
       "profileViewed": "Candidate profile viewed",
-      "moved": "Moved from {{from}} to {{to}}",
-      "corrected": "Stage corrected from {{from}} to {{to}}",
+      "moved": "Moved to {{stage}}",
+      "corrected": "Stage corrected: {{stage}}",
+      "unknownStage": "Unknown stage",
       "rejected": "Application rejected",
       "hired": "Candidate hired",
-      "withdrawn": "Candidate withdrew their application"
+      "withdrawn": "Candidate withdrew"
+    },
+    "closed": {
+      "reason": "Reason: {{reason}}",
+      "Rejected": {
+        "title": "Application rejected",
+        "note": "This application can no longer be changed."
+      },
+      "Hired": {
+        "title": "Candidate hired",
+        "note": "This application can no longer be changed."
+      },
+      "Withdrawn": {
+        "title": "The candidate withdrew",
+        "note": "This application can no longer be changed. The CV and profile are not shown."
+      },
+      "Expired": {
+        "title": "Application expired",
+        "note": "It was closed because the job is no longer open."
+      }
+    },
+    "missingOutcome": {
+      "title_one": "{{count}} interview has no result",
+      "title_other": "{{count}} interviews have no result",
+      "body": "Enter the result before you decide.",
+      "open": "Go to interview"
+    },
+    "outcome": {
+      "average": "Average rating"
     },
     "reject_modal": {
-      "title": "Reject application",
-      "description": "The candidate is notified. The reason is kept internal.",
+      "title": "Reject this application?",
+      "description": "The candidate is emailed. Only your team sees the reason.",
       "reasonLabel": "Reason",
-      "reasonPlaceholder": "Why is this application being rejected?",
+      "reasonPlaceholder": "Reason for rejecting",
       "reasonRequired": "A reason is required.",
-      "confirm": "Reject application"
+      "confirm": "Reject"
     },
     "hire_modal": {
-      "title": "Hire candidate",
-      "description": "This is final: the candidate is congratulated and the application can no longer be changed.",
-      "confirm": "Hire candidate"
+      "title": "Hire {{name}}?",
+      "description": "The candidate is emailed. This application can no longer be changed afterwards.",
+      "confirm": "Hire"
     },
     "correct_stage_modal": {
-      "title": "Correct stage",
-      "description": "Use this only to fix a wrong move — it can go in any direction and the candidate is not notified. The reason is kept internal.",
+      "title": "Correct the stage",
+      "description": "Fixes a wrong stage change. The candidate is not notified.",
       "stageLabel": "Correct stage",
-      "stagePlaceholder": "Select the correct stage…",
-      "stageRequired": "Select a stage.",
+      "stagePlaceholder": "Select a stage",
+      "stageRequired": "A stage is required.",
       "reasonLabel": "Reason",
-      "reasonPlaceholder": "Why is this a correction rather than a normal move?",
+      "reasonPlaceholder": "Reason for the correction",
       "reasonRequired": "A reason is required.",
-      "confirm": "Correct stage"
+      "confirm": "Correct"
     },
     "toast": {
       "moved": "Stage updated.",
       "corrected": "Stage corrected.",
       "rejected": "Application rejected.",
       "hired": "Candidate hired.",
-      "error": "Action failed. Please try again."
-    },
-    "outcome": {
-      "title": "Interview outcome",
-      "awaiting_one": "{{count}} interview has no outcome recorded. Resolve it before deciding.",
-      "awaiting_other": "{{count}} interviews have no outcome recorded. Resolve them before deciding.",
-      "readyForDecision": "All interviews are settled and every evaluation is in. Ready for a decision."
+      "error": "Could not complete the action. Please try again."
     }
   },
   "overview": {
-    "greeting": "Welcome back, {{name}}",
-    "summary": "Here's what's happening across your hiring.",
-    "openJobs": "Open jobs",
-    "newApps": "New applications",
-    "thisWeek": "this week",
-    "upcomingInterviews": "Upcoming interviews",
-    "activeCandidates": "Active candidates",
-    "recentApps": "Recent applications",
-    "upcomingInt": "Upcoming interviews",
-    "noApps": "No applications yet.",
-    "noInterviews": "No upcoming interviews.",
+    "next": {
+      "today": "Next interview, today",
+      "severalToday": "{{count}} interviews today, next up",
+      "inProgress": "In progress, started at {{time}}",
+      "interviewers_one": "Interviewer: {{names}}.",
+      "interviewers_other": "Interviewers: {{names}}.",
+      "viewDetails": "View details",
+      "noneToday": "No interviews today",
+      "nextOne": "Next:",
+      "viewInterview": "View interview",
+      "noMoreToday": "No interviews planned for today",
+      "missingOutcomes_one": "{{count}} interview has no outcome yet",
+      "missingOutcomes_other": "{{count}} interviews have no outcome yet",
+      "missingOutcomesText": "The candidates are waiting for a decision.",
+      "enterOutcomes": "Enter outcomes",
+      "nothingPlanned": "No interviews planned",
+      "activeCandidates_one": "There is {{count}} active candidate.",
+      "activeCandidates_other": "There are {{count}} active candidates.",
+      "howToSchedule": "You can schedule interviews from a candidate's application.",
+      "goToApplications": "Go to applications",
+      "welcome": "Welcome, {{name}}",
+      "firstJob": "Publish your first job",
+      "firstJobText": "Your job appears on your careers page and on the home page.",
+      "createJob": "Create a job",
+      "loadError": "Could not load interviews"
+    },
+    "stats": {
+      "newApplications": "New applications, this week",
+      "openJobs": "Open jobs",
+      "activeCandidates": "Active candidates"
+    },
+    "recentApplications": {
+      "title": "Recent applications",
+      "empty": "Applications you receive are listed here.",
+      "loadError": "Could not load applications."
+    },
+    "upcoming": {
+      "title": "Next interviews",
+      "empty": "No other interviews planned."
+    },
+    "setup": {
+      "title": "Next steps",
+      "company": "Company logo and details",
+      "add": "Add",
+      "team": "Team members",
+      "invite": "Invite",
+      "done": "Done"
+    },
     "responseRate": {
-      "title": "Response badge",
-      "about": "How the badge is worked out",
-      "explanation": "Applications from the last {{months}} months that are at least {{days}} days old count; withdrawn ones don't. Moving, rejecting or hiring counts as an answer. Candidates never see your rate, only the badge.",
+      "title": "Response rate",
+      "about": "How is the rate calculated?",
       "state": {
-        "NotEnoughApplications": "Not enough applications",
+        "NotEnoughApplications": "Not calculated yet",
         "BelowTarget": "Below target",
         "Earned": "You have the badge"
       },
-      "message": {
-        "NotEnoughApplications": "The badge is worked out once {{minimum}} applications count.",
-        "BelowTarget": "The badge needs a rate of at least {{required}}. You can answer waiting applications by moving them on or giving a decision.",
-        "Earned": "Candidates see the response badge on your company page and jobs."
-      },
-      "answered": "Answered: {{answered}} of {{counted}} applications",
-      "applications": "Counted: {{counted}} of {{minimum}} applications",
-      "rateSoFar": "Rate so far: {{rate}}",
-      "target": "target {{required}}",
-      "progressLabel": "Response rate",
+      "nothingCounted": "Your rate is calculated after at least {{minimum}} applications.",
+      "counted": "{{counted}} / {{minimum}} applications counted.",
+      "belowTarget_one": "The badge needs at least {{required}}. Answer {{count}} waiting application to reach it.",
+      "belowTarget_other": "The badge needs at least {{required}}. Answer {{count}} waiting applications to reach it.",
+      "earned": "You answered {{answered}} of {{counted}} applications, the target is {{required}}. Candidates see “{{badge}}” on your jobs.",
       "countLabel": "Applications counted",
-      "loadError": "Couldn't load the badge."
+      "loadError": "Could not load the response rate.",
+      "explanation": "Applications from the last {{months}} months that are at least {{days}} days old count, withdrawn ones don't. Moving, rejecting or hiring counts as an answer. Candidates never see your rate, only the badge."
     }
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Manage your workspace and team.",
     "tabs": {
       "company": "Company",
-      "users": "Users"
+      "users": "Team"
     },
     "company": {
-      "name": "Company name",
-      "slug": "Workspace URL",
-      "readonlyHint": "Name and URL are set when the workspace is created and can't be changed here yet.",
-      "description": "About the company",
-      "descriptionPlaceholder": "What you do, your mission, why candidates should care…",
-      "website": "Website",
-      "location": "Location",
-      "locationPlaceholder": "e.g. Istanbul, TR",
-      "sectionGeneral": "General",
-      "sectionFacts": "Company facts",
-      "sectionSocial": "Social media",
-      "sector": "Industry",
-      "employeeCount": "Company size",
-      "foundedYear": "Founded",
-      "foundedYearPlaceholder": "e.g. 2015",
-      "foundedYearRange": "Enter a year between {{min}} and {{max}}.",
-      "notSelected": "Not set",
-      "socialInvalid": "Enter your {{site}} page address, starting with https://.",
-      "benefits": "Company-wide benefits",
-      "benefitsHint": "What every employee gets. Shown on your careers page; pick job-specific ones on the job form.",
       "logo": {
-        "label": "Company logo",
-        "hint": "PNG, JPEG or WebP, up to 2 MB. A square image works best.",
+        "label": "Logo",
+        "hint": "PNG, JPEG or WebP, up to 2 MB. Without a logo, your initials are shown.",
         "upload": "Upload logo",
         "replace": "Change logo",
         "remove": "Remove",
-        "tooLarge": "The logo can be at most 2 MB.",
-        "unsupportedType": "Only PNG, JPEG and WebP images are accepted.",
-        "dimensionsTooLarge": "The image can be at most 4096 × 4096 pixels.",
-        "unreadable": "This image couldn't be read. Try another file.",
-        "saveError": "The logo couldn't be saved. Please try again."
+        "tooLarge": "The file can be up to 2 MB.",
+        "unsupportedType": "The file must be a PNG, JPEG or WebP.",
+        "dimensionsTooLarge": "The image can be up to 4096 × 4096 pixels.",
+        "unreadable": "The image could not be read. Please choose another file.",
+        "saveError": "The logo could not be saved. Please try again."
       },
-      "saved": "Company profile saved.",
-      "saveError": "Couldn't save the profile. Please try again.",
-      "loadError": "Couldn't load the company profile."
+      "general": "General",
+      "generalHint": "The name and address can't be changed later.",
+      "name": "Company name",
+      "slug": "Address",
+      "description": "About",
+      "descriptionPlaceholder": "What your company does and what it is like to work there",
+      "website": "Website",
+      "location": "Location",
+      "facts": "Company facts",
+      "factsHint": "Empty fields are not shown on your company page.",
+      "sector": "Industry",
+      "employeeCount": "Company size",
+      "foundedYear": "Founded",
+      "foundedYearRange": "Enter a year between {{min}} and {{max}}.",
+      "notSelected": "Not selected",
+      "social": "Social media",
+      "socialHint": "Only the accounts you fill in are shown on your company page.",
+      "socialInvalid": "Enter your {{site}} address, starting with https://.",
+      "benefits": "Benefits",
+      "benefitsHint": "What every employee gets.",
+      "saved": "Company details saved.",
+      "saveError": "The company details could not be saved. Please try again.",
+      "loadError": "The company details could not be loaded"
     },
     "users": {
-      "title": "Team members",
-      "invite": "Invite user",
+      "invite": "Invite",
       "name": "Name",
       "email": "Email",
       "role": "Role",
-      "empty": "No team members yet.",
-      "loadError": "Couldn't load team members.",
       "status": "Status",
+      "actions": "Actions",
+      "rowActions": "Actions: {{name}}",
+      "you": "{{name}} (you)",
       "active": "Active",
       "inactive": "Deactivated",
-      "you": "(you)",
-      "rowActions": "Member actions",
-      "makeRole": "Change role to {{role}}",
-      "deactivate": "Deactivate access",
-      "reactivate": "Restore access",
+      "makeRole": "Change role: {{role}}",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
       "roleChanged": "Role updated.",
-      "deactivated": "Access revoked. They can no longer sign in.",
-      "reactivated": "Access restored.",
-      "actionError": "Couldn't apply that change. Try again.",
-      "lastAdminError": "This is the only active administrator. Promote another one first.",
-      "selfError": "You can't change your own role or deactivate yourself."
+      "deactivated": "Account deactivated.",
+      "reactivated": "Account reactivated.",
+      "actionError": "The action could not be completed. Please try again.",
+      "lastAdmin": "This is the only active admin",
+      "lastAdminHint": "Make someone else an admin first.",
+      "loadError": "The team could not be loaded"
     },
     "invite": {
-      "title": "Invite user",
-      "subtitle": "Send an invitation to join this workspace.",
+      "title": "Invite to the team",
+      "subtitle": "The invitation link is sent by email.",
       "email": "Email",
-      "emailPlaceholder": "person@company.com",
       "role": "Role",
       "send": "Send invite",
       "sent": "Invitation sent.",
-      "emailRequired": "Email is required.",
-      "emailInvalid": "Enter a valid email address.",
-      "emailInUse": "A user with this email already exists.",
-      "error": "Couldn't send the invitation. Please try again."
+      "emailInUse": "Someone with this email is already on the team.",
+      "error": "The invitation could not be sent. Please try again."
     }
   },
   "public": {
     "companyDashboard": "Company dashboard",
     "careers": {
-      "title": "Open positions",
-      "empty": "There are no open positions right now.",
-      "website": "Visit website",
-      "founded": "Founded in {{year}}",
-      "links": "Company links",
+      "about": "About the company",
+      "employees": "Employees",
+      "founded": "Founded",
+      "website": "Website",
+      "social": "Social media",
       "benefits": "Benefits for every employee",
-      "openCount_one": "{{count}} open role",
-      "openCount_other": "{{count}} open roles"
+      "openCount_one": "{{count}} open position",
+      "openCount_other": "{{count}} open positions",
+      "none": "No open positions",
+      "noneHint": "The company's new positions are listed here.",
+      "browseOthers": "See positions at other companies"
     },
     "detail": {
-      "back": "← Back to all positions",
-      "closed": "This job is no longer accepting applications.",
-      "apply": "Apply for this role",
-      "applied": "Applied",
-      "viewApplications": "View my applications",
-      "postedOn": "Posted on {{date}}",
-      "ownJobApplications": "View applications",
-      "editJob": "Edit job",
-      "companyCannotApply": "Sign in with a candidate account to apply.",
+      "allJobsAt": "{{name}}, all positions",
+      "allJobs": "All positions",
+      "location": "Location",
+      "salary": "Salary",
+      "about": "About the job",
       "benefits": "Benefits",
-      "applicants_one": "{{count}} applicant",
-      "applicants_other": "{{count}} applicants",
-      "noApplicants": "No applicants yet",
-      "otherJobsAt": "Other open roles at {{name}}",
-      "otherJobs": "Other open roles",
-      "allJobs": "View all open roles",
-      "viewCompany": "View company page"
+      "applyTitle": "Apply for this position",
+      "apply": "Apply",
+      "applicants_one": "{{count}} person applied.",
+      "applicants_other": "{{count}} people applied.",
+      "noApplicants": "No applications yet.",
+      "postedOn": "Published on {{date}}.",
+      "applied": "You applied for this position",
+      "appliedHint": "You can follow the process on the My applications page.",
+      "viewApplications": "See my applications",
+      "closed": "This position no longer accepts applications",
+      "closedNote": "The position is closed to applications.",
+      "otherJobCount_one": "The company has {{count}} other open position.",
+      "otherJobCount_other": "The company has {{count}} other open positions.",
+      "seeOtherJobs": "See other positions",
+      "ownJob": "This position belongs to your company",
+      "ownJobApplications": "See applications",
+      "editJob": "Edit position",
+      "companyCannotApply": "You are signed in with a company account.",
+      "viewCompany": "See the company page"
     },
     "apply": {
-      "title": "Apply: {{title}}",
-      "backToJob": "← Back to the job",
-      "companyTitle": "Company accounts can't apply",
-      "firstName": "First name",
-      "lastName": "Last name",
-      "email": "Email",
+      "title": "Send your application",
+      "backToJob": "Back to the job",
+      "companyTitle": "You need a candidate account to apply",
       "phone": "Phone",
       "coverLetter": "Cover letter",
-      "coverLetterPlaceholder": "Tell us why you're a great fit (optional).",
-      "coverLetterUseProfile": "My profile's cover letter",
-      "coverLetterWriteNew": "Write one for this job",
-      "cv": "CV / Résumé",
-      "cvPrompt": "Click to upload or drag and drop",
+      "cv": "CV",
       "cvHint": "PDF or DOCX, up to 10 MB",
-      "removeCv": "Remove",
       "submit": "Submit application",
       "submitting": "Submitting…",
-      "required": "This field is required.",
-      "emailInvalid": "Enter a valid email address.",
-      "cvRequired": "Please attach your CV.",
+      "cvRequired": "You need to add a CV to apply.",
       "fileEmpty": "The file is empty.",
       "fileTooLarge": "The file exceeds the 10 MB limit.",
       "fileUnsupported": "Only PDF and DOCX files are accepted.",
       "fileMismatch": "The file content doesn't match its type.",
-      "duplicate": "You've already applied to this position.",
-      "unavailable": "This position is no longer accepting applications.",
-      "frozen": "Your account is frozen. Reactivate it before applying.",
       "frozenTitle": "Your account is frozen",
-      "frozenBody": "Applications are paused while your account is frozen. Reactivate it to apply to this position.",
-      "frozenAction": "Reactivate my account",
+      "frozenBody": "Reactivate your account to apply for this position.",
+      "frozenAction": "Reactivate",
       "pendingDeletionTitle": "Your account is waiting to be deleted",
-      "pendingDeletionBody": "You can't apply while your account is waiting to be deleted. Cancel the deletion first to apply.",
+      "pendingDeletionBody": "Cancel your deletion request to apply for this position.",
       "pendingDeletionAction": "Cancel deletion",
-      "error": "Something went wrong. Please try again.",
-      "successTitle": "Application received",
-      "successBody": "Thanks for applying to {{title}}. We'll be in touch.",
-      "backToJobs": "Back to all positions",
+      "successTitle": "Your application has been sent",
+      "successBody": "You will be notified when your application is viewed or moves to another stage.",
       "closedBody": "You can look at the company's other open positions.",
-      "applyingAs": "Applying as",
-      "alreadyAppliedTitle": "You've already applied",
-      "alreadyAppliedBody": "You have an active application for {{title}}. You can track its progress from your applications.",
-      "viewApplications": "View my applications",
-      "useSavedCv": "Use my saved CV",
-      "uploadNewCv": "Upload a different file"
+      "applyingAs": "Applying as {{name}}, {{email}}",
+      "alreadyAppliedTitle": "You have already applied for this position",
+      "uploadNewCv": "Upload a different file",
+      "applyingTo": "You are applying for",
+      "contact": "Contact",
+      "savedCv": "Saved on your profile, {{date}}",
+      "uploadCv": "Upload a CV",
+      "chosenFile": "Chosen file, {{size}}",
+      "changeCv": "Change",
+      "coverLetterFromProfile": "Optional. The cover letter from your profile is added; you can edit it for this application.",
+      "coverLetterHint": "Optional, between {{min}} and {{max}} characters.",
+      "sendFailedTitle": "Your application could not be sent",
+      "retry": "Try again",
+      "sendFailedBody": "Your details are kept. Please try again later.",
+      "closedMeanwhileTitle": "This position has closed",
+      "notSent": "Your application could not be sent.",
+      "viewApplication": "See my application",
+      "browseOthers": "See other jobs"
     },
     "notFound": {
       "title": "Page not found",
-      "description": "This company or job doesn't exist, or the posting has been removed."
+      "description": "The page you're looking for doesn't exist or has been removed.",
+      "backToJobs": "Back to open positions"
     },
+    "experience": "Experience: {{level}}",
     "marketplace": {
-      "title": "Find your next opportunity",
-      "subtitle": "Browse open positions from companies hiring right now.",
-      "searchPlaceholder": "Search by title or company…",
-      "searchBtn": "Search",
-      "empty": "No open positions match your search.",
-      "emptyGeneral": "There are no open positions right now. Check back later.",
-      "at": "at {{company}}",
-      "seekerCardTitle": "Looking for a job?",
-      "seekerCardText": "Create a free candidate account to apply and track your applications.",
-      "seekerSignIn": "Candidate sign in",
-      "seekerRegister": "Create candidate account",
-      "hireCardTitle": "Hiring?",
-      "hireCardText": "Post jobs and manage applicants from your company workspace.",
-      "hireSignIn": "Company sign in",
-      "hireRegister": "Create company workspace",
-      "statsJobs_one": "open position",
-      "statsJobs_other": "open positions",
-      "statsCompanies_one": "company hiring",
-      "statsCompanies_other": "companies hiring",
       "jobsHeading": "Open positions",
-      "resultCount_one": "{{count}} result",
-      "resultCount_other": "{{count}} results",
+      "openJobs_one": "<number>{{count}}</number> open position,",
+      "openJobs_other": "<number>{{count}}</number> open positions,",
+      "hiringCompanies_one": "<number>{{count}}</number> company",
+      "hiringCompanies_other": "<number>{{count}}</number> companies",
+      "search": "Position or company",
+      "searchBtn": "Search",
+      "all": "All",
+      "allCountries": "All countries",
+      "allCities": "All cities",
+      "filters": "Filters",
+      "filtersWithCount": "Filters ({{count}})",
+      "filterCountry": "Country",
+      "filterCity": "City",
+      "countryFirst": "Choose a country first",
+      "cityCount_one": "{{count}} city",
+      "cityCount_other": "{{count}} cities",
+      "citySearch": "Search cities",
+      "noCity": "No city found",
+      "clearCities": "Clear selected cities",
+      "filterWorkArrangement": "Work arrangement",
       "filterType": "Employment type",
       "filterLevel": "Experience level",
-      "filterWorkArrangement": "Work arrangement",
-      "filterLocation": "Location",
       "clearFilters": "Clear filters",
-      "hirePitchTitle": "Run your hiring in one place",
-      "hirePitchText": "Post jobs, collect applications and move candidates through your pipeline — with your whole team.",
-      "hireFeaturePostingTitle": "Post once, reach everyone",
-      "hireFeaturePostingText": "Publish a job and it appears on your careers page and this marketplace instantly.",
-      "hireFeaturePipelineTitle": "A pipeline your team shares",
-      "hireFeaturePipelineText": "Track every applicant through your stages, schedule interviews and collect structured feedback.",
-      "hireFeatureCvTitle": "AI-assisted CV screening",
-      "hireFeatureCvText": "Every CV is analyzed against the job so you start from a shortlist, not a pile."
+      "resultCount_one": "{{count}} result",
+      "resultCount_other": "{{count}} results",
+      "noResults": "No results found",
+      "noResultsHint": "No open positions match your search.",
+      "none": "No open positions",
+      "noneHint": "New positions are listed here once they are published.",
+      "loadFailed": "Positions could not be loaded",
+      "loadFailedHint": "Check your connection and try again.",
+      "retry": "Try again",
+      "seekerSignIn": "Candidate sign in",
+      "seekerRegister": "Create candidate account",
+      "hireSignIn": "Company sign in",
+      "hireRegister": "Create company workspace"
+    },
+    "pitch": {
+      "title": "No room for uncertainty in hiring.",
+      "text": "A more transparent, more reliable and trackable hiring experience for candidates and companies.",
+      "candidates": "A career journey where you are informed at every step.",
+      "companies": "Manageable hiring processes built on trust.",
+      "companyRegister": "Create company account"
     },
     "footer": {
-      "tagline": "The hiring platform that keeps candidates and companies on the same page.",
+      "promise": "An open process, a clear future.",
+      "tagline": "We bring the right people and the right opportunities together through transparent hiring.",
       "candidatesHeading": "For candidates",
       "companiesHeading": "For companies",
-      "browseJobs": "Browse open positions",
-      "copyright": "© {{year}} Ats. All rights reserved."
+      "browseJobs": "Browse open positions"
     },
     "forCompanies": "For companies"
   },
@@ -499,13 +586,7 @@
   },
   "interviews": {
     "schedule": "Schedule interview",
-    "scheduleTitle": "Schedule interview",
-    "scheduleSub": "Set up an interview and invite the panel.",
-    "filterRange": "Filter by date",
-    "filterInterviewer": "Filter by interviewer",
-    "allInterviewers": "All interviewers",
     "range": {
-      "all": "All dates",
       "upcoming": "Upcoming",
       "next7": "Next 7 days",
       "past": "Past"
@@ -513,8 +594,7 @@
     "minutesShort": "{{count}} min",
     "rows_one": "{{count}} interview",
     "rows_other": "{{count}} interviews",
-    "loadError": "Couldn't load interviews.",
-    "retry": "Try again",
+    "loadError": "Could not load the interviews",
     "col": {
       "candidate": "Candidate",
       "type": "Type",
@@ -525,85 +605,83 @@
     },
     "empty": {
       "title": "No interviews yet",
-      "body": "Schedule an interview from a candidate's application to get started.",
-      "filtered": "No interviews match your filters."
+      "body": "Interviews are scheduled from the application page.",
+      "filtered": "No interviews match these filters."
     },
     "form": {
-      "candidate": "Candidate",
-      "type": "Interview type",
-      "when": "Date & time",
+      "type": "Type",
       "date": "Date",
       "time": "Time",
-      "dateRequired": "Pick a date.",
-      "timeRequired": "Pick a time.",
+      "dateRequired": "A date is required.",
+      "timeRequired": "A time is required.",
       "duration": "Duration",
-      "interviewers": "Interviewers",
-      "interviewersLimit": "You can pick up to {{count}} interviewers.",
-      "interviewersOverLimit": "This panel has {{selected}} interviewers; it can have at most {{count}}.",
-      "loadingUsers": "Loading team…",
+      "interviewersLimit": "Interviewers, up to {{count}}",
+      "interviewersOverLimit": "{{selected}} interviewers selected. The limit is {{count}}.",
+      "loadingUsers": "Loading the team",
       "noUsers": "No team members found.",
-      "notes": "Notes",
-      "notesPlaceholder": "Agenda, focus areas…",
-      "whenTooSoon": "An interview must be at least {{count}} minutes from now."
+      "notes": "Note",
+      "notesPlaceholder": "Agenda, focus areas",
+      "whenTooSoon": "The interview must be at least {{count}} minutes from now.",
+      "submit": "Schedule"
     },
     "conflict": {
-      "interviewer": "An interviewer already has another interview at this time.",
-      "candidate": "The candidate already has another interview at this time."
+      "interviewer": "An interviewer has another interview at this time.",
+      "candidate": "The candidate has another interview at this time."
     },
     "reschedule": {
-      "title": "Reschedule interview",
-      "description": "Pick a new date, time, or duration.",
+      "title": "Reschedule the interview",
+      "description": "The candidate is emailed the new time.",
       "confirm": "Reschedule"
     },
     "action": {
       "reschedule": "Reschedule",
-      "complete": "Mark completed",
+      "complete": "Completed",
       "noShow": "No-show",
-      "cancel": "Cancel",
+      "cancel": "Cancel interview",
       "reassign": "Change interviewers"
     },
     "detail": {
+      "title": "Interview",
       "back": "Back to interviews",
-      "notFound": "This interview could not be found.",
-      "viewApplication": "View application"
+      "notFound": "Interview not found",
+      "loadError": "Could not load the interview",
+      "application": "Application",
+      "viewApplication": "View application",
+      "noInterviewers": "No interviewers selected.",
+      "you": "you"
     },
     "feedback": {
-      "title": "Your feedback",
+      "title": "Your evaluation",
       "rating": "Rating",
-      "ratingRequired": "Pick a rating.",
-      "stars_one": "{{count}} star",
-      "stars_other": "{{count}} stars",
+      "ratingRequired": "A rating is required.",
       "recommendation": "Recommendation",
-      "recommendationPlaceholder": "Select a recommendation…",
-      "recommendationRequired": "Pick a recommendation.",
-      "comments": "Comments",
-      "commentsPlaceholder": "What stood out, strengths, concerns…",
-      "submit": "Submit feedback",
-      "submitted": "Your feedback has been submitted.",
-      "toast": "Feedback submitted.",
-      "lockedNotYet": "You can submit feedback once the interview has taken place.",
-      "notEligible": "Feedback can't be submitted for this interview.",
-      "lockedNoOutcome": "This interview did not take place, so it cannot be evaluated.",
+      "recommendationRequired": "A recommendation is required.",
+      "comments": "Comment",
+      "commentsPlaceholder": "Strengths, concerns",
+      "submit": "Send evaluation",
+      "toast": "Evaluation sent.",
+      "alreadySent": "Your evaluation of this interview was already sent.",
+      "notEligible": "You cannot send an evaluation for this interview.",
+      "lockedNotYet": "You can send an evaluation once the interview is over. The others are shown after you send yours.",
+      "shownLater": "Evaluations are shown once the interview is over.",
+      "lockedNoOutcome": "Interviews that did not take place are not evaluated.",
       "panelTitle": "Evaluations",
-      "progress": "{{submitted}} of {{expected}} interviewers have submitted",
-      "average": "Average: {{rating}}",
-      "none": "No evaluations submitted yet.",
-      "withheld": "You can see the other interviewers’ evaluations once you have submitted your own. This keeps someone else’s score from influencing yours.",
-      "unknownInterviewer": "Unknown interviewer",
-      "ratingOf": "{{rating}} out of {{max}}"
+      "loadError": "Could not load the evaluations.",
+      "progress": "Evaluations received: {{submitted}} / {{expected}}",
+      "average": "Average {{rating}}",
+      "withheld": "Ratings are shown after you send your own evaluation.",
+      "unknownInterviewer": "Unknown interviewer"
     },
     "toast": {
       "scheduled": "Interview scheduled.",
       "rescheduled": "Interview rescheduled.",
       "cancelled": "Interview cancelled.",
-      "completed": "Marked as completed.",
-      "noShow": "Marked as no-show.",
-      "error": "Action failed. Please try again.",
-      "stale": "This page is out of date. Refresh and try again.",
+      "completed": "Interview completed.",
+      "noShow": "Attendance saved.",
+      "error": "Could not complete the action. Please try again.",
+      "stale": "The interview has changed. The current details are shown.",
       "reassigned": "Interviewers updated."
     },
-    "filterState": "Filter by state",
-    "allStates": "All states",
     "state": {
       "Upcoming": "Upcoming",
       "AwaitingOutcome": "Awaiting outcome",
@@ -612,40 +690,51 @@
       "NoShow": "No-show"
     },
     "awaitingOutcome": {
-      "title": "This interview’s time has passed.",
-      "body": "Record what happened: mark it completed if it went ahead, or a no-show if someone did not attend."
+      "title": "The time of this interview has passed",
+      "body": "Record how it went.",
+      "missing": "No result has been recorded yet."
     },
     "cancel": {
-      "title": "Cancel interview",
-      "description": "The candidate will be emailed. The reason decides what that email says.",
+      "title": "Cancel this interview?",
       "reason": "Reason",
-      "reasonPlaceholder": "Choose a reason",
-      "reasonRequired": "Choose a reason.",
+      "reasonPlaceholder": "Select a reason",
+      "reasonRequired": "A reason is required.",
+      "emailHint": "The candidate is emailed.",
       "note": "Internal note",
-      "noteHint": "Visible to your team only. Never sent to the candidate.",
-      "notePlaceholder": "Short explanation for the record…",
+      "notePlaceholder": "Only your team sees it",
       "confirm": "Cancel interview",
       "effect": {
-        "Rescheduling": "Candidate is told: a new time is coming shortly.",
-        "CandidateRequested": "Candidate is told: cancelled at their request, let us know to rearrange.",
-        "CandidateWithdrew": "Candidate is told: cancelled following their withdrawal, thanks for their time.",
-        "PositionClosed": "Candidate is told: the position is closed, this will not be rearranged.",
-        "Other": "Candidate is told: we will be in touch if another time opens up."
+        "Rescheduling": "The candidate is emailed and told that a new time will follow.",
+        "CandidateRequested": "The candidate is emailed and told that it was cancelled at their request.",
+        "CandidateWithdrew": "The candidate is emailed and told that it was cancelled because they withdrew.",
+        "PositionClosed": "The candidate is emailed and told that the position is closed.",
+        "Other": "The candidate is emailed. No reason is given."
       }
     },
     "noShow": {
-      "title": "Mark as no-show",
-      "description": "Record which side did not attend. A candidate and an interviewer are not the same record.",
-      "party": "Who did not attend",
-      "partyPlaceholder": "Choose a side",
-      "partyRequired": "Choose which side did not attend.",
-      "confirm": "Mark as no-show"
+      "title": "Who did not attend?",
+      "partyRequired": "Please select one.",
+      "party": {
+        "Candidate": "Candidate",
+        "Interviewer": "Interviewer"
+      }
     },
     "reassign": {
       "title": "Change interviewers",
-      "description": "The date and time stay the same; only the panel changes.",
-      "confirm": "Save interviewers",
+      "description": "The date and time stay the same.",
+      "confirm": "Save",
       "atLeastOne": "At least one interviewer is required."
+    },
+    "filter": {
+      "date": "Date",
+      "allDates": "All dates",
+      "interviewer": "Interviewer"
+    },
+    "ended": {
+      "completed": "Interview completed",
+      "cancelled": "Interview cancelled",
+      "reason": "Reason: {{reason}}.",
+      "note": "Internal note: {{note}}"
     }
   },
   "employmentType": {
@@ -655,10 +744,10 @@
     "Internship": "Internship"
   },
   "experienceLevel": {
-    "Junior": "Junior",
-    "Mid": "Mid",
+    "Junior": "Entry level",
+    "Mid": "Mid level",
     "Senior": "Senior",
-    "Lead": "Lead"
+    "Lead": "Team lead"
   },
   "workArrangement": {
     "Remote": "Remote",
@@ -670,27 +759,21 @@
     "editTitle": "Edit job",
     "title": "Title",
     "description": "Description",
-    "descriptionHint": "Markdown supported.",
-    "write": "Write",
     "preview": "Preview",
-    "previewEmpty": "Nothing to preview yet.",
     "department": "Department",
     "city": "City",
     "country": "Country",
     "countryPlaceholder": "Select country",
     "cityPlaceholder": "Select city",
-    "selectCountryFirst": "Select a country first",
+    "selectCountryFirst": "Country first",
     "employmentType": "Employment type",
     "experienceLevel": "Experience level",
     "workArrangement": "Work arrangement",
-    "salary": "Salary range (optional)",
     "salaryMin": "Min",
     "salaryMax": "Max",
     "currency": "Currency",
-    "currencyPlaceholder": "Select currency",
-    "benefits": "Benefits (optional)",
-    "benefitsHint": "The ones you pick show on the job page.",
-    "saveDraft": "Save as draft",
+    "currencyPlaceholder": "Not selected",
+    "saveDraft": "Save draft",
     "saveChanges": "Save changes",
     "publish": "Publish",
     "titleMax": "Title must be at most {{count}} characters.",
@@ -703,140 +786,263 @@
     "descriptionRequiredToPublish": "A description is required to publish.",
     "savedToast": "Job saved.",
     "publishedToast": "Job published.",
-    "loadError": "Couldn't load this job."
+    "loadError": "The job could not be loaded",
+    "sections": {
+      "posting": "Job",
+      "postingHint": "The title and description of the job.",
+      "conditions": "Conditions",
+      "conditionsHint": "Candidates filter jobs by these details.",
+      "salary": "Salary",
+      "salaryHint": "Optional. Shown on the job page if entered.",
+      "benefits": "Benefits",
+      "benefitsHint": "Optional. Benefits specific to this job."
+    },
+    "descriptionPlaceholder": "Responsibilities and qualifications",
+    "markdownHint": "Markdown can be used for formatting.",
+    "backToWriting": "Back to editing",
+    "backToJobs": "Back to jobs"
   },
   "authSwitch": {
     "label": "Account type",
-    "candidate": "Job seeker",
-    "company": "Employer"
+    "login": {
+      "candidate": "Candidate sign in",
+      "company": "Company sign in"
+    },
+    "register": {
+      "candidate": "Candidate sign up",
+      "company": "Company sign up"
+    },
+    "forgotPassword": {
+      "candidate": "Candidate",
+      "company": "Company"
+    }
+  },
+  "signIn": {
+    "title": "Sign in",
+    "forgotPassword": "Forgot your password?",
+    "wrongCredentials": "Invalid email or password",
+    "failed": "Could not sign in",
+    "emailNotConfirmed": "Your email address is not confirmed",
+    "emailNotConfirmedHint": "Open the link you were sent or ask for a new one.",
+    "resend": "Send again",
+    "linkSent": "A new link has been sent",
+    "linkSentHint": "Open the link sent to {{email}}.",
+    "candidate": {
+      "otherSideHint": "For a company account, use “Company sign in”.",
+      "noAccount": "Don't have an account?",
+      "register": "Create a candidate account"
+    },
+    "company": {
+      "otherSideHint": "For a candidate account, use “Candidate sign in”.",
+      "noAccount": "Don't have a company account?",
+      "register": "Create a company account"
+    }
+  },
+  "signUp": {
+    "title": "Create an account",
+    "passwordPlaceholder": "At least {{count}} characters",
+    "passwordHint": "Must include upper and lower case letters, a number and a symbol.",
+    "careersAddress": "Your careers page: {{address}}",
+    "failed": "Could not create the account",
+    "emailTaken": "There is already an account with this email address.",
+    "slugTaken": "Another company uses this address.",
+    "slugReserved": "This address can't be used.",
+    "consent": "I consent to the processing of my personal data for my applications and to the transfer of my CV abroad for AI-assisted pre-screening.",
+    "consentRequired": "This consent is required to create an account.",
+    "candidate": {
+      "slogan": "No room for uncertainty in your career.",
+      "pitch": "Track your applications and stay in control of the process.",
+      "submit": "Create candidate account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "company": {
+      "slogan": "Make trust a part of your hiring.",
+      "pitch": "Manage your hiring with ease and build trust with your candidates.",
+      "submit": "Create company account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    }
+  },
+  "accountLink": {
+    "invalidTitle": "This link is not valid",
+    "invalidText": "The link has expired or was already used.",
+    "send": "Send link",
+    "sendFailed": "Could not send the link",
+    "backToSignIn": "Back to sign in",
+    "retry": "Try again"
+  },
+  "passwordReset": {
+    "slogan": "Password\nreset",
+    "title": "Forgot your password?",
+    "text": "A reset link is sent to your registered email address.",
+    "sentText": "If there is an account with this address, a reset link has been sent. The link is valid for 1 hour.",
+    "newPassword": "New password",
+    "repeatedPassword": "New password, again",
+    "failed": "Could not change the password",
+    "doneTitle": "Password changed",
+    "requestNew": "Request a new link",
+    "candidate": {
+      "sentTitle": "Check your email",
+      "newTitle": "Set a new password",
+      "newText": "You will be signed out on your other devices.",
+      "doneText": "You can sign in with your new password."
+    },
+    "company": {
+      "sentTitle": "Check your email",
+      "newTitle": "Set a new password",
+      "newText": "You will be signed out on your other devices.",
+      "doneText": "You can sign in with your new password."
+    }
+  },
+  "invitation": {
+    "slogan": "Join\nyour team",
+    "title": "Accept the invitation",
+    "text": "Enter your details to create your account.",
+    "accept": "Accept and join",
+    "accepted": "Your account is ready. You can sign in.",
+    "failed": "Could not accept the invitation",
+    "invalid": {
+      "title": "This invitation is not valid",
+      "text": "Ask the person who invited you for a new one."
+    },
+    "emailTaken": {
+      "title": "You already have an account",
+      "text": "There is already an account with the invited email address."
+    }
+  },
+  "emailConfirmation": {
+    "slogan": "Email\nconfirmation",
+    "checking": "Confirming your email address…",
+    "failed": "Could not confirm the email address",
+    "pendingTitle": "Check your inbox",
+    "pendingText": "A confirmation link has been sent to {{email}}. Open it to confirm your email address, then sign in.",
+    "newLinkText": "If there is an unconfirmed account with this address, a new link has been sent.",
+    "candidate": {
+      "doneTitle": "Email address confirmed",
+      "doneText": "You can now apply to jobs.",
+      "browseJobs": "Browse jobs",
+      "invalidText": "The link has expired or was already used. You can request a new one from My applications."
+    },
+    "company": {
+      "doneTitle": "Email address confirmed",
+      "doneText": "You can sign in now.",
+      "invalidText": "The link has expired or was already used. Enter your email address to get a new one."
+    }
+  },
+  "accountStatus": {
+    "slogan": "Account\nstatus"
   },
   "candidateAuth": {
-    "tagline": "Your next role starts here",
-    "brandHead": "Find the job. Track every application.",
-    "brandSub": "Search openings across companies, apply in minutes and follow every application from one place.",
-    "loginTitle": "Sign in",
-    "loginSub": "Continue your job search.",
-    "registerTitle": "Create account",
-    "registerSub": "Apply to jobs and track your applications.",
-    "createBtn": "Create account",
-    "noAccount": "New here?",
-    "createOne": "Create a free account",
-    "haveAccount": "Already have an account?",
-    "signInLink": "Sign in",
+    "brandHead": "Find the job.\nTrack every application.",
+    "brandSub": "Search open positions, apply in minutes and follow the process in one place.",
     "publicSignIn": "Sign in",
     "publicRegister": "Create account",
     "myApplications": "My applications",
-    "myInterviews": "My interviews",
-    "forgotPassword": {
-      "link": "Forgot your password?",
-      "title": "Reset your password",
-      "subtitle": "Enter your email and we'll send you a link to choose a new password.",
-      "submit": "Send reset link",
-      "sentTitle": "Check your email",
-      "sentBody": "If an account exists for that address, we've sent a link to choose a new password. It expires in 1 hour.",
-      "backToSignIn": "Back to sign in",
-      "failed": "Couldn't send the reset link. Try again."
-    },
-    "resetPassword": {
-      "title": "Choose a new password",
-      "subtitle": "Pick a new password for your account. This signs out every other device.",
-      "newPassword": "New password",
-      "confirmPassword": "Confirm new password",
-      "submit": "Set new password",
-      "missingToken": "This link is missing its token. Request a new one.",
-      "invalidLink": "This reset link is invalid, expired or already used.",
-      "requestNew": "Request a new link",
-      "doneTitle": "Password updated",
-      "doneBody": "Sign in with your new password. All other sessions have been signed out."
-    },
-    "consent": "I agree that my personal data is processed for my applications, and that my CV is sent to an AI service outside Turkey to see how well it fits a job.",
-    "consentRequired": "This consent is needed to create an account."
+    "myInterviews": "My interviews"
   },
   "candidatePortal": {
     "applicationsTitle": "My applications",
-    "applicationsSubtitle": "All positions you've applied to.",
-    "empty": "You haven't applied to any positions yet.",
-    "exploreJobs": "Explore open positions",
-    "loadError": "Couldn't load your applications.",
+    "applicationCount_one": "{{count}} application",
+    "applicationCount_other": "{{count}} applications",
+    "activeCount_one": "{{count}} active",
+    "activeCount_other": "{{count}} active",
+    "emptyHint": "Your applications and where they stand are listed here.",
+    "appliedOn": "Applied: {{date}}",
+    "empty": "No applications yet",
+    "exploreJobs": "Browse open positions",
+    "loadError": "Could not load your applications",
     "retry": "Try again",
     "lastInterest": "Last interest: {{time}}",
-    "notOpenedYet": "Not opened by the company yet",
+    "notOpenedYet": "Not viewed yet",
     "interviews": {
       "title": "My interviews",
-      "subtitle": "Every interview scheduled across your applications.",
-      "empty": "You don't have any interviews scheduled yet."
+      "empty": "You have no scheduled interviews",
+      "emptyHint": "The dates and rooms of your scheduled interviews will appear here.",
+      "loadError": "Could not load your interviews",
+      "nextToday": "Next interview, today",
+      "noneToday": "You have no interview today",
+      "next": "Next interview: {{day}} {{time}}, {{job}}, {{company}}.",
+      "past": "Past"
     },
-    "col": {
-      "position": "Position",
-      "company": "Company",
-      "stage": "Stage",
-      "status": "Status",
-      "applied": "Applied"
+    "interviewName": {
+      "PhoneScreen": "Phone screen",
+      "Technical": "Technical interview",
+      "Cultural": "Cultural interview",
+      "Final": "Final interview"
     },
     "tracking": {
-      "title": "Application progress",
-      "back": "← Back to my applications",
-      "detailLink": "View progress",
-      "notFound": "This application could not be found.",
-      "appliedOn": "Applied on {{date}}",
+      "notFound": "Application not found",
+      "loadError": "Could not load the application",
+      "viewJob": "View the job",
+      "history": "History",
       "submitted": "Application submitted",
+      "submittedNote": "It has not been viewed yet. You will be notified when it is.",
       "viewed": "The company viewed your application",
-      "movedTo": "Moved to the \"{{stage}}\" stage",
-      "currentStage": "You are in \"{{stage}}\"",
+      "viewedTitle": "Your application was viewed",
+      "viewedNote": "The company is reviewing your application.",
+      "inStage": "You are in the {{stage}} stage",
+      "stageNote": "You will be notified when the stage changes.",
+      "waitingForInterview": "You will be notified when an interview is scheduled.",
+      "nextInterview": "Next interview",
+      "roomOpen": "The room is open",
+      "roomOpensAt": "The room opens at {{time}}.",
+      "phoneNote": "The company will call you.",
+      "movedTo": "Moved to the {{stage}} stage",
       "moved": "Moved to a new stage",
-      "rejected": "The process ended unsuccessfully",
-      "hiredEvent": "Congratulations — you were hired!",
-      "withdrawnEvent": "You withdrew your application",
+      "rejected": "Your application was not successful",
+      "hired": "You are hired",
+      "hiredNote": "{{company}} will contact you about the next steps.",
+      "withdrawn": "You withdrew your application",
+      "withdrawnNote": "You can apply again while the job is open.",
+      "expired": "Your application expired",
+      "expiredNote": "It was closed because the job is no longer open.",
       "interest": {
-        "cvDownloads": "Your CV was downloaded",
-        "profileViews": "Your profile was viewed",
-        "summary_one": "last: {{date}}",
-        "summary_other": "on {{count}} different days · last: {{date}}"
+        "title": "The company's interest",
+        "profileViews": "Profile viewed",
+        "cvDownloads": "CV downloaded",
+        "total_one": "Once",
+        "total_other": "{{count}} times",
+        "earlier_one": "{{count}} more time",
+        "earlier_other": "{{count}} more times"
       },
-      "interviews": {
-        "title": "Interviews"
-      }
+      "interviews": "Interviews",
+      "otherInterviews": "Other interviews"
     },
     "withdraw": {
       "action": "Withdraw application",
-      "dialogTitle": "Withdraw this application?",
-      "dialogDescription": "Your application for \"{{job}}\" at {{company}} will be closed.",
-      "dialogConsequence": "This cannot be undone. Any interviews still scheduled will be cancelled. You can apply for this role again later.",
-      "dialogConfirm": "Withdraw application",
-      "success": "Your application has been withdrawn.",
-      "alreadyClosed": "This application was already closed.",
-      "error": "Your application couldn't be withdrawn. Please try again."
+      "dialogTitle": "Withdraw the application?",
+      "dialogDescription": "Your application for {{job}} at {{company}} will be closed.",
+      "irreversible": "This can't be undone",
+      "interviewsCancelled": "Your scheduled interview will be cancelled.",
+      "dialogCancel": "Keep it",
+      "dialogConfirm": "Withdraw",
+      "success": "Your application was withdrawn.",
+      "alreadyClosed": "This application is already closed.",
+      "error": "Could not withdraw the application. Please try again later."
     },
     "verifyEmail": {
-      "bannerTitle": "Verify your email address",
-      "bannerBody": "We sent a confirmation link to {{email}}. You need to confirm it before you can apply to a job.",
+      "bannerTitle": "Confirm your email address",
+      "bannerBody": "Open the link sent to {{email}} to be able to apply.",
       "resend": "Resend link",
       "resent": "Confirmation link sent to {{email}}.",
-      "resendError": "Couldn't send the link. Please try again.",
+      "resendError": "Could not send the link. Please try again later.",
       "blockedTitle": "Confirm your email address first",
-      "blockedBody": "Applications go to the company with your email address, so we need to know it reaches you. Open the link we sent to {{email}} — you can resend it from your applications page.",
-      "goToApplications": "Go to my applications",
-      "successTitle": "Email address confirmed",
-      "successBody": "Thanks — you can now apply to jobs.",
-      "failedTitle": "This link no longer works",
-      "failedBody": "Verification links expire after 24 hours and can only be used once. Sign in and resend a new one from your applications page."
+      "blockedBody": "To apply, you need to confirm your email address with the link sent to {{email}}.",
+      "goToApplications": "Go to my applications"
     }
   },
   "candidateProfile": {
     "title": "My profile",
-    "subtitle": "Your personal details, experience, education, CV and cover letter.",
-    "loadError": "Couldn't load your profile.",
-    "notProvided": "Not added",
+    "loadError": "Could not load your profile",
     "edit": "Edit",
     "personal": {
       "heading": "Personal details",
       "dialogTitle": "Edit personal details",
-      "fullName": "Full name",
       "email": "Email",
-      "changeEmail": "Change",
       "firstName": "First name",
       "lastName": "Last name",
-      "phone": "Phone number",
+      "phone": "Phone",
       "phoneInvalid": "Enter a valid phone number.",
       "phoneCountryCode": "Country code",
       "birthDate": "Birth date",
@@ -851,13 +1057,12 @@
       "location": "Location",
       "militaryStatus": "Military service",
       "drivingLicenses": "Driving licence",
-      "notSelected": "Not selected"
+      "notSelected": "Not selected",
+      "addDetail": "Add: {{label}}"
     },
     "coverLetter": {
       "heading": "Cover letter",
-      "description": "Filled in when you apply; you can change it for each job.",
-      "empty": "You haven't added a cover letter yet.",
-      "add": "Add",
+      "empty": "A cover letter you add here is filled in when you apply.",
       "placeholder": "Introduce yourself and say why you'd be a good fit in a few paragraphs.",
       "clear": "Clear",
       "saved": "Cover letter saved.",
@@ -871,21 +1076,19 @@
       "end": "End",
       "month": "Month",
       "year": "Year",
-      "present": "Present",
-      "editEntry": "Edit {{name}}",
-      "removeEntry": "Remove {{name}}",
       "removeTitle": "Remove this entry?",
       "removeDescription": "\"{{name}}\" will be removed from your profile.",
       "removeConfirm": "Remove",
       "saved": "Saved.",
       "removed": "Removed.",
       "saveError": "Couldn't save. Try again.",
-      "removeError": "Couldn't remove. Try again."
+      "removeError": "Couldn't remove. Try again.",
+      "ongoing": "{{start}} – present",
+      "entryMenu": "Options: {{name}}",
+      "empty": "Nothing added yet."
     },
     "experiences": {
       "heading": "Experience",
-      "description": "Where you've worked and your positions.",
-      "empty": "You haven't added any experience yet.",
       "addTitle": "Add experience",
       "editTitle": "Edit experience",
       "limit": "You can add up to {{count}} experience entries.",
@@ -897,8 +1100,6 @@
     },
     "educations": {
       "heading": "Education",
-      "description": "Your schools, departments and graduation dates.",
-      "empty": "You haven't added any education yet.",
       "addTitle": "Add education",
       "editTitle": "Edit education",
       "limit": "You can add up to {{count}} education entries.",
@@ -911,8 +1112,6 @@
     },
     "certificates": {
       "heading": "Certificates and courses",
-      "description": "Certificates you hold and courses you've completed.",
-      "empty": "You haven't added any certificates or courses yet.",
       "addTitle": "Add a certificate or course",
       "editTitle": "Edit certificate",
       "limit": "You can add up to {{count}} certificates or courses.",
@@ -925,39 +1124,33 @@
   },
   "interviewRoom": {
     "signInTitle": "Sign in to open this room",
-    "signInBody": "This link leads to an interview room. Sign in as a candidate or a company user to continue.",
+    "membersOnly": "Only the invited candidate and the interviewers can open it.",
+    "candidateSignIn": "Candidate sign-in",
+    "companySignIn": "Company sign-in",
     "notFoundTitle": "Room not found",
-    "notFoundBody": "This link is invalid, or you don't have access to this interview.",
-    "errorTitle": "Something went wrong",
-    "errorBody": "Couldn't load this interview room. Please try again.",
-    "openBody": "The room is open. Join the call when you're ready.",
+    "notFoundBody": "The link is invalid, or this account doesn't have access to the interview.",
+    "loadError": "The room couldn't be loaded",
     "join": "Join the call",
-    "tooEarlyBody": "The room opens at {{time}}.",
-    "endedBody": "This interview has already ended.",
-    "unavailableBody": "This interview is no longer scheduled.",
-    "state": {
-      "TooEarly": "Not yet open",
-      "Open": "Open",
-      "Ended": "Ended",
-      "Unavailable": "Unavailable"
+    "tooEarly": "The room opens at {{time}}. This page updates by itself.",
+    "over": {
+      "Ended": "This interview has ended",
+      "Unavailable": "This interview is no longer scheduled"
     },
     "entry": {
       "join": "Join room",
       "opensIn": "Room opens {{when}}",
-      "opensAt": "Room opens at {{time}}",
       "closed": "Room closed",
-      "phone": "Phone interview",
       "testDevices": "Test your devices"
     },
     "lobby": {
-      "title": "Device check",
-      "intro": "Try your camera, microphone and speaker before the interview. Nobody sees or hears you.",
-      "start": "Test camera and microphone",
-      "starting": "Starting the camera…",
-      "retry": "Try again",
       "camera": "Camera",
       "microphone": "Microphone",
       "speaker": "Speaker",
+      "devices": "Devices",
+      "intro": "Test your camera, microphone and speaker before the call.",
+      "private": "Your picture and sound are not sent to anyone.",
+      "start": "Test camera and microphone",
+      "starting": "Starting the camera",
       "cameraOff": "Camera off",
       "cameraTurnOn": "Turn camera on",
       "cameraTurnOff": "Turn camera off",
@@ -966,58 +1159,77 @@
       "micLevel": "Microphone level",
       "micHint": "The bar should move when you speak.",
       "playTone": "Play test sound",
-      "toneFailed": "Couldn't play the sound.",
+      "toneFailed": "The sound couldn't be played.",
+      "noDevice": "No device found",
       "unnamedDevice": "Device {{number}}",
-      "unsupported": "This browser can't reach a camera or microphone. Use a current Chrome, Edge, Firefox or Safari.",
+      "unsupported": "This browser can't use a camera or microphone. Use a recent version of Chrome, Edge, Firefox or Safari.",
       "error": {
-        "denied": "{{device}} access was blocked. Allow it from the camera icon in the address bar and try again.",
-        "notFound": "{{device}} not found. Check that it is connected and try again.",
-        "inUse": "{{device}} may be open in another app. Close that app and try again.",
-        "unknown": "{{device}} couldn't be started."
+        "denied": {
+          "title": "{{device}} access is blocked",
+          "hint": "Allow it from the camera icon in the address bar."
+        },
+        "notFound": {
+          "title": "{{device}} not found",
+          "hint": "Connect the device and try again."
+        },
+        "inUse": {
+          "title": "{{device}} is not available",
+          "hint": "It may be open in another app."
+        },
+        "unknown": {
+          "title": "{{device}} couldn't be started",
+          "hint": "Reloading the page may help."
+        }
       }
     },
     "network": {
-      "title": "Connection test",
-      "intro": "Shows whether your internet is good enough for a video call. It takes a few seconds.",
       "start": "Test your connection",
-      "checking": "Testing…",
+      "checking": "Testing",
       "again": "Test again",
-      "failed": "The test could not start. Reload the page and try again.",
-      "unsupported": "This browser does not support video calls. Use a recent version of Chrome, Edge, Firefox or Safari.",
+      "failed": "The test couldn't be started. Reloading the page may help.",
+      "unsupported": "This browser doesn't support video calls.",
       "result": {
         "good": "Your connection is good for the call.",
-        "slow": "The connection is slow, so there may be some stutter.",
+        "slow": "Your connection is slow, so the call may stutter.",
         "blocked": "This network can't connect to the call. Try another network."
       }
     },
     "call": {
-      "connecting": "Connecting to the call…",
-      "waiting": "Waiting for the others to join…",
-      "peerConnecting": "Connecting…",
-      "peerDropped": "Their connection dropped. Waiting for them…",
-      "picturePaused": "Weak connection, so the picture is paused. The voice goes on.",
-      "ownPicturePaused": "Weak connection: they hear you but can't see you.",
-      "reconnecting": "Your connection dropped. Reconnecting…",
+      "connecting": "Connecting to the call",
+      "waiting": "Waiting for the others to join",
+      "noShowHint": "The interview started {{count}} minutes ago. If the candidate doesn't join, you can record a no-show on the interview page.",
+      "peerConnecting": "Connecting",
+      "peerDropped": "Their connection dropped, waiting for them",
+      "picturePaused": "The picture is paused, the sound goes on.",
+      "ownPicturePaused": "Weak connection. They hear you but don't see you.",
+      "reconnecting": "Your connection dropped, reconnecting",
       "you": "You",
       "leave": "Leave the call",
       "rejoin": "Join again",
-      "moveHere": "Move here",
+      "moveHere": "Continue here",
       "backToLobby": "Back to the lobby",
+      "writeFeedback": "Write feedback",
+      "viewApplications": "Go to my applications",
       "share": "Share your screen",
       "stopSharing": "Stop sharing",
       "otherSharing": "Someone else is sharing their screen",
       "peerSharing": "Sharing their screen",
       "ownSharing": "You're sharing your screen",
-      "shareFailed": "Your screen couldn't be shared. Try again.",
+      "shareFailed": "Your screen couldn't be shared",
+      "caption": {
+        "micOff": "Microphone off",
+        "share": "Share screen",
+        "leave": "Leave"
+      },
       "chat": {
         "title": "Chat",
         "open": "Open the chat",
         "openUnread": "Open the chat, {{count}} new",
         "close": "Close the chat",
         "messages": "Messages",
-        "notKept": "Only people in the call right now see the messages. They aren't saved and are gone once you leave.",
+        "notKept": "Messages are not saved and are deleted when you leave.",
         "write": "Write a message",
-        "alone": "Wait for someone to join before writing",
+        "alone": "Nobody else is in the call",
         "send": "Send"
       },
       "quality": {
@@ -1028,227 +1240,196 @@
       "endForEveryone": "End the call for everyone",
       "endDialog": {
         "title": "End the call for everyone?",
-        "description": "Everyone is sent out and the room closes. You can record the outcome and your feedback on the interview's page.",
+        "description": "Everyone is disconnected and the room closes.",
         "confirm": "End for everyone",
-        "failed": "The call couldn't be ended. Try again."
+        "failed": "The call couldn't be ended"
       },
       "role": {
         "Candidate": "Candidate",
         "Interviewer": "Interviewer"
       },
       "ended": {
-        "left": "You left the call.",
-        "full": "The room is full: at most one candidate and three interviewers at a time.",
-        "notOpen": "The room isn't open right now.",
-        "notFound": "You can't join this call.",
-        "unavailable": "The call can't be reached right now. Try again shortly.",
-        "elsewhere": "You're in this call in another tab or on another device. Moving it here closes it there.",
-        "lost": "You lost the connection to the call.",
-        "cancelled": "This interview was cancelled.",
-        "rescheduled": "The interview moved to another time. You can come back when the room opens then.",
-        "ended": "The interview has ended.",
-        "removedFromPanel": "You're no longer on this interview's panel."
+        "left": {
+          "title": "You left the call",
+          "body": "You can join again while the room is open."
+        },
+        "full": {
+          "title": "The room is full",
+          "body": "One candidate and up to three interviewers can join a call."
+        },
+        "notOpen": {
+          "title": "The room isn't open",
+          "body": "Try again when it opens."
+        },
+        "notFound": {
+          "title": "You can't join this call",
+          "body": "This account doesn't have access to the interview."
+        },
+        "unavailable": {
+          "title": "The call can't be reached",
+          "body": "Try again in a few minutes."
+        },
+        "elsewhere": {
+          "title": "The call is open somewhere else",
+          "body": "Continuing here closes it in the other tab or on the other device."
+        },
+        "lost": {
+          "title": "The connection to the call was lost",
+          "body": "Check your internet connection and try again."
+        },
+        "cancelled": {
+          "title": "This interview was cancelled",
+          "body": "If a new interview is scheduled, you get an email."
+        },
+        "rescheduled": {
+          "title": "The interview moved to another time",
+          "body": "The room opens shortly before the new time."
+        },
+        "removedFromPanel": {
+          "title": "You're no longer an interviewer here",
+          "body": "The interviewers of this interview have changed."
+        },
+        "ended": {
+          "title": "The call has ended",
+          "interviewer": "You can send your feedback now.",
+          "candidate": "You get a notification when your application moves on."
+        }
       }
     }
   },
   "candidateSettings": {
     "title": "Settings",
-    "subtitle": "Manage your security and account.",
     "currentPassword": "Current password",
-    "currentPasswordInvalid": "Your current password is incorrect.",
-    "nav": {
-      "security": "Security",
-      "account": "Account"
+    "currentPasswordWrong": "The current password is incorrect.",
+    "password": {
+      "title": "Password",
+      "description": "Changing your password signs you out on your other devices.",
+      "submit": "Change password",
+      "changed": "Password changed"
     },
-    "security": {
-      "heading": "Security",
-      "subheading": "Your password and sign-in email.",
-      "passwordTitle": "Change password",
-      "passwordSubtitle": "After the change you stay signed in here; all your other sessions are signed out.",
-      "newPassword": "New password",
-      "confirmPassword": "Confirm new password",
-      "passwordMismatch": "Passwords don't match.",
-      "passwordSubmit": "Change password",
-      "passwordChanged": "Password changed.",
-      "passwordChangeError": "Couldn't change your password. Try again.",
-      "emailTitle": "Change email",
-      "emailSubtitle": "We'll send a confirmation link to the new address. Your email changes only after you open that link; all your sessions are then signed out.",
+    "email": {
+      "title": "Sign-in email",
+      "description": "A confirmation link is sent to the new address. Until you confirm it, {{email}} stays in use.",
       "newEmail": "New email",
-      "emailSubmit": "Send confirmation link",
-      "emailRequested": "Confirmation link sent.",
-      "emailRequestedHint": "Check the inbox of {{email}} and open the link within 1 hour.",
-      "emailChangeError": "Couldn't start the email change. Try again.",
-      "emailInvalid": "Enter a valid email address.",
-      "emailUnchanged": "This is already your current email.",
-      "emailTaken": "An account with this email already exists."
+      "submit": "Send confirmation link",
+      "sentTitle": "Confirmation link sent",
+      "sentText": "Sent to {{email}}. The link is valid for 1 hour.",
+      "unchanged": "This is already your email address.",
+      "taken": "An account with this email already exists.",
+      "failed": "Could not send the confirmation link"
     },
-    "account": {
-      "heading": "Account",
-      "subheading": "Freeze your account temporarily, or delete it permanently.",
-      "downloadTitle": "Download your data",
-      "downloadDescription": "A file with everything we keep about you: your account, applications, interviews and notifications.",
-      "downloadSubmit": "Download",
-      "downloadError": "Couldn't prepare your data. Try again.",
-      "freezeTitle": "Freeze account",
-      "freezeDescription": "Pauses your account until you reactivate it. You can sign in at any time and undo this with one click.",
-      "freezeSubmit": "Freeze account",
-      "freezeError": "Couldn't freeze your account. Try again.",
-      "freezeDialogTitle": "Freeze your account?",
-      "freezeDialogDescription": "Everything pauses until you reactivate. Sign in any time and undo this with one click.",
-      "freezeDialogConfirm": "Yes, freeze it",
-      "deleteTitle": "Delete account",
-      "deleteWarning": "Your account is deleted for good after 14 days. Until then you can sign in and cancel. Once deleted, your profile details and CV are erased and cannot be recovered. Your applications are anonymized at every company, and open ones are withdrawn. Your email address becomes available for a new registration.",
-      "deleteSubmit": "Delete my account",
-      "deleteError": "Couldn't delete your account. Try again.",
-      "deletionScheduled": "Your account will be deleted after {{date}}. Until then you can sign in and cancel.",
-      "deleteDialogTitle": "Delete your account?",
-      "deleteConfirmLabel": "Type {{word}} to confirm",
-      "deleteConfirmMismatch": "Type DELETE exactly to confirm.",
-      "deleteDialogConfirm": "Delete permanently"
+    "download": {
+      "title": "Download your data",
+      "description": "Download your account, application, interview and notification data as one file.",
+      "submit": "Download",
+      "failed": "Could not download your data"
+    },
+    "freeze": {
+      "title": "Freeze account",
+      "description": "You can't apply to jobs until you reactivate your account.",
+      "dialogTitle": "Freeze your account?",
+      "confirm": "Freeze",
+      "failed": "Could not freeze the account"
+    },
+    "delete": {
+      "title": "Delete account",
+      "description": "Your account is permanently deleted after 14 days. You can cancel the deletion until then.",
+      "submit": "Delete my account",
+      "dialogTitle": "Delete your account?",
+      "dialogText": "Your profile and CV are deleted and your open applications are withdrawn.",
+      "wordLabel": "Type {{word}} to confirm",
+      "wordMismatch": "Type exactly {{word}}.",
+      "confirm": "Delete permanently",
+      "scheduled": "Deletion date: {{date}}. Until then you can sign in and cancel it.",
+      "failed": "Could not delete the account"
     },
     "cv": {
       "heading": "CV",
-      "description": "Upload your CV once and reuse it on every application.",
-      "uploadedOn": "Uploaded {{date}}",
+      "uploadTitle": "Upload your CV",
+      "uploadHint": "Your CV is used in your applications.",
+      "dropLabel": "Drop a file or choose one",
+      "uploadedOn": "Uploaded: {{date}}",
       "download": "Download",
-      "replaceHint": "Uploading a new file replaces the one above.",
       "uploaded": "CV uploaded",
-      "uploadError": "The CV could not be uploaded.",
+      "uploadError": "Could not upload the CV. Try again.",
+      "removeTitle": "Remove your CV?",
+      "removeDescription": "The CV will be removed from your profile. Applications you already sent are not affected.",
       "removed": "CV removed",
-      "removeError": "The CV could not be removed.",
-      "downloadError": "The download link could not be created."
+      "removeError": "Could not remove the CV. Try again.",
+      "downloadError": "Could not download the CV. Try again."
     }
   },
   "cancelAccountDeletion": {
     "title": "Your account will be deleted",
-    "description": "Your account will be deleted for good after {{date}}. If you changed your mind, you can cancel the deletion.",
+    "text": "Your account is permanently deleted after {{date}}. You can cancel the deletion until then.",
     "confirm": "Cancel deletion",
     "done": "Deletion cancelled, your account is active again.",
-    "failed": "Couldn't cancel the deletion. Try again.",
-    "signOut": "Sign out",
+    "failed": "Could not cancel the deletion",
     "inProgressTitle": "Your account is being deleted",
-    "inProgressDescription": "The waiting period is over. Your account will be deleted for good within a day, and this can no longer be cancelled."
+    "inProgressText": "The waiting period is over and the deletion can no longer be cancelled."
   },
   "reactivateAccount": {
     "title": "Your account is frozen",
-    "description": "Everything is paused while your account is frozen. Reactivate it to pick up where you left off.",
-    "confirm": "Reactivate account",
-    "done": "Welcome back — your account is active again.",
-    "failed": "Couldn't reactivate your account. Try again.",
-    "signOut": "Sign out"
+    "text": "Reactivate your account to continue.",
+    "confirm": "Reactivate",
+    "done": "Your account is active again.",
+    "failed": "Could not reactivate the account"
   },
   "confirmEmailChange": {
-    "title": "Confirm email change",
-    "description": "Click the button below to make this address your new sign-in email.",
+    "title": "Confirm your new email",
+    "text": "Your sign-in email changes and you are signed out everywhere.",
     "confirm": "Confirm change",
-    "success": "Your email was changed.",
-    "successHint": "All your sessions were signed out. Sign in again with your new email.",
-    "goToLogin": "Go to sign in",
-    "missingToken": "This link is missing its code. Open the link from the email again.",
-    "failed": "This link is invalid, expired or already used."
+    "failed": "Could not change the email address",
+    "doneTitle": "Your email address was changed",
+    "doneText": "You can sign in with your new email address.",
+    "invalidText": "The link has expired or was already used. You can request the change again in your settings.",
+    "emailTakenTitle": "This address can't be used",
+    "emailTakenText": "Another account uses this email address. You can enter a different one in your settings.",
+    "goToSettings": "Go to settings"
   },
   "notifications": {
     "title": "Notifications",
-    "subtitle": "Updates about your applications.",
-    "companySubtitle": "Updates about your team's hiring.",
     "bellLabel": "Notifications",
-    "empty": "No notifications yet.",
-    "loadError": "Couldn't load notifications.",
+    "empty": "No notifications yet",
+    "loadError": "Could not load notifications",
     "retry": "Try again",
     "markAllRead": "Mark all as read",
     "viewAll": "View all notifications",
-    "applicationViewed": "Your application for \"{{jobTitle}}\" was viewed by the company",
-    "cvDownloaded": "Your CV for \"{{jobTitle}}\" was downloaded by the company",
-    "profileViewed": "The company viewed your profile for your \"{{jobTitle}}\" application",
-    "newApplication": "{{candidateName}} applied for \"{{jobTitle}}\"",
-    "stageChanged": "Your application for \"{{jobTitle}}\" moved to the \"{{stage}}\" stage",
-    "interviewScheduled": "An interview for \"{{jobTitle}}\" was scheduled: {{type}}, {{date}}",
-    "interviewRescheduled": "Your \"{{jobTitle}}\" interview moved: {{type}}, {{previousDate}} → {{date}}",
-    "interviewCancelled": "Your \"{{jobTitle}}\" interview was cancelled: {{type}}, {{date}}",
-    "interviewReminderDayBefore": "Reminder: your \"{{jobTitle}}\" interview is tomorrow: {{type}}, {{date}}",
-    "interviewReminderStartingSoon": "Your \"{{jobTitle}}\" interview starts shortly: {{type}}, {{date}}",
-    "generic": "You have a new notification"
+    "applicationViewed": "The company viewed your {{jobTitle}} application",
+    "cvDownloaded": "The company downloaded the CV in your {{jobTitle}} application",
+    "profileViewed": "The company viewed your profile for your {{jobTitle}} application",
+    "newApplication": "{{candidateName}} applied for {{jobTitle}}",
+    "stageChanged": "Your {{jobTitle}} application moved to the {{stage}} stage",
+    "interviewScheduled": "A {{interview}} is scheduled for {{jobTitle}}: {{date}}",
+    "interviewRescheduled": "Your {{interview}} for {{jobTitle}} moved to {{date}} (was {{previousDate}})",
+    "interviewCancelled": "Your {{interview}} for {{jobTitle}} was cancelled: {{date}}",
+    "interviewReminderDayBefore": "Reminder: your {{interview}} for {{jobTitle}} is on {{date}}",
+    "interviewReminderStartingSoon": "Your {{interview}} for {{jobTitle}} starts soon: {{date}}",
+    "generic": "New notification",
+    "today": "Today",
+    "earlier": "Earlier",
+    "unread": "Unread"
   },
   "auth": {
-    "tagline": "Applicant Tracking, done right",
-    "brandHead": "Hire better, together.",
-    "brandSub": "One workspace for jobs, candidates, interviews and structured feedback — built for your whole hiring team.",
+    "brandHead": "Hiring you can follow at every stage.",
+    "brandSub": "Jobs, candidates, interviews and evaluations in one place for your whole team.",
     "email": "Email",
     "password": "Password",
-    "forgot": "Forgot password?",
-    "remember": "Keep me signed in",
     "signInBtn": "Sign in",
-    "noAccount": "New to Ats?",
-    "createOne": "Create a workspace",
-    "loginTitle": "Welcome back",
-    "loginSub": "Sign in to your {{company}} workspace.",
     "companyName": "Company name",
     "workspaceUrl": "Workspace URL",
-    "urlPreview": "Your workspace will live at",
     "firstName": "First name",
     "lastName": "Last name",
     "slugPlaceholder": "your-company",
-    "createBtn": "Create workspace",
-    "haveAccount": "Already have an account?",
-    "signInLink": "Sign in",
-    "regTitle": "Create your workspace",
-    "regSub": "Start hiring in minutes — no credit card required.",
-    "pwHint": "At least 8 characters.",
-    "terms": "By continuing you agree to the Terms and Privacy Policy.",
-    "invTitle": "Accept your invitation",
-    "invSub": "Set your name and a password to join the team.",
-    "invitedBy": "invited you to join",
-    "asRole": "as a",
-    "acceptBtn": "Accept & join workspace",
-    "setPassword": "Choose a password",
-    "tabLogin": "Login",
-    "tabRegister": "Register",
-    "tabInvite": "Invitation",
-    "invitationAccepted": "Your account is ready. Please sign in.",
-    "missingToken": "This invitation link is missing its token.",
-    "forgotPassword": {
-      "link": "Forgot your password?",
-      "title": "Reset your password",
-      "subtitle": "Enter your work email and we'll send you a link to choose a new password.",
-      "submit": "Send reset link",
-      "sentTitle": "Check your email",
-      "sentBody": "If an account exists for that address, we've sent a link to choose a new password. It expires in 1 hour.",
-      "backToSignIn": "Back to sign in",
-      "failed": "Couldn't send the reset link. Try again."
-    },
-    "resetPassword": {
-      "title": "Choose a new password",
-      "subtitle": "Pick a new password for your account. This signs out every other device.",
-      "newPassword": "New password",
-      "confirmPassword": "Confirm new password",
-      "submit": "Set new password",
-      "missingToken": "This link is incomplete. Request a new one.",
-      "invalidLink": "This reset link is invalid, expired or already used.",
-      "requestNew": "Request a new link",
-      "doneTitle": "Password updated",
-      "doneBody": "Sign in with your new password. All other sessions have been signed out."
-    },
-    "confirmEmail": {
-      "pendingTitle": "Check your inbox",
-      "pendingBody": "We sent a confirmation link to {{email}}. Open it to finish setting up your workspace — you need to confirm before you can sign in.",
-      "successTitle": "Email address confirmed",
-      "successBody": "You can sign in now.",
-      "failedTitle": "This confirmation link no longer works",
-      "failedBody": "Confirmation links expire after 24 hours. Enter your email address and we will send a new one.",
-      "resendLabel": "Email address",
-      "resendAction": "Send a new link",
-      "resendSent": "If that address has an account, a new link is on its way.",
-      "resendError": "Couldn't send the link. Please try again.",
-      "goToLogin": "Go to sign in"
-    }
+    "emailPlaceholder": "name@example.com"
   },
   "validation": {
     "required": "This field is required.",
     "email": "Enter a valid email address.",
     "passwordMin": "Password must be at least {{count}} characters.",
-    "slugFormat": "Use lowercase letters, numbers, and hyphens only.",
+    "passwordCharacters": "The password must include upper and lower case letters, a number and a symbol.",
     "phone": "Enter a valid phone number.",
-    "url": "Enter a full URL starting with http:// or https://.",
+    "url": "Enter the full address, starting with https://.",
     "maxLength": "Must be {{count}} characters or fewer.",
     "minLength": "Must be at least {{count}} characters.",
     "coverLetterFewLetters": "A cover letter should be mostly words, not digits or symbols.",
@@ -1258,32 +1439,14 @@
     "monthYearRequired": "Pick a month and a year.",
     "futureMonth": "A future month can't be picked.",
     "tooOld": "Can't be more than {{count}} years ago.",
-    "endBeforeStart": "The end can't be before the start."
+    "endBeforeStart": "The end can't be before the start.",
+    "passwordMismatch": "The passwords don't match."
   },
   "authError": {
-    "invalidCredentials": "Invalid email or password.",
-    "invitationInvalid": "This invitation is invalid or has expired.",
-    "emailInUse": "A user with this email already exists.",
-    "generic": "Something went wrong. Please try again.",
-    "emailNotConfirmed": "Confirm your email address before signing in.",
-    "confirmationInvalid": "This confirmation link is invalid, expired or already used.",
-    "consentRequired": "Tick the consent box to create an account."
-  },
-  "form": {
-    "department": "Department",
-    "notes": "Notes",
-    "notesPlaceholder": "Add a note for the hiring team…",
-    "invalidEmail": "Enter a valid email address."
-  },
-  "table": {
-    "candidate": "Candidate",
-    "role": "Role",
-    "stage": "Stage",
-    "status": "Status",
-    "applied": "Applied",
-    "showing": "Showing {{from}} of {{total}}",
-    "rows_one": "{{count}} application",
-    "rows_other": "{{count}} applications"
+    "tryLater": {
+      "candidate": "Please try again later.",
+      "company": "Please try again later."
+    }
   },
   "status": {
     "Draft": "Draft",
@@ -1361,11 +1524,11 @@
     "Other": "Other"
   },
   "employeeCountRange": {
-    "From1To10": "1–10 employees",
-    "From11To50": "11–50 employees",
-    "From51To200": "51–200 employees",
-    "From201To500": "201–500 employees",
-    "Over500": "500+ employees"
+    "From1To10": "1–10",
+    "From11To50": "11–50",
+    "From51To200": "51–200",
+    "From201To500": "201–500",
+    "Over500": "500+"
   },
   "militaryStatus": {
     "Completed": "Completed",
@@ -1386,37 +1549,10 @@
     "HiringManager": "Hiring Manager",
     "ReadOnly": "Read-only"
   },
-  "stats": {
-    "openJobs": "Open jobs",
-    "candidates": "Active candidates",
-    "interviews": "Interviews this week",
-    "offer": "Offer acceptance"
-  },
   "responseBadge": {
-    "label": "Responds to applicants",
-    "about": "About the response badge",
-    "explanation": "In the last 12 months this company answered at least 75% of its applications: it moved them on, rejected them or hired. The badge is worked out for companies with at least 20 applications."
-  },
-  "empty": {
-    "title": "No applications yet",
-    "body": "When candidates apply to this job, they’ll show up here.",
-    "cta": "Share job link"
-  },
-  "menu": {
-    "view": "View profile",
-    "edit": "Edit application",
-    "remove": "Move to rejected"
-  },
-  "interview": {
-    "scheduleTitle": "Schedule interview",
-    "type": "Interview type",
-    "when": "Date & time",
-    "schedule": "Schedule"
-  },
-  "activity": {
-    "submitted": "submitted an application.",
-    "moved": "moved the candidate",
-    "rejected": "rejected the application."
+    "label": "High response rate to applications",
+    "explanation": "This company responded to at least 75% of the applications it received in the last 12 months.",
+    "basis": "The badge is calculated for companies with at least 20 applications."
   },
   "interviewStatus": {
     "Scheduled": "Scheduled",
@@ -1434,7 +1570,7 @@
     "ApplicationRejected": "Application rejected"
   },
   "noShowParty": {
-    "Candidate": "Candidate did not attend",
-    "Interviewer": "Interviewer did not attend"
+    "Candidate": "The candidate did not attend",
+    "Interviewer": "The interviewer did not attend"
   }
 }

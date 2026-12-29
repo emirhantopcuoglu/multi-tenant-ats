@@ -1,3 +1,5 @@
+import { formatDay } from './formatDay';
+
 /* Relative time for recent items, a plain date after that. */
 export function formatRelativeTime(isoUtc: string, locale: string): string {
   const MS_PER_MINUTE = 60_000;
@@ -23,5 +25,5 @@ export function formatRelativeTime(isoUtc: string, locale: string): string {
     return relative.format(-elapsedDays, 'day');
   }
 
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
+  return formatDay(isoUtc, locale);
 }

@@ -1,58 +1,34 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  IconTimeline,
-  IconTimelineItem,
-  type IconTimelineIcon,
-  type IconTimelineTone,
-} from '@/components/ui';
+import { DateAndTime } from '@/components/DateAndTime';
+import { Timeline, TimelineItem } from '@/components/ui';
+import { fullName, useUserLookup } from '@/features/users/useUsers';
 import { stageLabel } from '@/lib/stageLabel';
 import type { ApplicationActivity, PipelineStage } from '@/types/application';
-import type { ApplicationActivityType } from '@/types/enums';
 
 interface ActivityTimelineProps {
+  /* Newest first, as the API sends them. */
   activities: ApplicationActivity[];
-  /* Resolves stage ids in StageChanged payloads to names. */
+  /* Resolves the stage ids in the payloads to names. */
   stages: PipelineStage[];
+  /* False on the later pages of the list. */
+  startsWithLatest?: boolean;
+  /* Adds the reason. */
+  isDetailed?: boolean;
 }
 
-/* Same tones as the candidate tracking page (trackingSteps.ts). */
-const displayByType: Record<ApplicationActivityType, { icon: IconTimelineIcon; tone: IconTimelineTone }> = {
-  Submitted: { icon: 'submitted', tone: 'success' },
-  Viewed: { icon: 'viewed', tone: 'accent' },
-  ProfileViewed: { icon: 'profile', tone: 'accent' },
-  StageChanged: { icon: 'movedTo', tone: 'accent' },
-  // Warning tone: a correction is a fix, not progress.
-  StageCorrected: { icon: 'movedTo', tone: 'warning' },
-  Rejected: { icon: 'rejected', tone: 'danger' },
-  Hired: { icon: 'hired', tone: 'success' },
-  // Neutral: the candidate left; nobody did anything wrong.
-  Withdrawn: { icon: 'withdrawn', tone: 'neutral' },
-};
+export function ActivityTimeline({
+  activities,
+  stages,
+  startsWithLatest = true,
+  isDetailed = false,
+}: ActivityTimelineProps) {
+  const { t } = useTranslation();
+  const users = useUserLookup();
 
-/* Unknown types show the raw name instead of passing for a known event. */
-const unknownDisplay = { icon: 'upcoming' as IconTimelineIcon, tone: 'neutral' as IconTimelineTone };
-
-/* Oldest first, like the candidate page. No actor names: there's no user-lookup endpoint. */
-export function ActivityTimeline({ activities, stages }: ActivityTimelineProps) {
-  const { t, i18n } = useTranslation();
-  const formatter = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
-
-  const ordered = useMemo(
-    () =>
-      [...activities].sort(
-        (a, b) => new Date(a.occurredAtUtc).getTime() - new Date(b.occurredAtUtc).getTime(),
-      ),
-    [activities],
-  );
-
-  const stageName = useMemo(() => {
-    const byId = new Map(stages.map((stage) => [stage.id, stage.name]));
-    return (id: unknown) => {
-      const rawName = byId.get(String(id));
-      return rawName ? stageLabel(rawName, t) : '—';
-    };
-  }, [stages, t]);
+  const targetStage = ({ payload }: ApplicationActivity): string => {
+    const stage = stages.find(({ id }) => id === payload.toStageId);
+    return stage ? stageLabel(stage.name, t) : t('applicationDetail.activity.unknownStage');
+  };
 
   const titleOf = (activity: ApplicationActivity): string => {
     switch (activity.activityType) {
@@ -63,15 +39,9 @@ export function ActivityTimeline({ activities, stages }: ActivityTimelineProps) 
       case 'ProfileViewed':
         return t('applicationDetail.activity.profileViewed');
       case 'StageChanged':
-        return t('applicationDetail.activity.moved', {
-          from: stageName(activity.payload.fromStageId),
-          to: stageName(activity.payload.toStageId),
-        });
+        return t('applicationDetail.activity.moved', { stage: targetStage(activity) });
       case 'StageCorrected':
-        return t('applicationDetail.activity.corrected', {
-          from: stageName(activity.payload.fromStageId),
-          to: stageName(activity.payload.toStageId),
-        });
+        return t('applicationDetail.activity.corrected', { stage: targetStage(activity) });
       case 'Rejected':
         return t('applicationDetail.activity.rejected');
       case 'Hired':
@@ -84,26 +54,27 @@ export function ActivityTimeline({ activities, stages }: ActivityTimelineProps) 
   };
 
   return (
-    <IconTimeline>
-      {ordered.map((activity, index) => {
-        const { icon, tone } = displayByType[activity.activityType] ?? unknownDisplay;
+    <Timeline>
+      {activities.map((activity, index) => {
+        const actor = activity.actorUserId ? users.get(activity.actorUserId) : undefined;
+        const { reason } = activity.payload;
 
         return (
-          <IconTimelineItem
+          <TimelineItem
             key={activity.id}
-            icon={icon}
-            tone={tone}
-            last={index === ordered.length - 1}
+            date={<DateAndTime iso={activity.occurredAtUtc} />}
             title={titleOf(activity)}
-            meta={formatter.format(new Date(activity.occurredAtUtc))}
+            isCurrent={startsWithLatest && index === 0}
           >
-            {(activity.activityType === 'Rejected' || activity.activityType === 'StageCorrected') &&
-              typeof activity.payload.reason === 'string' && (
-                <p className="text-sm text-text-muted">{activity.payload.reason}</p>
-              )}
-          </IconTimelineItem>
+            {actor && <p>{fullName(actor)}</p>}
+            {isDetailed && typeof reason === 'string' && (
+              <p className="whitespace-pre-line wrap-break-word">
+                {t('applicationDetail.closed.reason', { reason })}
+              </p>
+            )}
+          </TimelineItem>
         );
       })}
-    </IconTimeline>
+    </Timeline>
   );
 }

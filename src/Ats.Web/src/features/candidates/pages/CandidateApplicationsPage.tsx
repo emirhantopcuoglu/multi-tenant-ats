@@ -1,133 +1,80 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Badge, Card, EmptyState, Pagination, Skeleton } from '@/components/ui';
-import { formatRelativeTime } from '@/lib/relativeTime';
-import { stageLabel } from '@/lib/stageLabel';
-import { applicationStatusTone } from '@/lib/statusColors';
+import { Button, buttonClasses, EmptyState, Pagination } from '@/components/ui';
 import { PublicLayout } from '@/features/public/components/PublicLayout';
-import { useCandidateApplications } from '../useCandidateApplications';
+import { ApplicationRow, ApplicationRowSkeleton } from '../components/ApplicationRow';
 import { EmailVerificationBanner } from '../components/EmailVerificationBanner';
+import { useAppliedJobIds } from '../useAppliedJobIds';
+import { useCandidateApplications } from '../useCandidateApplications';
 
 const PAGE_SIZE = 10;
 
 export function CandidateApplicationsPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
-  const query = useCandidateApplications(page, PAGE_SIZE);
-  const items = query.data?.items ?? [];
-  const totalPages = query.data?.totalPages ?? 1;
+  const applications = useCandidateApplications(page, PAGE_SIZE);
+  // One active application per job, so the number of jobs is the number of active applications.
+  const activeCount = useAppliedJobIds(true).data?.size;
 
-  const dateFormatter = new Intl.DateTimeFormat(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+  const handlePageChange = (next: number) => {
+    setPage(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const total = applications.data?.totalCount ?? 0;
+  const summary =
+    total > 0 &&
+    [
+      t('candidatePortal.applicationCount', { count: total }),
+      Boolean(activeCount) && t('candidatePortal.activeCount', { count: activeCount }),
+    ]
+      .filter(Boolean)
+      .join(', ');
 
   return (
-    <PublicLayout>
-      <div className="space-y-6">
-        <EmailVerificationBanner />
+    <PublicLayout title={t('candidatePortal.applicationsTitle')} description={summary} isFlush>
+      <EmailVerificationBanner />
 
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {t('candidatePortal.applicationsTitle')}
-          </h1>
-          <p className="text-sm text-text-muted">{t('candidatePortal.applicationsSubtitle')}</p>
+      {applications.isLoading ? (
+        <div aria-busy="true" aria-label={t('common.loading')}>
+          <ApplicationRowSkeleton />
+          <ApplicationRowSkeleton />
+          <ApplicationRowSkeleton />
         </div>
-
-        {query.isLoading ? (
-          <div className="space-y-3" aria-busy="true">
-            <Skeleton className="h-20 w-full" />
-            <Skeleton className="h-20 w-full" />
-            <Skeleton className="h-20 w-full" />
-          </div>
-        ) : query.isError ? (
+      ) : applications.isError ? (
+        <div className="sheet-padding">
           <EmptyState
             title={t('candidatePortal.loadError')}
-            action={
-              <button
-                type="button"
-                onClick={() => void query.refetch()}
-                className="text-sm font-medium text-accent hover:underline"
-              >
-                {t('candidatePortal.retry')}
-              </button>
-            }
+            action={<Button onClick={() => void applications.refetch()}>{t('candidatePortal.retry')}</Button>}
           />
-        ) : items.length === 0 ? (
+        </div>
+      ) : total === 0 ? (
+        <div className="sheet-padding">
           <EmptyState
             title={t('candidatePortal.empty')}
+            description={t('candidatePortal.emptyHint')}
             action={
-              <Link to="/" className="text-sm font-medium text-accent hover:underline">
+              <Link to="/" className={buttonClasses()}>
                 {t('candidatePortal.exploreJobs')}
               </Link>
             }
           />
-        ) : (
-          <>
-            <ul className="space-y-3">
-              {items.map((item) => (
-                <li key={item.id}>
-                  <Card className="flex items-center justify-between gap-4 py-4">
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <Link
-                        to={`/${item.companySlug}/jobs/${item.jobSlug}`}
-                        className="block truncate text-base font-medium text-text hover:text-accent"
-                      >
-                        {item.jobTitle}
-                      </Link>
-                      <p className="text-sm text-text-muted">{item.companyName}</p>
-                      {item.status === 'Active' && (
-                        <p className="text-xs text-text-muted">
-                          {item.lastCompanyActivityAtUtc
-                            ? t('candidatePortal.lastInterest', {
-                                time: formatRelativeTime(item.lastCompanyActivityAtUtc, i18n.language),
-                              })
-                            : t('candidatePortal.notOpenedYet')}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
-                      <div className="flex items-center gap-2">
-                        {item.currentStageName && (
-                          <Badge tone="neutral">{stageLabel(item.currentStageName, t)}</Badge>
-                        )}
-                        <Badge tone={applicationStatusTone[item.status]} dot>
-                          {t(`status.${item.status}`)}
-                        </Badge>
-                      </div>
-                      <span className="text-xs text-text-muted">
-                        {dateFormatter.format(new Date(item.appliedAtUtc))}
-                      </span>
-                      <Link
-                        to={`/candidate/applications/${item.id}`}
-                        className="text-sm font-medium text-accent hover:underline"
-                      >
-                        {t('candidatePortal.tracking.detailLink')}
-                      </Link>
-                    </div>
-                  </Card>
-                </li>
-              ))}
-            </ul>
-
-            {totalPages > 1 && (
-              <div className="flex justify-center pt-2">
-                <Pagination
-                  page={page}
-                  pageCount={totalPages}
-                  onPageChange={(p) => {
-                    setPage(p);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                />
-              </div>
-            )}
-          </>
-        )}
-      </div>
+        </div>
+      ) : (
+        <>
+          <ul>
+            {applications.data?.items.map((application) => (
+              <ApplicationRow key={application.id} application={application} />
+            ))}
+          </ul>
+          {applications.data && applications.data.totalPages > 1 && (
+            <div className="sheet-padding border-t border-border py-3.5">
+              <Pagination page={page} pageCount={applications.data.totalPages} onPageChange={handlePageChange} />
+            </div>
+          )}
+        </>
+      )}
     </PublicLayout>
   );
 }

@@ -2,13 +2,14 @@ import { apiClient } from '@/lib/apiClient';
 import type { PagedResult } from '@/types/pagination';
 import type { MarketplaceJob } from '@/types/marketplace';
 
-
 export interface MarketplaceJobFilters {
   search?: string;
   employmentType?: string;
   experienceLevel?: string;
   workArrangement?: string;
-  location?: string;
+  country?: string;
+  /* Only count together with the country. */
+  cities?: string[];
 }
 
 export async function listMarketplaceJobs(
@@ -24,8 +25,11 @@ export async function listMarketplaceJobs(
       employmentType: filters.employmentType || undefined,
       experienceLevel: filters.experienceLevel || undefined,
       workArrangement: filters.workArrangement || undefined,
-      location: filters.location || undefined,
+      country: filters.country || undefined,
+      city: filters.cities,
     },
+    // city=Ankara&city=Bursa; the default would be city[]=.
+    paramsSerializer: { indexes: null },
   });
   return data;
 }

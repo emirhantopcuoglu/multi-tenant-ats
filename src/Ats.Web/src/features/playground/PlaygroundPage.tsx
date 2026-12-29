@@ -1,24 +1,20 @@
 import { useState, type ReactNode } from 'react';
 import {
   Avatar,
-  Badge,
-  Breadcrumb,
+  Status,
   Button,
-  Card,
   Checkbox,
   Dropdown,
   EmptyState,
   IconButton,
   Input,
+  KanbanBoard,
   KanbanCard,
   KanbanColumn,
   Modal,
   Pagination,
   Select,
-  SidebarNavItem,
   Skeleton,
-  SortableTH,
-  StatCard,
   TabPanel,
   Table,
   Tabs,
@@ -27,14 +23,10 @@ import {
   TH,
   THead,
   TR,
-  TableFooter,
   Textarea,
   Timeline,
   TimelineItem,
-  Toggle,
-  Tooltip,
   useToast,
-  type SortDirection,
 } from '@/components/ui';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -56,7 +48,7 @@ import {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">{title}</h2>
+      <h2 className="text-xl/tight font-extrabold tracking-tight">{title}</h2>
       {children}
     </section>
   );
@@ -96,7 +88,7 @@ function ToastDemoButton() {
     <Button
       variant="secondary"
       onClick={() =>
-        toast({ title: 'Interview scheduled', description: 'Elif Yılmaz · Technical · Mon 10:00', tone: 'success' })
+        toast({ title: 'Interview scheduled', description: 'Elif Yılmaz, Technical, Mon 10:00', tone: 'success' })
       }
     >
       Show toast
@@ -113,22 +105,21 @@ const candidateRows = [
 export function PlaygroundPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [tab, setTab] = useState('overview');
-  const [sortDir, setSortDir] = useState<SortDirection>('asc');
   const [page, setPage] = useState(2);
 
   return (
     <div className="min-h-screen bg-bg text-text">
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card/80 px-6 py-4 backdrop-blur">
-        <h1 className="text-lg font-semibold tracking-tight">Component playground</h1>
+        <h1 className="text-lg font-extrabold tracking-tight">Component playground</h1>
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-10 p-6">
+      <main className="sheet-padding mx-auto max-w-5xl space-y-10 py-6">
         <Section title="Buttons">
-          <Card className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button variant="primary">Primary</Button>
             <Button variant="secondary">Secondary</Button>
             <Button variant="ghost">Ghost</Button>
@@ -141,11 +132,11 @@ export function PlaygroundPage() {
             </Button>
             <IconButton aria-label="Add" icon={<PlusIcon />} />
             <IconButton aria-label="Delete" tone="danger" icon={<TrashIcon />} />
-          </Card>
+          </div>
         </Section>
 
         <Section title="Form controls">
-          <Card className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Input placeholder="you@company.com" />
             <Input defaultValue="not-an-email" invalid />
             <Select defaultValue="eng">
@@ -155,62 +146,48 @@ export function PlaygroundPage() {
             </Select>
             <Textarea placeholder="Add a note for the hiring team…" />
             <Checkbox label="Remote-friendly" defaultChecked />
-            <Toggle label="Email me updates" defaultChecked />
-          </Card>
+          </div>
         </Section>
 
-        <Section title="Badges — status color mapping">
-          <Card className="space-y-3">
+        <Section title="Status colors">
+          <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {JOB_STATUSES.map((s) => (
-                <Badge key={s} tone={jobStatusTone[s]} dot={s === 'Published'}>
+                <Status key={s} tone={jobStatusTone[s]}>
                   {s}
-                </Badge>
+                </Status>
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
               {APPLICATION_STATUSES.map((s) => (
-                <Badge key={s} tone={applicationStatusTone[s]}>
+                <Status key={s} tone={applicationStatusTone[s]}>
                   {s}
-                </Badge>
+                </Status>
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
               {INTERVIEW_STATUSES.map((s) => (
-                <Badge key={s} tone={interviewStatusTone[s]}>
+                <Status key={s} tone={interviewStatusTone[s]}>
                   {s}
-                </Badge>
+                </Status>
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
               {FEEDBACK_RECOMMENDATIONS.map((s) => (
-                <Badge key={s} tone={recommendationTone[s]}>
+                <Status key={s} tone={recommendationTone[s]}>
                   {s}
-                </Badge>
+                </Status>
               ))}
             </div>
-          </Card>
-        </Section>
-
-        <Section title="Avatars">
-          <Card className="flex items-center gap-3">
-            <Avatar name="Elif Yılmaz" size="sm" />
-            <Avatar name="Sarah Chen" size="md" />
-            <Avatar name="Mert Demir" size="lg" />
-          </Card>
-        </Section>
-
-        <Section title="Stat cards">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="Open jobs" value="12" hint="+2 this week" />
-            <StatCard label="Active candidates" value="148" />
-            <StatCard label="Interviews this week" value="7" />
-            <StatCard label="Offer acceptance" value="86%" />
           </div>
         </Section>
 
-        <Section title="Overlays — modal, dropdown, tooltip, toast">
-          <Card className="flex flex-wrap items-center gap-3">
+        <Section title="Avatar">
+          <Avatar name="Elif Yılmaz" />
+        </Section>
+
+        <Section title="Dialog, menu and toast">
+          <div className="flex flex-wrap items-center gap-3">
             <Button onClick={() => setModalOpen(true)}>Open dialog</Button>
             <Dropdown
               align="start"
@@ -221,44 +198,37 @@ export function PlaygroundPage() {
                 { key: 'reject', label: 'Move to rejected', onSelect: () => undefined, tone: 'danger', separatorBefore: true },
               ]}
             />
-            <Tooltip content="Tooltips give extra context">
-              <Button variant="ghost">Hover me</Button>
-            </Tooltip>
             <ToastDemoButton />
-          </Card>
+          </div>
         </Section>
 
         <Section title="Tabs">
-          <Card>
-            <Tabs
-              value={tab}
-              onValueChange={setTab}
-              items={[
-                { value: 'overview', label: 'Overview' },
-                { value: 'details', label: 'Details' },
-                { value: 'activity', label: 'Activity' },
-              ]}
-            >
-              <TabPanel value="overview">
-                <p className="text-sm text-text-muted">A quick summary of the role and pipeline health.</p>
-              </TabPanel>
-              <TabPanel value="details">
-                <p className="text-sm text-text-muted">Full job description, requirements and salary band.</p>
-              </TabPanel>
-              <TabPanel value="activity">
-                <p className="text-sm text-text-muted">Every stage change, note and email, in order.</p>
-              </TabPanel>
-            </Tabs>
-          </Card>
+          <Tabs
+            value={tab}
+            onValueChange={setTab}
+            items={[
+              { value: 'overview', label: 'Overview' },
+              { value: 'details', label: 'Details' },
+              { value: 'activity', label: 'Activity' },
+            ]}
+          >
+            <TabPanel value="overview">
+              <p className="text-sm text-text-muted">A quick summary of the role and pipeline health.</p>
+            </TabPanel>
+            <TabPanel value="details">
+              <p className="text-sm text-text-muted">Full job description, requirements and salary band.</p>
+            </TabPanel>
+            <TabPanel value="activity">
+              <p className="text-sm text-text-muted">Every stage change, note and email, in order.</p>
+            </TabPanel>
+          </Tabs>
         </Section>
 
-        <Section title="Table — sortable header, row actions, pagination footer">
+        <Section title="Table: cards on a phone, row actions, paging">
           <Table>
             <THead>
               <TR>
-                <SortableTH direction={sortDir} onSort={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}>
-                  Candidate
-                </SortableTH>
+                <TH>Candidate</TH>
                 <TH>Role</TH>
                 <TH>Stage</TH>
                 <TH>Status</TH>
@@ -268,20 +238,20 @@ export function PlaygroundPage() {
             </THead>
             <TBody>
               {candidateRows.map((row) => (
-                <TR key={row.name} interactive>
-                  <TD>
+                <TR key={row.name}>
+                  <TD place="title">
                     <div className="flex items-center gap-2.5">
-                      <Avatar name={row.name} size="sm" />
+                      <Avatar name={row.name} />
                       <span className="font-medium">{row.name}</span>
                     </div>
                   </TD>
                   <TD className="text-text-muted">{row.role}</TD>
                   <TD>{row.stage}</TD>
-                  <TD>
-                    <Badge tone={applicationStatusTone[row.status]}>{row.status}</Badge>
+                  <TD place="corner">
+                    <Status tone={applicationStatusTone[row.status]}>{row.status}</Status>
                   </TD>
-                  <TD className="text-right text-text-muted">{row.applied}</TD>
-                  <TD className="text-right">
+                  <TD className="text-right">{row.applied}</TD>
+                  <TD place="action" className="text-right">
                     <Dropdown
                       trigger={<IconButton aria-label="Row actions" icon={<DotsIcon />} className="border-transparent bg-transparent" />}
                       items={[
@@ -293,83 +263,57 @@ export function PlaygroundPage() {
                 </TR>
               ))}
             </TBody>
-            <tfoot>
-              <tr>
-                <td colSpan={6} className="p-0">
-                  <TableFooter>
-                    <span className="text-sm text-text-muted">Showing 6 of 148 applications</span>
-                    <Pagination page={page} pageCount={25} onPageChange={setPage} />
-                  </TableFooter>
-                </td>
-              </tr>
-            </tfoot>
           </Table>
+          <div className="mt-4 flex justify-end">
+            <Pagination page={page} pageCount={25} onPageChange={setPage} />
+          </div>
         </Section>
 
-        <Section title="Breadcrumb">
-          <Card>
-            <Breadcrumb
-              items={[{ label: 'Jobs', href: '/jobs' }, { label: 'Senior Frontend Engineer' }]}
-            />
-          </Card>
-        </Section>
-
-        <Section title="Pipeline — Kanban">
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            <KanbanColumn title="Applied" count={2}>
+        <Section title="Kanban">
+          <KanbanBoard>
+            <KanbanColumn title="Applied" count="2">
               <KanbanCard>
                 <div className="flex items-center gap-2">
-                  <Avatar name="Ahmet Kaya" size="sm" />
+                  <Avatar name="Ahmet Kaya" />
                   <span className="text-sm font-medium">Ahmet Kaya</span>
                 </div>
                 <span className="text-xs text-text-muted">DevOps Engineer</span>
               </KanbanCard>
             </KanbanColumn>
-            <KanbanColumn title="Interview" count={1}>
+            <KanbanColumn title="Interview" count="1">
               <KanbanCard>
                 <div className="flex items-center gap-2">
-                  <Avatar name="Elif Yılmaz" size="sm" />
+                  <Avatar name="Elif Yılmaz" />
                   <span className="text-sm font-medium">Elif Yılmaz</span>
                 </div>
                 <span className="text-xs text-text-muted">Sr. Frontend Engineer</span>
               </KanbanCard>
             </KanbanColumn>
-          </div>
+          </KanbanBoard>
         </Section>
 
         <Section title="Activity timeline">
-          <Card>
-            <Timeline>
-              <TimelineItem tone="accent" title={<><strong className="font-semibold">Elif Yılmaz</strong> submitted an application.</>} meta="2 days ago" />
-              <TimelineItem tone="success" title={<><strong className="font-semibold">You</strong> moved the candidate to Interview.</>} meta="1 day ago" />
-              <TimelineItem tone="danger" last title={<><strong className="font-semibold">You</strong> rejected the application.</>} meta="3 hours ago" />
-            </Timeline>
-          </Card>
-        </Section>
-
-        <Section title="Sidebar navigation">
-          <Card className="max-w-xs space-y-1">
-            <SidebarNavItem label="Overview" active />
-            <SidebarNavItem label="Jobs" />
-            <SidebarNavItem label="Applications" />
-            <SidebarNavItem label="Interviews" />
-          </Card>
+          <Timeline>
+            <TimelineItem date="28 Dec" title="Moved to Interview" isCurrent>Technical interview scheduled</TimelineItem>
+            <TimelineItem date="22 Dec" title="Viewed by the company" />
+            <TimelineItem date="20 Dec" title="Application submitted" />
+          </Timeline>
         </Section>
 
         <Section title="Loading & empty states">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Card className="space-y-3">
+            <div className="space-y-3">
               <Skeleton className="h-4 w-2/3" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-1/2" />
-            </Card>
-            <Card padded={false}>
+            </div>
+            <div>
               <EmptyState
                 title="No applications yet"
                 description="When candidates apply to this job, they’ll show up here."
                 action={<Button variant="primary">Share job link</Button>}
               />
-            </Card>
+            </div>
           </div>
         </Section>
       </main>

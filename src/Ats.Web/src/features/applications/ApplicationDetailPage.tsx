@@ -1,266 +1,197 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Pagination, Skeleton, TabPanel, Tabs, useToast } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
-import { canManageInterviews } from '@/features/interviews/interviewPermissions';
+import { ListError } from '@/components/ListStates';
+import { PanelPage } from '@/components/layout/PanelPage';
+import { buttonClasses, EmptyState, Skeleton, TabPanel, Tabs } from '@/components/ui';
+import { SheetColumns } from '@/components/layout/SheetColumns';
 import { ScheduleInterviewModal } from '@/features/interviews/components/ScheduleInterviewModal';
-import { isConcurrencyConflict } from '@/lib/problemDetails';
+import { canManageInterviews } from '@/features/interviews/interviewPermissions';
+import { toApiError } from '@/lib/problemDetails';
+import type { ApplicationDetail, PipelineStage } from '@/types/application';
 import { canManageApplications } from './applicationPermissions';
-import { getCvDownloadUrl } from './applicationsApi';
 import { useJobStages } from './useApplications';
-import { useApplication, useApplicationActions, useApplicationActivities } from './useApplicationDetail';
-import { ApplicationHeader } from './components/ApplicationHeader';
-import { CorrectStageDialog } from './components/CorrectStageDialog';
-import { HireDialog } from './components/HireDialog';
-import { RejectDialog } from './components/RejectDialog';
-import { CvAnalysisTab } from './components/CvAnalysisTab';
-import { ActivityTimeline } from './components/ActivityTimeline';
+import { useApplication } from './useApplicationDetail';
+import { ActivityTab } from './components/ActivityTab';
+import { ApplicationActions } from './components/ApplicationActions';
 import { ApplicationInterviewsTab } from './components/ApplicationInterviewsTab';
-
-const ACTIVITY_PAGE_SIZE = 20;
+import { ApplicationSide } from './components/ApplicationSide';
+import { ClosedBanner } from './components/ClosedBanner';
+import { CvAnalysisTab } from './components/CvAnalysisTab';
+import { MissingOutcomeNotice } from './components/MissingOutcomeNotice';
+import { OpenCvButton } from './components/OpenCvButton';
+import { StageStrip } from './components/StageStrip';
 
 /* Wrapper so the inner view always gets an id and its hooks stay unconditional. */
 export function ApplicationDetailPage() {
   const { id } = useParams();
   if (!id) return <Navigate to="/applications" replace />;
-  return <ApplicationDetailView id={id} />;
+  return <ApplicationLoader id={id} />;
 }
 
-function ApplicationDetailView({ id }: { id: string }) {
+function ApplicationLoader({ id }: { id: string }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { toast } = useToast();
-  const { role } = useAuth();
-  const canManage = canManageApplications(role);
-  const canScheduleInterview = canManageInterviews(role);
+  const { data: application, isLoading, error, refetch } = useApplication(id);
+  const { data: stages } = useJobStages(application?.jobId);
 
-  const { data: application, isLoading, isError } = useApplication(id);
-  const [activityPage, setActivityPage] = useState(1);
-  const activitiesQuery = useApplicationActivities(id, activityPage, ACTIVITY_PAGE_SIZE);
-  const stagesQuery = useJobStages(application?.jobId);
-  const { move, correctStage, reject, hire } = useApplicationActions(id);
-
-  const [tab, setTab] = useState('cv');
-  const [rejectOpen, setRejectOpen] = useState(false);
-  const [hireOpen, setHireOpen] = useState(false);
-  const [correctStageOpen, setCorrectStageOpen] = useState(false);
-  const [scheduleOpen, setScheduleOpen] = useState(false);
-  const [cvLoading, setCvLoading] = useState(false);
-
-  if (isLoading) {
-    return (
-      <Card className="mx-auto max-w-3xl">
-        <Skeleton className="h-48 w-full" />
-      </Card>
-    );
-  }
-
-  if (isError || !application) {
-    return (
-      <Card className="mx-auto max-w-3xl space-y-3 text-center">
-        <p className="text-sm text-text-muted">{t('applicationDetail.notFound')}</p>
-        <Button variant="secondary" onClick={() => navigate('/applications')}>
-          {t('applicationDetail.back')}
-        </Button>
-      </Card>
-    );
-  }
-
-  const busy = move.isPending || correctStage.isPending || reject.isPending || hire.isPending;
-
-  const showActionError = (error: unknown) =>
-    toast({
-      title: isConcurrencyConflict(error) ? t('common.concurrencyConflict') : t('applicationDetail.toast.error'),
-      tone: 'danger',
-    });
-
-  const handleMove = (stageId: string) => {
-    // Choosing the Interview stage opens the scheduling dialog; the server moves the stage once an
-    // interview is scheduled.
-    const targetStage = stagesQuery.data?.find((stage) => stage.id === stageId);
-    if (targetStage?.type === 'Interview') {
-      setScheduleOpen(true);
-      return;
-    }
-
-    move.mutate(stageId, {
-      onSuccess: () => toast({ title: t('applicationDetail.toast.moved'), tone: 'success' }),
-      onError: showActionError,
-    });
-  };
-
-  const handleCorrectStage = (targetStageId: string, reason: string) =>
-    correctStage.mutate(
-      { targetStageId, reason },
-      {
-        onSuccess: () => {
-          setCorrectStageOpen(false);
-          toast({ title: t('applicationDetail.toast.corrected'), tone: 'success' });
-        },
-        onError: showActionError,
-      },
-    );
-
-  const handleReject = (reason: string) =>
-    reject.mutate(reason, {
-      onSuccess: () => {
-        setRejectOpen(false);
-        toast({ title: t('applicationDetail.toast.rejected'), tone: 'success' });
-      },
-      onError: showActionError,
-    });
-
-  const handleHire = () =>
-    hire.mutate(undefined, {
-      onSuccess: () => {
-        setHireOpen(false);
-        toast({ title: t('applicationDetail.toast.hired'), tone: 'success' });
-      },
-      onError: showActionError,
-    });
-
-  const openCv = async () => {
-    try {
-      setCvLoading(true);
-      const { url } = await getCvDownloadUrl(id);
-      window.open(url, '_blank', 'noopener');
-    } catch {
-      toast({ title: t('applicationDetail.toast.error'), tone: 'danger' });
-    } finally {
-      setCvLoading(false);
-    }
-  };
-
-  // Only shown once the application is in the Interview stage; before that there's nothing to
-  // schedule against.
-  const stages = stagesQuery.data ?? [];
-  const interviewStageOrder = stages.find((stage) => stage.type === 'Interview')?.order;
-  const currentStageOrder = stages.find((stage) => stage.id === application.stageId)?.order;
-  const canScheduleInterviewNow =
-    canScheduleInterview &&
-    application.status === 'Active' &&
-    interviewStageOrder !== undefined &&
-    currentStageOrder !== undefined &&
-    currentStageOrder >= interviewStageOrder;
+  if (application) return <ApplicationView application={application} stages={stages ?? []} />;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <Link to="/applications" className="text-sm text-text-muted transition-colors hover:text-text">
-        ← {t('applicationDetail.back')}
-      </Link>
+    <PanelPage back={{ to: '/applications', label: t('nav.applications') }} title={t('applicationDetail.title')}>
+      {isLoading ? (
+        <div aria-busy="true" aria-label={t('common.loading')} className="sheet-padding space-y-6 py-6">
+          <Skeleton className="h-12 w-full md:w-3/5" />
+          <Skeleton className="h-40 w-full md:w-3/5" />
+        </div>
+      ) : toApiError(error).code === 'application.not_found' ? (
+        <div className="sheet-padding">
+          <EmptyState
+            title={t('applicationDetail.notFound')}
+            action={
+              <Link to="/applications" className={buttonClasses('secondary')}>
+                {t('applicationDetail.back')}
+              </Link>
+            }
+          />
+        </div>
+      ) : (
+        <ListError title={t('applicationDetail.loadError')} onRetry={() => void refetch()} />
+      )}
+    </PanelPage>
+  );
+}
 
-      <ApplicationHeader
-        application={application}
-        stages={stagesQuery.data ?? []}
-        canManage={canManage}
-        onMove={handleMove}
-        onCorrectStageClick={() => setCorrectStageOpen(true)}
-        onHireClick={() => setHireOpen(true)}
-        onRejectClick={() => setRejectOpen(true)}
-        busy={busy}
-      />
+function ApplicationView({ application, stages }: { application: ApplicationDetail; stages: PipelineStage[] }) {
+  const { t } = useTranslation();
+  const { role } = useAuth();
+  const [tab, setTab] = useState('cv');
+  const [isScheduling, setIsScheduling] = useState(false);
 
-      <Card>
-        <Tabs
-          value={tab}
-          onValueChange={setTab}
-          items={[
-            { value: 'cv', label: t('applicationDetail.tabs.cv') },
-            { value: 'cover', label: t('applicationDetail.tabs.cover') },
-            { value: 'analysis', label: t('applicationDetail.tabs.analysis') },
-            { value: 'interviews', label: t('applicationDetail.tabs.interviews') },
-            { value: 'activity', label: t('applicationDetail.tabs.activity') },
-          ]}
+  const { id, status } = application;
+  const isWithdrawn = status === 'Withdrawn';
+  const openStages = stages
+    .filter((stage) => stage.type !== 'FinalHired' && stage.type !== 'FinalRejected')
+    .sort((a, b) => a.order - b.order);
+
+  return (
+    <PanelPage
+      back={{ to: '/applications', label: t('nav.applications') }}
+      title={application.candidateName}
+      description={<ContactLine application={application} />}
+      action={
+        status === 'Active' &&
+        canManageApplications(role) && (
+          <ApplicationActions
+            application={application}
+            stages={openStages}
+            onScheduleInterview={() => setIsScheduling(true)}
+          />
+        )
+      }
+    >
+      {status === 'Active' ? (
+        <>
+          <StageStrip stages={openStages} currentStageId={application.stageId} />
+          <MissingOutcomeNotice applicationId={id} />
+        </>
+      ) : (
+        <ClosedBanner status={status} rejectionReason={application.rejectionReason} />
+      )}
+
+      <Tabs
+        value={isWithdrawn && tab === 'cv' ? 'cover' : tab}
+        onValueChange={setTab}
+        items={[
+          // A withdrawn application no longer shows the CV, nor what was read from it.
+          ...(isWithdrawn ? [] : [{ value: 'cv', label: t('applicationDetail.tabs.cv') }]),
+          { value: 'cover', label: t('applicationDetail.tabs.cover') },
+          ...(application.hasCv && !isWithdrawn
+            ? [{ value: 'analysis', label: t('applicationDetail.tabs.analysis') }]
+            : []),
+          { value: 'interviews', label: t('applicationDetail.tabs.interviews') },
+          { value: 'activity', label: t('applicationDetail.tabs.activity') },
+        ]}
+      >
+        <SheetColumns
+          side={
+            <ApplicationSide
+              application={application}
+              stages={stages}
+              canSchedule={canManageInterviews(role) && canScheduleNow(application, stages)}
+              onSchedule={() => setIsScheduling(true)}
+              showsRecentActivity={tab !== 'activity'}
+            />
+          }
         >
           <TabPanel value="cv">
             {application.hasCv ? (
-              <Button variant="secondary" onClick={openCv} disabled={cvLoading}>
-                {t('applicationDetail.cv.open')}
-              </Button>
+              <OpenCvButton applicationId={id} />
             ) : (
-              <p className="text-sm text-text-muted">{t('applicationDetail.cv.none')}</p>
+              <p className="text-text-muted">{t('applicationDetail.cv.none')}</p>
             )}
           </TabPanel>
-
           <TabPanel value="cover">
             {application.coverLetter ? (
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-text">
-                {application.coverLetter}
-              </p>
+              <p className="max-w-prose whitespace-pre-wrap wrap-break-word">{application.coverLetter}</p>
             ) : (
-              <p className="text-sm text-text-muted">{t('applicationDetail.cover.none')}</p>
+              <p className="text-text-muted">{t('applicationDetail.cover.none')}</p>
             )}
           </TabPanel>
-
           <TabPanel value="analysis">
-            <CvAnalysisTab applicationId={id} />
+            <CvAnalysisTab applicationId={id} appliedAtUtc={application.appliedAtUtc} />
           </TabPanel>
-
           <TabPanel value="interviews">
-            <ApplicationInterviewsTab
-              applicationId={id}
-              canSchedule={canScheduleInterviewNow}
-              onSchedule={() => setScheduleOpen(true)}
-            />
+            <ApplicationInterviewsTab applicationId={id} />
           </TabPanel>
-
           <TabPanel value="activity">
-            {activitiesQuery.isLoading ? (
-              <Skeleton className="h-32 w-full" />
-            ) : activitiesQuery.isError ? (
-              <p className="text-sm text-text-muted">{t('applicationDetail.activity.error')}</p>
-            ) : (activitiesQuery.data?.items.length ?? 0) === 0 ? (
-              <p className="text-sm text-text-muted">{t('applicationDetail.activity.empty')}</p>
-            ) : (
-              <div className="space-y-4">
-                <ActivityTimeline activities={activitiesQuery.data?.items ?? []} stages={stagesQuery.data ?? []} />
-                <div className="flex justify-center">
-                  <Pagination
-                    page={activityPage}
-                    pageCount={activitiesQuery.data?.totalPages ?? 1}
-                    onPageChange={setActivityPage}
-                  />
-                </div>
-              </div>
-            )}
+            <ActivityTab applicationId={id} stages={stages} />
           </TabPanel>
-        </Tabs>
-      </Card>
-
-      <CorrectStageDialog
-        open={correctStageOpen}
-        onOpenChange={setCorrectStageOpen}
-        stageOptions={(stagesQuery.data ?? []).filter(
-          (stage) =>
-            stage.id !== application.stageId && stage.type !== 'FinalHired' && stage.type !== 'FinalRejected',
-        )}
-        onConfirm={handleCorrectStage}
-        submitting={correctStage.isPending}
-      />
-
-      <RejectDialog
-        open={rejectOpen}
-        onOpenChange={setRejectOpen}
-        onConfirm={handleReject}
-        submitting={reject.isPending}
-      />
-
-      <HireDialog
-        open={hireOpen}
-        onOpenChange={setHireOpen}
-        onConfirm={handleHire}
-        submitting={hire.isPending}
-      />
+        </SheetColumns>
+      </Tabs>
 
       <ScheduleInterviewModal
-        open={scheduleOpen}
-        onOpenChange={setScheduleOpen}
+        open={isScheduling}
+        onOpenChange={setIsScheduling}
         applicationId={id}
         candidateName={application.candidateName}
-        // The mutation invalidates the interviews cache, so the tab refetches.
+        jobTitle={application.jobTitle}
         onScheduled={() => setTab('interviews')}
       />
-    </div>
+    </PanelPage>
+  );
+}
+
+function ContactLine({ application }: { application: ApplicationDetail }) {
+  const { jobId, jobTitle, candidateEmail, phone } = application;
+  return (
+    <>
+      {jobTitle && (
+        <>
+          <Link to={`/applications?job=${jobId}`} className="hover:text-text hover:underline">
+            {jobTitle}
+          </Link>
+          {'. '}
+        </>
+      )}
+      {candidateEmail}
+      {phone && (
+        <>
+          , <span className="whitespace-nowrap">{phone}</span>
+        </>
+      )}
+    </>
+  );
+}
+
+/* Before the Interview stage, moving the application there is what opens the form. */
+function canScheduleNow({ status, stageId }: ApplicationDetail, stages: PipelineStage[]): boolean {
+  const interviewOrder = stages.find((stage) => stage.type === 'Interview')?.order;
+  const currentOrder = stages.find((stage) => stage.id === stageId)?.order;
+  return (
+    status === 'Active' &&
+    interviewOrder !== undefined &&
+    currentOrder !== undefined &&
+    currentOrder >= interviewOrder
   );
 }

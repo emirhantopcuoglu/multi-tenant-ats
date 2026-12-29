@@ -35,5 +35,7 @@ export default defineConfig({
     // Component tests opt into jsdom per file with a `// @vitest-environment jsdom` docblock, so
     // only the files that need a DOM pay for one.
     setupFiles: ['./src/test/setup.ts'],
+    // Vitest empties CSS imports; the palette test reads this one.
+    css: { include: [/tokens\.css/] },
   },
 });

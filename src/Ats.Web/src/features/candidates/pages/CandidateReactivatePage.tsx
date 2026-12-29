@@ -1,7 +1,7 @@
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, useToast } from '@/components/ui';
-import { AuthLayout } from '@/features/auth/components/AuthLayout';
+import { Button, Notice, useToast } from '@/components/ui';
+import { AuthMessage } from '@/features/auth/components/AuthMessage';
 import { useAuth } from '@/app/auth/auth-context';
 import { useReactivateCandidateAccount } from '../useCandidateAccount';
 
@@ -18,34 +18,35 @@ export function CandidateReactivatePage() {
   }
 
   return (
-    <AuthLayout title={t('reactivateAccount.title')} subtitle={t('reactivateAccount.description')}>
-      <div className="space-y-4">
-        {reactivate.isError && (
-          <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
-            {t('reactivateAccount.failed')}
-          </div>
-        )}
-
-        <Button
-          type="button"
-          className="w-full"
-          disabled={reactivate.isPending}
-          onClick={() =>
-            reactivate.mutate(undefined, {
-              onSuccess: () => {
-                toast({ title: t('reactivateAccount.done'), tone: 'success' });
-                navigate('/candidate/settings', { replace: true });
-              },
-            })
-          }
-        >
-          {t('reactivateAccount.confirm')}
-        </Button>
-
-        <Button type="button" variant="ghost" className="w-full" onClick={() => void logout()}>
-          {t('reactivateAccount.signOut')}
-        </Button>
-      </div>
-    </AuthLayout>
+    <AuthMessage
+      audience="candidate"
+      slogan={t('accountStatus.slogan')}
+      title={t('reactivateAccount.title')}
+      text={t('reactivateAccount.text')}
+      notice={
+        reactivate.isError && (
+          <Notice tone="danger" role="alert" title={t('reactivateAccount.failed')}>
+            {t('authError.tryLater.candidate')}
+          </Notice>
+        )
+      }
+    >
+      <Button
+        disabled={reactivate.isPending}
+        onClick={() =>
+          reactivate.mutate(undefined, {
+            onSuccess: () => {
+              toast({ title: t('reactivateAccount.done'), tone: 'success' });
+              navigate('/candidate/settings', { replace: true });
+            },
+          })
+        }
+      >
+        {t('reactivateAccount.confirm')}
+      </Button>
+      <Button variant="ghost" onClick={() => void logout()}>
+        {t('common.signOut')}
+      </Button>
+    </AuthMessage>
   );
 }

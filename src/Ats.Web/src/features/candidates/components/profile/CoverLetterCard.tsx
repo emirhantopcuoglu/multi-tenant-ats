@@ -2,14 +2,13 @@ import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Pencil, Plus, ScrollText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button, useToast } from '@/components/ui';
 import { ExpandableText } from '@/components/ExpandableText';
 import { coverLetterError } from '../../coverLetter';
 import { useSetCandidateCoverLetter } from '../../useCandidateProfile';
-import { CoverLetterTextarea } from '../CoverLetterTextarea';
-import { ProfileSection } from './ProfileSection';
+import { CoverLetterField } from '../CoverLetterField';
+import { ColumnSection } from '@/components/layout/ColumnSection';
 
 /* Edited in place: a long text is easier to write in the page than in a dialog. */
 export function CoverLetterCard({ coverLetter }: { coverLetter: string | null }) {
@@ -17,18 +16,12 @@ export function CoverLetterCard({ coverLetter }: { coverLetter: string | null })
   const [isEditing, setIsEditing] = useState(false);
 
   return (
-    <ProfileSection
-      icon={ScrollText}
+    <ColumnSection
       title={t('candidateProfile.coverLetter.heading')}
-      description={t('candidateProfile.coverLetter.description')}
       action={
         !isEditing && (
-          <Button
-            variant="secondary"
-            leadingIcon={coverLetter ? <Pencil size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
-            onClick={() => setIsEditing(true)}
-          >
-            {coverLetter ? t('candidateProfile.edit') : t('candidateProfile.coverLetter.add')}
+          <Button variant="ghost" size="sm" onClick={() => setIsEditing(true)}>
+            {coverLetter ? t('candidateProfile.edit') : t('candidateProfile.resume.add')}
           </Button>
         )
       }
@@ -36,11 +29,11 @@ export function CoverLetterCard({ coverLetter }: { coverLetter: string | null })
       {isEditing ? (
         <CoverLetterForm coverLetter={coverLetter} onDone={() => setIsEditing(false)} />
       ) : coverLetter ? (
-        <ExpandableText text={coverLetter} lines={6} className="text-text" />
+        <ExpandableText text={coverLetter} lines={6} />
       ) : (
-        <p className="text-sm text-text-muted">{t('candidateProfile.coverLetter.empty')}</p>
+        <p className="text-text-muted">{t('candidateProfile.coverLetter.empty')}</p>
       )}
-    </ProfileSection>
+    </ColumnSection>
   );
 }
 
@@ -86,9 +79,9 @@ function CoverLetterForm({ coverLetter, onDone }: { coverLetter: string | null; 
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-3">
-      <CoverLetterTextarea
-        aria-label={t('candidateProfile.coverLetter.heading')}
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <CoverLetterField
+        label={t('candidateProfile.coverLetter.heading')}
         placeholder={t('candidateProfile.coverLetter.placeholder')}
         length={typed.length}
         error={formState.errors.coverLetter?.message}

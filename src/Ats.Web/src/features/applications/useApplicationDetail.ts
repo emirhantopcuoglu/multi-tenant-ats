@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInterviews } from '@/features/interviews/useInterviews';
 import {
   correctApplicationStage,
   getApplication,
@@ -25,6 +26,12 @@ export function useApplicationActivities(id: string, page: number, pageSize: num
     queryFn: () => getApplicationActivities(id, page, pageSize),
     placeholderData: (prev) => prev,
   });
+}
+
+const INTERVIEWS_PAGE_SIZE = 20;
+
+export function useApplicationInterviews(applicationId: string) {
+  return useInterviews({ page: 1, pageSize: INTERVIEWS_PAGE_SIZE, applicationId });
 }
 
 /* retry: false because a 404 here is expected while parsing runs. */

@@ -1,146 +1,92 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Avatar,
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  Skeleton,
-  Table,
-  THead,
-  TBody,
-  TR,
-  TH,
-  TD,
-  useToast,
-} from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
-import { roleTone } from '@/lib/statusColors';
-import { toApiError } from '@/lib/problemDetails';
+import { ListError } from '@/components/ListStates';
+import { Status, Table, TableSkeletonRows, THead, TBody, TR, TH, TD, useToast } from '@/components/ui';
+import { useChangeUserRole, useDeactivateUser, useReactivateUser } from '@/features/users/useUserManagement';
 import { fullName, useUsers } from '@/features/users/useUsers';
-import {
-  useChangeUserRole,
-  useDeactivateUser,
-  useReactivateUser,
-} from '@/features/users/useUserManagement';
-import { InviteUserModal } from './InviteUserModal';
+import { toApiError } from '@/lib/problemDetails';
+import type { TenantUser } from '@/types/user';
 import { UserRowActions, type UserAction } from './UserRowActions';
 
-/* Refusals the client can't predict, shown with their own message. */
+/* Refused when another admin changed the team a moment earlier. */
 const LAST_ADMIN_CODE = 'user_management.last_admin';
-const CANNOT_TARGET_SELF_CODE = 'user_management.cannot_target_self';
 
-/* Shares the `useUsers` query with the interviewer picker, so one invalidate updates both. */
-export function UsersTab() {
+type SuccessKey = 'settings.users.roleChanged' | 'settings.users.deactivated' | 'settings.users.reactivated';
+
+function useUserActions() {
   const { t } = useTranslation();
-  const { user: currentUser } = useAuth();
   const { toast } = useToast();
-  const usersQuery = useUsers();
-  const [isInviteOpen, setIsInviteOpen] = useState(false);
-
   const changeRole = useChangeUserRole();
   const deactivate = useDeactivateUser();
   const reactivate = useReactivateUser();
 
-  const users = usersQuery.data ?? [];
-  const isAdmin = currentUser?.kind === 'company' && currentUser.role === 'Admin';
+  const notify = (successKey: SuccessKey) => ({
+    onSuccess: () => toast({ title: t(successKey), tone: 'success' as const }),
+    onError: (error: unknown) =>
+      toApiError(error).code === LAST_ADMIN_CODE
+        ? toast({
+            title: t('settings.users.lastAdmin'),
+            description: t('settings.users.lastAdminHint'),
+            tone: 'danger',
+          })
+        : toast({ title: t('settings.users.actionError'), tone: 'danger' }),
+  });
 
-  const notifyFailure = (error: unknown) => {
-    const { code } = toApiError(error);
-    const key =
-      code === LAST_ADMIN_CODE
-        ? 'settings.users.lastAdminError'
-        : code === CANNOT_TARGET_SELF_CODE
-          ? 'settings.users.selfError'
-          : 'settings.users.actionError';
-    toast({ title: t(key), tone: 'danger' });
-  };
-
-  const handleAction = (user: (typeof users)[number], action: UserAction) => {
-    // Literal keys, so the type-safe t() still checks they exist.
-    type SuccessKey =
-      | 'settings.users.roleChanged'
-      | 'settings.users.deactivated'
-      | 'settings.users.reactivated';
-
-    const done = (titleKey: SuccessKey) => ({
-      onSuccess: () => toast({ title: t(titleKey), tone: 'success' as const }),
-      onError: notifyFailure,
-    });
-
+  return (user: TenantUser, action: UserAction) => {
     if (action.kind === 'role') {
-      changeRole.mutate({ userId: user.id, role: action.role }, done('settings.users.roleChanged'));
-      return;
+      changeRole.mutate({ userId: user.id, role: action.role }, notify('settings.users.roleChanged'));
+    } else if (action.kind === 'deactivate') {
+      deactivate.mutate(user.id, notify('settings.users.deactivated'));
+    } else {
+      reactivate.mutate(user.id, notify('settings.users.reactivated'));
     }
-    if (action.kind === 'deactivate') {
-      deactivate.mutate(user.id, done('settings.users.deactivated'));
-      return;
-    }
-    reactivate.mutate(user.id, done('settings.users.reactivated'));
   };
+}
+
+export function UsersTab() {
+  const { t } = useTranslation();
+  const { user: currentUser } = useAuth();
+  const { data: users, isLoading, refetch } = useUsers();
+  const handleAction = useUserActions();
+
+  if (!isLoading && !users) {
+    return <ListError title={t('settings.users.loadError')} onRetry={() => void refetch()} />;
+  }
 
   return (
-    <Card className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-text">{t('settings.users.title')}</h2>
-        <Button onClick={() => setIsInviteOpen(true)}>{t('settings.users.invite')}</Button>
-      </div>
-
-      {usersQuery.isLoading ? (
-        <Skeleton className="h-40 w-full" />
-      ) : usersQuery.isError ? (
-        <EmptyState title={t('settings.users.loadError')} />
-      ) : users.length === 0 ? (
-        <EmptyState title={t('settings.users.empty')} />
-      ) : (
-        <Table>
-          <THead>
-            <TR>
-              <TH>{t('settings.users.name')}</TH>
-              <TH>{t('settings.users.email')}</TH>
-              <TH>{t('settings.users.role')}</TH>
-              <TH>{t('settings.users.status')}</TH>
-              {isAdmin && <TH className="w-10" />}
+    <Table>
+      <THead>
+        <TR>
+          <TH>{t('settings.users.name')}</TH>
+          <TH>{t('settings.users.email')}</TH>
+          <TH>{t('settings.users.role')}</TH>
+          <TH>{t('settings.users.status')}</TH>
+          <TH className="sr-only">{t('settings.users.actions')}</TH>
+        </TR>
+      </THead>
+      <TBody>
+        {users ? (
+          users.map((user) => (
+            <TR key={user.id}>
+              <TD place="title" className="wrap-anywhere">
+                {user.id === currentUser?.id ? t('settings.users.you', { name: fullName(user) }) : fullName(user)}
+              </TD>
+              <TD className="wrap-anywhere">{user.email}</TD>
+              <TD className="md:whitespace-nowrap">{t(`role.${user.role}`)}</TD>
+              <TD place="corner">
+                <Status tone={user.isActive ? 'accent' : 'neutral'}>
+                  {t(user.isActive ? 'settings.users.active' : 'settings.users.inactive')}
+                </Status>
+              </TD>
+              <TD place="action" className="text-right">
+                <UserRowActions user={user} currentUserId={currentUser?.id} onAction={handleAction} />
+              </TD>
             </TR>
-          </THead>
-          <TBody>
-            {users.map((user) => (
-              <TR key={user.id} className={user.isActive ? undefined : 'opacity-60'}>
-                <TD>
-                  <div className="flex items-center gap-2.5">
-                    <Avatar name={fullName(user)} />
-                    <span className="font-medium text-text">{fullName(user)}</span>
-                    {user.id === currentUser?.id && (
-                      <span className="text-xs text-text-muted">{t('settings.users.you')}</span>
-                    )}
-                  </div>
-                </TD>
-                <TD className="text-text-muted">{user.email}</TD>
-                <TD>
-                  <Badge tone={roleTone[user.role]}>{t(`role.${user.role}`)}</Badge>
-                </TD>
-                <TD>
-                  <Badge tone={user.isActive ? 'success' : 'gray'} dot>
-                    {t(user.isActive ? 'settings.users.active' : 'settings.users.inactive')}
-                  </Badge>
-                </TD>
-                {isAdmin && (
-                  <TD>
-                    <UserRowActions
-                      user={user}
-                      currentUserId={currentUser?.id}
-                      onAction={handleAction}
-                    />
-                  </TD>
-                )}
-              </TR>
-            ))}
-          </TBody>
-        </Table>
-      )}
-
-      <InviteUserModal open={isInviteOpen} onOpenChange={setIsInviteOpen} />
-    </Card>
+          ))
+        ) : (
+          <TableSkeletonRows places={['title', 'line', 'hidden', 'corner', 'hidden']} />
+        )}
+      </TBody>
+    </Table>
   );
 }

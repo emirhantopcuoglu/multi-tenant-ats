@@ -1,111 +1,29 @@
-import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Badge, Dropdown, IconButton } from '@/components/ui';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { AccountMenu } from '@/components/AccountMenu';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { useAuth } from '@/app/auth/auth-context';
 import { CompanyNotificationBell } from '@/features/notifications/components/CompanyNotificationBell';
-import { NAV_ITEMS, isNavItemActive } from './navConfig';
 
-interface TopbarProps {
-  onMenuClick: () => void;
-}
-
-function MenuIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 6h18M3 12h18M3 18h18" />
-    </svg>
-  );
-}
-
-function ChevronDownIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-text-muted">
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-
-function LogoutIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-      <path d="m16 17 5-5-5-5M21 12H9" />
-    </svg>
-  );
-}
-
-export function Topbar({ onMenuClick }: TopbarProps) {
+export function Topbar() {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
-  const { user, logout } = useAuth();
-
-  const activeItem = NAV_ITEMS.find((item) => isNavItemActive(pathname, item.path));
-  const title = activeItem ? t(activeItem.labelKey) : t('common.appName');
-  const fullName = user ? `${user.firstName} ${user.lastName}` : '';
-  const companyUser = user?.kind === 'company' ? user : null;
+  const { user } = useAuth();
+  if (user?.kind !== 'company') return null;
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-bg/80 px-4 backdrop-blur sm:px-6 lg:px-8">
-      <IconButton
-        aria-label={t('common.openMenu')}
-        icon={<MenuIcon />}
-        onClick={onMenuClick}
-        className="shrink-0 lg:hidden"
-      />
-      <h1 className="min-w-0 truncate text-base font-semibold tracking-tight">{title}</h1>
-
-      <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-        <LanguageSwitcher />
-        <ThemeToggle />
-        {user && <CompanyNotificationBell />}
-
-        {user && (
-          <Dropdown
-            align="end"
-            header={
-              <div className="space-y-1.5">
-                <p className="text-sm font-medium text-text">{fullName}</p>
-                <p className="text-xs text-text-muted">{user.email}</p>
-                {companyUser && (
-                  <div className="flex items-center gap-2 pt-0.5">
-                    <Badge tone="accent">{t(`role.${companyUser.role}`)}</Badge>
-                    <span className="truncate text-xs text-text-muted">{companyUser.tenant.companyName}</span>
-                  </div>
-                )}
-              </div>
-            }
-            items={[
-              {
-                key: 'logout',
-                label: t('common.signOut'),
-                tone: 'danger',
-                icon: <LogoutIcon />,
-                onSelect: () => {
-                  void logout();
-                },
-              },
-            ]}
-            trigger={
-              <button
-                type="button"
-                className="flex items-center gap-2 rounded-lg border border-transparent px-1.5 py-1 transition-colors hover:bg-divider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                <Avatar name={fullName} size="md" />
-                <span className="hidden text-left sm:block">
-                  <span className="block text-sm font-medium leading-tight text-text">{fullName}</span>
-                  {companyUser && (
-                    <span className="block text-xs leading-tight text-text-muted">
-                      {t(`role.${companyUser.role}`)}
-                    </span>
-                  )}
-                </span>
-                <ChevronDownIcon />
-              </button>
-            }
-          />
-        )}
+    <header className="flex items-center gap-1 border-b border-border px-4 py-2 md:px-7.5 md:py-3">
+      <p className="mr-auto truncate font-bold">{user.tenant.companyName}</p>
+      <LanguageSwitcher />
+      <ThemeToggle />
+      <CompanyNotificationBell />
+      <div className="ml-2 flex">
+        <AccountMenu
+          firstName={user.firstName}
+          lastName={user.lastName}
+          email={user.email}
+          detail={t(`role.${user.role}`)}
+          items={[]}
+        />
       </div>
     </header>
   );

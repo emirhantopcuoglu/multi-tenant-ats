@@ -60,7 +60,9 @@ services:
       CandidatePasswordReset__ResetBaseUrl: https://${SITE_DOMAIN}/candidate/reset-password
       CandidateEmailVerification__ConfirmBaseUrl: https://${SITE_DOMAIN}/candidate/verify-email
       EmailConfirmation__ConfirmBaseUrl: https://${SITE_DOMAIN}/confirm-email
-      InterviewEmail__CandidateInterviewsUrl: https://${SITE_DOMAIN}/candidate/interviews
+      CandidateEmail__InterviewsUrl: https://${SITE_DOMAIN}/candidate/interviews
+      CandidateEmail__ApplicationsUrl: https://${SITE_DOMAIN}/candidate/applications
+      CandidateEmail__JobsUrl: https://${SITE_DOMAIN}/
       Turn__Secret: ${TURN_SECRET:?}
       Turn__Urls__0: turn:${SITE_DOMAIN}:3478?transport=udp
       Turn__Urls__1: turn:${SITE_DOMAIN}:3478?transport=tcp

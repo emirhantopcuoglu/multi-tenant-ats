@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { formatDay, formatTime } from '@/lib/formatDay';
 import { stageLabel } from '@/lib/stageLabel';
 import { INTERVIEW_TYPES, type InterviewType } from '@/types/enums';
 import type { NotificationItem } from './notificationsApi';
@@ -64,7 +65,7 @@ export function renderNotification(
       return {
         text: t('notifications.interviewScheduled', {
           jobTitle: readString(item.payload, 'jobTitle'),
-          type: interviewTypeLabel(readString(item.payload, 'interviewType'), t),
+          interview: interviewName(readString(item.payload, 'interviewType'), t, locale),
           date: formatDateTime(readString(item.payload, 'scheduledAtUtc'), locale),
         }),
         applicationId: readString(item.payload, 'applicationId') || null,
@@ -74,7 +75,7 @@ export function renderNotification(
         // Both times, so the change is visible.
         text: t('notifications.interviewRescheduled', {
           jobTitle: readString(item.payload, 'jobTitle'),
-          type: interviewTypeLabel(readString(item.payload, 'interviewType'), t),
+          interview: interviewName(readString(item.payload, 'interviewType'), t, locale),
           previousDate: formatDateTime(readString(item.payload, 'previousScheduledAtUtc'), locale),
           date: formatDateTime(readString(item.payload, 'scheduledAtUtc'), locale),
         }),
@@ -84,21 +85,21 @@ export function renderNotification(
       return {
         text: t('notifications.interviewCancelled', {
           jobTitle: readString(item.payload, 'jobTitle'),
-          type: interviewTypeLabel(readString(item.payload, 'interviewType'), t),
+          interview: interviewName(readString(item.payload, 'interviewType'), t, locale),
           date: formatDateTime(readString(item.payload, 'scheduledAtUtc'), locale),
         }),
         applicationId: readString(item.payload, 'applicationId') || null,
       };
     case 'InterviewReminder':
       return {
-        // Unknown kinds fall back to the day-before wording, which states the date.
+        // Unknown kinds fall back to the wording that states only the date.
         text: t(
           readString(item.payload, 'reminderKind') === 'StartingSoon'
             ? 'notifications.interviewReminderStartingSoon'
             : 'notifications.interviewReminderDayBefore',
           {
             jobTitle: readString(item.payload, 'jobTitle'),
-            type: interviewTypeLabel(readString(item.payload, 'interviewType'), t),
+            interview: interviewName(readString(item.payload, 'interviewType'), t, locale),
             date: formatDateTime(readString(item.payload, 'scheduledAtUtc'), locale),
           },
         ),
@@ -115,16 +116,14 @@ function readString(payload: Record<string, unknown>, key: string): string {
   return typeof value === 'string' ? value : '';
 }
 
-function interviewTypeLabel(raw: string, t: TFunction): string {
+/* In lower case, since it stands inside a sentence. */
+function interviewName(raw: string, t: TFunction, locale: string): string {
   return (INTERVIEW_TYPES as readonly string[]).includes(raw)
-    ? t(`interviewType.${raw as InterviewType}`)
+    ? t(`candidatePortal.interviewName.${raw as InterviewType}`).toLocaleLowerCase(locale)
     : raw;
 }
 
 function formatDateTime(isoUtc: string, locale: string): string {
-  const date = new Date(isoUtc);
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  if (Number.isNaN(Date.parse(isoUtc))) return '';
+  return `${formatDay(isoUtc, locale)} ${formatTime(isoUtc, locale)}`;
 }

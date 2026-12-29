@@ -1,5 +1,4 @@
 using System.Net;
-using Ats.Shared.Contracts.CandidateAccounts;
 using Ats.Shared.Contracts.Notifications;
 using Ats.Shared.Kernel;
 using MassTransit;
@@ -15,22 +14,22 @@ public sealed class InterviewReminderEmailConsumer
 {
     private readonly IEmailSender _emailSender;
     private readonly IEmailTextProvider _emailText;
-    private readonly ICandidateAccountReader _candidateAccounts;
+    private readonly CandidateEmailContextReader _emailContext;
     private readonly IIdempotencyGuard _idempotencyGuard;
-    private readonly InterviewEmailOptions _emailOptions;
+    private readonly CandidateEmailOptions _emailOptions;
     private readonly ILogger<InterviewReminderEmailConsumer> _logger;
 
     public InterviewReminderEmailConsumer(
         IEmailSender emailSender,
         IEmailTextProvider emailText,
-        ICandidateAccountReader candidateAccounts,
+        CandidateEmailContextReader emailContext,
         IIdempotencyGuard idempotencyGuard,
-        IOptions<InterviewEmailOptions> emailOptions,
+        IOptions<CandidateEmailOptions> emailOptions,
         ILogger<InterviewReminderEmailConsumer> logger)
     {
         _emailSender = emailSender;
         _emailText = emailText;
-        _candidateAccounts = candidateAccounts;
+        _emailContext = emailContext;
         _idempotencyGuard = idempotencyGuard;
         _emailOptions = emailOptions.Value;
         _logger = logger;
@@ -61,43 +60,39 @@ public sealed class InterviewReminderEmailConsumer
 
     private async Task SendAsync(InterviewReminderDueIntegrationEvent message, CancellationToken ct)
     {
-        var language = await _candidateAccounts.GetPreferredLanguageByEmailAsync(message.CandidateEmail, ct);
+        var (language, company) = await _emailContext.GetAsync(message.CandidateEmail, message.TenantId, ct);
+        var hasRoom = message.RoomToken is not null;
+        // Starting-soon goes out when the room opens, so it says "join now".
         var isStartingSoon = message.Kind == InterviewReminderKinds.StartingSoon;
+        var (subjectKey, bodyKey) = isStartingSoon
+            ? (EmailTextKeys.Interview.ReminderStartingSoonSubject, EmailTextKeys.Interview.ReminderStartingSoonBody)
+            : (EmailTextKeys.Interview.ReminderDayBeforeSubject, EmailTextKeys.Interview.ReminderDayBeforeBody);
+        var joinLineKey = (hasRoom, isStartingSoon) switch
+        {
+            (true, true) => EmailTextKeys.Interview.JoinLineNow,
+            (true, false) => EmailTextKeys.Interview.JoinLine,
+            (false, true) => EmailTextKeys.Interview.PhoneLineStartingSoon,
+            (false, false) => EmailTextKeys.Interview.PhoneLine
+        };
 
-        var interviewType = InterviewEmailFormatting.TypeName(message.InterviewType, _emailText, language);
-        var scheduledAt = InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language);
-
-        // Starting-soon goes out when the room opens, so it says "join now". Phone screens have no room.
-        var joinLine = message.RoomToken is not null
-            ? InterviewEmailFormatting.JoinLine(
-                _emailOptions.CandidateInterviewsUrl,
-                isStartingSoon ? EmailTextKeys.Interview.JoinLineNow : EmailTextKeys.Interview.JoinLine,
-                _emailText,
-                language)
-            : _emailText.Get(
-                isStartingSoon
-                    ? EmailTextKeys.Interview.PhoneLineStartingSoon
-                    : EmailTextKeys.Interview.PhoneLineScheduled,
-                language);
-
+        // Names and titles are typed by people and go into HTML.
         var body = _emailText.Get(
-            isStartingSoon
-                ? EmailTextKeys.Interview.ReminderStartingSoonBody
-                : EmailTextKeys.Interview.ReminderDayBeforeBody,
+            bodyKey,
             language,
             WebUtility.HtmlEncode(message.CandidateFirstName),
-            interviewType,
             WebUtility.HtmlEncode(message.JobTitle),
-            scheduledAt,
-            message.DurationMinutes,
-            joinLine);
+            company,
+            InterviewEmailFormatting.TypeName(message.InterviewType, _emailText, language),
+            InterviewEmailFormatting.FormatUtc(message.ScheduledAtUtc, _emailText, language),
+            InterviewEmailFormatting.Details(message.DurationMinutes, hasRoom, _emailText, language),
+            _emailText.Get(joinLineKey, language));
 
-        var subject = _emailText.Get(
-            isStartingSoon
-                ? EmailTextKeys.Interview.ReminderStartingSoonSubject
-                : EmailTextKeys.Interview.ReminderDayBeforeSubject,
-            language);
-
-        await _emailSender.SendAsync(message.CandidateEmail, subject, body, ct);
+        await _emailSender.SendAsync(
+            message.CandidateEmail,
+            new EmailMessage(_emailText.Get(subjectKey, language), body, language)
+            {
+                Button = InterviewEmailFormatting.InterviewsButton(_emailOptions, _emailText, language)
+            },
+            ct);
     }
 }

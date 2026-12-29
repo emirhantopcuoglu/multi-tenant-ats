@@ -1,138 +1,96 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, EmptyState, Pagination, Skeleton } from '@/components/ui';
-import { cn } from '@/lib/cn';
-import { formatRelativeTime } from '@/lib/relativeTime';
+import { Button, EmptyState, Pagination, Skeleton } from '@/components/ui';
+import { daysFromToday } from '@/lib/formatDay';
 import type { NotificationItem } from '../notificationsApi';
-import { renderNotification } from '../notificationText';
-import type { candidateNotifications, companyNotifications } from '../useNotifications';
+import type { NotificationHooks } from '../useNotifications';
+import { NotificationRow } from './NotificationRow';
 
 const PAGE_SIZE = 10;
 
 interface NotificationsFeedProps {
-  hooks: typeof candidateNotifications | typeof companyNotifications;
+  hooks: NotificationHooks;
   /* e.g. "/candidate/applications" or "/applications". */
   applicationBasePath: string;
-  /* Candidate and company copy differ, so the caller supplies it. */
-  subtitleKey: 'notifications.subtitle' | 'notifications.companySubtitle';
 }
 
-/* Shared by the candidate and company notification pages; each passes its hooks, link path and layout. */
-export function NotificationsFeed({ hooks, applicationBasePath, subtitleKey }: NotificationsFeedProps) {
-  const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
+/* Shared by the candidate and company notification pages. Reaches the edges of the sheet. */
+export function NotificationsFeed({ hooks, applicationBasePath }: NotificationsFeedProps) {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
-
   const query = hooks.useNotifications(page, PAGE_SIZE);
-  const unreadQuery = hooks.useUnreadNotificationCount();
   const markRead = hooks.useMarkNotificationRead();
-  const markAllRead = hooks.useMarkAllNotificationsRead();
+
+  if (query.isLoading) {
+    return (
+      <div className="sheet-padding space-y-6 py-6" aria-busy="true" aria-label={t('common.loading')}>
+        <Skeleton className="h-5 w-3/5" />
+        <Skeleton className="h-5 w-2/5" />
+        <Skeleton className="h-5 w-1/2" />
+      </div>
+    );
+  }
+
+  if (query.isError) {
+    return (
+      <div className="sheet-padding">
+        <EmptyState
+          title={t('notifications.loadError')}
+          action={<Button onClick={() => void query.refetch()}>{t('notifications.retry')}</Button>}
+        />
+      </div>
+    );
+  }
 
   const items = query.data?.items ?? [];
   const totalPages = query.data?.totalPages ?? 1;
-  const unreadCount = unreadQuery.data ?? 0;
+  if (items.length === 0) {
+    return (
+      <div className="sheet-padding">
+        <EmptyState title={t('notifications.empty')} />
+      </div>
+    );
+  }
 
-  const openNotification = (item: NotificationItem) => {
-    // Fire-and-forget: navigation doesn't wait for the read receipt.
-    if (!item.readAtUtc) {
-      markRead.mutate(item.id);
-    }
-    const { applicationId } = renderNotification(item, t, i18n.language);
-    if (applicationId) {
-      navigate(`${applicationBasePath}/${applicationId}`);
-    }
-  };
+  const isFromToday = (item: NotificationItem) => daysFromToday(item.createdAtUtc) >= 0;
+  const groups = [
+    { title: t('notifications.today'), items: items.filter(isFromToday), isToday: true },
+    { title: t('notifications.earlier'), items: items.filter((item) => !isFromToday(item)), isToday: false },
+  ].filter((group) => group.items.length > 0);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{t('notifications.title')}</h1>
-          <p className="text-sm text-text-muted">{t(subtitleKey)}</p>
-        </div>
-        {unreadCount > 0 && (
-          <Button variant="secondary" onClick={() => markAllRead.mutate()}>
-            {t('notifications.markAllRead')}
-          </Button>
-        )}
-      </div>
-
-      {query.isLoading ? (
-        <div className="space-y-3" aria-busy="true">
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
-      ) : query.isError ? (
-        <EmptyState
-          title={t('notifications.loadError')}
-          action={
-            <button
-              type="button"
-              onClick={() => void query.refetch()}
-              className="text-sm font-medium text-accent hover:underline"
-            >
-              {t('notifications.retry')}
-            </button>
-          }
-        />
-      ) : items.length === 0 ? (
-        <EmptyState title={t('notifications.empty')} />
-      ) : (
-        <>
-          <ul className="space-y-3">
-            {items.map((item) => {
-              const isUnread = item.readAtUtc === null;
-              return (
-                <li key={item.id}>
-                  <Card padded={false}>
-                    <button
-                      type="button"
-                      onClick={() => openNotification(item)}
-                      className="flex w-full items-start gap-3 rounded-2xl p-4 text-left transition-colors hover:bg-divider"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          'mt-1.5 h-2 w-2 shrink-0 rounded-full',
-                          isUnread ? 'bg-accent' : 'bg-transparent',
-                        )}
-                      />
-                      <span className="min-w-0 flex-1 space-y-0.5">
-                        <span
-                          className={cn(
-                            'block text-sm leading-snug',
-                            isUnread ? 'font-medium text-text' : 'text-text-muted',
-                          )}
-                        >
-                          {renderNotification(item, t, i18n.language).text}
-                        </span>
-                        <span className="block text-xs text-text-muted">
-                          {formatRelativeTime(item.createdAtUtc, i18n.language)}
-                        </span>
-                      </span>
-                    </button>
-                  </Card>
-                </li>
-              );
-            })}
-          </ul>
-
-          {totalPages > 1 && (
-            <div className="flex justify-center pt-2">
-              <Pagination
-                page={page}
-                pageCount={totalPages}
-                onPageChange={(p) => {
-                  setPage(p);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+    <>
+      {groups.map((group) => (
+        <section key={group.title}>
+          <h2 className="sheet-padding border-b border-border bg-accent-subtle py-2.5 font-bold text-text-muted md:py-3.5">
+            {group.title}
+          </h2>
+          <ul>
+            {group.items.map((item) => (
+              <NotificationRow
+                key={item.id}
+                item={item}
+                isFromToday={group.isToday}
+                applicationBasePath={applicationBasePath}
+                onRead={() => markRead.mutate(item.id)}
               />
-            </div>
-          )}
-        </>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      {totalPages > 1 && (
+        <div className="sheet-padding py-3.5">
+          <Pagination
+            page={page}
+            pageCount={totalPages}
+            onPageChange={(next) => {
+              setPage(next);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        </div>
       )}
-    </div>
+    </>
   );
 }

@@ -16,7 +16,7 @@ const publishedJob: JobListItem = {
   title: 'Veri Mühendisi',
   department: 'Data',
   city: 'Ankara',
-  country: 'Turkey',
+  country: 'Türkiye',
   employmentType: 'FullTime',
   experienceLevel: 'Mid',
   workArrangement: 'OnSite',
@@ -34,11 +34,11 @@ function CurrentUrl() {
   return <p>{location.pathname + location.search}</p>;
 }
 
-function renderTable(onAction = vi.fn()) {
+function renderTable(onAction = vi.fn(), job = publishedJob) {
   render(
     <MemoryRouter initialEntries={['/jobs']}>
       <Routes>
-        <Route path="/jobs" element={<JobsTable jobs={[publishedJob]} canManage onAction={onAction} />} />
+        <Route path="/jobs" element={<JobsTable jobs={[job]} canManage onAction={onAction} />} />
         <Route path="/applications" element={<CurrentUrl />} />
       </Routes>
     </MemoryRouter>,
@@ -50,13 +50,25 @@ describe('JobsTable', () => {
   it('should show how many applications the job has', () => {
     renderTable();
 
-    expect(screen.getByRole('cell', { name: '7' })).toBeInTheDocument();
+    expect(screen.getByText('7')).toBeInTheDocument();
+  });
+
+  it('should say why a job is not open', () => {
+    renderTable(vi.fn(), { ...publishedJob, status: 'Closed', closeReason: 'Filled' });
+
+    expect(screen.getByText('jobs.closeReason.Filled')).toBeInTheDocument();
+  });
+
+  it('should say that a draft is not published yet', () => {
+    renderTable(vi.fn(), { ...publishedJob, status: 'Draft', expiresAtUtc: null });
+
+    expect(screen.getByText('jobs.notPublished')).toBeInTheDocument();
   });
 
   it("should open the job's applications when the row is clicked", async () => {
     renderTable();
 
-    await userEvent.setup().click(screen.getByText('Ankara'));
+    await userEvent.setup().click(screen.getByText(/^Ankara/));
 
     expect(screen.getByText('/applications?job=job-1')).toBeInTheDocument();
   });
@@ -69,6 +81,6 @@ describe('JobsTable', () => {
     await user.click(screen.getByRole('menuitem', { name: 'jobs.action.close' }));
 
     expect(onAction).toHaveBeenCalledWith(publishedJob, 'close');
-    expect(screen.getByText('Ankara')).toBeInTheDocument();
+    expect(screen.getByText(/^Ankara/)).toBeInTheDocument();
   });
 });

@@ -7,6 +7,9 @@
    on <html>. The raw token values live in tokens.css. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Not a phone on its side, where every row of height counts. */
+@custom-variant tall (@media (min-height: 37.5rem));
+
 /* Bridge the raw design tokens into Tailwind's semantic color/font utilities.
    `inline` is the load-bearing keyword: without it Tailwind copies each variable's *value* into
    the generated utility at build time, freezing the light palette so `.dark` would never take
@@ -15,25 +18,36 @@
    Naming note: utilities read as `<utility>-<token>` (e.g. bg-bg, text-text, border-border).
    The doubled names are a little awkward but keep the token vocabulary 1:1 with the design source. */
 @theme inline {
-  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Red Hat Text Variable', 'Segoe UI', sans-serif;
+  --font-display: 'Red Hat Display Variable', 'Segoe UI', sans-serif;
 
   /* Surfaces */
   --color-bg: var(--bg);
   --color-card: var(--card);
   --color-elevated: var(--elevated);
+  --color-frame: var(--frame);
+  --color-scrim: var(--scrim);
   --color-border: var(--border);
   --color-divider: var(--divider);
+  --color-field: var(--field);
+  --color-logo-tile: var(--logo-tile);
 
   /* Text */
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-text-disabled: var(--text-disabled);
-  --color-text-inverse: var(--text-inverse);
+
+  /* Main action and highlight */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-highlight: var(--highlight);
+  --color-highlight-fg: var(--highlight-fg);
+  --color-hang-up: var(--hang-up);
 
   /* Accent */
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
-  --color-accent-active: var(--accent-active);
   --color-accent-subtle: var(--accent-subtle);
   --color-accent-fg: var(--accent-fg);
 
@@ -46,6 +60,7 @@
   --color-danger-bg: var(--danger-bg);
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
+  --color-status-fg: var(--status-fg);
 
   /* Elevation — exposes the design shadow as `shadow-card` */
   --shadow-card: var(--shadow);
@@ -61,6 +76,20 @@
   color-scheme: dark;
 }
 
+/* The side padding of a page sheet, and a way for a row inside it to reach both edges. */
+@utility sheet-padding {
+  --sheet-padding: 1rem;
+  padding-inline: var(--sheet-padding);
+  @variant md {
+    --sheet-padding: 1.875rem;
+  }
+}
+
+@utility sheet-bleed {
+  margin-inline: calc(var(--sheet-padding) * -1);
+  padding-inline: var(--sheet-padding);
+}
+
 /* Sensible page defaults so surfaces/text follow the theme even before a screen sets them. */
 body {
   background-color: var(--bg);
@@ -69,36 +98,23 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* The response badge ring around a company's logo. Only the gradient turns, so the rounded square
-   stays still; @property is what lets the angle animate. Without it the ring just stands still. */
-@property --response-ring-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes response-ring-turn {
-  to {
-    --response-ring-angle: 360deg;
+/* In the base layer, so a utility on a heading still wins. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 }
 
-.response-ring {
-  background: conic-gradient(
-    from var(--response-ring-angle),
-    var(--success),
-    color-mix(in srgb, var(--success) 20%, transparent) 30%,
-    var(--success) 50%,
-    color-mix(in srgb, var(--success) 20%, transparent) 80%,
-    var(--success)
-  );
-  animation: response-ring-turn 8s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .response-ring {
-    animation: none;
-  }
+/* Chrome draws the clear button of a search field in its own blue. */
+input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  background-color: var(--text-muted);
+  clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
+  cursor: pointer;
 }
 
 /* Used through motion-safe: utilities, so reduced motion skips them. */
@@ -109,12 +125,8 @@ body {
   }
 }
 
-@keyframes badge-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  60% {
-    transform: scale(1.1);
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
   }
 }

@@ -1,25 +1,44 @@
 {
   "common": {
     "appName": "Ats",
-    "toggleTheme": "Açık / koyu geçişi",
+    "switchToLight": "Açık temaya geç",
+    "switchToDark": "Koyu temaya geç",
+    "switchLanguage": "TR, İngilizceye geç",
+    "mainMenu": "Ana menü",
     "save": "Kaydet",
-    "cancel": "İptal",
-    "openMenu": "Menüyü aç",
+    "cancel": "Vazgeç",
     "accountMenu": "Hesap menüsü",
     "close": "Kapat",
-    "closeMenu": "Menüyü kapat",
     "signOut": "Çıkış yap",
-    "viewCareers": "Kariyer sayfasını görüntüle",
-    "errorTitle": "Bir hata oluştu",
     "errorRetry": "Lütfen daha sonra tekrar deneyin.",
     "remove": "Kaldır",
-    "concurrencyConflict": "Bu kaydı sizden önce başka biri değiştirdi. Güncel hali gösteriliyor.",
+    "concurrencyConflict": "Bu kayıt başka bir kullanıcı tarafından değiştirildi. Güncel bilgiler gösteriliyor.",
     "editConflict": "Siz düzenlerken bunu başka biri kaydetti, bu yüzden değişiklikleriniz kaydedilmedi. Gerekenleri kopyalayıp güncel hali görmek için sayfayı yenileyin.",
     "showMore": "Tamamını gör",
-    "showLess": "Daha az göster"
+    "showLess": "Daha az göster",
+    "loading": "Yükleniyor",
+    "pagination": {
+      "label": "Sayfalar",
+      "previous": "Önceki",
+      "next": "Sonraki"
+    },
+    "noAccess": {
+      "title": "Bu sayfaya erişim yetkiniz yok",
+      "body": "Yetki almak için şirket yöneticinize başvurun."
+    },
+    "filters": {
+      "search": "Ara",
+      "all": "Tümü",
+      "toggle": "Filtre",
+      "toggleWithCount": "Filtre ({{count}})",
+      "clear": "Filtreleri temizle",
+      "noResults": "Sonuç bulunamadı"
+    },
+    "retry": "Tekrar dene"
   },
   "nav": {
-    "overview": "Genel bakış",
+    "overview": "Özet",
+    "menu": "Menü",
     "jobs": "İlanlar",
     "applications": "Başvurular",
     "interviews": "Mülakatlar",
@@ -28,24 +47,18 @@
   },
   "jobs": {
     "newJob": "Yeni ilan",
-    "searchPlaceholder": "Başlığa göre ara…",
-    "filterStatus": "Duruma göre filtrele",
-    "allStatuses": "Tüm durumlar",
-    "rowActions": "Satır işlemleri",
-    "rows_one": "{{count}} ilan",
-    "rows_other": "{{count}} ilan",
-    "loadError": "İlanlar yüklenemedi.",
-    "retry": "Tekrar dene",
-    "formPlaceholder": "İlan formu 3.2 adımında gelecek.",
+    "searchPlaceholder": "Başlığa göre",
+    "rowActions": "İşlemler: {{title}}",
+    "rows_one": "{{count, number}} ilan",
+    "rows_other": "{{count, number}} ilan",
+    "loadError": "İlanlar yüklenemedi",
     "col": {
-      "title": "Başlık",
+      "title": "İlan",
       "location": "Konum",
       "type": "Tür",
-      "level": "Seviye",
-      "workArrangement": "Çalışma şekli",
       "applications": "Başvuru",
       "status": "Durum",
-      "created": "Oluşturulma"
+      "actions": "İşlemler"
     },
     "action": {
       "view": "İlanı görüntüle",
@@ -57,114 +70,107 @@
     },
     "empty": {
       "title": "Henüz ilan yok",
-      "body": "İşe almaya başlamak için ilk ilanını oluştur.",
-      "filtered": "Filtrelerine uyan ilan yok."
+      "body": "Oluşturduğunuz ilanlar burada listelenir.",
+      "filtered": "Seçilen filtrelere uygun ilan bulunmuyor."
     },
     "toast": {
       "published": "İlan yayınlandı.",
       "closed": "İlan kapatıldı.",
       "archived": "İlan arşivlendi.",
-      "error": "İşlem başarısız. Lütfen tekrar dene.",
+      "error": "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
       "republished": "İlan yeniden yayınlandı."
     },
     "expiresOn": "{{date}} tarihine kadar açık",
     "closeReason": {
       "Filled": "Pozisyon dolduruldu",
-      "Cancelled": "Alım iptal edildi",
+      "Cancelled": "İşe alım iptal edildi",
       "Expired": "Süresi doldu"
     },
     "closeDialog": {
       "title": "İlan kapatılsın mı?",
-      "description": "İlan kariyer sayfandan kalkar ve yeni başvuru almaz. Elindeki başvurular panoda kalır.",
+      "description": "İlan kariyer sayfanızdan kaldırılır ve yeni başvuru almaz.",
+      "keptApplications_one": "Mevcut {{count, number}} başvuru korunur.",
+      "keptApplications_other": "Mevcut {{count, number}} başvuru korunur.",
       "reasonLabel": "Sebep",
-      "reasonPlaceholder": "Bir sebep seç",
-      "reasonRequired": "Bir sebep seç.",
+      "reasonPlaceholder": "Seçilmedi",
+      "reasonRequired": "Sebep seçilmesi zorunludur.",
       "confirm": "İlanı kapat"
-    }
+    },
+    "careersPage": "Kariyer sayfası",
+    "notPublished": "Henüz yayınlanmadı"
   },
   "applications": {
-    "searchPlaceholder": "Aday ara…",
-    "filterJob": "İlana göre filtrele",
-    "allJobs": "Tüm ilanlar",
-    "filterStage": "Aşamaya göre filtrele",
-    "allStages": "Tüm aşamalar",
-    "filterStatus": "Duruma göre filtrele",
-    "allStatuses": "Tüm durumlar",
-    "rows_one": "{{count}} başvuru",
-    "rows_other": "{{count}} başvuru",
-    "loadError": "Başvurular yüklenemedi.",
-    "retry": "Tekrar dene",
+    "searchPlaceholder": "Aday adı",
+    "rows_one": "{{count, number}} başvuru",
+    "rows_other": "{{count, number}} başvuru",
+    "loadError": "Başvurular yüklenemedi",
     "col": {
       "candidate": "Aday",
       "job": "İlan",
       "stage": "Aşama",
       "status": "Durum",
-      "applied": "Başvuru"
+      "applied": "Tarih"
     },
     "empty": {
       "title": "Henüz başvuru yok",
-      "body": "Adaylar ilanlarına başvurdukça başvurular burada görünür.",
-      "filtered": "Filtrelerine uyan başvuru yok."
+      "body": "İlanlarınıza yapılan başvurular burada listelenir.",
+      "openCareers": "Kariyer sayfasını aç",
+      "filtered": "Seçilen filtrelere uygun başvuru bulunmuyor."
     },
     "view": {
-      "label": "Görünüm",
       "table": "Tablo",
       "board": "Pano"
     },
     "selectJob": {
-      "title": "Bir ilan seç",
-      "body": "Pipeline panosunu görmek için bir ilan seç."
+      "title": "İlan seçin",
+      "body": "Pano, seçilen ilanın adaylarını aşamalarına göre gösterir."
     },
-    "moveError": "Başvuru taşınamadı. Lütfen tekrar dene."
+    "moveError": "Başvuru taşınamadı. Lütfen tekrar deneyin.",
+    "emptyStage": "Bu aşamada aday yok.",
+    "boardLimit": "Toplam {{total, number}} aktif başvurudan ilk {{shown, number}} tanesi gösteriliyor. Diğer adayları adıyla arayabilirsiniz."
   },
   "candidateSearch": {
-    "searchLabel": "Adaylarda ada veya e-postaya göre ara",
-    "searchPlaceholder": "Ad veya e-posta ile ara…",
-    "rows_one": "{{count}} aday",
-    "rows_other": "{{count}} aday",
-    "loadError": "Adaylar aranamadı.",
-    "retry": "Tekrar dene",
+    "title": "Aday ara",
+    "searchLabel": "Ad veya e-posta",
+    "searchPlaceholder": "Örneğin Elif",
+    "submit": "Ara",
+    "rows_one": "{{count, number}} aday",
+    "rows_other": "{{count, number}} aday",
+    "loadError": "Adaylar yüklenemedi",
+    "noPhone": "Yok",
+    "noResults": "“{{term}}” ile eşleşen aday bulunmuyor.",
     "col": {
-      "name": "Ad",
+      "name": "Aday",
       "email": "E-posta",
       "phone": "Telefon"
     },
     "prompt": {
-      "title": "Aday havuzunuzda arama yapın",
-      "body": "İlanlarınıza başvuran herkesi aramak için bir ad veya e-posta adresi yazın. Telefon numaraları ve CV içerikleri aramaya dahil değildir."
-    },
-    "noResults": {
-      "title": "\"{{term}}\" ile eşleşen aday yok",
-      "body": "Yalnızca ad ve e-posta adresleri aranır. Yazımı kontrol edin veya tek kelime deneyin."
+      "title": "Aday havuzunda ara",
+      "body": "İlanlarınıza başvuran adayları ad veya e-posta ile arayabilirsiniz. Telefon ve CV içeriği aranmaz."
     }
   },
   "applicationProfile": {
     "back": "Başvuruya dön",
     "title": "Aday profili",
-    "age_one": "{{count}} yaş",
-    "age_other": "{{count}} yaş",
     "ageLabel": "Yaş",
-    "loadError": "Profil yüklenemedi.",
-    "retry": "Tekrar dene",
+    "loadError": "Profil yüklenemedi",
     "notShared": {
-      "title": "Aday profilini paylaşmıyor",
-      "body": "Geri çekilen ya da verileri silinen başvurularda ve silinmekte olan hesaplarda profil gösterilmez."
+      "title": "Profil görüntülenemiyor",
+      "body": "Aday başvurusunu geri çekmiş veya hesabını silmiş."
     },
-    "empty": {
-      "experiences": "Deneyim eklenmemiş.",
-      "educations": "Eğitim bilgisi eklenmemiş.",
-      "certificates": "Sertifika veya kurs eklenmemiş."
-    }
+    "empty": "Eklenmemiş."
   },
   "applicationDetail": {
+    "title": "Başvuru",
     "back": "Başvurulara dön",
+    "stages": "Aşamalar",
     "moveStage": "Aşama değiştir",
-    "correctStage": "Aşamayı düzelt (yanlışlığı gider)",
-    "scheduleAnotherInterview": "Başka mülakat planla",
+    "correctStage": "Aşamayı düzelt",
     "hire": "İşe al",
     "reject": "Reddet",
     "viewProfile": "Profili gör",
-    "notFound": "Bu başvuru bulunamadı.",
+    "notFound": "Başvuru bulunamadı",
+    "loadError": "Başvuru yüklenemedi",
     "tabs": {
       "cv": "CV",
       "cover": "Ön yazı",
@@ -174,320 +180,401 @@
     },
     "cv": {
       "open": "CV'yi aç",
-      "none": "Bu başvuruya CV eklenmemiş."
+      "openError": "CV açılamadı. Lütfen tekrar deneyin.",
+      "none": "Bu başvuruda CV yok."
     },
     "cover": {
-      "none": "Ön yazı girilmemiş."
+      "none": "Ön yazı eklenmemiş."
     },
     "analysis": {
-      "processing": "CV hâlâ analiz ediliyor. Birazdan tekrar bak.",
-      "error": "CV analizi yüklenemedi.",
-      "empty": "Analiz detayı çıkarılamadı.",
+      "processing": {
+        "title": "CV inceleniyor",
+        "body": "İnceleme birkaç dakika sürebilir. Bu sırada CV'yi açabilirsiniz."
+      },
+      "failed": {
+        "title": "Analiz yapılamadı",
+        "body": "CV'yi açarak inceleyebilirsiniz. Başvuru bu durumdan etkilenmez."
+      },
       "fitTitle": "Bu ilana uygunluk",
       "fitRating": {
         "Strong": "Güçlü uyum",
         "Moderate": "Orta uyum",
         "Weak": "Zayıf uyum"
       },
-      "matchedRequirements": "İlanın gereksinimleriyle eşleşen",
+      "experience_one": "Toplam deneyim: {{count}} yıl",
+      "experience_other": "Toplam deneyim: {{count}} yıl",
+      "matchedRequirements": "İlanla eşleşen",
       "missingRequirements": "CV'de görülmeyen",
-      "experience": "Toplam deneyim",
-      "years_one": "{{count}} yıl",
-      "years_other": "{{count}} yıl",
       "skills": "Yetenekler",
       "positions": "Son pozisyonlar",
       "education": "Eğitim"
     },
+    "interviews": {
+      "next": "Mülakat",
+      "view": "Gör",
+      "empty": "Planlanmış mülakat yok.",
+      "error": "Mülakatlar yüklenemedi."
+    },
     "activity": {
+      "recent": "Son hareketler",
       "empty": "Henüz hareket yok.",
       "error": "Hareketler yüklenemedi.",
       "submitted": "Başvuru gönderildi",
       "viewed": "Başvuru görüntülendi",
       "profileViewed": "Aday profili görüntülendi",
-      "moved": "{{from}} aşamasından {{to}} aşamasına taşındı",
-      "corrected": "{{from}} aşamasından {{to}} aşamasına düzeltildi",
+      "moved": "{{stage}} aşamasına taşındı",
+      "corrected": "Aşama düzeltildi: {{stage}}",
+      "unknownStage": "Bilinmeyen aşama",
       "rejected": "Başvuru reddedildi",
       "hired": "Aday işe alındı",
       "withdrawn": "Aday başvurusunu geri çekti"
     },
+    "closed": {
+      "reason": "Sebep: {{reason}}",
+      "Rejected": {
+        "title": "Başvuru reddedildi",
+        "note": "Bu başvuruda işlem yapılamaz."
+      },
+      "Hired": {
+        "title": "Aday işe alındı",
+        "note": "Bu başvuru artık değiştirilemez."
+      },
+      "Withdrawn": {
+        "title": "Aday başvurusunu geri çekti",
+        "note": "Bu başvuruda işlem yapılamaz. CV ve profil gösterilmez."
+      },
+      "Expired": {
+        "title": "Başvurunun süresi doldu",
+        "note": "İlan kapandığı için başvuru sonlandırıldı."
+      }
+    },
+    "missingOutcome": {
+      "title_one": "{{count}} mülakatın sonucu girilmemiş",
+      "title_other": "{{count}} mülakatın sonucu girilmemiş",
+      "body": "Karar vermeden önce sonucu girin.",
+      "open": "Mülakata git"
+    },
+    "outcome": {
+      "average": "Ortalama puan"
+    },
     "reject_modal": {
-      "title": "Başvuruyu reddet",
-      "description": "Aday bilgilendirilir. Sebep yalnızca dahili tutulur.",
+      "title": "Başvuru reddedilsin mi?",
+      "description": "Adaya e-posta gönderilir. Sebebi yalnızca ekibiniz görür.",
       "reasonLabel": "Sebep",
-      "reasonPlaceholder": "Bu başvuru neden reddediliyor?",
-      "reasonRequired": "Bir sebep zorunludur.",
-      "confirm": "Başvuruyu reddet"
+      "reasonPlaceholder": "Ret sebebi",
+      "reasonRequired": "Sebep girilmesi zorunludur.",
+      "confirm": "Reddet"
     },
     "hire_modal": {
-      "title": "Adayı işe al",
-      "description": "Bu karar kesindir: aday tebrik edilir ve başvuru artık değiştirilemez.",
+      "title": "{{name}} işe alınsın mı?",
+      "description": "Adaya e-posta gönderilir. Bu başvuru daha sonra değiştirilemez.",
       "confirm": "İşe al"
     },
     "correct_stage_modal": {
       "title": "Aşamayı düzelt",
-      "description": "Bunu yalnızca yanlış bir hareketi düzeltmek için kullan — her yöne gidebilir ve aday bilgilendirilmez. Sebep yalnızca dahili tutulur.",
+      "description": "Hatalı aşama değişikliğini düzeltir. Adaya bildirim gönderilmez.",
       "stageLabel": "Doğru aşama",
-      "stagePlaceholder": "Doğru aşamayı seç…",
-      "stageRequired": "Bir aşama seç.",
+      "stagePlaceholder": "Aşama seçin",
+      "stageRequired": "Aşama seçilmesi zorunludur.",
       "reasonLabel": "Sebep",
-      "reasonPlaceholder": "Bu neden normal bir hareket değil de düzeltme?",
-      "reasonRequired": "Bir sebep zorunludur.",
-      "confirm": "Aşamayı düzelt"
+      "reasonPlaceholder": "Düzeltme sebebi",
+      "reasonRequired": "Sebep girilmesi zorunludur.",
+      "confirm": "Düzelt"
     },
     "toast": {
       "moved": "Aşama güncellendi.",
       "corrected": "Aşama düzeltildi.",
       "rejected": "Başvuru reddedildi.",
       "hired": "Aday işe alındı.",
-      "error": "İşlem başarısız. Lütfen tekrar dene."
-    },
-    "outcome": {
-      "title": "Mülakat sonuçları",
-      "awaiting_one": "{{count}} mülakatın sonucu kaydedilmedi. Karar vermeden önce tamamla.",
-      "awaiting_other": "{{count}} mülakatın sonucu kaydedilmedi. Karar vermeden önce tamamla.",
-      "readyForDecision": "Tüm mülakatlar sonuçlandı ve değerlendirmeler tamam. Karar verilebilir."
+      "error": "İşlem tamamlanamadı. Lütfen tekrar deneyin."
     }
   },
   "overview": {
-    "greeting": "Tekrar hoş geldin, {{name}}",
-    "summary": "İşe alım süreçlerinde olup bitenler burada.",
-    "openJobs": "Açık ilanlar",
-    "newApps": "Yeni başvurular",
-    "thisWeek": "bu hafta",
-    "upcomingInterviews": "Yaklaşan mülakatlar",
-    "activeCandidates": "Aktif adaylar",
-    "recentApps": "Son başvurular",
-    "upcomingInt": "Yaklaşan mülakatlar",
-    "noApps": "Henüz başvuru yok.",
-    "noInterviews": "Yaklaşan mülakat yok.",
+    "next": {
+      "today": "Sıradaki mülakat, bugün",
+      "severalToday": "Bugün {{count}} mülakat, sıradaki",
+      "inProgress": "Şu an sürüyor, başlangıç {{time}}",
+      "interviewers_one": "Görüşmeci: {{names}}.",
+      "interviewers_other": "Görüşmeciler: {{names}}.",
+      "viewDetails": "Detayı gör",
+      "noneToday": "Bugün mülakat yok",
+      "nextOne": "Sıradaki:",
+      "viewInterview": "Mülakatı gör",
+      "noMoreToday": "Bugün planlanmış mülakat yok",
+      "missingOutcomes_one": "{{count}} mülakatın sonucu eksik",
+      "missingOutcomes_other": "{{count}} mülakatın sonucu eksik",
+      "missingOutcomesText": "Adaylar karar bekliyor.",
+      "enterOutcomes": "Sonuçları gir",
+      "nothingPlanned": "Planlanmış mülakat yok",
+      "activeCandidates_one": "{{count}} aktif aday var.",
+      "activeCandidates_other": "{{count}} aktif aday var.",
+      "howToSchedule": "Mülakatları adayın başvurusundan planlayabilirsiniz.",
+      "goToApplications": "Başvurulara git",
+      "welcome": "Hoş geldiniz, {{name}}",
+      "firstJob": "İlk ilanınızı yayınlayın",
+      "firstJobText": "İlanınız kariyer sayfanızda ve ana sayfada yer alır.",
+      "createJob": "İlan oluştur",
+      "loadError": "Mülakatlar yüklenemedi"
+    },
+    "stats": {
+      "newApplications": "Yeni başvuru, bu hafta",
+      "openJobs": "Açık ilan",
+      "activeCandidates": "Aktif aday"
+    },
+    "recentApplications": {
+      "title": "Son başvurular",
+      "empty": "Gelen başvurular burada listelenir.",
+      "loadError": "Başvurular yüklenemedi."
+    },
+    "upcoming": {
+      "title": "Sonraki mülakatlar",
+      "empty": "Planlanmış başka mülakat yok."
+    },
+    "setup": {
+      "title": "Sonraki adımlar",
+      "company": "Şirket logosu ve bilgileri",
+      "add": "Ekle",
+      "team": "Ekip üyeleri",
+      "invite": "Davet et",
+      "done": "Tamamlandı"
+    },
     "responseRate": {
-      "title": "Geri dönüş rozeti",
-      "about": "Rozet nasıl hesaplanır",
-      "explanation": "Son {{months}} ayda gelen ve en az {{days}} günlük başvurular sayılır, geri çekilenler sayılmaz. Aşama değiştirmek, reddetmek ya da işe almak geri dönüş sayılır. Adaylar oranınızı görmez, yalnızca rozeti görür.",
+      "title": "Geri dönüş oranı",
+      "about": "Oran nasıl hesaplanır?",
       "state": {
-        "NotEnoughApplications": "Yeterli başvuru yok",
+        "NotEnoughApplications": "Henüz hesaplanmıyor",
         "BelowTarget": "Hedefin altında",
         "Earned": "Rozet sizde"
       },
-      "message": {
-        "NotEnoughApplications": "Rozet, en az {{minimum}} başvuru sayıldığında hesaplanır.",
-        "BelowTarget": "Rozet için oranın en az {{required}} olması gerekiyor. Bekleyen başvuruların aşamasını değiştirerek ya da sonuç vererek geri dönebilirsiniz.",
-        "Earned": "Adaylar şirket sayfanızda ve ilanlarınızda geri dönüş rozetini görüyor."
-      },
-      "answered": "Geri dönülen: {{answered}} / {{counted}} başvuru",
-      "applications": "Sayılan: {{counted}} / {{minimum}} başvuru",
-      "rateSoFar": "Şu anki oran: {{rate}}",
-      "target": "hedef {{required}}",
-      "progressLabel": "Geri dönüş oranı",
+      "nothingCounted": "Oranınız en az {{minimum}} başvurudan sonra hesaplanır.",
+      "counted": "{{counted}} / {{minimum}} başvuru sayıldı.",
+      "belowTarget_one": "Rozet için en az {{required}} gereklidir. Bekleyen {{count}} başvuruya dönüş yaparsanız hedefe ulaşırsınız.",
+      "belowTarget_other": "Rozet için en az {{required}} gereklidir. Bekleyen {{count}} başvuruya dönüş yaparsanız hedefe ulaşırsınız.",
+      "earned": "{{counted}} başvurudan {{answered}} tanesine döndünüz, hedef {{required}}. Adaylar ilanlarınızda “{{badge}}” yazısını görüyor.",
       "countLabel": "Sayılan başvuru",
-      "loadError": "Rozet bilgisi yüklenemedi."
+      "loadError": "Geri dönüş oranı yüklenemedi.",
+      "explanation": "Son {{months}} ayda gelen ve en az {{days}} günlük başvurular sayılır, geri çekilenler sayılmaz. Aşama değiştirmek, reddetmek veya işe almak geri dönüş sayılır. Adaylar oranınızı görmez, yalnızca rozeti görür."
     }
   },
   "settings": {
     "title": "Ayarlar",
-    "subtitle": "Çalışma alanınızı ve ekibinizi yönetin.",
     "tabs": {
       "company": "Şirket",
-      "users": "Kullanıcılar"
+      "users": "Ekip"
     },
     "company": {
-      "name": "Şirket adı",
-      "slug": "Çalışma alanı adresi",
-      "readonlyHint": "Ad ve adres çalışma alanı oluşturulurken belirlenir ve şimdilik buradan değiştirilemez.",
-      "description": "Şirket hakkında",
-      "descriptionPlaceholder": "Ne yaptığınız, misyonunuz, adaylar neden sizi seçmeli…",
-      "website": "Web sitesi",
-      "location": "Lokasyon",
-      "locationPlaceholder": "örn. İstanbul, TR",
-      "sectionGeneral": "Genel bilgiler",
-      "sectionFacts": "Şirket bilgileri",
-      "sectionSocial": "Sosyal medya",
-      "sector": "Sektör",
-      "employeeCount": "Çalışan sayısı",
-      "foundedYear": "Kuruluş yılı",
-      "foundedYearPlaceholder": "örn. 2015",
-      "foundedYearRange": "{{min}} ile {{max}} arasında bir yıl girin.",
-      "notSelected": "Seçilmedi",
-      "socialInvalid": "{{site}} sayfanızın https:// ile başlayan adresini girin.",
-      "benefits": "Şirket genelindeki yan haklar",
-      "benefitsHint": "Tüm çalışanlara sunulanlar. Kariyer sayfanızda görünür; ilana özel olanları ilan formunda seçin.",
       "logo": {
-        "label": "Şirket logosu",
-        "hint": "PNG, JPEG veya WebP, en fazla 2 MB. Kare bir görsel en iyi sonucu verir.",
+        "label": "Logo",
+        "hint": "PNG, JPEG veya WebP, en fazla 2 MB. Logo yüklenmezse baş harfler gösterilir.",
         "upload": "Logo yükle",
         "replace": "Logoyu değiştir",
         "remove": "Kaldır",
-        "tooLarge": "Logo en fazla 2 MB olabilir.",
-        "unsupportedType": "Yalnızca PNG, JPEG ve WebP görseller kabul edilir.",
+        "tooLarge": "Dosya en fazla 2 MB olabilir.",
+        "unsupportedType": "Dosya PNG, JPEG veya WebP olmalıdır.",
         "dimensionsTooLarge": "Görsel en fazla 4096 × 4096 piksel olabilir.",
-        "unreadable": "Bu görsel okunamadı. Başka bir dosya deneyin.",
+        "unreadable": "Görsel okunamadı. Lütfen başka bir dosya seçin.",
         "saveError": "Logo kaydedilemedi. Lütfen tekrar deneyin."
       },
-      "saved": "Şirket profili kaydedildi.",
-      "saveError": "Profil kaydedilemedi. Lütfen tekrar deneyin.",
-      "loadError": "Şirket profili yüklenemedi."
+      "general": "Genel bilgiler",
+      "generalHint": "Ad ve adres sonradan değiştirilemez.",
+      "name": "Şirket adı",
+      "slug": "Adres",
+      "description": "Hakkında",
+      "descriptionPlaceholder": "Şirketinizin faaliyet alanı ve çalışma ortamı",
+      "website": "Web sitesi",
+      "location": "Konum",
+      "facts": "Şirket bilgileri",
+      "factsHint": "Boş bırakılan alanlar şirket sayfanızda gösterilmez.",
+      "sector": "Sektör",
+      "employeeCount": "Çalışan sayısı",
+      "foundedYear": "Kuruluş yılı",
+      "foundedYearRange": "{{min}} ile {{max}} arasında bir yıl girin.",
+      "notSelected": "Seçilmedi",
+      "social": "Sosyal medya",
+      "socialHint": "Şirket sayfanızda yalnızca doldurulan hesaplar gösterilir.",
+      "socialInvalid": "https:// ile başlayan {{site}} adresini girin.",
+      "benefits": "Yan haklar",
+      "benefitsHint": "Tüm çalışanlara sunulan yan haklar.",
+      "saved": "Şirket bilgileri kaydedildi.",
+      "saveError": "Şirket bilgileri kaydedilemedi. Lütfen tekrar deneyin.",
+      "loadError": "Şirket bilgileri yüklenemedi"
     },
     "users": {
-      "title": "Ekip üyeleri",
-      "invite": "Kullanıcı davet et",
+      "invite": "Davet et",
       "name": "Ad",
       "email": "E-posta",
       "role": "Rol",
-      "empty": "Henüz ekip üyesi yok.",
-      "loadError": "Ekip üyeleri yüklenemedi.",
       "status": "Durum",
+      "actions": "İşlemler",
+      "rowActions": "İşlemler: {{name}}",
+      "you": "{{name}} (siz)",
       "active": "Aktif",
       "inactive": "Devre dışı",
-      "you": "(siz)",
-      "rowActions": "Üye işlemleri",
-      "makeRole": "Rolü {{role}} yap",
-      "deactivate": "Erişimi kapat",
-      "reactivate": "Erişimi geri aç",
+      "makeRole": "Rolü değiştir: {{role}}",
+      "deactivate": "Devre dışı bırak",
+      "reactivate": "Yeniden etkinleştir",
       "roleChanged": "Rol güncellendi.",
-      "deactivated": "Erişim kapatıldı. Artık giriş yapamaz.",
-      "reactivated": "Erişim geri açıldı.",
-      "actionError": "Bu değişiklik uygulanamadı. Tekrar deneyin.",
-      "lastAdminError": "Tek aktif yönetici bu. Önce başka bir yönetici atayın.",
-      "selfError": "Kendi rolünüzü değiştiremez veya kendinizi devre dışı bırakamazsınız."
+      "deactivated": "Hesap devre dışı bırakıldı.",
+      "reactivated": "Hesap yeniden etkinleştirildi.",
+      "actionError": "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
+      "lastAdmin": "Şirketin tek aktif yöneticisi",
+      "lastAdminHint": "Önce başka bir yönetici atayın.",
+      "loadError": "Ekip yüklenemedi"
     },
     "invite": {
-      "title": "Kullanıcı davet et",
-      "subtitle": "Bu çalışma alanına katılması için davet gönderin.",
+      "title": "Ekibe davet et",
+      "subtitle": "Davet bağlantısı e-posta ile gönderilir.",
       "email": "E-posta",
-      "emailPlaceholder": "kisi@sirket.com",
       "role": "Rol",
       "send": "Davet gönder",
       "sent": "Davet gönderildi.",
-      "emailRequired": "E-posta zorunludur.",
-      "emailInvalid": "Geçerli bir e-posta adresi girin.",
-      "emailInUse": "Bu e-posta ile bir kullanıcı zaten mevcut.",
+      "emailInUse": "Bu e-posta ile bir kullanıcı zaten var.",
       "error": "Davet gönderilemedi. Lütfen tekrar deneyin."
     }
   },
   "public": {
     "companyDashboard": "Şirket paneli",
     "careers": {
-      "title": "Açık pozisyonlar",
-      "empty": "Şu anda açık pozisyon bulunmuyor.",
-      "website": "Web sitesine git",
-      "founded": "{{year}} yılında kuruldu",
-      "links": "Şirket bağlantıları",
+      "about": "Şirket hakkında",
+      "employees": "Çalışan",
+      "founded": "Kuruluş",
+      "website": "Web sitesi",
+      "social": "Sosyal medya",
       "benefits": "Tüm çalışanlara sunulan yan haklar",
       "openCount_one": "{{count}} açık pozisyon",
-      "openCount_other": "{{count}} açık pozisyon"
+      "openCount_other": "{{count}} açık pozisyon",
+      "none": "Açık pozisyon bulunmuyor",
+      "noneHint": "Şirketin yeni ilanları burada listelenir.",
+      "browseOthers": "Diğer şirketlerin ilanlarına bak"
     },
     "detail": {
-      "back": "← Tüm pozisyonlara dön",
-      "closed": "Bu ilan artık başvuru kabul etmiyor.",
-      "apply": "Bu pozisyona başvur",
-      "applied": "Başvuruldu",
-      "viewApplications": "Başvurularımı görüntüle",
-      "postedOn": "{{date}} tarihinde yayınlandı",
+      "allJobsAt": "{{name}}, tüm pozisyonlar",
+      "allJobs": "Tüm pozisyonlar",
+      "location": "Konum",
+      "salary": "Maaş",
+      "about": "İş hakkında",
+      "benefits": "Yan haklar",
+      "applyTitle": "Bu pozisyona başvur",
+      "apply": "Başvur",
+      "applicants_one": "{{count}} kişi başvurdu.",
+      "applicants_other": "{{count}} kişi başvurdu.",
+      "noApplicants": "Henüz başvuru yapılmadı.",
+      "postedOn": "Yayın tarihi: {{date}}.",
+      "applied": "Bu ilana başvurdun",
+      "appliedHint": "Süreci Başvurularım sayfasından takip edebilirsin.",
+      "viewApplications": "Başvurularımı gör",
+      "closed": "Bu ilan artık başvuru almıyor",
+      "closedNote": "İlan başvuruya kapalı.",
+      "otherJobCount_one": "Şirketin {{count}} açık pozisyonu daha var.",
+      "otherJobCount_other": "Şirketin {{count}} açık pozisyonu daha var.",
+      "seeOtherJobs": "Diğer pozisyonları gör",
+      "ownJob": "Bu ilan şirketinize ait",
       "ownJobApplications": "Başvuruları gör",
       "editJob": "İlanı düzenle",
-      "companyCannotApply": "Başvurmak için aday hesabıyla giriş yapmalısın.",
-      "benefits": "Yan haklar",
-      "applicants_one": "{{count}} kişi başvurdu",
-      "applicants_other": "{{count}} kişi başvurdu",
-      "noApplicants": "Henüz başvuru yok",
-      "otherJobsAt": "{{name}} şirketindeki diğer açık pozisyonlar",
-      "otherJobs": "Diğer açık pozisyonlar",
-      "allJobs": "Tüm açık pozisyonları gör",
-      "viewCompany": "Şirket sayfasını görüntüle"
+      "companyCannotApply": "Şirket hesabınızla giriş yaptınız.",
+      "viewCompany": "Şirket sayfasını gör"
     },
     "apply": {
-      "title": "Başvuru: {{title}}",
-      "backToJob": "← İlana dön",
-      "companyTitle": "Şirket hesabıyla başvurulamaz",
-      "firstName": "Ad",
-      "lastName": "Soyad",
-      "email": "E-posta",
+      "title": "Başvurunu gönder",
+      "backToJob": "İlana dön",
+      "companyTitle": "Başvurmak için aday hesabı gerekiyor",
       "phone": "Telefon",
       "coverLetter": "Ön yazı",
-      "coverLetterPlaceholder": "Neden uygun olduğunuzu anlatın (isteğe bağlı).",
-      "coverLetterUseProfile": "Profilimdeki ön yazı",
-      "coverLetterWriteNew": "Bu ilana özel yaz",
-      "cv": "CV / Özgeçmiş",
-      "cvPrompt": "Yüklemek için tıklayın veya sürükleyip bırakın",
+      "cv": "CV",
       "cvHint": "PDF veya DOCX, en fazla 10 MB",
-      "removeCv": "Kaldır",
       "submit": "Başvuruyu gönder",
       "submitting": "Gönderiliyor…",
-      "required": "Bu alan zorunludur.",
-      "emailInvalid": "Geçerli bir e-posta adresi girin.",
-      "cvRequired": "Lütfen CV'nizi ekleyin.",
+      "cvRequired": "Başvurmak için CV eklemen gerekiyor.",
       "fileEmpty": "Dosya boş.",
       "fileTooLarge": "Dosya 10 MB sınırını aşıyor.",
       "fileUnsupported": "Yalnızca PDF ve DOCX dosyaları kabul edilir.",
       "fileMismatch": "Dosya içeriği türüyle eşleşmiyor.",
-      "duplicate": "Bu pozisyona zaten başvurdunuz.",
-      "unavailable": "Bu pozisyon artık başvuru kabul etmiyor.",
-      "frozen": "Hesabınız dondurulmuş. Başvurmadan önce yeniden aktifleştirin.",
-      "frozenTitle": "Hesabınız dondurulmuş",
-      "frozenBody": "Hesabınız dondurulmuşken başvuru yapılamaz. Bu pozisyona başvurmak için hesabınızı yeniden aktifleştirin.",
-      "frozenAction": "Hesabımı yeniden aktifleştir",
+      "frozenTitle": "Hesabın dondurulmuş",
+      "frozenBody": "Bu ilana başvurmak için hesabını yeniden aktifleştir.",
+      "frozenAction": "Yeniden aktifleştir",
       "pendingDeletionTitle": "Hesabın silinmeyi bekliyor",
-      "pendingDeletionBody": "Silme talebin sürerken başvuru yapamazsın. Başvurmak için önce silmeyi iptal et.",
+      "pendingDeletionBody": "Bu ilana başvurmak için silme talebini iptal et.",
       "pendingDeletionAction": "Silmeyi iptal et",
-      "error": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-      "successTitle": "Başvurunuz alındı",
-      "successBody": "{{title}} pozisyonuna başvurduğunuz için teşekkürler. Sizinle iletişime geçeceğiz.",
-      "backToJobs": "Tüm pozisyonlara dön",
-      "closedBody": "Şirketin diğer açık pozisyonlarına göz atabilirsin.",
-      "applyingAs": "Başvuru sahibi",
-      "alreadyAppliedTitle": "Bu pozisyona zaten başvurdunuz",
-      "alreadyAppliedBody": "{{title}} pozisyonu için aktif bir başvurunuz var. Durumunu başvurularınızdan takip edebilirsiniz.",
-      "viewApplications": "Başvurularımı görüntüle",
-      "useSavedCv": "Kayıtlı CV'mi kullan",
-      "uploadNewCv": "Farklı bir dosya yükle"
+      "successTitle": "Başvurun iletildi",
+      "successBody": "Başvurun görüntülendiğinde veya aşaması değiştiğinde bildirim alacaksın.",
+      "closedBody": "Şirketin diğer açık pozisyonlarını inceleyebilirsin.",
+      "applyingAs": "{{name}} olarak başvuruyorsun, {{email}}",
+      "alreadyAppliedTitle": "Bu ilana zaten başvurdun",
+      "uploadNewCv": "Farklı bir dosya yükle",
+      "applyingTo": "Başvurduğun ilan",
+      "contact": "İletişim",
+      "savedCv": "Profilindeki kayıtlı CV, {{date}}",
+      "uploadCv": "CV yükle",
+      "chosenFile": "Seçilen dosya, {{size}}",
+      "changeCv": "Değiştir",
+      "coverLetterFromProfile": "İsteğe bağlı. Profilindeki ön yazı eklendi, bu başvuru için düzenleyebilirsin.",
+      "coverLetterHint": "İsteğe bağlı, {{min}} ile {{max}} karakter arasında.",
+      "sendFailedTitle": "Başvurun gönderilemedi",
+      "retry": "Tekrar dene",
+      "sendFailedBody": "Girdiğin bilgiler korundu. Lütfen daha sonra tekrar dene.",
+      "closedMeanwhileTitle": "Bu ilan kapandı",
+      "notSent": "Başvurun gönderilemedi.",
+      "viewApplication": "Başvurumu gör",
+      "browseOthers": "Diğer ilanlara bak"
     },
     "notFound": {
       "title": "Sayfa bulunamadı",
-      "description": "Bu şirket veya ilan mevcut değil ya da ilan kaldırılmış."
+      "description": "Aradığın sayfa mevcut değil veya kaldırılmış.",
+      "backToJobs": "Açık pozisyonlara dön"
     },
+    "experience": "Deneyim: {{level}}",
     "marketplace": {
-      "title": "Bir sonraki fırsatınızı bulun",
-      "subtitle": "Şu an işe alan şirketlerin açık pozisyonlarına göz atın.",
-      "searchPlaceholder": "Pozisyon veya şirket adına göre ara…",
-      "searchBtn": "Ara",
-      "empty": "Aramanızla eşleşen açık pozisyon bulunamadı.",
-      "emptyGeneral": "Şu an açık pozisyon bulunmuyor. Daha sonra tekrar kontrol edin.",
-      "at": "{{company}}'de",
-      "seekerCardTitle": "İş mi arıyorsun?",
-      "seekerCardText": "Ücretsiz aday hesabı oluştur, ilanlara başvur ve başvurularını takip et.",
-      "seekerSignIn": "Aday girişi",
-      "seekerRegister": "Aday hesabı oluştur",
-      "hireCardTitle": "İşe alım mı yapıyorsunuz?",
-      "hireCardText": "Şirket çalışma alanınızdan ilan yayınlayın ve başvuruları yönetin.",
-      "hireSignIn": "Şirket girişi",
-      "hireRegister": "Şirket kaydı",
-      "statsJobs_one": "açık pozisyon",
-      "statsJobs_other": "açık pozisyon",
-      "statsCompanies_one": "işe alım yapan şirket",
-      "statsCompanies_other": "işe alım yapan şirket",
       "jobsHeading": "Açık pozisyonlar",
-      "resultCount_one": "{{count}} sonuç",
-      "resultCount_other": "{{count}} sonuç",
+      "openJobs_one": "<number>{{count}}</number> açık pozisyon,",
+      "openJobs_other": "<number>{{count}}</number> açık pozisyon,",
+      "hiringCompanies_one": "<number>{{count}}</number> şirket",
+      "hiringCompanies_other": "<number>{{count}}</number> şirket",
+      "search": "Pozisyon veya şirket",
+      "searchBtn": "Ara",
+      "all": "Hepsi",
+      "allCountries": "Tüm ülkeler",
+      "allCities": "Tüm şehirler",
+      "filters": "Filtreler",
+      "filtersWithCount": "Filtreler ({{count}})",
+      "filterCountry": "Ülke",
+      "filterCity": "Şehir",
+      "countryFirst": "Önce ülke seçilmeli",
+      "cityCount_one": "{{count}} şehir",
+      "cityCount_other": "{{count}} şehir",
+      "citySearch": "Şehir ara",
+      "noCity": "Şehir bulunamadı",
+      "clearCities": "Şehir seçimini temizle",
+      "filterWorkArrangement": "Çalışma şekli",
       "filterType": "İstihdam türü",
       "filterLevel": "Deneyim seviyesi",
-      "filterWorkArrangement": "Çalışma şekli",
-      "filterLocation": "Lokasyon",
       "clearFilters": "Filtreleri temizle",
-      "hirePitchTitle": "İşe alımınızı tek yerden yürütün",
-      "hirePitchText": "İlan yayınlayın, başvuruları toplayın ve adayları ekibinizle birlikte süreç boyunca ilerletin.",
-      "hireFeaturePostingTitle": "Bir kez yayınlayın, herkese ulaşın",
-      "hireFeaturePostingText": "Yayınladığınız ilan, kariyer sayfanızda ve bu pazaryerinde anında görünür.",
-      "hireFeaturePipelineTitle": "Ekipçe paylaşılan bir süreç",
-      "hireFeaturePipelineText": "Her adayı aşamalarınız boyunca takip edin, mülakat planlayın ve yapılandırılmış geri bildirim toplayın.",
-      "hireFeatureCvTitle": "Yapay zekâ destekli CV taraması",
-      "hireFeatureCvText": "Her CV ilana göre analiz edilir; yığından değil, kısa listeden başlarsınız."
+      "resultCount_one": "{{count}} sonuç",
+      "resultCount_other": "{{count}} sonuç",
+      "noResults": "Sonuç bulunamadı",
+      "noResultsHint": "Arama kriterlerine uygun ilan bulunmuyor.",
+      "none": "Yayında ilan bulunmuyor",
+      "noneHint": "Yeni ilanlar yayınlandığında burada listelenir.",
+      "loadFailed": "İlanlar yüklenemedi",
+      "loadFailedHint": "Bağlantını kontrol edip tekrar dene.",
+      "retry": "Tekrar dene",
+      "seekerSignIn": "Aday girişi",
+      "seekerRegister": "Aday hesabı oluştur",
+      "hireSignIn": "Şirket girişi",
+      "hireRegister": "Şirket kaydı"
+    },
+    "pitch": {
+      "title": "İşe alımda belirsizliğe yer yok.",
+      "text": "Adaylar ve şirketler için daha şeffaf, daha güvenilir ve takip edilebilir işe alım deneyimi.",
+      "candidates": "Her adımından haberdar olduğun bir kariyer yolculuğu.",
+      "companies": "Güven üzerine kurulu, yönetilebilir işe alım süreçleri.",
+      "companyRegister": "Şirket hesabı oluştur"
     },
     "footer": {
-      "tagline": "Adayları ve şirketleri aynı sayfada tutan işe alım platformu.",
+      "promise": "Süreç açık, gelecek net.",
+      "tagline": "Doğru insanları doğru fırsatlarla, şeffaf süreçler aracılığıyla buluşturuyoruz.",
       "candidatesHeading": "Adaylar için",
       "companiesHeading": "Şirketler için",
-      "browseJobs": "Açık pozisyonlara göz at",
-      "copyright": "© {{year}} Ats. Tüm hakları saklıdır."
+      "browseJobs": "Açık pozisyonlara göz at"
     },
     "forCompanies": "Şirketler için"
   },
@@ -499,13 +586,7 @@
   },
   "interviews": {
     "schedule": "Mülakat planla",
-    "scheduleTitle": "Mülakat planla",
-    "scheduleSub": "Bir mülakat ayarla ve ekibi davet et.",
-    "filterRange": "Tarihe göre filtrele",
-    "filterInterviewer": "Görüşmeciye göre filtrele",
-    "allInterviewers": "Tüm görüşmeciler",
     "range": {
-      "all": "Tüm tarihler",
       "upcoming": "Yaklaşan",
       "next7": "Önümüzdeki 7 gün",
       "past": "Geçmiş"
@@ -513,8 +594,7 @@
     "minutesShort": "{{count}} dk",
     "rows_one": "{{count}} mülakat",
     "rows_other": "{{count}} mülakat",
-    "loadError": "Mülakatlar yüklenemedi.",
-    "retry": "Tekrar dene",
+    "loadError": "Mülakatlar yüklenemedi",
     "col": {
       "candidate": "Aday",
       "type": "Tür",
@@ -525,85 +605,83 @@
     },
     "empty": {
       "title": "Henüz mülakat yok",
-      "body": "Başlamak için bir adayın başvurusundan mülakat planla.",
-      "filtered": "Filtrelerinle eşleşen mülakat yok."
+      "body": "Mülakatlar başvuru sayfasından planlanır.",
+      "filtered": "Seçilen filtrelerle eşleşen mülakat yok."
     },
     "form": {
-      "candidate": "Aday",
-      "type": "Mülakat türü",
-      "when": "Tarih ve saat",
+      "type": "Tür",
       "date": "Tarih",
       "time": "Saat",
-      "dateRequired": "Bir tarih seç.",
-      "timeRequired": "Bir saat seç.",
+      "dateRequired": "Tarih girilmesi zorunludur.",
+      "timeRequired": "Saat girilmesi zorunludur.",
       "duration": "Süre",
-      "interviewers": "Görüşmeciler",
-      "interviewersLimit": "En fazla {{count}} görüşmeci seçebilirsin.",
-      "interviewersOverLimit": "Panelde {{selected}} görüşmeci var, en fazla {{count}} olabilir.",
-      "loadingUsers": "Ekip yükleniyor…",
+      "interviewersLimit": "Görüşmeciler, en fazla {{count}}",
+      "interviewersOverLimit": "{{selected}} görüşmeci seçili. En fazla {{count}} olabilir.",
+      "loadingUsers": "Ekip yükleniyor",
       "noUsers": "Ekip üyesi bulunamadı.",
-      "notes": "Notlar",
-      "notesPlaceholder": "Gündem, odak alanları…",
-      "whenTooSoon": "Mülakat en az {{count}} dakika sonrasına planlanmalı."
+      "notes": "Not",
+      "notesPlaceholder": "Gündem, odak alanları",
+      "whenTooSoon": "Mülakat en az {{count}} dakika sonrasına planlanabilir.",
+      "submit": "Planla"
     },
     "conflict": {
-      "interviewer": "Bir görüşmecinin bu saatte başka bir mülakatı var.",
-      "candidate": "Adayın bu saatte başka bir mülakatı var."
+      "interviewer": "Bir görüşmecinin bu saatte başka mülakatı var.",
+      "candidate": "Adayın bu saatte başka mülakatı var."
     },
     "reschedule": {
       "title": "Mülakatı yeniden planla",
-      "description": "Yeni bir tarih, saat veya süre seç.",
+      "description": "Adaya yeni tarih e-posta ile bildirilir.",
       "confirm": "Yeniden planla"
     },
     "action": {
       "reschedule": "Yeniden planla",
-      "complete": "Tamamlandı işaretle",
+      "complete": "Tamamlandı",
       "noShow": "Gelmedi",
       "cancel": "İptal et",
       "reassign": "Görüşmecileri değiştir"
     },
     "detail": {
+      "title": "Mülakat",
       "back": "Mülakatlara dön",
-      "notFound": "Bu mülakat bulunamadı.",
-      "viewApplication": "Başvuruyu gör"
+      "notFound": "Mülakat bulunamadı",
+      "loadError": "Mülakat yüklenemedi",
+      "application": "Başvuru",
+      "viewApplication": "Başvuruyu gör",
+      "noInterviewers": "Görüşmeci seçilmemiş.",
+      "you": "siz"
     },
     "feedback": {
-      "title": "Değerlendirmen",
+      "title": "Değerlendirmeniz",
       "rating": "Puan",
-      "ratingRequired": "Bir puan seç.",
-      "stars_one": "{{count}} yıldız",
-      "stars_other": "{{count}} yıldız",
+      "ratingRequired": "Puan seçilmesi zorunludur.",
       "recommendation": "Tavsiye",
-      "recommendationPlaceholder": "Bir tavsiye seç…",
-      "recommendationRequired": "Bir tavsiye seç.",
-      "comments": "Yorumlar",
-      "commentsPlaceholder": "Öne çıkanlar, güçlü yönler, çekinceler…",
+      "recommendationRequired": "Tavsiye seçilmesi zorunludur.",
+      "comments": "Yorum",
+      "commentsPlaceholder": "Güçlü yönler, çekinceler",
       "submit": "Değerlendirmeyi gönder",
-      "submitted": "Değerlendirmen gönderildi.",
       "toast": "Değerlendirme gönderildi.",
-      "lockedNotYet": "Mülakat gerçekleştikten sonra değerlendirme gönderebilirsin.",
-      "notEligible": "Bu mülakat için değerlendirme gönderilemez.",
-      "lockedNoOutcome": "Bu mülakat gerçekleşmediği için değerlendirilemez.",
+      "alreadySent": "Bu mülakat için değerlendirmeniz zaten gönderilmiş.",
+      "notEligible": "Bu mülakat için değerlendirme gönderemezsiniz.",
+      "lockedNotYet": "Mülakat tamamlandıktan sonra değerlendirme gönderebilirsiniz. Diğer değerlendirmeler, kendi değerlendirmenizi gönderdikten sonra gösterilir.",
+      "shownLater": "Değerlendirmeler mülakat tamamlandıktan sonra gösterilir.",
+      "lockedNoOutcome": "Gerçekleşmeyen mülakatlar değerlendirilmez.",
       "panelTitle": "Değerlendirmeler",
-      "progress": "{{expected}} görüşmeciden {{submitted}} tanesi değerlendirmesini gönderdi",
-      "average": "Ortalama: {{rating}}",
-      "none": "Henüz değerlendirme gönderilmedi.",
-      "withheld": "Diğer görüşmecilerin değerlendirmelerini, kendi değerlendirmeni gönderdikten sonra görebilirsin. Bu, başkasının puanının seninkini etkilemesini önler.",
-      "unknownInterviewer": "Bilinmeyen görüşmeci",
-      "ratingOf": "{{max}} üzerinden {{rating}}"
+      "loadError": "Değerlendirmeler yüklenemedi.",
+      "progress": "Gelen değerlendirme: {{submitted}} / {{expected}}",
+      "average": "Ortalama {{rating}}",
+      "withheld": "Puanlar, kendi değerlendirmenizi gönderdikten sonra gösterilir.",
+      "unknownInterviewer": "Bilinmeyen görüşmeci"
     },
     "toast": {
       "scheduled": "Mülakat planlandı.",
       "rescheduled": "Mülakat yeniden planlandı.",
       "cancelled": "Mülakat iptal edildi.",
-      "completed": "Tamamlandı olarak işaretlendi.",
-      "noShow": "Gelmedi olarak işaretlendi.",
-      "error": "İşlem başarısız. Lütfen tekrar dene.",
-      "stale": "Bu sayfa güncel değil. Yenileyip tekrar dene.",
+      "completed": "Mülakat tamamlandı.",
+      "noShow": "Katılım durumu kaydedildi.",
+      "error": "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
+      "stale": "Mülakatın durumu değişti. Güncel bilgiler gösteriliyor.",
       "reassigned": "Görüşmeciler güncellendi."
     },
-    "filterState": "Duruma göre filtrele",
-    "allStates": "Tüm durumlar",
     "state": {
       "Upcoming": "Yaklaşan",
       "AwaitingOutcome": "Sonuç bekleyen",
@@ -612,40 +690,51 @@
       "NoShow": "Gelinmeyen"
     },
     "awaitingOutcome": {
-      "title": "Bu mülakatın zamanı geçti.",
-      "body": "Ne olduğunu kaydet: tamamlandıysa \"Tamamlandı işaretle\", taraflardan biri katılmadıysa \"Gelmedi\" seç."
+      "title": "Bu mülakatın zamanı geçti",
+      "body": "Mülakatın sonucunu kaydedin.",
+      "missing": "Sonuç henüz kaydedilmedi."
     },
     "cancel": {
-      "title": "Mülakatı iptal et",
-      "description": "Adaya bir e-posta gidecek. Gerekçe, e-postanın ne diyeceğini belirler.",
+      "title": "Mülakat iptal edilsin mi?",
       "reason": "Gerekçe",
-      "reasonPlaceholder": "Bir gerekçe seç",
-      "reasonRequired": "Bir gerekçe seç.",
+      "reasonPlaceholder": "Gerekçe seçin",
+      "reasonRequired": "Gerekçe seçilmesi zorunludur.",
+      "emailHint": "Adaya iptal e-postası gönderilir.",
       "note": "İç not",
-      "noteHint": "Yalnızca ekibin görür. Adaya gönderilmez.",
-      "notePlaceholder": "Kayıt için kısa açıklama…",
+      "notePlaceholder": "Yalnızca ekibiniz görür",
       "confirm": "Mülakatı iptal et",
       "effect": {
-        "Rescheduling": "Adaya: kısa süre içinde yeni bir tarihle döneceğiz.",
-        "CandidateRequested": "Adaya: kendi talebiyle iptal edildi, yeniden ayarlamak için haber vermesi yeterli.",
-        "CandidateWithdrew": "Adaya: başvurusunu çektiği için iptal edildi, ilerideki roller için teşekkür.",
-        "PositionClosed": "Adaya: pozisyon kapandı, mülakat yeniden ayarlanmayacak.",
-        "Other": "Adaya: başka bir zaman uygun olursa haber verilecek."
+        "Rescheduling": "Adaya e-posta gönderilir. Yeni tarihin ayrıca bildirileceği belirtilir.",
+        "CandidateRequested": "Adaya e-posta gönderilir. İptalin kendi talebi üzerine yapıldığı belirtilir.",
+        "CandidateWithdrew": "Adaya e-posta gönderilir. Başvurusunu geri çektiği için iptal edildiği belirtilir.",
+        "PositionClosed": "Adaya e-posta gönderilir. Pozisyonun kapandığı belirtilir.",
+        "Other": "Adaya iptal e-postası gönderilir. Gerekçe belirtilmez."
       }
     },
     "noShow": {
-      "title": "Gelmedi olarak işaretle",
-      "description": "Hangi tarafın katılmadığını kaydet. Aday ile görüşmeci aynı kayıt değil.",
-      "party": "Katılmayan taraf",
-      "partyPlaceholder": "Bir taraf seç",
-      "partyRequired": "Hangi tarafın katılmadığını seç.",
-      "confirm": "Gelmedi olarak işaretle"
+      "title": "Kim katılmadı?",
+      "partyRequired": "Bir seçim yapılması zorunludur.",
+      "party": {
+        "Candidate": "Aday",
+        "Interviewer": "Görüşmeci"
+      }
     },
     "reassign": {
       "title": "Görüşmecileri değiştir",
-      "description": "Tarih ve saat aynı kalır, yalnızca panel değişir.",
-      "confirm": "Görüşmecileri kaydet",
-      "atLeastOne": "En az bir görüşmeci seçilmeli."
+      "description": "Tarih ve saat değişmez.",
+      "confirm": "Kaydet",
+      "atLeastOne": "En az bir görüşmeci seçilmesi zorunludur."
+    },
+    "filter": {
+      "date": "Tarih",
+      "allDates": "Tüm tarihler",
+      "interviewer": "Görüşmeci"
+    },
+    "ended": {
+      "completed": "Mülakat tamamlandı",
+      "cancelled": "Mülakat iptal edildi",
+      "reason": "Gerekçe: {{reason}}.",
+      "note": "İç not: {{note}}"
     }
   },
   "employmentType": {
@@ -655,10 +744,10 @@
     "Internship": "Staj"
   },
   "experienceLevel": {
-    "Junior": "Junior",
-    "Mid": "Orta",
+    "Junior": "Giriş seviyesi",
+    "Mid": "Orta seviye",
     "Senior": "Kıdemli",
-    "Lead": "Lider"
+    "Lead": "Ekip lideri"
   },
   "workArrangement": {
     "Remote": "Uzaktan",
@@ -670,27 +759,21 @@
     "editTitle": "İlanı düzenle",
     "title": "Başlık",
     "description": "Açıklama",
-    "descriptionHint": "Markdown desteklenir.",
-    "write": "Yaz",
-    "preview": "Önizleme",
-    "previewEmpty": "Henüz önizlenecek bir şey yok.",
+    "preview": "Önizle",
     "department": "Departman",
     "city": "Şehir",
     "country": "Ülke",
     "countryPlaceholder": "Ülke seçin",
     "cityPlaceholder": "Şehir seçin",
     "selectCountryFirst": "Önce ülke seçin",
-    "employmentType": "Çalışma türü",
+    "employmentType": "İstihdam türü",
     "experienceLevel": "Deneyim seviyesi",
     "workArrangement": "Çalışma şekli",
-    "salary": "Maaş aralığı (opsiyonel)",
     "salaryMin": "Alt",
     "salaryMax": "Üst",
     "currency": "Para birimi",
-    "currencyPlaceholder": "Para birimi seçin",
-    "benefits": "Yan haklar (isteğe bağlı)",
-    "benefitsHint": "İşaretlediklerin ilan sayfasında görünür.",
-    "saveDraft": "Taslak olarak kaydet",
+    "currencyPlaceholder": "Seçilmedi",
+    "saveDraft": "Taslak kaydet",
     "saveChanges": "Değişiklikleri kaydet",
     "publish": "Yayınla",
     "titleMax": "Başlık en fazla {{count}} karakter olmalı.",
@@ -703,140 +786,263 @@
     "descriptionRequiredToPublish": "Yayınlamak için açıklama zorunludur.",
     "savedToast": "İlan kaydedildi.",
     "publishedToast": "İlan yayınlandı.",
-    "loadError": "Bu ilan yüklenemedi."
+    "loadError": "İlan yüklenemedi",
+    "sections": {
+      "posting": "İlan",
+      "postingHint": "İlanın başlığı ve açıklaması.",
+      "conditions": "Koşullar",
+      "conditionsHint": "Adaylar ilanları bu bilgilere göre filtreler.",
+      "salary": "Maaş",
+      "salaryHint": "İsteğe bağlı. Girilirse ilanda gösterilir.",
+      "benefits": "Yan haklar",
+      "benefitsHint": "İsteğe bağlı. Bu ilana özel yan haklar."
+    },
+    "descriptionPlaceholder": "Görev tanımı ve aranan nitelikler",
+    "markdownHint": "Biçimlendirme için Markdown kullanılabilir.",
+    "backToWriting": "Düzenlemeye dön",
+    "backToJobs": "İlanlara dön"
   },
   "authSwitch": {
     "label": "Hesap türü",
-    "candidate": "İş arayan",
-    "company": "İşveren"
+    "login": {
+      "candidate": "Aday girişi",
+      "company": "Şirket girişi"
+    },
+    "register": {
+      "candidate": "Aday kaydı",
+      "company": "Şirket kaydı"
+    },
+    "forgotPassword": {
+      "candidate": "Aday",
+      "company": "Şirket"
+    }
+  },
+  "signIn": {
+    "title": "Giriş yap",
+    "forgotPassword": "Parolamı unuttum",
+    "wrongCredentials": "E-posta veya parola hatalı",
+    "failed": "Giriş yapılamadı",
+    "emailNotConfirmed": "E-posta adresiniz onaylanmamış",
+    "emailNotConfirmedHint": "Gönderilen bağlantıyı açın veya yeni bir bağlantı isteyin.",
+    "resend": "Yeniden gönder",
+    "linkSent": "Yeni bağlantı gönderildi",
+    "linkSentHint": "{{email}} adresine gelen bağlantıyı açın.",
+    "candidate": {
+      "otherSideHint": "Şirket hesabı için “Şirket girişi” seçeneğini kullan.",
+      "noAccount": "Hesabın yok mu?",
+      "register": "Aday hesabı oluştur"
+    },
+    "company": {
+      "otherSideHint": "Aday hesabı için “Aday girişi” seçeneğini kullanın.",
+      "noAccount": "Şirket hesabınız yok mu?",
+      "register": "Şirket hesabı oluştur"
+    }
+  },
+  "signUp": {
+    "title": "Hesap oluştur",
+    "passwordPlaceholder": "En az {{count}} karakter",
+    "passwordHint": "Büyük harf, küçük harf, rakam ve sembol içermelidir.",
+    "careersAddress": "Kariyer sayfanızın adresi: {{address}}",
+    "failed": "Hesap oluşturulamadı",
+    "emailTaken": "Bu e-posta adresiyle açılmış bir hesap var.",
+    "slugTaken": "Bu adres başka bir şirket tarafından kullanılıyor.",
+    "slugReserved": "Bu adres kullanılamaz.",
+    "consent": "Kişisel verilerimin başvuru süreçlerim kapsamında işlenmesini ve CV'min yapay zekâ destekli ön değerlendirme amacıyla yurt dışına aktarılmasını kabul ediyorum.",
+    "consentRequired": "Hesap oluşturmak için bu onay gereklidir.",
+    "candidate": {
+      "slogan": "Kariyer yolculuğunda belirsizliğe yer yok.",
+      "pitch": "Başvurularını takip et, sürecine hâkim ol.",
+      "submit": "Aday hesabı oluştur",
+      "haveAccount": "Hesabın var mı?",
+      "signIn": "Giriş yap"
+    },
+    "company": {
+      "slogan": "Güveni işe alım sürecinizin bir parçası yapın.",
+      "pitch": "İşe alım süreçlerinizi kolayca yönetin, adaylarınızla güvene dayalı bir iletişim kurun.",
+      "submit": "Şirket hesabı oluştur",
+      "haveAccount": "Hesabınız var mı?",
+      "signIn": "Giriş yapın"
+    }
+  },
+  "accountLink": {
+    "invalidTitle": "Bağlantı geçersiz",
+    "invalidText": "Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış.",
+    "send": "Bağlantı gönder",
+    "sendFailed": "Bağlantı gönderilemedi",
+    "backToSignIn": "Girişe dön",
+    "retry": "Tekrar dene"
+  },
+  "passwordReset": {
+    "slogan": "Parola\nsıfırlama",
+    "title": "Parolamı unuttum",
+    "text": "Kayıtlı e-posta adresine sıfırlama bağlantısı gönderilir.",
+    "sentText": "Bu adrese kayıtlı bir hesap varsa sıfırlama bağlantısı gönderildi. Bağlantı 1 saat geçerlidir.",
+    "newPassword": "Yeni parola",
+    "repeatedPassword": "Yeni parola, tekrar",
+    "failed": "Parola değiştirilemedi",
+    "doneTitle": "Parola değiştirildi",
+    "requestNew": "Yeni bağlantı iste",
+    "candidate": {
+      "sentTitle": "E-postanı kontrol et",
+      "newTitle": "Yeni parola belirle",
+      "newText": "Diğer cihazlardaki oturumların kapatılır.",
+      "doneText": "Yeni parolanla giriş yapabilirsin."
+    },
+    "company": {
+      "sentTitle": "E-postanızı kontrol edin",
+      "newTitle": "Yeni parola belirleyin",
+      "newText": "Diğer cihazlardaki oturumlarınız kapatılır.",
+      "doneText": "Yeni parolanızla giriş yapabilirsiniz."
+    }
+  },
+  "invitation": {
+    "slogan": "Ekibinize\nkatılın",
+    "title": "Daveti kabul edin",
+    "text": "Bilgilerinizi girerek hesabınızı oluşturun.",
+    "accept": "Kabul et ve katıl",
+    "accepted": "Hesabınız hazır. Giriş yapabilirsiniz.",
+    "failed": "Davet kabul edilemedi",
+    "invalid": {
+      "title": "Davet geçersiz",
+      "text": "Sizi davet eden kişiden yeni bir davet isteyin."
+    },
+    "emailTaken": {
+      "title": "Hesabınız zaten var",
+      "text": "Davet edilen e-posta adresiyle açılmış bir hesap var."
+    }
+  },
+  "emailConfirmation": {
+    "slogan": "E-posta\nonayı",
+    "checking": "E-posta adresi onaylanıyor…",
+    "failed": "E-posta adresi onaylanamadı",
+    "pendingTitle": "Gelen kutunuzu kontrol edin",
+    "pendingText": "{{email}} adresine onay bağlantısı gönderildi. Giriş yapabilmek için bağlantıyı açarak e-posta adresinizi onaylayın.",
+    "newLinkText": "Bu adrese kayıtlı, onay bekleyen bir hesap varsa yeni bağlantı gönderildi.",
+    "candidate": {
+      "doneTitle": "E-posta adresin onaylandı",
+      "doneText": "Artık ilanlara başvurabilirsin.",
+      "browseJobs": "İlanlara bak",
+      "invalidText": "Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış. Başvurularım sayfasından yeni bir bağlantı isteyebilirsin."
+    },
+    "company": {
+      "doneTitle": "E-posta adresiniz onaylandı",
+      "doneText": "Artık giriş yapabilirsiniz.",
+      "invalidText": "Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış. Yeni bir bağlantı için e-posta adresinizi girin."
+    }
+  },
+  "accountStatus": {
+    "slogan": "Hesap\ndurumu"
   },
   "candidateAuth": {
-    "tagline": "Yeni işin burada başlıyor",
-    "brandHead": "İşi bul. Her başvurunu takip et.",
-    "brandSub": "Şirketler arasında açık pozisyonları ara, dakikalar içinde başvur ve tüm başvurularını tek yerden izle.",
-    "loginTitle": "Giriş yap",
-    "loginSub": "İş arayışına devam et.",
-    "registerTitle": "Hesap oluştur",
-    "registerSub": "İlanlara başvur ve başvurularını takip et.",
-    "createBtn": "Ücretsiz hesap oluştur",
-    "noAccount": "İlk kez mi?",
-    "createOne": "Ücretsiz hesap oluştur",
-    "haveAccount": "Zaten hesabın var mı?",
-    "signInLink": "Giriş yap",
+    "brandHead": "İşi bul.\nHer başvurunu takip et.",
+    "brandSub": "Açık pozisyonları ara, dakikalar içinde başvur, süreci tek yerden izle.",
     "publicSignIn": "Giriş yap",
     "publicRegister": "Hesap oluştur",
     "myApplications": "Başvurularım",
-    "myInterviews": "Mülakatlarım",
-    "forgotPassword": {
-      "link": "Şifrenizi mi unuttunuz?",
-      "title": "Şifrenizi sıfırlayın",
-      "subtitle": "E-postanızı girin, yeni şifre belirlemeniz için bir bağlantı gönderelim.",
-      "submit": "Sıfırlama bağlantısı gönder",
-      "sentTitle": "E-postanızı kontrol edin",
-      "sentBody": "Bu adrese ait bir hesap varsa, yeni şifre belirlemeniz için bir bağlantı gönderdik. Bağlantı 1 saat içinde geçerliliğini yitirir.",
-      "backToSignIn": "Girişe dön",
-      "failed": "Sıfırlama bağlantısı gönderilemedi. Tekrar deneyin."
-    },
-    "resetPassword": {
-      "title": "Yeni şifre belirleyin",
-      "subtitle": "Hesabınız için yeni bir şifre seçin. Bu işlem diğer tüm cihazlardaki oturumları kapatır.",
-      "newPassword": "Yeni şifre",
-      "confirmPassword": "Yeni şifreyi doğrulayın",
-      "submit": "Yeni şifreyi kaydet",
-      "missingToken": "Bu bağlantıda token eksik. Yeni bir bağlantı isteyin.",
-      "invalidLink": "Bu sıfırlama bağlantısı geçersiz, süresi dolmuş veya daha önce kullanılmış.",
-      "requestNew": "Yeni bağlantı isteyin",
-      "doneTitle": "Şifre güncellendi",
-      "doneBody": "Yeni şifrenizle giriş yapın. Diğer tüm oturumlar kapatıldı."
-    },
-    "consent": "Kişisel verilerimin başvurularım için işlenmesini ve CV'min, ilana ne kadar uyduğunun değerlendirilmesi için yurt dışındaki bir yapay zekâ servisine gönderilmesini kabul ediyorum.",
-    "consentRequired": "Hesap açmak için bu onay gerekli."
+    "myInterviews": "Mülakatlarım"
   },
   "candidatePortal": {
     "applicationsTitle": "Başvurularım",
-    "applicationsSubtitle": "Başvurduğun tüm pozisyonlar.",
-    "empty": "Henüz bir pozisyona başvurmadın.",
+    "applicationCount_one": "{{count}} başvuru",
+    "applicationCount_other": "{{count}} başvuru",
+    "activeCount_one": "{{count}} aktif",
+    "activeCount_other": "{{count}} aktif",
+    "emptyHint": "Başvuruların ve güncel durumları burada listelenir.",
+    "appliedOn": "Başvuru: {{date}}",
+    "empty": "Henüz başvurun yok",
     "exploreJobs": "Açık pozisyonları keşfet",
-    "loadError": "Başvurular yüklenemedi.",
+    "loadError": "Başvurular yüklenemedi",
     "retry": "Tekrar dene",
     "lastInterest": "Son ilgi: {{time}}",
-    "notOpenedYet": "Şirket henüz bakmadı",
+    "notOpenedYet": "Henüz görüntülenmedi",
     "interviews": {
       "title": "Mülakatlarım",
-      "subtitle": "Tüm başvuruların genelinde planlanan mülakatlar.",
-      "empty": "Henüz planlanmış bir mülakatın yok."
+      "empty": "Planlanmış mülakatın yok",
+      "emptyHint": "Planlanan mülakatlarının tarihi ve oda bilgisi burada görünür.",
+      "loadError": "Mülakatlar yüklenemedi",
+      "nextToday": "Sıradaki mülakat, bugün",
+      "noneToday": "Bugün mülakatın yok",
+      "next": "Sıradaki mülakat: {{day}} {{time}}, {{job}}, {{company}}.",
+      "past": "Tarihi geçti"
     },
-    "col": {
-      "position": "Pozisyon",
-      "company": "Şirket",
-      "stage": "Aşama",
-      "status": "Durum",
-      "applied": "Başvuru tarihi"
+    "interviewName": {
+      "PhoneScreen": "Telefon görüşmesi",
+      "Technical": "Teknik mülakat",
+      "Cultural": "Kültürel mülakat",
+      "Final": "Final mülakatı"
     },
     "tracking": {
-      "title": "Başvuru süreci",
-      "back": "← Başvurularıma dön",
-      "detailLink": "Süreci görüntüle",
-      "notFound": "Bu başvuru bulunamadı.",
-      "appliedOn": "{{date}} tarihinde başvuruldu",
+      "notFound": "Başvuru bulunamadı",
+      "loadError": "Başvuru yüklenemedi",
+      "viewJob": "İlana git",
+      "history": "Süreç geçmişi",
       "submitted": "Başvurun iletildi",
+      "submittedNote": "Başvurun henüz görüntülenmedi. Görüntülendiğinde bildirim alacaksın.",
       "viewed": "Şirket başvurunu görüntüledi",
-      "movedTo": "\"{{stage}}\" aşamasına geçtin",
-      "currentStage": "\"{{stage}}\" aşamasındasın",
+      "viewedTitle": "Başvurun görüntülendi",
+      "viewedNote": "Şirket başvurunu inceliyor.",
+      "inStage": "{{stage}} aşamasındasın",
+      "stageNote": "Aşama değiştiğinde bildirim alacaksın.",
+      "waitingForInterview": "Mülakat planlandığında bildirim alacaksın.",
+      "nextInterview": "Sıradaki mülakat",
+      "roomOpen": "Oda açık",
+      "roomOpensAt": "Oda açılışı: {{time}}",
+      "phoneNote": "Şirket seni telefonla arayacak.",
+      "movedTo": "{{stage}} aşamasına geçtin",
       "moved": "Yeni bir aşamaya geçtin",
-      "rejected": "Süreç olumsuz sonuçlandı",
-      "hiredEvent": "Tebrikler — işe alındın!",
-      "withdrawnEvent": "Başvurunuzu geri çektiniz",
+      "rejected": "Başvurun olumsuz sonuçlandı",
+      "hired": "İşe alındın",
+      "hiredNote": "{{company}} sonraki adımlar için seninle iletişime geçecek.",
+      "withdrawn": "Başvurunu geri çektin",
+      "withdrawnNote": "İlan açık olduğu sürece yeniden başvurabilirsin.",
+      "expired": "Başvurunun süresi doldu",
+      "expiredNote": "İlan kapandığı için başvurun sonlandırıldı.",
       "interest": {
-        "cvDownloads": "CV'n indirildi",
+        "title": "Şirketin ilgisi",
         "profileViews": "Profilin incelendi",
-        "summary_one": "son: {{date}}",
-        "summary_other": "{{count}} farklı günde · son: {{date}}"
+        "cvDownloads": "CV'n indirildi",
+        "total_one": "{{count}} kez",
+        "total_other": "{{count}} kez",
+        "earlier_one": "{{count}} kez daha",
+        "earlier_other": "{{count}} kez daha"
       },
-      "interviews": {
-        "title": "Mülakatlar"
-      }
+      "interviews": "Mülakatlar",
+      "otherInterviews": "Diğer mülakatlar"
     },
     "withdraw": {
       "action": "Başvuruyu geri çek",
-      "dialogTitle": "Bu başvuruyu geri çekmek istiyor musunuz?",
-      "dialogDescription": "{{company}} şirketindeki \"{{job}}\" pozisyonuna başvurunuz kapatılacak.",
-      "dialogConsequence": "Bu işlem geri alınamaz. Planlanmış mülakatlarınız iptal edilir. Bu pozisyona daha sonra yeniden başvurabilirsiniz.",
-      "dialogConfirm": "Başvuruyu geri çek",
-      "success": "Başvurunuz geri çekildi.",
-      "alreadyClosed": "Bu başvuru zaten kapatılmıştı.",
-      "error": "Başvurunuz geri çekilemedi. Lütfen tekrar deneyin."
+      "dialogTitle": "Başvuru geri çekilsin mi?",
+      "dialogDescription": "{{company}} şirketindeki {{job}} başvurun kapanacak.",
+      "irreversible": "Bu işlem geri alınamaz",
+      "interviewsCancelled": "Planlanan mülakatın iptal edilir.",
+      "dialogCancel": "Vazgeç",
+      "dialogConfirm": "Geri çek",
+      "success": "Başvurun geri çekildi.",
+      "alreadyClosed": "Bu başvuru zaten kapanmış.",
+      "error": "Başvuru geri çekilemedi. Daha sonra tekrar dene."
     },
     "verifyEmail": {
-      "bannerTitle": "E-posta adresinizi doğrulayın",
-      "bannerBody": "{{email}} adresine bir onay bağlantısı gönderdik. Bir ilana başvurabilmek için önce onaylamanız gerekiyor.",
+      "bannerTitle": "E-posta adresini onayla",
+      "bannerBody": "Başvuru yapabilmek için {{email}} adresine gönderilen bağlantıyı aç.",
       "resend": "Bağlantıyı yeniden gönder",
       "resent": "Onay bağlantısı {{email}} adresine gönderildi.",
-      "resendError": "Bağlantı gönderilemedi. Lütfen tekrar deneyin.",
-      "blockedTitle": "Önce e-posta adresinizi onaylayın",
-      "blockedBody": "Başvurunuz e-posta adresinizle birlikte şirkete gidiyor, bu yüzden adresin size ulaştığını bilmemiz gerekiyor. {{email}} adresine gönderdiğimiz bağlantıyı açın — başvurularım sayfasından yeniden gönderebilirsiniz.",
-      "goToApplications": "Başvurularıma git",
-      "successTitle": "E-posta adresi onaylandı",
-      "successBody": "Teşekkürler — artık ilanlara başvurabilirsiniz.",
-      "failedTitle": "Bu bağlantı artık geçerli değil",
-      "failedBody": "Doğrulama bağlantıları 24 saat sonra geçersiz olur ve yalnızca bir kez kullanılabilir. Giriş yapıp başvurularım sayfasından yenisini gönderin."
+      "resendError": "Bağlantı gönderilemedi. Daha sonra tekrar dene.",
+      "blockedTitle": "Önce e-posta adresini onayla",
+      "blockedBody": "Başvuru yapabilmek için {{email}} adresine gönderilen bağlantıyla e-posta adresini onaylaman gerekiyor.",
+      "goToApplications": "Başvurularıma git"
     }
   },
   "candidateProfile": {
     "title": "Profilim",
-    "subtitle": "Kişisel bilgilerin, deneyim ve eğitimin, CV'n ve ön yazın.",
-    "loadError": "Profilin yüklenemedi.",
-    "notProvided": "Eklenmedi",
+    "loadError": "Profilin yüklenemedi",
     "edit": "Düzenle",
     "personal": {
       "heading": "Kişisel bilgiler",
       "dialogTitle": "Kişisel bilgileri düzenle",
-      "fullName": "Ad Soyad",
       "email": "E-posta",
-      "changeEmail": "Değiştir",
       "firstName": "Ad",
       "lastName": "Soyad",
-      "phone": "Telefon numarası",
+      "phone": "Telefon",
       "phoneInvalid": "Geçerli bir telefon numarası gir.",
       "phoneCountryCode": "Ülke kodu",
       "birthDate": "Doğum tarihi",
@@ -851,13 +1057,12 @@
       "location": "Konum",
       "militaryStatus": "Askerlik durumu",
       "drivingLicenses": "Ehliyet",
-      "notSelected": "Seçilmedi"
+      "notSelected": "Seçilmedi",
+      "addDetail": "Ekle: {{label}}"
     },
     "coverLetter": {
       "heading": "Ön yazı",
-      "description": "Başvururken hazır gelir; istersen ilana özel değiştirebilirsin.",
-      "empty": "Henüz ön yazı eklemedin.",
-      "add": "Ekle",
+      "empty": "Ekleyeceğin ön yazı başvuru formuna hazır gelir.",
       "placeholder": "Kendini ve neden iyi bir aday olduğunu birkaç paragrafta anlat.",
       "clear": "Temizle",
       "saved": "Ön yazı kaydedildi.",
@@ -871,21 +1076,19 @@
       "end": "Bitiş",
       "month": "Ay",
       "year": "Yıl",
-      "present": "Devam ediyor",
-      "editEntry": "Düzenle: {{name}}",
-      "removeEntry": "Sil: {{name}}",
       "removeTitle": "Bu kayıt silinsin mi?",
       "removeDescription": "\"{{name}}\" profilinden kaldırılacak.",
       "removeConfirm": "Sil",
       "saved": "Kaydedildi.",
       "removed": "Silindi.",
       "saveError": "Kaydedilemedi. Tekrar dene.",
-      "removeError": "Silinemedi. Tekrar dene."
+      "removeError": "Silinemedi. Tekrar dene.",
+      "ongoing": "{{start}}, sürüyor",
+      "entryMenu": "İşlemler: {{name}}",
+      "empty": "Henüz eklemedin."
     },
     "experiences": {
       "heading": "Deneyim",
-      "description": "Çalıştığın yerler ve pozisyonların.",
-      "empty": "Henüz deneyim eklemedin.",
       "addTitle": "Deneyim ekle",
       "editTitle": "Deneyimi düzenle",
       "limit": "En fazla {{count}} deneyim ekleyebilirsin.",
@@ -893,12 +1096,10 @@
       "positionPlaceholder": "ör. Backend Geliştirici",
       "company": "Şirket",
       "companyPlaceholder": "ör. Kumsal Lojistik",
-      "ongoing": "Halen burada çalışıyorum"
+      "ongoing": "Hâlâ burada çalışıyorum"
     },
     "educations": {
       "heading": "Eğitim",
-      "description": "Okulların, bölümlerin ve mezuniyet tarihlerin.",
-      "empty": "Henüz eğitim bilgisi eklemedin.",
       "addTitle": "Eğitim ekle",
       "editTitle": "Eğitimi düzenle",
       "limit": "En fazla {{count}} eğitim ekleyebilirsin.",
@@ -911,8 +1112,6 @@
     },
     "certificates": {
       "heading": "Sertifika ve kurslar",
-      "description": "Aldığın sertifikalar ve bitirdiğin kurslar.",
-      "empty": "Henüz sertifika veya kurs eklemedin.",
       "addTitle": "Sertifika veya kurs ekle",
       "editTitle": "Sertifikayı düzenle",
       "limit": "En fazla {{count}} sertifika veya kurs ekleyebilirsin.",
@@ -924,100 +1123,113 @@
     }
   },
   "interviewRoom": {
-    "signInTitle": "Bu odayı açmak için giriş yap",
-    "signInBody": "Bu link bir mülakat odasına götürüyor. Devam etmek için aday veya şirket kullanıcısı olarak giriş yap.",
+    "signInTitle": "Oda için giriş gerekiyor",
+    "membersOnly": "Oda yalnızca davetli adaya ve görüşmecilere açıktır.",
+    "candidateSignIn": "Aday girişi",
+    "companySignIn": "Şirket girişi",
     "notFoundTitle": "Oda bulunamadı",
-    "notFoundBody": "Bu link geçersiz veya bu mülakata erişimin yok.",
-    "errorTitle": "Bir şeyler ters gitti",
-    "errorBody": "Mülakat odası yüklenemedi. Lütfen tekrar dene.",
-    "openBody": "Oda açık. Hazır olduğunda görüşmeye katılabilirsin.",
+    "notFoundBody": "Bağlantı geçersiz veya bu hesabın mülakata erişim yetkisi yok.",
+    "loadError": "Oda yüklenemedi",
     "join": "Görüşmeye katıl",
-    "tooEarlyBody": "Oda {{time}} tarihinde açılacak.",
-    "endedBody": "Bu mülakat sona erdi.",
-    "unavailableBody": "Bu mülakat artık planlı değil.",
-    "state": {
-      "TooEarly": "Henüz açılmadı",
-      "Open": "Açık",
-      "Ended": "Sona erdi",
-      "Unavailable": "Kullanılamıyor"
+    "tooEarly": "Oda açılışı: {{time}}. Sayfa otomatik olarak güncellenir.",
+    "over": {
+      "Ended": "Bu mülakat sona erdi",
+      "Unavailable": "Bu mülakat artık planlı değil"
     },
     "entry": {
       "join": "Odaya katıl",
       "opensIn": "Oda {{when}} açılacak",
-      "opensAt": "Oda {{time}} tarihinde açılacak",
       "closed": "Oda kapandı",
-      "phone": "Telefon görüşmesi",
-      "testDevices": "Cihazını test et"
+      "testDevices": "Cihaz testi"
     },
     "lobby": {
-      "title": "Cihaz testi",
-      "intro": "Görüşmeden önce kameranı, mikrofonunu ve hoparlörünü dene. Görüntün ve sesin kimseye gitmez.",
-      "start": "Kamerayı ve mikrofonu dene",
-      "starting": "Kamera açılıyor…",
-      "retry": "Tekrar dene",
       "camera": "Kamera",
       "microphone": "Mikrofon",
       "speaker": "Hoparlör",
+      "devices": "Cihazlar",
+      "intro": "Kamera, mikrofon ve hoparlör görüşmeden önce denenebilir.",
+      "private": "Görüntü ve ses kimseye gönderilmez.",
+      "start": "Kamerayı ve mikrofonu dene",
+      "starting": "Kamera açılıyor",
       "cameraOff": "Kamera kapalı",
       "cameraTurnOn": "Kamerayı aç",
       "cameraTurnOff": "Kamerayı kapat",
       "micTurnOn": "Mikrofonu aç",
       "micTurnOff": "Mikrofonu kapat",
       "micLevel": "Mikrofon seviyesi",
-      "micHint": "Konuştuğunda çubuk hareket etmeli.",
+      "micHint": "Konuşurken çubuk hareket etmelidir.",
       "playTone": "Sesi dene",
       "toneFailed": "Ses çalınamadı.",
+      "noDevice": "Cihaz bulunamadı",
       "unnamedDevice": "Cihaz {{number}}",
-      "unsupported": "Bu tarayıcı kameraya ve mikrofona erişemiyor. Güncel bir Chrome, Edge, Firefox ya da Safari kullan.",
+      "unsupported": "Bu tarayıcı kameraya ve mikrofona erişemiyor. Chrome, Edge, Firefox veya Safari tarayıcısının güncel sürümü gerekir.",
       "error": {
-        "denied": "{{device}} için izin verilmedi. Adres çubuğundaki kamera simgesinden izin verip tekrar dene.",
-        "notFound": "{{device}} bulunamadı. Bağlı olduğundan emin ol ve tekrar dene.",
-        "inUse": "{{device}} başka bir uygulamada açık olabilir. O uygulamayı kapatıp tekrar dene.",
-        "unknown": "{{device}} açılamadı."
+        "denied": {
+          "title": "{{device}} için izin verilmedi",
+          "hint": "İzin, adres çubuğundaki kamera simgesinden verilebilir."
+        },
+        "notFound": {
+          "title": "{{device}} bulunamadı",
+          "hint": "Cihaz bağlandıktan sonra tekrar denenebilir."
+        },
+        "inUse": {
+          "title": "{{device}} kullanılamıyor",
+          "hint": "Cihaz başka bir uygulamada açık olabilir."
+        },
+        "unknown": {
+          "title": "{{device}} açılamadı",
+          "hint": "Sayfayı yenilemek sorunu çözebilir."
+        }
       }
     },
     "network": {
-      "title": "Bağlantı testi",
-      "intro": "İnternetinin görüntülü görüşmeye yetip yetmediğini gösterir. Birkaç saniye sürer.",
       "start": "Bağlantıyı test et",
-      "checking": "Test ediliyor…",
+      "checking": "Test ediliyor",
       "again": "Tekrar test et",
-      "failed": "Test başlatılamadı. Sayfayı yenileyip tekrar dene.",
-      "unsupported": "Bu tarayıcı görüntülü görüşmeyi desteklemiyor. Chrome, Edge, Firefox ya da Safari'nin güncel sürümünü kullan.",
+      "failed": "Test başlatılamadı. Sayfayı yenilemek sorunu çözebilir.",
+      "unsupported": "Bu tarayıcı görüntülü görüşmeyi desteklemiyor.",
       "result": {
-        "good": "Bağlantın görüşme için uygun.",
-        "slow": "Bağlantı yavaş, takılmalar yaşanabilir.",
-        "blocked": "Bu ağdan görüşmeye bağlanılamıyor. Başka bir ağ deneyin."
+        "good": "Bağlantı görüşme için uygun.",
+        "slow": "Bağlantı yavaş, görüşmede takılmalar yaşanabilir.",
+        "blocked": "Bu ağdan görüşmeye bağlanılamıyor. Başka bir ağ gerekir."
       }
     },
     "call": {
-      "connecting": "Görüşmeye bağlanılıyor…",
-      "waiting": "Diğer katılımcılar bekleniyor…",
-      "peerConnecting": "Bağlanıyor…",
-      "peerDropped": "Bağlantısı koptu, bekleniyor…",
-      "picturePaused": "Bağlantı zayıf, görüntü duraklatıldı. Ses devam ediyor.",
-      "ownPicturePaused": "Bağlantı zayıf: sesin gidiyor, görüntün durdu.",
-      "reconnecting": "Bağlantın koptu, yeniden bağlanılıyor…",
-      "you": "Sen",
+      "connecting": "Görüşmeye bağlanılıyor",
+      "waiting": "Diğer katılımcılar bekleniyor",
+      "noShowHint": "Mülakat {{count}} dakika önce başladı. Aday katılmazsa mülakat sayfasından “Gelmedi” olarak kaydedebilirsiniz.",
+      "peerConnecting": "Bağlanıyor",
+      "peerDropped": "Bağlantısı koptu, bekleniyor",
+      "picturePaused": "Görüntü durdu, ses devam ediyor.",
+      "ownPicturePaused": "Bağlantı zayıf. Ses iletiliyor, görüntü durdu.",
+      "reconnecting": "Bağlantı koptu, yeniden bağlanılıyor",
+      "you": "Ben",
       "leave": "Görüşmeden ayrıl",
       "rejoin": "Tekrar katıl",
-      "moveHere": "Buraya taşı",
+      "moveHere": "Buradan devam et",
       "backToLobby": "Lobiye dön",
-      "share": "Ekranını paylaş",
+      "writeFeedback": "Değerlendirme yaz",
+      "viewApplications": "Başvurularıma git",
+      "share": "Ekranı paylaş",
       "stopSharing": "Paylaşımı durdur",
-      "otherSharing": "Şu an başkası ekranını paylaşıyor",
+      "otherSharing": "Başka bir katılımcı ekranını paylaşıyor",
       "peerSharing": "Ekranını paylaşıyor",
-      "ownSharing": "Ekranını paylaşıyorsun",
-      "shareFailed": "Ekran paylaşılamadı. Tekrar dene.",
+      "ownSharing": "Ekran paylaşılıyor",
+      "shareFailed": "Ekran paylaşılamadı",
+      "caption": {
+        "micOff": "Mikrofon kapalı",
+        "share": "Ekran paylaş",
+        "leave": "Ayrıl"
+      },
       "chat": {
         "title": "Sohbet",
         "open": "Sohbeti aç",
         "openUnread": "Sohbeti aç, {{count}} yeni mesaj",
         "close": "Sohbeti kapat",
         "messages": "Mesajlar",
-        "notKept": "Mesajları sadece şu an görüşmede olanlar görür. Kaydedilmez, görüşmeden çıkınca silinir.",
+        "notKept": "Mesajlar kaydedilmez, görüşmeden çıkınca silinir.",
         "write": "Mesaj yaz",
-        "alone": "Yazmak için birinin katılmasını bekle",
+        "alone": "Görüşmede başka katılımcı yok",
         "send": "Gönder"
       },
       "quality": {
@@ -1028,227 +1240,196 @@
       "endForEveryone": "Görüşmeyi herkes için bitir",
       "endDialog": {
         "title": "Görüşme herkes için bitirilsin mi?",
-        "description": "Herkes görüşmeden çıkarılır ve oda kapanır. Sonucu ve değerlendirmeni mülakat detayından girebilirsin.",
+        "description": "Tüm katılımcıların bağlantısı kesilir ve oda kapatılır.",
         "confirm": "Herkes için bitir",
-        "failed": "Görüşme bitirilemedi. Tekrar dene."
+        "failed": "Görüşme bitirilemedi"
       },
       "role": {
         "Candidate": "Aday",
         "Interviewer": "Görüşmeci"
       },
       "ended": {
-        "left": "Görüşmeden ayrıldın.",
-        "full": "Oda dolu. Aynı anda en fazla bir aday ve üç görüşmeci olabilir.",
-        "notOpen": "Oda şu an açık değil.",
-        "notFound": "Bu görüşmeye katılamazsın.",
-        "unavailable": "Şu an görüşmeye bağlanılamıyor. Biraz sonra tekrar dene.",
-        "elsewhere": "Bu görüşmeye başka bir sekmeden ya da cihazdan bağlısın. Buraya taşırsan oradaki kapanır.",
-        "lost": "Görüşmeyle bağlantın koptu.",
-        "cancelled": "Bu görüşme iptal edildi.",
-        "rescheduled": "Görüşmenin saati değişti. Yeni saatte oda açılınca tekrar girebilirsin.",
-        "ended": "Görüşme sona erdi.",
-        "removedFromPanel": "Artık bu görüşmenin panelinde değilsin."
+        "left": {
+          "title": "Görüşmeden çıkış yapıldı",
+          "body": "Oda açık olduğu sürece tekrar katılmak mümkün."
+        },
+        "full": {
+          "title": "Oda dolu",
+          "body": "Görüşmeye en fazla bir aday ve üç görüşmeci katılabilir."
+        },
+        "notOpen": {
+          "title": "Oda açık değil",
+          "body": "Oda açıldığında tekrar denenebilir."
+        },
+        "notFound": {
+          "title": "Görüşmeye katılım mümkün değil",
+          "body": "Bu hesabın mülakata erişim yetkisi yok."
+        },
+        "unavailable": {
+          "title": "Görüşmeye bağlanılamıyor",
+          "body": "Birkaç dakika sonra tekrar denenebilir."
+        },
+        "elsewhere": {
+          "title": "Görüşme başka bir yerde açık",
+          "body": "Buradan devam edildiğinde diğer sekme veya cihazdaki bağlantı kapatılır."
+        },
+        "lost": {
+          "title": "Görüşmeyle bağlantı koptu",
+          "body": "İnternet bağlantısı kontrol edildikten sonra tekrar denenebilir."
+        },
+        "cancelled": {
+          "title": "Bu mülakat iptal edildi",
+          "body": "Yeni bir mülakat planlanırsa e-posta ile bildirilir."
+        },
+        "rescheduled": {
+          "title": "Mülakatın saati değişti",
+          "body": "Oda, yeni saatten kısa süre önce açılır."
+        },
+        "removedFromPanel": {
+          "title": "Görüşmeci listesinden çıkarıldınız",
+          "body": "Bu mülakatın görüşmecileri değiştirildi."
+        },
+        "ended": {
+          "title": "Görüşme sona erdi",
+          "interviewer": "Değerlendirmenizi şimdi gönderebilirsiniz.",
+          "candidate": "Başvurunun durumu değiştiğinde bildirim alacaksın."
+        }
       }
     }
   },
   "candidateSettings": {
     "title": "Ayarlar",
-    "subtitle": "Güvenliğini ve hesabını yönet.",
-    "currentPassword": "Mevcut şifre",
-    "currentPasswordInvalid": "Mevcut şifren hatalı.",
-    "nav": {
-      "security": "Güvenlik",
-      "account": "Hesap"
+    "currentPassword": "Mevcut parola",
+    "currentPasswordWrong": "Mevcut parola hatalı.",
+    "password": {
+      "title": "Parola",
+      "description": "Parolan değiştiğinde diğer cihazlardaki oturumların kapatılır.",
+      "submit": "Parolayı değiştir",
+      "changed": "Parolan değiştirildi"
     },
-    "security": {
-      "heading": "Güvenlik",
-      "subheading": "Şifren ve giriş e-postan.",
-      "passwordTitle": "Şifre değiştir",
-      "passwordSubtitle": "Değişiklikten sonra bu oturumun açık kalır; diğer tüm oturumların kapatılır.",
-      "newPassword": "Yeni şifre",
-      "confirmPassword": "Yeni şifre (tekrar)",
-      "passwordMismatch": "Şifreler eşleşmiyor.",
-      "passwordSubmit": "Şifreyi değiştir",
-      "passwordChanged": "Şifren değiştirildi.",
-      "passwordChangeError": "Şifre değiştirilemedi. Tekrar dene.",
-      "emailTitle": "E-posta değiştir",
-      "emailSubtitle": "Yeni adrese bir onay bağlantısı göndereceğiz. E-postan ancak o bağlantıyı açınca değişir; ardından tüm oturumların kapatılır.",
+    "email": {
+      "title": "Giriş e-postası",
+      "description": "Yeni adresine onay bağlantısı gönderilir. Onaylanana kadar {{email}} geçerli kalır.",
       "newEmail": "Yeni e-posta",
-      "emailSubmit": "Onay bağlantısı gönder",
-      "emailRequested": "Onay bağlantısı gönderildi.",
-      "emailRequestedHint": "{{email}} adresinin gelen kutusunu kontrol et ve bağlantıyı 1 saat içinde aç.",
-      "emailChangeError": "E-posta değişikliği başlatılamadı. Tekrar dene.",
-      "emailInvalid": "Geçerli bir e-posta adresi gir.",
-      "emailUnchanged": "Bu zaten mevcut e-posta adresin.",
-      "emailTaken": "Bu e-posta ile kayıtlı bir hesap zaten var."
+      "submit": "Onay bağlantısı gönder",
+      "sentTitle": "Onay bağlantısı gönderildi",
+      "sentText": "Gönderilen adres: {{email}}. Bağlantı 1 saat geçerlidir.",
+      "unchanged": "Bu adres zaten kullandığın adres.",
+      "taken": "Bu e-posta ile kayıtlı bir hesap zaten var.",
+      "failed": "Onay bağlantısı gönderilemedi"
     },
-    "account": {
-      "heading": "Hesap",
-      "subheading": "Hesabını geçici olarak durdur ya da kalıcı olarak sil.",
-      "downloadTitle": "Verilerini indir",
-      "downloadDescription": "Hakkında tuttuğumuz her şeyi içeren bir dosya: hesabın, başvuruların, mülakatların ve bildirimlerin.",
-      "downloadSubmit": "İndir",
-      "downloadError": "Verilerin hazırlanamadı. Tekrar dene.",
-      "freezeTitle": "Hesabı dondur",
-      "freezeDescription": "Hesabını sen yeniden aktifleştirene kadar duraklatır. İstediğin zaman giriş yapıp tek tıkla geri alabilirsin.",
-      "freezeSubmit": "Hesabı dondur",
-      "freezeError": "Hesap dondurulamadı. Tekrar dene.",
-      "freezeDialogTitle": "Hesabını dondurmak istiyor musun?",
-      "freezeDialogDescription": "Sen yeniden aktifleştirene kadar her şey duraklar. İstediğin zaman giriş yapıp tek tıkla geri alabilirsin.",
-      "freezeDialogConfirm": "Evet, dondur",
-      "deleteTitle": "Hesabı sil",
-      "deleteWarning": "Hesabın 14 gün sonra kalıcı olarak silinir. Bu sürede giriş yapıp silmeyi iptal edebilirsin. Silindiğinde profilindeki bilgiler ve CV'n geri getirilemez şekilde silinir. Şirketlerdeki başvuruların anonimleşir, devam edenler geri çekilir. E-posta adresin de yeni bir kayıt için kullanılabilir hale gelir.",
-      "deleteSubmit": "Hesabımı sil",
-      "deleteError": "Hesap silinemedi. Tekrar dene.",
-      "deletionScheduled": "Hesabın {{date}} tarihinden sonra silinecek. O zamana kadar giriş yapıp iptal edebilirsin.",
-      "deleteDialogTitle": "Hesabını silmek istiyor musun?",
-      "deleteConfirmLabel": "Onaylamak için {{word}} yaz",
-      "deleteConfirmMismatch": "Onaylamak için tam olarak DELETE yaz.",
-      "deleteDialogConfirm": "Kalıcı olarak sil"
+    "download": {
+      "title": "Verilerini indir",
+      "description": "Hesap, başvuru, mülakat ve bildirim verilerini tek dosya olarak indirebilirsin.",
+      "submit": "İndir",
+      "failed": "Veriler indirilemedi"
+    },
+    "freeze": {
+      "title": "Hesabı dondur",
+      "description": "Hesabını yeniden aktifleştirene kadar başvuru yapamazsın.",
+      "dialogTitle": "Hesabın dondurulsun mu?",
+      "confirm": "Dondur",
+      "failed": "Hesap dondurulamadı"
+    },
+    "delete": {
+      "title": "Hesabı sil",
+      "description": "Hesabın 14 gün sonra kalıcı olarak silinir. Bu süre içinde işlemi iptal edebilirsin.",
+      "submit": "Hesabımı sil",
+      "dialogTitle": "Hesabın silinsin mi?",
+      "dialogText": "Profilin ve CV'n silinir, devam eden başvuruların geri çekilir.",
+      "wordLabel": "Onaylamak için {{word}} yaz",
+      "wordMismatch": "Tam olarak {{word}} yaz.",
+      "confirm": "Kalıcı olarak sil",
+      "scheduled": "Silinme tarihi: {{date}}. O güne kadar giriş yapıp işlemi iptal edebilirsin.",
+      "failed": "Hesap silinemedi"
     },
     "cv": {
       "heading": "CV",
-      "description": "CV'nizi bir kez yükleyin, her başvuruda yeniden kullanın.",
-      "uploadedOn": "{{date}} tarihinde yüklendi",
+      "uploadTitle": "CV'ni yükle",
+      "uploadHint": "Yüklediğin CV başvurularında kullanılır.",
+      "dropLabel": "Dosyayı sürükle veya seç",
+      "uploadedOn": "Yüklenme: {{date}}",
       "download": "İndir",
-      "replaceHint": "Yeni dosya yüklerseniz yukarıdakinin yerini alır.",
       "uploaded": "CV yüklendi",
-      "uploadError": "CV yüklenemedi.",
+      "uploadError": "CV yüklenemedi. Tekrar dene.",
+      "removeTitle": "CV kaldırılsın mı?",
+      "removeDescription": "CV profilinden kaldırılacak. Gönderdiğin başvurular etkilenmez.",
       "removed": "CV kaldırıldı",
-      "removeError": "CV kaldırılamadı.",
-      "downloadError": "İndirme bağlantısı oluşturulamadı."
+      "removeError": "CV kaldırılamadı. Tekrar dene.",
+      "downloadError": "CV indirilemedi. Tekrar dene."
     }
   },
   "cancelAccountDeletion": {
     "title": "Hesabın silinecek",
-    "description": "Hesabın {{date}} tarihinden sonra kalıcı olarak silinecek. Fikrini değiştirdiysen silmeyi iptal edebilirsin.",
+    "text": "Hesabın {{date}} tarihinden sonra kalıcı olarak silinir. Bu tarihe kadar silme işlemini iptal edebilirsin.",
     "confirm": "Silmeyi iptal et",
     "done": "Silme iptal edildi, hesabın yeniden aktif.",
-    "failed": "Silme iptal edilemedi. Tekrar dene.",
-    "signOut": "Çıkış yap",
+    "failed": "Silme iptal edilemedi",
     "inProgressTitle": "Hesabın siliniyor",
-    "inProgressDescription": "Bekleme süresi doldu. Hesabın bir gün içinde kalıcı olarak silinecek ve bu artık iptal edilemez."
+    "inProgressText": "Bekleme süresi doldu, işlem iptal edilemez."
   },
   "reactivateAccount": {
     "title": "Hesabın dondurulmuş",
-    "description": "Hesabın donuk olduğu sürece her şey duraklatılır. Kaldığın yerden devam etmek için yeniden aktifleştir.",
-    "confirm": "Hesabı yeniden aktifleştir",
-    "done": "Tekrar hoş geldin — hesabın yeniden aktif.",
-    "failed": "Hesap yeniden aktifleştirilemedi. Tekrar dene.",
-    "signOut": "Çıkış yap"
+    "text": "Devam etmek için hesabını yeniden aktifleştir.",
+    "confirm": "Yeniden aktifleştir",
+    "done": "Hesabın yeniden aktif.",
+    "failed": "Hesap aktifleştirilemedi"
   },
   "confirmEmailChange": {
-    "title": "E-posta değişikliğini onayla",
-    "description": "Bu adresi yeni giriş e-postan yapmak için aşağıdaki butona tıkla.",
+    "title": "Yeni e-postanı onayla",
+    "text": "Onayladığında giriş e-postan değişir ve tüm oturumların kapatılır.",
     "confirm": "Değişikliği onayla",
-    "success": "E-posta adresin değiştirildi.",
-    "successHint": "Tüm oturumların kapatıldı. Yeni e-postanla tekrar giriş yap.",
-    "goToLogin": "Girişe git",
-    "missingToken": "Bu bağlantıda onay kodu eksik. E-postadaki bağlantıyı yeniden aç.",
-    "failed": "Bu bağlantı geçersiz, süresi dolmuş ya da daha önce kullanılmış."
+    "failed": "E-posta adresi değiştirilemedi",
+    "doneTitle": "E-posta adresin değişti",
+    "doneText": "Yeni e-posta adresinle giriş yapabilirsin.",
+    "invalidText": "Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış. Değişikliği ayarlardan yeniden isteyebilirsin.",
+    "emailTakenTitle": "Bu adres kullanılamıyor",
+    "emailTakenText": "Bu e-posta adresiyle açılmış başka bir hesap var. Ayarlardan farklı bir adres girebilirsin.",
+    "goToSettings": "Ayarlara git"
   },
   "notifications": {
     "title": "Bildirimler",
-    "subtitle": "Başvurularınla ilgili gelişmeler.",
-    "companySubtitle": "Ekibinin işe alım süreciyle ilgili gelişmeler.",
     "bellLabel": "Bildirimler",
-    "empty": "Henüz bildirimin yok.",
-    "loadError": "Bildirimler yüklenemedi.",
+    "empty": "Henüz bildirim yok",
+    "loadError": "Bildirimler yüklenemedi",
     "retry": "Tekrar dene",
     "markAllRead": "Tümünü okundu işaretle",
     "viewAll": "Tüm bildirimleri gör",
-    "applicationViewed": "\"{{jobTitle}}\" başvurun şirket tarafından görüntülendi",
-    "cvDownloaded": "\"{{jobTitle}}\" için CV'n şirket tarafından indirildi",
-    "profileViewed": "\"{{jobTitle}}\" başvurun için profilin şirket tarafından görüntülendi",
-    "newApplication": "{{candidateName}}, \"{{jobTitle}}\" pozisyonuna başvurdu",
-    "stageChanged": "\"{{jobTitle}}\" başvurun \"{{stage}}\" aşamasına taşındı",
-    "interviewScheduled": "\"{{jobTitle}}\" için mülakat planlandı: {{type}}, {{date}}",
-    "interviewRescheduled": "\"{{jobTitle}}\" mülakatın taşındı: {{type}}, {{previousDate}} → {{date}}",
-    "interviewCancelled": "\"{{jobTitle}}\" mülakatın iptal edildi: {{type}}, {{date}}",
-    "interviewReminderDayBefore": "Hatırlatma: \"{{jobTitle}}\" mülakatın yarın: {{type}}, {{date}}",
-    "interviewReminderStartingSoon": "\"{{jobTitle}}\" mülakatın birazdan başlıyor: {{type}}, {{date}}",
-    "generic": "Yeni bir bildirimin var"
+    "applicationViewed": "{{jobTitle}} başvurun şirket tarafından görüntülendi",
+    "cvDownloaded": "{{jobTitle}} başvurundaki CV'n şirket tarafından indirildi",
+    "profileViewed": "{{jobTitle}} başvurun için profilin şirket tarafından görüntülendi",
+    "newApplication": "{{candidateName}}, {{jobTitle}} pozisyonuna başvurdu",
+    "stageChanged": "{{jobTitle}} başvurun {{stage}} aşamasına taşındı",
+    "interviewScheduled": "{{jobTitle}} için {{interview}} planlandı: {{date}}",
+    "interviewRescheduled": "{{jobTitle}} için {{interview}} tarihi değişti: {{date}} (önceki: {{previousDate}})",
+    "interviewCancelled": "{{jobTitle}} için {{interview}} iptal edildi: {{date}}",
+    "interviewReminderDayBefore": "Hatırlatma: {{jobTitle}} için {{interview}}, {{date}}",
+    "interviewReminderStartingSoon": "{{jobTitle}} için {{interview}} birazdan başlıyor: {{date}}",
+    "generic": "Yeni bildirim",
+    "today": "Bugün",
+    "earlier": "Daha önce",
+    "unread": "Okunmadı"
   },
   "auth": {
-    "tagline": "Aday takibi, doğru şekilde",
-    "brandHead": "Birlikte daha iyi işe alın.",
-    "brandSub": "İlanlar, adaylar, mülakatlar ve yapılandırılmış geri bildirim için tek çalışma alanı — tüm işe alım ekibiniz için.",
+    "brandHead": "Her aşaması takip edilebilir işe alım süreçleri.",
+    "brandSub": "İlanlar, adaylar, mülakatlar ve değerlendirmeler tüm ekibiniz için tek yerde.",
     "email": "E-posta",
     "password": "Parola",
-    "forgot": "Parolanı mı unuttun?",
-    "remember": "Oturumumu açık tut",
     "signInBtn": "Giriş yap",
-    "noAccount": "Ats’te yeni misin?",
-    "createOne": "Çalışma alanı oluştur",
-    "loginTitle": "Tekrar hoş geldin",
-    "loginSub": "{{company}} çalışma alanına giriş yap.",
     "companyName": "Şirket adı",
     "workspaceUrl": "Çalışma alanı adresi",
-    "urlPreview": "Çalışma alanın şu adreste olacak:",
     "firstName": "Ad",
     "lastName": "Soyad",
     "slugPlaceholder": "sirketiniz",
-    "createBtn": "Çalışma alanı oluştur",
-    "haveAccount": "Zaten hesabın var mı?",
-    "signInLink": "Giriş yap",
-    "regTitle": "Çalışma alanını oluştur",
-    "regSub": "Dakikalar içinde işe almaya başla — kredi kartı gerekmez.",
-    "pwHint": "En az 8 karakter.",
-    "terms": "Devam ederek Şartlar ve Gizlilik Politikası’nı kabul edersiniz.",
-    "invTitle": "Davetini kabul et",
-    "invSub": "Ekibe katılmak için adını ve bir parola belirle.",
-    "invitedBy": "seni katılmaya davet etti:",
-    "asRole": "rol:",
-    "acceptBtn": "Kabul et ve katıl",
-    "setPassword": "Bir parola seç",
-    "tabLogin": "Giriş",
-    "tabRegister": "Kayıt",
-    "tabInvite": "Davet",
-    "invitationAccepted": "Hesabın hazır. Lütfen giriş yap.",
-    "missingToken": "Bu davet bağlantısında token eksik.",
-    "forgotPassword": {
-      "link": "Şifrenizi mi unuttunuz?",
-      "title": "Şifrenizi sıfırlayın",
-      "subtitle": "Kurumsal e-postanızı girin, yeni şifre belirlemeniz için bir bağlantı gönderelim.",
-      "submit": "Sıfırlama bağlantısı gönder",
-      "sentTitle": "E-postanızı kontrol edin",
-      "sentBody": "Bu adrese ait bir hesap varsa, yeni şifre belirlemeniz için bir bağlantı gönderdik. Bağlantı 1 saat içinde geçerliliğini yitirir.",
-      "backToSignIn": "Girişe dön",
-      "failed": "Sıfırlama bağlantısı gönderilemedi. Tekrar deneyin."
-    },
-    "resetPassword": {
-      "title": "Yeni şifre belirleyin",
-      "subtitle": "Hesabınız için yeni bir şifre seçin. Bu işlem diğer tüm cihazlardaki oturumları kapatır.",
-      "newPassword": "Yeni şifre",
-      "confirmPassword": "Yeni şifreyi doğrulayın",
-      "submit": "Yeni şifreyi kaydet",
-      "missingToken": "Bu bağlantı eksik. Yeni bir bağlantı isteyin.",
-      "invalidLink": "Bu sıfırlama bağlantısı geçersiz, süresi dolmuş veya daha önce kullanılmış.",
-      "requestNew": "Yeni bağlantı isteyin",
-      "doneTitle": "Şifre güncellendi",
-      "doneBody": "Yeni şifrenizle giriş yapın. Diğer tüm oturumlar kapatıldı."
-    },
-    "confirmEmail": {
-      "pendingTitle": "Gelen kutunuzu kontrol edin",
-      "pendingBody": "{{email}} adresine bir onay bağlantısı gönderdik. Çalışma alanınızı tamamlamak için açın — giriş yapabilmek için önce onaylamanız gerekiyor.",
-      "successTitle": "E-posta adresi onaylandı",
-      "successBody": "Artık giriş yapabilirsiniz.",
-      "failedTitle": "Bu onay bağlantısı artık geçerli değil",
-      "failedBody": "Onay bağlantıları 24 saat sonra geçersiz olur. E-posta adresinizi girin, yenisini gönderelim.",
-      "resendLabel": "E-posta adresi",
-      "resendAction": "Yeni bağlantı gönder",
-      "resendSent": "Bu adrese ait bir hesap varsa yeni bağlantı yolda.",
-      "resendError": "Bağlantı gönderilemedi. Lütfen tekrar deneyin.",
-      "goToLogin": "Girişe dön"
-    }
+    "emailPlaceholder": "ornek@eposta.com"
   },
   "validation": {
     "required": "Bu alan zorunludur.",
-    "email": "Geçerli bir e-posta adresi girin.",
+    "email": "E-posta adresi geçerli değil.",
     "passwordMin": "Parola en az {{count}} karakter olmalı.",
-    "slugFormat": "Yalnızca küçük harf, rakam ve tire kullanın.",
-    "phone": "Geçerli bir telefon numarası girin.",
-    "url": "http:// veya https:// ile başlayan tam bir URL girin.",
+    "passwordCharacters": "Parola büyük harf, küçük harf, rakam ve sembol içermelidir.",
+    "phone": "Geçerli bir telefon numarası gir.",
+    "url": "https:// ile başlayan tam adresi girin.",
     "maxLength": "En fazla {{count}} karakter olmalı.",
     "minLength": "En az {{count}} karakter olmalı.",
     "coverLetterFewLetters": "Ön yazı çoğunlukla harflerden oluşmalı.",
@@ -1258,32 +1439,14 @@
     "monthYearRequired": "Ay ve yıl seç.",
     "futureMonth": "Gelecekteki bir ay seçilemez.",
     "tooOld": "En fazla {{count}} yıl öncesi seçilebilir.",
-    "endBeforeStart": "Bitiş, başlangıçtan önce olamaz."
+    "endBeforeStart": "Bitiş, başlangıçtan önce olamaz.",
+    "passwordMismatch": "Parolalar eşleşmiyor."
   },
   "authError": {
-    "invalidCredentials": "E-posta veya parola hatalı.",
-    "invitationInvalid": "Bu davet geçersiz veya süresi dolmuş.",
-    "emailInUse": "Bu e-posta ile bir kullanıcı zaten var.",
-    "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-    "emailNotConfirmed": "Giriş yapmadan önce e-posta adresinizi onaylayın.",
-    "confirmationInvalid": "Bu onay bağlantısı geçersiz, süresi dolmuş veya kullanılmış.",
-    "consentRequired": "Hesap açmak için onay kutusunu işaretle."
-  },
-  "form": {
-    "department": "Departman",
-    "notes": "Notlar",
-    "notesPlaceholder": "İşe alım ekibi için not ekle…",
-    "invalidEmail": "Geçerli bir e-posta adresi girin."
-  },
-  "table": {
-    "candidate": "Aday",
-    "role": "Pozisyon",
-    "stage": "Aşama",
-    "status": "Durum",
-    "applied": "Başvuru",
-    "showing": "Gösterilen {{from}} / {{total}}",
-    "rows_one": "{{count}} başvuru",
-    "rows_other": "{{count}} başvuru"
+    "tryLater": {
+      "candidate": "Lütfen daha sonra tekrar dene.",
+      "company": "Lütfen daha sonra tekrar deneyin."
+    }
   },
   "status": {
     "Draft": "Taslak",
@@ -1361,11 +1524,11 @@
     "Other": "Diğer"
   },
   "employeeCountRange": {
-    "From1To10": "1–10 çalışan",
-    "From11To50": "11–50 çalışan",
-    "From51To200": "51–200 çalışan",
-    "From201To500": "201–500 çalışan",
-    "Over500": "500+ çalışan"
+    "From1To10": "1–10",
+    "From11To50": "11–50",
+    "From51To200": "51–200",
+    "From201To500": "201–500",
+    "Over500": "500+"
   },
   "militaryStatus": {
     "Completed": "Yapıldı",
@@ -1386,37 +1549,10 @@
     "HiringManager": "İşe alım müdürü",
     "ReadOnly": "Salt okunur"
   },
-  "stats": {
-    "openJobs": "Açık ilanlar",
-    "candidates": "Aktif adaylar",
-    "interviews": "Bu haftaki mülakatlar",
-    "offer": "Teklif kabul oranı"
-  },
   "responseBadge": {
-    "label": "Adaylara geri dönüyor",
-    "about": "Geri dönüş rozeti hakkında",
-    "explanation": "Bu şirket son 12 ayda aldığı başvuruların en az %75'ine geri dönüş yaptı: aşamayı değiştirdi, reddetti ya da işe aldı. Rozet, en az 20 başvurusu olan şirketler için hesaplanır."
-  },
-  "empty": {
-    "title": "Henüz başvuru yok",
-    "body": "Adaylar bu ilana başvurduğunda burada görünecek.",
-    "cta": "İlan bağlantısını paylaş"
-  },
-  "menu": {
-    "view": "Profili gör",
-    "edit": "Başvuruyu düzenle",
-    "remove": "Reddedilenlere taşı"
-  },
-  "interview": {
-    "scheduleTitle": "Mülakat planla",
-    "type": "Mülakat türü",
-    "when": "Tarih ve saat",
-    "schedule": "Planla"
-  },
-  "activity": {
-    "submitted": "bir başvuru gönderdi.",
-    "moved": "adayı taşıdı",
-    "rejected": "başvuruyu reddetti."
+    "label": "Başvurulara yüksek geri dönüş oranı",
+    "explanation": "Bu şirket son 12 ayda aldığı başvuruların en az %75'ine geri dönüş yaptı.",
+    "basis": "Rozet, en az 20 başvurusu olan şirketler için hesaplanır."
   },
   "interviewStatus": {
     "Scheduled": "Planlandı",
@@ -1434,7 +1570,7 @@
     "ApplicationRejected": "Başvuru reddedildi"
   },
   "noShowParty": {
-    "Candidate": "Aday gelmedi",
-    "Interviewer": "Görüşmeci gelmedi"
+    "Candidate": "Aday katılmadı",
+    "Interviewer": "Görüşmeci katılmadı"
   }
 }

@@ -1,50 +1,22 @@
-import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { Sidebar } from './Sidebar';
+import { PanelRail } from './PanelRail';
+import { PanelTabBar } from './PanelTabBar';
 import { Topbar } from './Topbar';
 
-/* Fixed sidebar on lg+, an off-canvas drawer below that. */
+/* A sheet in the dark frame, with the navigation on the left, or at the bottom on phones. */
 export function AppShell() {
-  const { t } = useTranslation();
-  const [isDrawerOpen, setDrawerOpen] = useState(false);
-  const closeDrawer = () => setDrawerOpen(false);
-
-  useEffect(() => {
-    if (!isDrawerOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setDrawerOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isDrawerOpen]);
-
   return (
-    <div className="min-h-screen bg-bg text-text">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-border bg-card lg:flex lg:flex-col">
-        <Sidebar />
-      </aside>
-
-      {isDrawerOpen && (
-        <div className="lg:hidden">
-          <button
-            type="button"
-            aria-label={t('common.closeMenu')}
-            onClick={closeDrawer}
-            className="fixed inset-0 z-40 bg-black/40"
-          />
-          <aside className="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-card">
-            <Sidebar onNavigate={closeDrawer} />
-          </aside>
+    <div className="flex min-h-dvh bg-frame">
+      <PanelRail />
+      <div className="flex min-w-0 flex-1 flex-col p-1.5 max-md:pb-18 md:py-3 md:pl-0 md:pr-3">
+        <div className="flex-1 rounded-[10px] bg-bg text-text">
+          <Topbar />
+          <main className="sheet-padding py-4.5 md:py-6">
+            <Outlet />
+          </main>
         </div>
-      )}
-
-      <div className="flex min-h-screen flex-col lg:pl-60">
-        <Topbar onMenuClick={() => setDrawerOpen(true)} />
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <Outlet />
-        </main>
       </div>
+      <PanelTabBar />
     </div>
   );
 }

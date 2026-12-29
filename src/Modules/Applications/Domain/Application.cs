@@ -29,12 +29,10 @@ public sealed class Application : ITenantScoped, IAuditable, ISoftDeletable
     // When someone at the company first opened the candidate's profile from this application.
     public DateTime? FirstProfileViewedAtUtc { get; private set; }
 
-    // Every view after the first, for the candidate. Written with a direct UPDATE, not through this
-    // entity. Each count is the number of days with a download or view, so reloads don't add to it.
-    public int CvDownloadDayCount { get; private set; }
-    public DateTime? LastCvDownloadedAtUtc { get; private set; }
-    public int ProfileViewDayCount { get; private set; }
-    public DateTime? LastProfileViewedAtUtc { get; private set; }
+    // Every download and view, oldest first, for the candidate. Written with a direct UPDATE, not through
+    // this entity.
+    public DateTime[] CvDownloadsAtUtc { get; private set; } = [];
+    public DateTime[] ProfileViewsAtUtc { get; private set; } = [];
 
     // The last time someone at the company opened, moved or decided on it.
     public DateTime? LastCompanyActivityAtUtc { get; private set; }
