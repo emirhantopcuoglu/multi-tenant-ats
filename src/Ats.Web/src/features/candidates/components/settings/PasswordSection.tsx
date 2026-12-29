@@ -9,7 +9,7 @@ import { createPasswordSchema } from '@/features/auth/passwordRules';
 import { toApiError } from '@/lib/problemDetails';
 import { useChangeCandidatePassword } from '../../useCandidateProfile';
 import { CurrentPasswordField } from './CurrentPasswordField';
-import { SettingsSection } from './SettingsSection';
+import { SheetSection } from '@/components/layout/SheetSection';
 
 export function PasswordSection() {
   const { t } = useTranslation();
@@ -60,7 +60,7 @@ export function PasswordSection() {
   });
 
   return (
-    <SettingsSection
+    <SheetSection
       title={t('candidateSettings.password.title')}
       description={t('candidateSettings.password.description')}
     >
@@ -92,6 +92,6 @@ export function PasswordSection() {
           {t('candidateSettings.password.submit')}
         </Button>
       </form>
-    </SettingsSection>
+    </SheetSection>
   );
 }

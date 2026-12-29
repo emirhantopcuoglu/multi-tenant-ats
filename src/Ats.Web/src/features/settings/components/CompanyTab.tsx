@@ -102,11 +102,10 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }) {
           <SocialLinkFields register={register} errors={formState.errors} />
         </FormSection>
 
-        <BenefitPicker
-          registration={register('benefits')}
-          label={t('settings.company.benefits')}
-          hint={t('settings.company.benefitsHint')}
-        />
+        <FormSection title={t('settings.company.benefits')}>
+          <p className="text-sm text-text-muted">{t('settings.company.benefitsHint')}</p>
+          <BenefitPicker registration={register('benefits')} label={t('settings.company.benefits')} />
+        </FormSection>
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-divider pt-4">
           <CareersPageLink slug={profile.slug} />

@@ -8,7 +8,7 @@ import { Button, Field, FieldGroup, Input, Notice, useToast } from '@/components
 import { toApiError } from '@/lib/problemDetails';
 import { useRequestCandidateEmailChange } from '../../useCandidateProfile';
 import { CurrentPasswordField } from './CurrentPasswordField';
-import { SettingsSection } from './SettingsSection';
+import { SheetSection } from '@/components/layout/SheetSection';
 
 /* The problems the candidate can fix, by the server's error code. */
 const FIELD_ERRORS = {
@@ -66,7 +66,7 @@ export function EmailSection() {
   });
 
   return (
-    <SettingsSection
+    <SheetSection
       title={t('candidateSettings.email.title')}
       description={t('candidateSettings.email.description', { email: user?.email })}
     >
@@ -95,6 +95,6 @@ export function EmailSection() {
           {t('candidateSettings.email.submit')}
         </Button>
       </form>
-    </SettingsSection>
+    </SheetSection>
   );
 }

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { inlineLabel } from '@/lib/inlineLabel';
 import type { MarketplaceJob } from '@/types/marketplace';
 
 type JobFactsProps = Pick<MarketplaceJob, 'city' | 'workArrangement' | 'employmentType' | 'experienceLevel'>;
@@ -6,8 +7,7 @@ type JobFactsProps = Pick<MarketplaceJob, 'city' | 'workArrangement' | 'employme
 /* "Kocaeli, ofisten, tam zamanlı" and "Deneyim: orta seviye" on two lines. */
 export function JobFacts({ city, workArrangement, employmentType, experienceLevel }: JobFactsProps) {
   const { t, i18n } = useTranslation();
-  // The labels start with a capital for selects; here they are in the middle of a line.
-  const inline = (label: string) => label.toLocaleLowerCase(i18n.language);
+  const inline = (label: string) => inlineLabel(label, i18n.language);
 
   return (
     <>

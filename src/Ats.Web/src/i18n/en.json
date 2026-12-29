@@ -29,6 +29,14 @@
     "noAccess": {
       "title": "You don't have access to this page",
       "body": "Ask your company admin for access."
+    },
+    "filters": {
+      "search": "Search",
+      "all": "All",
+      "toggle": "Filter",
+      "toggleWithCount": "Filter ({{count}})",
+      "clear": "Clear filters",
+      "noResults": "No results found"
     }
   },
   "nav": {
@@ -42,24 +50,19 @@
   },
   "jobs": {
     "newJob": "New job",
-    "searchPlaceholder": "Search by title…",
-    "filterStatus": "Filter by status",
-    "allStatuses": "All statuses",
-    "rowActions": "Row actions",
-    "rows_one": "{{count}} job",
-    "rows_other": "{{count}} jobs",
-    "loadError": "Couldn't load jobs.",
+    "searchPlaceholder": "By title",
+    "rowActions": "Actions: {{title}}",
+    "rows_one": "{{count, number}} job",
+    "rows_other": "{{count, number}} jobs",
+    "loadError": "Jobs could not be loaded",
     "retry": "Try again",
-    "formPlaceholder": "The job form arrives in step 3.2.",
     "col": {
-      "title": "Title",
+      "title": "Job",
       "location": "Location",
       "type": "Type",
-      "level": "Level",
-      "workArrangement": "Work arrangement",
       "applications": "Applications",
       "status": "Status",
-      "created": "Created"
+      "actions": "Actions"
     },
     "action": {
       "view": "View job post",
@@ -71,14 +74,14 @@
     },
     "empty": {
       "title": "No jobs yet",
-      "body": "Create your first job posting to start hiring.",
-      "filtered": "No jobs match your filters."
+      "body": "The jobs you create are listed here.",
+      "filtered": "No jobs match the selected filters."
     },
     "toast": {
       "published": "Job published.",
       "closed": "Job closed.",
       "archived": "Job archived.",
-      "error": "Action failed. Please try again.",
+      "error": "The action could not be completed. Please try again.",
       "republished": "Job published again."
     },
     "expiresOn": "Open until {{date}}",
@@ -89,12 +92,16 @@
     },
     "closeDialog": {
       "title": "Close this job?",
-      "description": "The posting comes off your careers page and takes no new applications. The applications you already have stay on the board.",
+      "description": "The job is removed from your careers page and takes no new applications.",
+      "keptApplications_one": "The {{count, number}} existing application is kept.",
+      "keptApplications_other": "The {{count, number}} existing applications are kept.",
       "reasonLabel": "Reason",
-      "reasonPlaceholder": "Choose a reason",
-      "reasonRequired": "Choose a reason.",
+      "reasonPlaceholder": "Not selected",
+      "reasonRequired": "A reason is required.",
       "confirm": "Close job"
-    }
+    },
+    "careersPage": "Careers page",
+    "notPublished": "Not published yet"
   },
   "applications": {
     "searchPlaceholder": "Search candidates…",
@@ -104,8 +111,8 @@
     "allStages": "All stages",
     "filterStatus": "Filter by status",
     "allStatuses": "All statuses",
-    "rows_one": "{{count}} application",
-    "rows_other": "{{count}} applications",
+    "rows_one": "{{count, number}} application",
+    "rows_other": "{{count, number}} applications",
     "loadError": "Couldn't load applications.",
     "retry": "Try again",
     "col": {
@@ -721,27 +728,21 @@
     "editTitle": "Edit job",
     "title": "Title",
     "description": "Description",
-    "descriptionHint": "Markdown supported.",
-    "write": "Write",
     "preview": "Preview",
-    "previewEmpty": "Nothing to preview yet.",
     "department": "Department",
     "city": "City",
     "country": "Country",
     "countryPlaceholder": "Select country",
     "cityPlaceholder": "Select city",
-    "selectCountryFirst": "Select a country first",
+    "selectCountryFirst": "Country first",
     "employmentType": "Employment type",
     "experienceLevel": "Experience level",
     "workArrangement": "Work arrangement",
-    "salary": "Salary range (optional)",
     "salaryMin": "Min",
     "salaryMax": "Max",
     "currency": "Currency",
-    "currencyPlaceholder": "Select currency",
-    "benefits": "Benefits (optional)",
-    "benefitsHint": "The ones you pick show on the job page.",
-    "saveDraft": "Save as draft",
+    "currencyPlaceholder": "Not selected",
+    "saveDraft": "Save draft",
     "saveChanges": "Save changes",
     "publish": "Publish",
     "titleMax": "Title must be at most {{count}} characters.",
@@ -754,7 +755,21 @@
     "descriptionRequiredToPublish": "A description is required to publish.",
     "savedToast": "Job saved.",
     "publishedToast": "Job published.",
-    "loadError": "Couldn't load this job."
+    "loadError": "The job could not be loaded",
+    "sections": {
+      "posting": "Job",
+      "postingHint": "The title and description of the job.",
+      "conditions": "Conditions",
+      "conditionsHint": "Candidates filter jobs by these details.",
+      "salary": "Salary",
+      "salaryHint": "Optional. Shown on the job page if entered.",
+      "benefits": "Benefits",
+      "benefitsHint": "Optional. Benefits specific to this job."
+    },
+    "descriptionPlaceholder": "Responsibilities and qualifications",
+    "markdownHint": "Markdown can be used for formatting.",
+    "backToWriting": "Back to editing",
+    "backToJobs": "Back to jobs"
   },
   "authSwitch": {
     "label": "Account type",

@@ -34,11 +34,11 @@ function CurrentUrl() {
   return <p>{location.pathname + location.search}</p>;
 }
 
-function renderTable(onAction = vi.fn()) {
+function renderTable(onAction = vi.fn(), job = publishedJob) {
   render(
     <MemoryRouter initialEntries={['/jobs']}>
       <Routes>
-        <Route path="/jobs" element={<JobsTable jobs={[publishedJob]} canManage onAction={onAction} />} />
+        <Route path="/jobs" element={<JobsTable jobs={[job]} canManage onAction={onAction} />} />
         <Route path="/applications" element={<CurrentUrl />} />
       </Routes>
     </MemoryRouter>,
@@ -51,6 +51,18 @@ describe('JobsTable', () => {
     renderTable();
 
     expect(screen.getByText('7')).toBeInTheDocument();
+  });
+
+  it('should say why a job is not open', () => {
+    renderTable(vi.fn(), { ...publishedJob, status: 'Closed', closeReason: 'Filled' });
+
+    expect(screen.getByText('jobs.closeReason.Filled')).toBeInTheDocument();
+  });
+
+  it('should say that a draft is not published yet', () => {
+    renderTable(vi.fn(), { ...publishedJob, status: 'Draft', expiresAtUtc: null });
+
+    expect(screen.getByText('jobs.notPublished')).toBeInTheDocument();
   });
 
   it("should open the job's applications when the row is clicked", async () => {

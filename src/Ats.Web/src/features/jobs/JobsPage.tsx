@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PageHeader } from '@/components/layout/PageHeader';
-import { Button, Card, EmptyState, Pagination, useToast } from '@/components/ui';
+import { ExternalLink } from 'lucide-react';
+import { FilterBar, FilterSelect } from '@/components/FilterBar';
+import { PanelPage } from '@/components/layout/PanelPage';
+import { Button, buttonClasses, EmptyState, Pagination, useToast } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { JOB_STATUSES, type JobStatus, type ManualJobCloseReason } from '@/types/enums';
-import type { Job } from '@/types/job';
+import type { JobListItem } from '@/types/job';
 import { canManageJobs } from './jobPermissions';
 import { useJobActions, useJobs } from './useJobs';
-import { JobsToolbar } from './components/JobsToolbar';
 import { JobsTable, JobsTableSkeleton } from './components/JobsTable';
 import type { JobAction } from './components/JobRowActions';
 import { CloseJobDialog } from './components/CloseJobDialog';
@@ -63,7 +64,7 @@ export function JobsPage() {
   });
 
   const { publish, close, republish, archive } = useJobActions();
-  const [closingJob, setClosingJob] = useState<Job | null>(null);
+  const [closingJob, setClosingJob] = useState<JobListItem | null>(null);
 
   const notify = (done: 'published' | 'closed' | 'republished' | 'archived', onSuccess?: () => void) => ({
     onSuccess: () => {
@@ -73,7 +74,7 @@ export function JobsPage() {
     onError: () => toast({ title: t('jobs.toast.error'), tone: 'danger' }),
   });
 
-  const handleAction = (job: Job, action: JobAction) => {
+  const handleAction = (job: JobListItem, action: JobAction) => {
     switch (action) {
       case 'view':
         if (careersSlug) window.open(`/${careersSlug}/jobs/${job.slug}`, '_blank', 'noopener');
@@ -100,70 +101,104 @@ export function JobsPage() {
     close.mutate({ id: closingJob.id, reason }, notify('closed', () => setClosingJob(null)));
   };
 
+  const clearFilters = () => {
+    setSearchInput('');
+    setSearchParams({}, { replace: true });
+  };
+
   const jobs = data?.items ?? [];
-  const hasFilters = status !== '' || search.trim() !== '';
+  const hasFilters = status !== '' || search !== '';
+  const newJobLink = (
+    <Link to="/jobs/new" className={buttonClasses()}>
+      {t('jobs.newJob')}
+    </Link>
+  );
 
   return (
-    <div className="space-y-5">
-      <PageHeader title={t('nav.jobs')} />
+    <PanelPage
+      title={t('nav.jobs')}
+      action={
+        <>
+          {careersSlug && (
+            <a href={`/${careersSlug}`} target="_blank" rel="noreferrer" className={buttonClasses('secondary')}>
+              {t('jobs.careersPage')}
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
+          )}
+          {canManage && newJobLink}
+        </>
+      }
+    >
       <CloseJobDialog
         open={closingJob !== null}
+        applicationCount={closingJob?.applicationCount ?? 0}
         onOpenChange={(open) => {
           if (!open) setClosingJob(null);
         }}
         onConfirm={handleClose}
         submitting={close.isPending}
       />
-      <JobsToolbar
-        searchValue={searchInput}
+      <FilterBar
+        search={searchInput}
         onSearchChange={setSearchInput}
-        status={status}
-        onStatusChange={(value) => setParam('status', value)}
-        canManage={canManage}
-        onNewJob={() => navigate('/jobs/new')}
-        careersSlug={careersSlug}
-      />
+        searchPlaceholder={t('jobs.searchPlaceholder')}
+        activeFilterCount={status ? 1 : 0}
+      >
+        <FilterSelect
+          label={t('jobs.col.status')}
+          value={status}
+          onChange={(value) => setParam('status', value)}
+          choices={JOB_STATUSES.map((value) => ({ value, label: t(`status.${value}`) }))}
+        />
+      </FilterBar>
 
       {isLoading ? (
         <JobsTableSkeleton />
       ) : isError ? (
-        <Card>
+        <div className="sheet-padding">
           <EmptyState
             title={t('jobs.loadError')}
+            description={t('common.errorRetry')}
             action={
               <Button variant="secondary" onClick={() => refetch()}>
                 {t('jobs.retry')}
               </Button>
             }
           />
-        </Card>
-      ) : jobs.length === 0 ? (
-        <Card>
-          <EmptyState
-            title={t(hasFilters ? 'jobs.empty.filtered' : 'jobs.empty.title')}
-            description={hasFilters ? undefined : t('jobs.empty.body')}
-            action={
-              canManage && !hasFilters ? (
-                <Button onClick={() => navigate('/jobs/new')}>{t('jobs.newJob')}</Button>
-              ) : undefined
-            }
-          />
-        </Card>
-      ) : (
-        <div className="space-y-4">
+        </div>
+      ) : jobs.length > 0 ? (
+        <>
           <JobsTable jobs={jobs} canManage={canManage} onAction={handleAction} />
-          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <p className="text-sm text-text-muted">
-              {t('jobs.rows', { count: data?.totalCount ?? 0 })}
-            </p>
+          <div className="sheet-padding flex flex-wrap items-center justify-between gap-3 border-t border-border py-3.5">
+            <p className="text-text-muted">{t('jobs.rows', { count: data?.totalCount ?? 0 })}</p>
             <Pagination
               page={page}
               pageCount={data?.totalPages ?? 1}
               onPageChange={(nextPage) => setParam('page', String(nextPage))}
             />
           </div>
+        </>
+      ) : hasFilters ? (
+        <div className="sheet-padding">
+          <EmptyState
+            title={t('common.filters.noResults')}
+            description={t('jobs.empty.filtered')}
+            action={
+              <Button variant="secondary" onClick={clearFilters}>
+                {t('common.filters.clear')}
+              </Button>
+            }
+          />
+        </div>
+      ) : (
+        <div className="sheet-padding">
+          <EmptyState
+            title={t('jobs.empty.title')}
+            description={t('jobs.empty.body')}
+            action={canManage && newJobLink}
+          />
         </div>
       )}
-    </div>
+    </PanelPage>
   );
 }

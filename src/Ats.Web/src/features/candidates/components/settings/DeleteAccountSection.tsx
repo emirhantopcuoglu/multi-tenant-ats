@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Modal } from '@/components/ui';
 import { DeleteAccountForm } from './DeleteAccountForm';
-import { SettingsSection } from './SettingsSection';
+import { SheetSection } from '@/components/layout/SheetSection';
 
 export function DeleteAccountSection() {
   const { t } = useTranslation();
   const [isConfirming, setIsConfirming] = useState(false);
 
   return (
-    <SettingsSection
+    <SheetSection
       title={t('candidateSettings.delete.title')}
       description={t('candidateSettings.delete.description')}
     >
@@ -25,6 +25,6 @@ export function DeleteAccountSection() {
       >
         <DeleteAccountForm onCancel={() => setIsConfirming(false)} />
       </Modal>
-    </SettingsSection>
+    </SheetSection>
   );
 }
