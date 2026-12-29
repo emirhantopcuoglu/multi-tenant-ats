@@ -74,7 +74,7 @@ SCHOOLS = [("Çamlıtepe Üniversitesi", "Camlitepe University"), ("Kuzeyyaka Ü
 # A role is (title on the profile, title on the CV, CV lines, skills).
 FAMILIES = {
     "food": {
-        "cities": ["Bursa", "Istanbul", "Balikesir", "Eskisehir"], "field": "gıda üretimi ve kalite",
+        "cities": ["Bursa", "İstanbul", "Balıkesir", "Eskişehir"], "field": "gıda üretimi ve kalite",
         "interview": "PhoneScreen",
         "roles": [
             ("Gıda Mühendisi", "Food Engineer",
@@ -91,7 +91,7 @@ FAMILIES = {
                         ("Kimya Mühendisliği", "Chemical Engineering")],
     },
     "electrical": {
-        "cities": ["Ankara", "Konya", "Kayseri", "Eskisehir"], "field": "enerji ve elektrik projeleri",
+        "cities": ["Ankara", "Konya", "Kayseri", "Eskişehir"], "field": "enerji ve elektrik projeleri",
         "interview": "Technical",
         "roles": [
             ("Elektrik Mühendisi", "Electrical Engineer",
@@ -105,7 +105,7 @@ FAMILIES = {
                         ("Enerji Sistemleri Mühendisliği", "Energy Systems Engineering")],
     },
     "software": {
-        "cities": ["Istanbul", "Ankara", "Izmir", "Kocaeli"], "field": "yazılım geliştirme",
+        "cities": ["İstanbul", "Ankara", "İzmir", "Kocaeli"], "field": "yazılım geliştirme",
         "interview": "Technical",
         "roles": [
             ("Backend Geliştirici", "Backend Developer",
@@ -121,7 +121,7 @@ FAMILIES = {
         "departments": [("Bilgisayar Mühendisliği", "Computer Engineering"), ("Yazılım Mühendisliği", "Software Engineering")],
     },
     "finance": {
-        "cities": ["Istanbul", "Ankara", "Antalya", "Izmir"], "field": "finans ve analiz",
+        "cities": ["İstanbul", "Ankara", "Antalya", "İzmir"], "field": "finans ve analiz",
         "interview": "Technical",
         "roles": [
             ("Finansal Analist", "Financial Analyst",
@@ -137,7 +137,7 @@ FAMILIES = {
         "departments": [("İşletme", "Business Administration"), ("Ekonomi", "Economics"), ("Matematik", "Mathematics")],
     },
     "service": {
-        "cities": ["Antalya", "Istanbul", "Bursa", "Mugla", "Izmir"], "field": "müşteri ve misafir ilişkileri",
+        "cities": ["Antalya", "İstanbul", "Bursa", "Muğla", "İzmir"], "field": "müşteri ve misafir ilişkileri",
         "interview": "PhoneScreen",
         "roles": [
             ("Satış Temsilcisi", "Sales Representative",
@@ -192,7 +192,7 @@ def job(key, title, department, city, level, arrangement, salary, benefits, desc
         closes, applicants, employment="FullTime"):
     low, high = salary or (None, None)
     return {"key": key, "publish": True, "title": title, "department": department, "city": city,
-            "country": "Turkey", "employmentType": employment, "experienceLevel": level,
+            "country": "Türkiye", "employmentType": employment, "experienceLevel": level,
             "workArrangement": arrangement, "salaryMin": low, "salaryMax": high,
             "salaryCurrency": "TRY" if salary else None, "benefits": benefits, "description": description,
             "family": family, "publishedDaysAgo": days_ago, "closes": closes, "applicants": applicants}
@@ -205,7 +205,7 @@ KERVAN = {
     "logo": "kervan",
     "profile": {"description": "Kervan Gıda, Bursa'daki iki tesisinde makarna, bulgur ve kuru gıda üretir. "
                                "Ürünlerimiz 14 ülkeye gidiyor; 320 kişilik bir ekibiz.",
-                "website": "https://kervan.example.test", "location": "Bursa, Turkey", "sector": "FoodAndBeverage",
+                "website": "https://kervan.example.test", "location": "Bursa, Türkiye", "sector": "FoodAndBeverage",
                 "employeeCount": "From201To500", "foundedYear": 1998,
                 "linkedInUrl": "https://www.linkedin.com/company/kervan-gida-demo",
                 "instagramUrl": "https://www.instagram.com/kervangida.demo",
@@ -241,7 +241,7 @@ ATLAS = {
     "logo": "atlas",
     "profile": {"description": "Atlas Enerji, İç Anadolu'da güneş ve rüzgâr santralleri kurar ve işletir. 2011'den "
                                "bu yana 40'tan fazla santrali devreye aldık; Ankara merkezli, 140 kişiyiz.",
-                "website": "https://atlas.example.test", "location": "Ankara, Turkey", "sector": "Energy",
+                "website": "https://atlas.example.test", "location": "Ankara, Türkiye", "sector": "Energy",
                 "employeeCount": "From51To200", "foundedYear": 2011,
                 "linkedInUrl": "https://www.linkedin.com/company/atlas-enerji-demo",
                 "benefits": ["PrivateHealthInsurance", "LifeInsurance", "PrivatePension", "MealCard", "FlexibleHours",
@@ -277,7 +277,7 @@ MAVI_LIMAN = {
     "preferredLanguage": "tr", "logo": "mavi-liman",
     "profile": {"description": "Mavi Liman, Antalya ve Muğla'da üç sahil oteli işletir. Sezonda 450 kişiyle "
                                "çalışıyoruz; kışın da açık kalan ekiplerimiz var.",
-                "website": "https://mavi-liman.example.test", "location": "Antalya, Turkey",
+                "website": "https://mavi-liman.example.test", "location": "Antalya, Türkiye",
                 "sector": "TourismAndHospitality", "employeeCount": "From201To500", "foundedYear": 2005,
                 "linkedInUrl": "https://www.linkedin.com/company/mavi-liman-demo",
                 "instagramUrl": "https://www.instagram.com/maviliman.demo",
@@ -312,7 +312,7 @@ POYRAZ = {
     "lastName": "Keskin", "preferredLanguage": "tr",
     "profile": {"description": "Poyraz, küçük işletmeler için sanal POS ve ödeme bağlantısı altyapısı sunar. "
                                "İstanbul'da 85 kişilik bir ekibiz.",
-                "website": "https://poyraz.example.test", "location": "Istanbul, Turkey",
+                "website": "https://poyraz.example.test", "location": "İstanbul, Türkiye",
                 "sector": "FinanceAndBanking", "employeeCount": "From51To200", "foundedYear": 2016,
                 "linkedInUrl": "https://www.linkedin.com/company/poyraz-odeme-demo",
                 "xUrl": "https://x.com/poyrazodeme_demo", "gitHubUrl": "https://github.com/poyraz-odeme-demo",
@@ -320,24 +320,24 @@ POYRAZ = {
                              "FlexibleHours", "LearningBudget", "StockOptions"]},
     "responseRate": 1.0, "recentResponseRate": 0.6, "openDelayDays": (0.1, 1.5), "stepGapDays": (1, 3), "withdrawals": 1,
     "jobs": [
-        job("support", "Müşteri Destek Uzmanı", "Destek", "Istanbul", "Junior", "Hybrid", (38000, 45000),
+        job("support", "Müşteri Destek Uzmanı", "Destek", "İstanbul", "Junior", "Hybrid", (38000, 45000),
             ["PrivateHealthInsurance", "MealCard", "FlexibleHours"],
             "Üye işyerlerimizin ödeme ve entegrasyon sorularını yanıtlayacak bir destek uzmanı arıyoruz.\n\n"
             "Gereksinimler:\n- Çağrı merkezi ya da destek ekibinde en az 1 yıl\n- Yazılı iletişimde özen\n"
             "- Zendesk ya da benzeri bir araç", "service", 70, "filled", 12),
-        job("backend", "Kıdemli Backend Geliştirici (Go)", "Mühendislik", "Istanbul", "Senior", "Remote",
+        job("backend", "Kıdemli Backend Geliştirici (Go)", "Mühendislik", "İstanbul", "Senior", "Remote",
             (140000, 180000),
             ["PrivateHealthInsurance", "MentalHealthSupport", "HomeOfficeAllowance", "FlexibleHours", "LearningBudget",
              "StockOptions"],
             "Ödeme altyapımızın işlem servislerini geliştirecek kıdemli bir backend geliştirici arıyoruz.\n\n"
             "Gereksinimler:\n- Go ile en az 4 yıl\n- PostgreSQL ve mesaj kuyrukları\n- Yüksek trafikli ve tutarlılık "
             "isteyen sistemler", "software", 12, None, 8),
-        job("risk", "Risk Analisti", "Risk", "Istanbul", "Mid", "Hybrid", None,
+        job("risk", "Risk Analisti", "Risk", "İstanbul", "Mid", "Hybrid", None,
             ["PrivateHealthInsurance", "MealCard", "FlexibleHours", "LearningBudget"],
             "Üye işyeri başvurularını ve şüpheli işlemleri inceleyecek bir risk analisti arıyoruz.\n\n"
             "Gereksinimler:\n- Bankacılık ya da ödeme sektöründe risk deneyimi\n- SQL ile veri sorgulama\n"
             "- Dolandırıcılık önleme süreçleri bilgisi", "finance", 9, None, 6),
-        job("ios", "Mobil Geliştirici (iOS)", "Mühendislik", "Istanbul", "Mid", "Remote", (100000, 130000),
+        job("ios", "Mobil Geliştirici (iOS)", "Mühendislik", "İstanbul", "Mid", "Remote", (100000, 130000),
             ["PrivateHealthInsurance", "HomeOfficeAllowance", "FlexibleHours", "LearningBudget", "StockOptions"],
             "Üye işyerlerimizin kullandığı iOS uygulamasını geliştirecek bir ekip arkadaşı arıyoruz.\n\n"
             "Gereksinimler:\n- Swift ve SwiftUI ile en az 3 yıl\n- App Store yayın süreci\n- Ödeme ya da finans "
@@ -400,7 +400,7 @@ def person(family, name, rng):
         "family": family, "years": years, "employer": employer, "applicationCount": 0,
     }
     if rng.random() < PROFILE_RATE:
-        someone["profile"] = {"phoneNumber": f"+90555{rng.randrange(10 ** 7):07d}", "country": "Turkey",
+        someone["profile"] = {"phoneNumber": f"+90555{rng.randrange(10 ** 7):07d}", "country": "Türkiye",
                               "city": city, "birthDate": f"{birth_year}-{rng.randint(1, 12):02d}-{rng.randint(1, 28):02d}",
                               "drivingLicenses": ["B"] if rng.random() < DRIVING_LICENCE_RATE else []}
         if gender == "m":
@@ -421,7 +421,7 @@ def person(family, name, rng):
     if rng.random() < PROFILE_COVER_LETTER_RATE:
         someone["coverLetter"] = PROFILE_COVER_LETTER.format(years=years, field=data["field"])
     full_name = f"{first} {last}".translate(ASCII)
-    someone["cv"] = [full_name, f"{cv_title} - {city}, Turkey", email, "", "SUMMARY",
+    someone["cv"] = [full_name, f"{cv_title} - {city.translate(ASCII)}, Turkey", email, "", "SUMMARY",
                      f"{cv_title} with {years} years of experience.", "", "EXPERIENCE",
                      f"{cv_title}, {employer.translate(ASCII)} ({current_start} - present)", *cv_lines]
     if years - current_years >= 2:

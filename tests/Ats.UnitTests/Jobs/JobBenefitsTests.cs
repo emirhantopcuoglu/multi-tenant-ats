@@ -48,7 +48,7 @@ public class JobBenefitsTests
     public void The_create_validator_should_refuse_an_unknown_benefit()
     {
         var result = new CreateJobValidator().Validate(new CreateJobCommand(
-            "Staff Engineer", "Lead the platform team", "Engineering", "Istanbul", "Turkey",
+            "Staff Engineer", "Lead the platform team", "Engineering", "İstanbul", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Lead, WorkArrangement.Remote,
             null, null, null, Guid.NewGuid(), [Benefit.MealCard, (Benefit)99]));
 
@@ -57,6 +57,6 @@ public class JobBenefitsTests
 
     private static Job NewJob() =>
         Job.Create(
-            "Staff Engineer", "Lead the platform team", "Engineering", "Istanbul", "Turkey",
+            "Staff Engineer", "Lead the platform team", "Engineering", "İstanbul", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Lead, WorkArrangement.Remote, null, Guid.NewGuid());
 }

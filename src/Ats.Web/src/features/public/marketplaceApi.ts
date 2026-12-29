@@ -28,7 +28,7 @@ export async function listMarketplaceJobs(
       country: filters.country || undefined,
       city: filters.cities,
     },
-    // city=Ankara&city=Izmir; the default would be city[]=.
+    // city=Ankara&city=Bursa; the default would be city[]=.
     paramsSerializer: { indexes: null },
   });
   return data;

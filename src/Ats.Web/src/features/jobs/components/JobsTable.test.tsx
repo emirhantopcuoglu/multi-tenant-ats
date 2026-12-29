@@ -16,7 +16,7 @@ const publishedJob: JobListItem = {
   title: 'Veri Mühendisi',
   department: 'Data',
   city: 'Ankara',
-  country: 'Turkey',
+  country: 'Türkiye',
   employmentType: 'FullTime',
   experienceLevel: 'Mid',
   workArrangement: 'OnSite',

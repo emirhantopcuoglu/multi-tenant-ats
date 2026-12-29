@@ -59,7 +59,7 @@ public sealed class JobEditConcurrencyTests
     {
         await using var db = NewDb(tenant);
         var command = new UpdateJobCommand(
-            jobId, title, "Build APIs", "Engineering", "Istanbul", "Turkey",
+            jobId, title, "Build APIs", "Engineering", "İstanbul", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.Remote,
             null, null, null, version);
         return await new UpdateJobHandler(db).Handle(command, CancellationToken.None);
@@ -69,7 +69,7 @@ public sealed class JobEditConcurrencyTests
     {
         await using var db = NewDb(tenant);
         var job = Job.Create(
-            "Backend Developer", "Build APIs", "Engineering", "Istanbul", "Turkey",
+            "Backend Developer", "Build APIs", "Engineering", "İstanbul", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.Remote, null, Guid.NewGuid());
         db.Jobs.Add(job);
         await db.SaveChangesAsync();

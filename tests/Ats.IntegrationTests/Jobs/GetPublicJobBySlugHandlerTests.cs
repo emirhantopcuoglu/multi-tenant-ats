@@ -59,7 +59,7 @@ public sealed class GetPublicJobBySlugHandlerTests
             PostgresContainerFixture.BuildJobsOptions(_fixture.ConnectionString, tenant), tenant);
 
         var job = Job.Create(
-            "Secret Role", "Not announced yet", "People", "Istanbul", "Turkey",
+            "Secret Role", "Not announced yet", "People", "İstanbul", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.OnSite, salaryRange: null, createdBy: Guid.NewGuid());
         writeDb.Jobs.Add(job);
         await writeDb.SaveChangesAsync();
@@ -166,7 +166,7 @@ public sealed class GetPublicJobBySlugHandlerTests
     private async Task<Job> SaveAsync(FixedTenant tenant, Action<Job> lifecycle)
     {
         var job = Job.Create(
-            "Data Analyst", "Work with data", "Data", "Ankara", "Turkey",
+            "Data Analyst", "Work with data", "Data", "Ankara", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.OnSite, salaryRange: null, createdBy: Guid.NewGuid());
         lifecycle(job);
 

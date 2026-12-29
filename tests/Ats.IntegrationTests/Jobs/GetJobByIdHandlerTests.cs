@@ -52,7 +52,7 @@ public sealed class GetJobByIdHandlerTests
             PostgresContainerFixture.BuildJobsOptions(_fixture.ConnectionString, tenant), tenant);
 
         var job = Job.Create(
-            "Recruiter", "Run hiring pipelines", "People", "Istanbul", "Turkey",
+            "Recruiter", "Run hiring pipelines", "People", "İstanbul", "Türkiye",
             EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.OnSite, salaryRange: null, createdBy: Guid.NewGuid());
         writeDb.Jobs.Add(job);
         await writeDb.SaveChangesAsync();

@@ -66,8 +66,8 @@ describe('CandidateProfilePage', () => {
       firstName: 'Ada',
       lastName: 'Lovelace',
       phoneNumber: '+905321234567',
-      country: 'Turkey',
-      city: 'Izmir',
+      country: 'Türkiye',
+      city: 'İzmir',
       birthDate: '1995-05-01',
       militaryStatus: null,
       drivingLicenses: ['B', 'A2'],
@@ -84,7 +84,7 @@ describe('CandidateProfilePage', () => {
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ada Lovelace');
     expect(detail('candidateProfile.personal.phone')).toHaveTextContent('+90 (532) 123 45 67');
-    expect(detail('candidateProfile.personal.location')).toHaveTextContent('Izmir, Turkey');
+    expect(detail('candidateProfile.personal.location')).toHaveTextContent('İzmir, Türkiye');
     expect(detail('candidateProfile.personal.drivingLicenses')).toHaveTextContent('B, A2');
 
     await userEvent.click(screen.getByRole('button', { name: 'candidateProfile.personal.addDetail' }));

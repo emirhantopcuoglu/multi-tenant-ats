@@ -19,13 +19,13 @@ interface CityPickerProps {
 /* A list of checkboxes with a search box, since a country can have more than eighty cities. It stays
    open while picking. */
 export function CityPicker({ id, labelId, cities, selected, onChange }: CityPickerProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
   const valueId = `${id}-value`;
 
   const matches = cities
     .filter((city) => foldForSearch(city).includes(foldForSearch(query.trim())))
-    .sort((first, second) => first.localeCompare(second));
+    .sort((first, second) => first.localeCompare(second, i18n.language));
 
   function valueText() {
     if (cities.length === 0) return t('public.marketplace.countryFirst');

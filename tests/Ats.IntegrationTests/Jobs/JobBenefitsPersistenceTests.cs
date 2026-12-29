@@ -70,7 +70,7 @@ public sealed class JobBenefitsPersistenceTests
         await using var db = NewDb(tenant);
         var result = await new CreateJobHandler(db).Handle(
             new CreateJobCommand(
-                "QA Engineer", "Test the product", "Engineering", "Ankara", "Turkey",
+                "QA Engineer", "Test the product", "Engineering", "Ankara", "Türkiye",
                 EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.Hybrid,
                 null, null, null, Guid.NewGuid(), benefits),
             CancellationToken.None);
@@ -84,7 +84,7 @@ public sealed class JobBenefitsPersistenceTests
         await using var db = NewDb(tenant);
         return await new UpdateJobHandler(db).Handle(
             new UpdateJobCommand(
-                jobId, "QA Engineer", "Test the product", "Engineering", "Ankara", "Turkey",
+                jobId, "QA Engineer", "Test the product", "Engineering", "Ankara", "Türkiye",
                 EmploymentType.FullTime, ExperienceLevel.Mid, WorkArrangement.Hybrid,
                 null, null, null, version, benefits),
             CancellationToken.None);

@@ -37,8 +37,8 @@ const job: MarketplaceJob = {
   title: 'Backend Developer',
   companyName: 'Pergel Yazılım',
   companySlug: 'pergel-yazilim',
-  city: 'Istanbul',
-  country: 'Turkey',
+  city: 'İstanbul',
+  country: 'Türkiye',
   employmentType: 'FullTime',
   experienceLevel: 'Mid',
   workArrangement: 'Hybrid',
@@ -82,7 +82,7 @@ describe('MarketplacePage', () => {
     // The empty result stays on screen until the new one arrives.
     feed.jobs = [];
     feed.isPlaceholderData = true;
-    renderAt('/?q=welder&country=Turkey&city=Rize');
+    renderAt('/?q=welder&country=Türkiye&city=Rize');
 
     await userEvent.click(screen.getByRole('button', { name: 'public.marketplace.clearFilters' }));
 
@@ -92,20 +92,20 @@ describe('MarketplacePage', () => {
   });
 
   it('should search in every picked city and find one typed with Turkish letters', async () => {
-    renderAt('/?country=Turkey');
+    renderAt('/?country=Türkiye');
 
     await userEvent.click(screen.getByRole('button', { name: /filterCity/ }));
     await userEvent.click(screen.getByRole('checkbox', { name: 'Ankara' }));
     await userEvent.type(screen.getByLabelText('public.marketplace.citySearch'), 'İZM');
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Izmir' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'İzmir' }));
 
     expect(screen.queryByRole('checkbox', { name: 'Ankara' })).not.toBeInTheDocument();
-    expect(screen.getByText('?country=Turkey&city=Ankara&city=Izmir')).toBeInTheDocument();
-    expect(feed.requests.at(-1)).toMatchObject({ country: 'Turkey', cities: ['Ankara', 'Izmir'] });
+    expect(screen.getByText(encodeURI('?country=Türkiye&city=Ankara&city=İzmir'))).toBeInTheDocument();
+    expect(feed.requests.at(-1)).toMatchObject({ country: 'Türkiye', cities: ['Ankara', 'İzmir'] });
   });
 
   it('should drop the picked cities when the country changes', async () => {
-    renderAt('/?q=chef&country=Turkey&city=Ankara');
+    renderAt('/?q=chef&country=Türkiye&city=Ankara');
 
     await userEvent.selectOptions(screen.getByLabelText('public.marketplace.filterCountry'), 'Germany');
 
@@ -113,9 +113,9 @@ describe('MarketplacePage', () => {
   });
 
   it('should start with the country of the candidate and let them leave it', async () => {
-    home.country = 'Turkey';
+    home.country = 'Türkiye';
     renderAt('/');
-    expect(feed.requests.at(-1)).toMatchObject({ country: 'Turkey' });
+    expect(feed.requests.at(-1)).toMatchObject({ country: 'Türkiye' });
 
     await userEvent.click(screen.getByRole('button', { name: 'public.marketplace.clearFilters' }));
 

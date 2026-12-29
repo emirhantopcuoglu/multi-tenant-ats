@@ -11,7 +11,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 
-const validJob = { title: 'Veri Analisti', country: 'Turkey', city: 'Ankara' } as const;
+const validJob = { title: 'Veri Analisti', country: 'Türkiye', city: 'Ankara' } as const;
 
 function renderForm(values: Partial<JobFormValues>, isDraft = true) {
   const onSubmit = vi.fn();

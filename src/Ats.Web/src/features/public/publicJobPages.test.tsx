@@ -85,7 +85,7 @@ function jobWithStatus(
     title: 'Veri Analisti',
     department: 'Veri',
     city: 'Ankara',
-    country: 'Turkey',
+    country: 'Türkiye',
     employmentType: 'FullTime',
     experienceLevel: 'Mid',
     workArrangement: 'OnSite',
