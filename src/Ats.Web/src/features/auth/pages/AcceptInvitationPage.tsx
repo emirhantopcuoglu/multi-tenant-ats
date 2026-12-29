@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input, useToast } from '@/components/ui';
+import { Button, Field, Input, Notice, useToast } from '@/components/ui';
 import { acceptInvitation } from '@/features/auth/authApi';
 import { toApiError } from '@/lib/problemDetails';
 import type { Language } from '@/i18n';
@@ -67,9 +67,9 @@ export function AcceptInvitationPage() {
     <AuthLayout title={t('auth.invTitle')} subtitle={t('auth.invSub')}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {formError && (
-          <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
+          <Notice tone="danger" role="alert">
             {formError}
-          </div>
+          </Notice>
         )}
 
         <div className="grid grid-cols-2 gap-3">

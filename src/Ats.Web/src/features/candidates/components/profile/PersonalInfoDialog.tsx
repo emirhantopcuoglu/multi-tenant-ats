@@ -3,7 +3,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input, Modal, Select, useToast } from '@/components/ui';
+import { Button, Field, Input, Modal, ModalActions, Select, useToast } from '@/components/ui';
 import { CITIES_BY_COUNTRY, COUNTRIES, type Country } from '@/types/location';
 import { DRIVING_LICENSE_CLASSES, MILITARY_STATUSES } from '@/types/enums';
 import { useUpdateCandidateProfile } from '../../useCandidateProfile';
@@ -40,7 +40,6 @@ export function PersonalInfoDialog({ profile, open, onOpenChange }: PersonalInfo
       open={open}
       onOpenChange={onOpenChange}
       title={t('candidateProfile.personal.dialogTitle')}
-      className="max-w-lg"
     >
       {/* Mounted only while open, so every opening starts from the saved profile. */}
       <PersonalInfoForm profile={profile} onDone={() => onOpenChange(false)} />
@@ -269,14 +268,14 @@ function PersonalInfoForm({ profile, onDone }: { profile: CandidateProfile; onDo
         </div>
       </div>
 
-      <div className="flex justify-end gap-2 pt-1">
-        <Button variant="secondary" onClick={onDone}>
+      <ModalActions>
+        <Button variant="ghost" onClick={onDone}>
           {t('common.cancel')}
         </Button>
         <Button type="submit" disabled={!formState.isDirty || update.isPending}>
           {t('common.save')}
         </Button>
-      </div>
+      </ModalActions>
     </form>
   );
 }

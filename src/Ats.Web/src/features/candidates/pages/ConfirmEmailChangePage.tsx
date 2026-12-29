@@ -1,6 +1,6 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui';
+import { Button, Notice } from '@/components/ui';
 import { toApiError } from '@/lib/problemDetails';
 import { AuthLayout } from '@/features/auth/components/AuthLayout';
 import { useConfirmCandidateEmailChange } from '../useCandidateProfile';
@@ -50,9 +50,9 @@ export function ConfirmEmailChangePage() {
     <AuthLayout title={t('confirmEmailChange.title')} subtitle={t('confirmEmailChange.description')}>
       <div className="space-y-4">
         {errorMessage && (
-          <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
+          <Notice tone="danger" role="alert">
             {errorMessage}
-          </div>
+          </Notice>
         )}
 
         <Button

@@ -1,17 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from './auth-context';
-
-function FullPageSpinner() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-bg">
-      <span
-        role="status"
-        aria-label="Loading"
-        className="h-7 w-7 animate-spin rounded-full border-2 border-border border-t-accent"
-      />
-    </div>
-  );
-}
+import { FullPageSpinner } from './FullPageSpinner';
 
 /* Candidate areas. Anonymous users go to /candidate/login; company users go to /dashboard. */
 export function RequireCandidateAuth() {

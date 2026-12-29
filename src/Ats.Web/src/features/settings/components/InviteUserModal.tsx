@@ -77,7 +77,6 @@ export function InviteUserModal({ open, onOpenChange }: InviteUserModalProps) {
       onOpenChange={onOpenChange}
       title={t('settings.invite.title')}
       description={t('settings.invite.subtitle')}
-      className="max-w-md"
       footer={
         <>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={invite.isPending}>

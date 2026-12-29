@@ -22,6 +22,7 @@
   --color-bg: var(--bg);
   --color-card: var(--card);
   --color-elevated: var(--elevated);
+  --color-scrim: var(--scrim);
   --color-border: var(--border);
   --color-divider: var(--divider);
   --color-field: var(--field);
@@ -124,6 +125,12 @@ body {
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
   }
 }
 

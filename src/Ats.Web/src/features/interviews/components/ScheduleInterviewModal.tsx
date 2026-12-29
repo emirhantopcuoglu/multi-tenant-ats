@@ -118,7 +118,6 @@ export function ScheduleInterviewModal({
       onOpenChange={onOpenChange}
       title={t('interviews.scheduleTitle')}
       description={t('interviews.scheduleSub')}
-      className="max-w-lg"
       footer={
         <>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={schedule.isPending}>

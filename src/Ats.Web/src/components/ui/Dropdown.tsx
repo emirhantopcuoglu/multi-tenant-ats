@@ -34,7 +34,7 @@ export function Dropdown({ trigger, items, align = 'end', header }: DropdownProp
         <DropdownMenu.Content
           align={align}
           sideOffset={6}
-          className="z-50 min-w-[11rem] rounded-xl border border-border bg-elevated p-1.5 shadow-card"
+          className="z-50 min-w-[11rem] rounded-lg border border-border bg-elevated p-1.5 shadow-card"
         >
           {header && (
             <>
@@ -51,7 +51,7 @@ export function Dropdown({ trigger, items, align = 'end', header }: DropdownProp
                 disabled={item.disabled}
                 onSelect={item.onSelect}
                 className={cn(
-                  'flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none transition-colors data-[highlighted]:bg-divider data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
+                  'flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2.5 text-sm font-medium max-md:py-3 outline-none transition-colors data-[highlighted]:bg-accent-subtle data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
                   itemToneClasses[item.tone ?? 'default'],
                 )}
               >

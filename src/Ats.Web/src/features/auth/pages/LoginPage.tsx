@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { Button, Field, Input } from '@/components/ui';
+import { Button, Field, Input, Notice } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { toApiError } from '@/lib/problemDetails';
 import { AuthLayout } from '../components/AuthLayout';
@@ -59,7 +59,7 @@ export function LoginPage() {
 
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {formError && (
-          <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
+          <Notice tone="danger" role="alert">
             {formError}
             {unconfirmedEmail && (
               <div className="mt-2">
@@ -75,7 +75,7 @@ export function LoginPage() {
                 </button>
               </div>
             )}
-          </div>
+          </Notice>
         )}
 
         <Field label={t('auth.email')} error={formState.errors.email?.message}>

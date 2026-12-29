@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input } from '@/components/ui';
+import { Button, Field, Input, Notice } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { toApiError } from '@/lib/problemDetails';
 import { slugify } from '@/lib/slugify';
@@ -70,9 +70,9 @@ export function RegisterPage() {
 
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {formError && (
-          <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
+          <Notice tone="danger" role="alert">
             {formError}
-          </div>
+          </Notice>
         )}
 
         <Field label={t('auth.companyName')} error={formState.errors.companyName?.message}>

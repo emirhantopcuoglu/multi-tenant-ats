@@ -6,6 +6,8 @@
   --bg: #ffffff;
   --card: #ffffff;
   --elevated: #ffffff;
+  /* Behind an open dialog, in both themes. */
+  --scrim: #0f0816b8;
   --border: #dcd5e2;
   --divider: #ece6f1;
   /* Edge of form fields and outlined buttons. */

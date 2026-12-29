@@ -1,6 +1,6 @@
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, useToast } from '@/components/ui';
+import { Button, Notice, useToast } from '@/components/ui';
 import { AuthLayout } from '@/features/auth/components/AuthLayout';
 import { useAuth } from '@/app/auth/auth-context';
 import { useReactivateCandidateAccount } from '../useCandidateAccount';
@@ -21,9 +21,9 @@ export function CandidateReactivatePage() {
     <AuthLayout title={t('reactivateAccount.title')} subtitle={t('reactivateAccount.description')}>
       <div className="space-y-4">
         {reactivate.isError && (
-          <div role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
+          <Notice tone="danger" role="alert">
             {t('reactivateAccount.failed')}
-          </div>
+          </Notice>
         )}
 
         <Button

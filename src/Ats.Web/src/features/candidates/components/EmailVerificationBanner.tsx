@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Button, useToast } from '@/components/ui';
+import { Button, Notice, useToast } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { useResendCandidateVerification } from '../useCandidateEmailVerification';
 
@@ -22,16 +22,16 @@ export function EmailVerificationBanner() {
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-warning/40 bg-warning-bg px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="space-y-0.5">
-        <p className="text-sm font-medium text-text">{t('candidatePortal.verifyEmail.bannerTitle')}</p>
-        <p className="text-sm text-text-muted">
-          {t('candidatePortal.verifyEmail.bannerBody', { email: user.email })}
-        </p>
-      </div>
-      <Button variant="secondary" onClick={handleResend} disabled={resend.isPending} className="shrink-0">
-        {t('candidatePortal.verifyEmail.resend')}
-      </Button>
-    </div>
+    <Notice
+      tone="warning"
+      title={t('candidatePortal.verifyEmail.bannerTitle')}
+      action={
+        <Button size="sm" onClick={handleResend} disabled={resend.isPending}>
+          {t('candidatePortal.verifyEmail.resend')}
+        </Button>
+      }
+    >
+      {t('candidatePortal.verifyEmail.bannerBody', { email: user.email })}
+    </Notice>
   );
 }
