@@ -1116,22 +1116,18 @@
     }
   },
   "interviewRoom": {
-    "signInTitle": "Bu odayı açmak için giriş yap",
-    "signInBody": "Bu link bir mülakat odasına götürüyor. Devam etmek için aday veya şirket kullanıcısı olarak giriş yap.",
+    "signInTitle": "Oda için giriş gerekiyor",
+    "membersOnly": "Oda yalnızca davetli adaya ve görüşmecilere açıktır.",
+    "candidateSignIn": "Aday girişi",
+    "companySignIn": "Şirket girişi",
     "notFoundTitle": "Oda bulunamadı",
-    "notFoundBody": "Bu link geçersiz veya bu mülakata erişimin yok.",
-    "errorTitle": "Bir şeyler ters gitti",
-    "errorBody": "Mülakat odası yüklenemedi. Lütfen tekrar dene.",
-    "openBody": "Oda açık. Hazır olduğunda görüşmeye katılabilirsin.",
+    "notFoundBody": "Bağlantı geçersiz veya bu hesabın mülakata erişim yetkisi yok.",
+    "loadError": "Oda yüklenemedi",
     "join": "Görüşmeye katıl",
-    "tooEarlyBody": "Oda {{time}} tarihinde açılacak.",
-    "endedBody": "Bu mülakat sona erdi.",
-    "unavailableBody": "Bu mülakat artık planlı değil.",
-    "state": {
-      "TooEarly": "Henüz açılmadı",
-      "Open": "Açık",
-      "Ended": "Sona erdi",
-      "Unavailable": "Kullanılamıyor"
+    "tooEarly": "Oda açılışı: {{time}}. Sayfa otomatik olarak güncellenir.",
+    "over": {
+      "Ended": "Bu mülakat sona erdi",
+      "Unavailable": "Bu mülakat artık planlı değil"
     },
     "entry": {
       "join": "Odaya katıl",
@@ -1140,74 +1136,93 @@
       "testDevices": "Cihaz testi"
     },
     "lobby": {
-      "title": "Cihaz testi",
-      "intro": "Görüşmeden önce kameranı, mikrofonunu ve hoparlörünü dene. Görüntün ve sesin kimseye gitmez.",
-      "start": "Kamerayı ve mikrofonu dene",
-      "starting": "Kamera açılıyor…",
-      "retry": "Tekrar dene",
       "camera": "Kamera",
       "microphone": "Mikrofon",
       "speaker": "Hoparlör",
+      "devices": "Cihazlar",
+      "intro": "Kamera, mikrofon ve hoparlör görüşmeden önce denenebilir.",
+      "private": "Görüntü ve ses kimseye gönderilmez.",
+      "start": "Kamerayı ve mikrofonu dene",
+      "starting": "Kamera açılıyor",
       "cameraOff": "Kamera kapalı",
       "cameraTurnOn": "Kamerayı aç",
       "cameraTurnOff": "Kamerayı kapat",
       "micTurnOn": "Mikrofonu aç",
       "micTurnOff": "Mikrofonu kapat",
       "micLevel": "Mikrofon seviyesi",
-      "micHint": "Konuştuğunda çubuk hareket etmeli.",
+      "micHint": "Konuşurken çubuk hareket etmelidir.",
       "playTone": "Sesi dene",
       "toneFailed": "Ses çalınamadı.",
+      "noDevice": "Cihaz bulunamadı",
       "unnamedDevice": "Cihaz {{number}}",
-      "unsupported": "Bu tarayıcı kameraya ve mikrofona erişemiyor. Güncel bir Chrome, Edge, Firefox ya da Safari kullan.",
+      "unsupported": "Bu tarayıcı kameraya ve mikrofona erişemiyor. Chrome, Edge, Firefox veya Safari tarayıcısının güncel sürümü gerekir.",
       "error": {
-        "denied": "{{device}} için izin verilmedi. Adres çubuğundaki kamera simgesinden izin verip tekrar dene.",
-        "notFound": "{{device}} bulunamadı. Bağlı olduğundan emin ol ve tekrar dene.",
-        "inUse": "{{device}} başka bir uygulamada açık olabilir. O uygulamayı kapatıp tekrar dene.",
-        "unknown": "{{device}} açılamadı."
+        "denied": {
+          "title": "{{device}} için izin verilmedi",
+          "hint": "İzin, adres çubuğundaki kamera simgesinden verilebilir."
+        },
+        "notFound": {
+          "title": "{{device}} bulunamadı",
+          "hint": "Cihaz bağlandıktan sonra tekrar denenebilir."
+        },
+        "inUse": {
+          "title": "{{device}} kullanılamıyor",
+          "hint": "Cihaz başka bir uygulamada açık olabilir."
+        },
+        "unknown": {
+          "title": "{{device}} açılamadı",
+          "hint": "Sayfayı yenilemek sorunu çözebilir."
+        }
       }
     },
     "network": {
-      "title": "Bağlantı testi",
-      "intro": "İnternetinin görüntülü görüşmeye yetip yetmediğini gösterir. Birkaç saniye sürer.",
       "start": "Bağlantıyı test et",
-      "checking": "Test ediliyor…",
+      "checking": "Test ediliyor",
       "again": "Tekrar test et",
-      "failed": "Test başlatılamadı. Sayfayı yenileyip tekrar dene.",
-      "unsupported": "Bu tarayıcı görüntülü görüşmeyi desteklemiyor. Chrome, Edge, Firefox ya da Safari'nin güncel sürümünü kullan.",
+      "failed": "Test başlatılamadı. Sayfayı yenilemek sorunu çözebilir.",
+      "unsupported": "Bu tarayıcı görüntülü görüşmeyi desteklemiyor.",
       "result": {
-        "good": "Bağlantın görüşme için uygun.",
-        "slow": "Bağlantı yavaş, takılmalar yaşanabilir.",
-        "blocked": "Bu ağdan görüşmeye bağlanılamıyor. Başka bir ağ deneyin."
+        "good": "Bağlantı görüşme için uygun.",
+        "slow": "Bağlantı yavaş, görüşmede takılmalar yaşanabilir.",
+        "blocked": "Bu ağdan görüşmeye bağlanılamıyor. Başka bir ağ gerekir."
       }
     },
     "call": {
-      "connecting": "Görüşmeye bağlanılıyor…",
-      "waiting": "Diğer katılımcılar bekleniyor…",
-      "peerConnecting": "Bağlanıyor…",
-      "peerDropped": "Bağlantısı koptu, bekleniyor…",
-      "picturePaused": "Bağlantı zayıf, görüntü duraklatıldı. Ses devam ediyor.",
-      "ownPicturePaused": "Bağlantı zayıf: sesin gidiyor, görüntün durdu.",
-      "reconnecting": "Bağlantın koptu, yeniden bağlanılıyor…",
-      "you": "Sen",
+      "connecting": "Görüşmeye bağlanılıyor",
+      "waiting": "Diğer katılımcılar bekleniyor",
+      "noShowHint": "Mülakat {{count}} dakika önce başladı. Aday katılmazsa mülakat sayfasından “Gelmedi” olarak kaydedebilirsiniz.",
+      "peerConnecting": "Bağlanıyor",
+      "peerDropped": "Bağlantısı koptu, bekleniyor",
+      "picturePaused": "Görüntü durdu, ses devam ediyor.",
+      "ownPicturePaused": "Bağlantı zayıf. Ses iletiliyor, görüntü durdu.",
+      "reconnecting": "Bağlantı koptu, yeniden bağlanılıyor",
+      "you": "Ben",
       "leave": "Görüşmeden ayrıl",
       "rejoin": "Tekrar katıl",
-      "moveHere": "Buraya taşı",
+      "moveHere": "Buradan devam et",
       "backToLobby": "Lobiye dön",
-      "share": "Ekranını paylaş",
+      "writeFeedback": "Değerlendirme yaz",
+      "viewApplications": "Başvurularıma git",
+      "share": "Ekranı paylaş",
       "stopSharing": "Paylaşımı durdur",
-      "otherSharing": "Şu an başkası ekranını paylaşıyor",
+      "otherSharing": "Başka bir katılımcı ekranını paylaşıyor",
       "peerSharing": "Ekranını paylaşıyor",
-      "ownSharing": "Ekranını paylaşıyorsun",
-      "shareFailed": "Ekran paylaşılamadı. Tekrar dene.",
+      "ownSharing": "Ekran paylaşılıyor",
+      "shareFailed": "Ekran paylaşılamadı",
+      "caption": {
+        "micOff": "Mikrofon kapalı",
+        "share": "Ekran paylaş",
+        "leave": "Ayrıl"
+      },
       "chat": {
         "title": "Sohbet",
         "open": "Sohbeti aç",
         "openUnread": "Sohbeti aç, {{count}} yeni mesaj",
         "close": "Sohbeti kapat",
         "messages": "Mesajlar",
-        "notKept": "Mesajları sadece şu an görüşmede olanlar görür. Kaydedilmez, görüşmeden çıkınca silinir.",
+        "notKept": "Mesajlar kaydedilmez, görüşmeden çıkınca silinir.",
         "write": "Mesaj yaz",
-        "alone": "Yazmak için birinin katılmasını bekle",
+        "alone": "Görüşmede başka katılımcı yok",
         "send": "Gönder"
       },
       "quality": {
@@ -1218,26 +1233,60 @@
       "endForEveryone": "Görüşmeyi herkes için bitir",
       "endDialog": {
         "title": "Görüşme herkes için bitirilsin mi?",
-        "description": "Herkes görüşmeden çıkarılır ve oda kapanır. Sonucu ve değerlendirmeni mülakat detayından girebilirsin.",
+        "description": "Tüm katılımcıların bağlantısı kesilir ve oda kapatılır.",
         "confirm": "Herkes için bitir",
-        "failed": "Görüşme bitirilemedi. Tekrar dene."
+        "failed": "Görüşme bitirilemedi"
       },
       "role": {
         "Candidate": "Aday",
         "Interviewer": "Görüşmeci"
       },
       "ended": {
-        "left": "Görüşmeden ayrıldın.",
-        "full": "Oda dolu. Aynı anda en fazla bir aday ve üç görüşmeci olabilir.",
-        "notOpen": "Oda şu an açık değil.",
-        "notFound": "Bu görüşmeye katılamazsın.",
-        "unavailable": "Şu an görüşmeye bağlanılamıyor. Biraz sonra tekrar dene.",
-        "elsewhere": "Bu görüşmeye başka bir sekmeden ya da cihazdan bağlısın. Buraya taşırsan oradaki kapanır.",
-        "lost": "Görüşmeyle bağlantın koptu.",
-        "cancelled": "Bu görüşme iptal edildi.",
-        "rescheduled": "Görüşmenin saati değişti. Yeni saatte oda açılınca tekrar girebilirsin.",
-        "ended": "Görüşme sona erdi.",
-        "removedFromPanel": "Artık bu görüşmenin panelinde değilsin."
+        "left": {
+          "title": "Görüşmeden çıkış yapıldı",
+          "body": "Oda açık olduğu sürece tekrar katılmak mümkün."
+        },
+        "full": {
+          "title": "Oda dolu",
+          "body": "Görüşmeye en fazla bir aday ve üç görüşmeci katılabilir."
+        },
+        "notOpen": {
+          "title": "Oda açık değil",
+          "body": "Oda açıldığında tekrar denenebilir."
+        },
+        "notFound": {
+          "title": "Görüşmeye katılım mümkün değil",
+          "body": "Bu hesabın mülakata erişim yetkisi yok."
+        },
+        "unavailable": {
+          "title": "Görüşmeye bağlanılamıyor",
+          "body": "Birkaç dakika sonra tekrar denenebilir."
+        },
+        "elsewhere": {
+          "title": "Görüşme başka bir yerde açık",
+          "body": "Buradan devam edildiğinde diğer sekme veya cihazdaki bağlantı kapatılır."
+        },
+        "lost": {
+          "title": "Görüşmeyle bağlantı koptu",
+          "body": "İnternet bağlantısı kontrol edildikten sonra tekrar denenebilir."
+        },
+        "cancelled": {
+          "title": "Bu mülakat iptal edildi",
+          "body": "Yeni bir mülakat planlanırsa e-posta ile bildirilir."
+        },
+        "rescheduled": {
+          "title": "Mülakatın saati değişti",
+          "body": "Oda, yeni saatten kısa süre önce açılır."
+        },
+        "removedFromPanel": {
+          "title": "Görüşmeci listesinden çıkarıldınız",
+          "body": "Bu mülakatın görüşmecileri değiştirildi."
+        },
+        "ended": {
+          "title": "Görüşme sona erdi",
+          "interviewer": "Değerlendirmenizi şimdi gönderebilirsiniz.",
+          "candidate": "Başvurunun durumu değiştiğinde bildirim alacaksın."
+        }
       }
     }
   },

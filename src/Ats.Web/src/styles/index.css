@@ -7,6 +7,9 @@
    on <html>. The raw token values live in tokens.css. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Not a phone on its side, where every row of height counts. */
+@custom-variant tall (@media (min-height: 37.5rem));
+
 /* Bridge the raw design tokens into Tailwind's semantic color/font utilities.
    `inline` is the load-bearing keyword: without it Tailwind copies each variable's *value* into
    the generated utility at build time, freezing the light palette so `.dark` would never take
@@ -40,6 +43,7 @@
   --color-primary-fg: var(--primary-fg);
   --color-highlight: var(--highlight);
   --color-highlight-fg: var(--highlight-fg);
+  --color-hang-up: var(--hang-up);
 
   /* Accent */
   --color-accent: var(--accent);
