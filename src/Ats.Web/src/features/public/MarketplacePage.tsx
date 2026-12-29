@@ -1,98 +1,63 @@
-import { useRef } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { LogoWithResponseMark } from '@/components/ResponseBadge';
-import { Button, buttonClasses, Card, EmptyState, Input, Pagination, Select, Skeleton, Tag } from '@/components/ui';
+import { Navigate, useSearchParams } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import { useAuth } from '@/app/auth/auth-context';
-import { EMPLOYMENT_TYPES, EXPERIENCE_LEVELS, WORK_ARRANGEMENTS } from '@/types/enums';
+import { Button, EmptyState, Pagination } from '@/components/ui';
+import { cn, focusRing } from '@/lib/cn';
+import { HomePitch } from './components/HomePitch';
+import { JobSearchForm } from './components/JobSearchForm';
+import { JobTile, JobTileSkeleton, jobGridClasses } from './components/JobTile';
 import { PublicLayout } from './components/PublicLayout';
+import { jobSearchParams, readJobSearch, readPage } from './jobSearch';
+import type { MarketplaceTotals } from './marketplaceApi';
 import { useMarketplaceJobs, useMarketplaceTotals } from './useMarketplaceJobs';
 
-/* Search, filters and page live in the URL so results can be shared. */
+const SKELETON_COUNT = 6;
+const paddingClasses = 'px-4 md:px-4.5 lg:px-7';
 
-/* Unknown enum values from the URL become "no filter". */
-function sanitizeChoice(raw: string | null, allowed: readonly string[]): string {
-  return raw !== null && allowed.includes(raw) ? raw : '';
+/* Holds two lines while the numbers load, so the sheet below doesn't jump. */
+function HomeTitle({ totals, isLoading }: { totals: MarketplaceTotals | undefined; isLoading: boolean }) {
+  const { t } = useTranslation();
+  const components = { number: <span className="text-highlight" /> };
+
+  if (!totals || totals.openJobs === 0) {
+    return <span className={cn(isLoading && 'flex min-h-[2lh] items-end')}>{t('public.marketplace.jobsHeading')}</span>;
+  }
+  return (
+    <>
+      <Trans i18nKey="public.marketplace.openJobs" count={totals.openJobs} components={components} />
+      <br />
+      <Trans i18nKey="public.marketplace.hiringCompanies" count={totals.hiringCompanies} components={components} />
+    </>
+  );
 }
 
+/* Search, filters and page live in the URL so results can be shared. */
 export function MarketplacePage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const search = searchParams.get('q') ?? '';
-  const employmentType = sanitizeChoice(searchParams.get('type'), EMPLOYMENT_TYPES);
-  const experienceLevel = sanitizeChoice(searchParams.get('level'), EXPERIENCE_LEVELS);
-  const workArrangement = sanitizeChoice(searchParams.get('arrangement'), WORK_ARRANGEMENTS);
-  const location = searchParams.get('loc') ?? '';
-  const page = Math.max(1, Number(searchParams.get('page') ?? '1'));
-  const hasFilters = Boolean(employmentType || experienceLevel || workArrangement || location);
+  const jobSearch = readJobSearch(searchParams);
+  const page = readPage(searchParams);
+  const isFiltered = Object.values(jobSearch).some(Boolean);
 
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const locationInputRef = useRef<HTMLInputElement>(null);
-  const jobsQuery = useMarketplaceJobs(page, {
-    search,
-    employmentType,
-    experienceLevel,
-    workArrangement,
-    location,
-  });
+  const jobsQuery = useMarketplaceJobs(page, jobSearch);
   const totalsQuery = useMarketplaceTotals();
 
-  // After all hooks, so the hook order doesn't change.
-  if (user?.kind === 'company') {
-    return <Navigate to="/dashboard" replace />;
-  }
-  const jobs = jobsQuery.data?.items ?? [];
-  const totalCount = jobsQuery.data?.totalCount ?? 0;
-  const totalPages = jobsQuery.data?.totalPages ?? 1;
-  const totals = totalsQuery.data;
-  const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
+  if (user?.kind === 'company') return <Navigate to="/dashboard" replace />;
 
-  /* Every filter change goes back to page 1. */
-  function updateParams(mutate: (next: URLSearchParams) => void) {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        mutate(next);
-        next.delete('page');
-        return next;
-      },
-      { replace: true },
-    );
-  }
+  const jobs = jobsQuery.data;
+  // Placeholder data is the previous search's result, so an empty one says nothing about all jobs.
+  const hasNoJobsAtAll = jobs?.totalCount === 0 && !isFiltered && !jobsQuery.isPlaceholderData;
 
-  function setOrDelete(next: URLSearchParams, key: string, value: string) {
-    if (value) next.set(key, value);
-    else next.delete(key);
-  }
-
-  function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
-    const term = searchInputRef.current?.value.trim() ?? '';
-    updateParams((next) => setOrDelete(next, 'q', term));
-  }
-
-  function handleLocationSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const term = locationInputRef.current?.value.trim() ?? '';
-    updateParams((next) => setOrDelete(next, 'loc', term));
-  }
-
-  function handleClearFilters() {
-    if (locationInputRef.current) locationInputRef.current.value = '';
-    updateParams((next) => {
-      next.delete('type');
-      next.delete('level');
-      next.delete('arrangement');
-      next.delete('loc');
-    });
+  function showAllJobs() {
+    setSearchParams({}, { replace: true });
   }
 
   function handlePageChange(newPage: number) {
     setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
+      (previous) => {
+        const next = new URLSearchParams(previous);
         next.set('page', String(newPage));
         return next;
       },
@@ -101,283 +66,88 @@ export function MarketplacePage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function renderJobs() {
+    if (jobsQuery.isError) {
+      return (
+        <div className={paddingClasses}>
+          <EmptyState
+            title={t('public.marketplace.loadFailed')}
+            description={t('public.marketplace.loadFailedHint')}
+            action={<Button onClick={() => void jobsQuery.refetch()}>{t('public.marketplace.retry')}</Button>}
+          />
+        </div>
+      );
+    }
+    if (!jobs) {
+      return (
+        <div aria-busy="true" aria-label={t('common.loading')} className={jobGridClasses}>
+          {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+            <JobTileSkeleton key={index} />
+          ))}
+        </div>
+      );
+    }
+    if (hasNoJobsAtAll) {
+      return (
+        <div className={paddingClasses}>
+          <EmptyState title={t('public.marketplace.none')} description={t('public.marketplace.noneHint')} />
+        </div>
+      );
+    }
+    if (jobs.items.length === 0) {
+      return (
+        <div className={paddingClasses}>
+          <EmptyState
+            title={t('public.marketplace.noResults')}
+            description={t('public.marketplace.noResultsHint')}
+            action={<Button onClick={showAllJobs}>{t('public.marketplace.clearFilters')}</Button>}
+          />
+        </div>
+      );
+    }
+    return (
+      <>
+        {isFiltered && (
+          <div className={cn('flex justify-between gap-4 border-b border-border py-2.5 text-text-muted', paddingClasses)}>
+            <p role="status">{t('public.marketplace.resultCount', { count: jobs.totalCount })}</p>
+            <button
+              type="button"
+              onClick={showAllJobs}
+              className={cn('cursor-pointer rounded-sm font-semibold text-accent hover:underline', focusRing)}
+            >
+              {t('public.marketplace.clearFilters')}
+            </button>
+          </div>
+        )}
+        <ul className={jobGridClasses}>
+          {jobs.items.map((job) => (
+            <li key={job.id} className="min-w-0">
+              <JobTile job={job} />
+            </li>
+          ))}
+        </ul>
+        {jobs.totalPages > 1 && (
+          <div className={cn('border-t border-border py-3.5', paddingClasses)}>
+            <Pagination page={page} pageCount={jobs.totalPages} onPageChange={handlePageChange} />
+          </div>
+        )}
+      </>
+    );
+  }
+
   return (
-    <PublicLayout>
-      <div className="space-y-12">
-        <div className="space-y-6 pt-4 text-center">
-          <div className="mx-auto max-w-2xl space-y-3">
-            <h1 className="text-4xl font-bold tracking-tight">{t('public.marketplace.title')}</h1>
-            <p className="text-lg text-text-muted">{t('public.marketplace.subtitle')}</p>
-          </div>
-
-          <form onSubmit={handleSearch} className="mx-auto flex max-w-xl gap-2">
-            <Input
-              ref={searchInputRef}
-              type="search"
-              defaultValue={search}
-              placeholder={t('public.marketplace.searchPlaceholder')}
-              aria-label={t('public.marketplace.searchPlaceholder')}
-              className="min-w-0 flex-1"
-            />
-            <Button type="submit">{t('public.marketplace.searchBtn')}</Button>
-          </form>
-
-          {/* Totals ignore the active filters. Hidden until loaded so "0 open positions" never flashes. */}
-          {totals && (
-            <div className="flex items-center justify-center gap-6 text-sm text-text-muted">
-              <span>
-                <strong className="font-semibold text-text">{totals.openJobs}</strong>{' '}
-                {t('public.marketplace.statsJobs', { count: totals.openJobs })}
-              </span>
-              <span aria-hidden="true" className="h-4 w-px bg-border" />
-              <span>
-                <strong className="font-semibold text-text">{totals.hiringCompanies}</strong>{' '}
-                {t('public.marketplace.statsCompanies', { count: totals.hiringCompanies })}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Anonymous visitors only. */}
-        {!user && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-3 rounded-xl border border-accent/40 bg-card p-5 text-center">
-              <h2 className="font-semibold text-text">{t('public.marketplace.seekerCardTitle')}</h2>
-              <p className="text-sm text-text-muted">{t('public.marketplace.seekerCardText')}</p>
-              <div className="flex flex-wrap justify-center gap-2">
-                <Link
-                  to="/candidate/login"
-                  className={buttonClasses('primary', 'sm')}
-                >
-                  {t('public.marketplace.seekerSignIn')}
-                </Link>
-                <Link
-                  to="/candidate/register"
-                  className={buttonClasses('secondary', 'sm')}
-                >
-                  {t('public.marketplace.seekerRegister')}
-                </Link>
-              </div>
-            </div>
-
-            <div className="space-y-3 rounded-xl border border-border bg-card p-5 text-center">
-              <h2 className="font-semibold text-text">{t('public.marketplace.hireCardTitle')}</h2>
-              <p className="text-sm text-text-muted">{t('public.marketplace.hireCardText')}</p>
-              <div className="flex flex-wrap justify-center gap-2">
-                <Link
-                  to="/login"
-                  className={buttonClasses('primary', 'sm')}
-                >
-                  {t('public.marketplace.hireSignIn')}
-                </Link>
-                <Link
-                  to="/register"
-                  className={buttonClasses('secondary', 'sm')}
-                >
-                  {t('public.marketplace.hireRegister')}
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-semibold text-text">
-                {t('public.marketplace.jobsHeading')}
-              </h2>
-              {jobsQuery.data && (
-                <p className="text-sm text-text-muted">
-                  {t('public.marketplace.resultCount', { count: totalCount })}
-                </p>
-              )}
-            </div>
-
-            {/* Selects apply instantly; location applies on submit. */}
-            <form onSubmit={handleLocationSubmit} className="flex flex-wrap items-center gap-2">
-              <Select
-                aria-label={t('public.marketplace.filterType')}
-                value={employmentType}
-                onChange={(e) => updateParams((next) => setOrDelete(next, 'type', e.target.value))}
-                className="w-40"
-              >
-                <option value="">{t('public.marketplace.filterType')}</option>
-                {EMPLOYMENT_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {t(`employmentType.${type}`)}
-                  </option>
-                ))}
-              </Select>
-
-              <Select
-                aria-label={t('public.marketplace.filterLevel')}
-                value={experienceLevel}
-                onChange={(e) => updateParams((next) => setOrDelete(next, 'level', e.target.value))}
-                className="w-40"
-              >
-                <option value="">{t('public.marketplace.filterLevel')}</option>
-                {EXPERIENCE_LEVELS.map((level) => (
-                  <option key={level} value={level}>
-                    {t(`experienceLevel.${level}`)}
-                  </option>
-                ))}
-              </Select>
-
-              <Select
-                aria-label={t('public.marketplace.filterWorkArrangement')}
-                value={workArrangement}
-                onChange={(e) => updateParams((next) => setOrDelete(next, 'arrangement', e.target.value))}
-                className="w-40"
-              >
-                <option value="">{t('public.marketplace.filterWorkArrangement')}</option>
-                {WORK_ARRANGEMENTS.map((value) => (
-                  <option key={value} value={value}>
-                    {t(`workArrangement.${value}`)}
-                  </option>
-                ))}
-              </Select>
-
-              <Input
-                ref={locationInputRef}
-                type="search"
-                defaultValue={location}
-                placeholder={t('public.marketplace.filterLocation')}
-                aria-label={t('public.marketplace.filterLocation')}
-                onBlur={handleLocationSubmit}
-                className="sm:max-w-40"
-              />
-
-              {hasFilters && (
-                <button
-                  type="button"
-                  onClick={handleClearFilters}
-                  className="text-sm text-text-muted underline-offset-2 hover:text-text hover:underline"
-                >
-                  {t('public.marketplace.clearFilters')}
-                </button>
-              )}
-            </form>
-          </div>
-
-          {jobsQuery.isLoading ? (
-            <div className="space-y-3" aria-busy="true" aria-label={t('common.loading')}>
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
-            </div>
-          ) : jobsQuery.isError ? (
-            <EmptyState
-              title={t('common.errorTitle')}
-              description={t('common.errorRetry')}
-            />
-          ) : jobs.length === 0 ? (
-            <EmptyState
-              title={t(
-                search || hasFilters
-                  ? 'public.marketplace.empty'
-                  : 'public.marketplace.emptyGeneral',
-              )}
-            />
-          ) : (
-            <>
-              <ul className="space-y-3">
-                {jobs.map((job) => (
-                  <li key={job.id}>
-                    <Link
-                      to={`/${job.companySlug}/jobs/${job.slug}`}
-                      className="block"
-                    >
-                      <Card className="flex gap-4 transition-colors hover:border-accent">
-                        <LogoWithResponseMark
-                          name={job.companyName}
-                          slug={job.companySlug}
-                          logoId={job.companyLogoId}
-                          size="md"
-                          hasResponseBadge={job.companyHasResponseBadge}
-                        />
-                        <div className="min-w-0 flex-1 space-y-2">
-                          <div className="flex items-start justify-between gap-4">
-                            <h3 className="text-base font-semibold text-text">{job.title}</h3>
-                            {job.publishedAtUtc && (
-                              <span className="shrink-0 text-xs text-text-muted">
-                                {dateFormat.format(new Date(job.publishedAtUtc))}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-sm font-medium text-accent">
-                            {t('public.marketplace.at', { company: job.companyName })}
-                          </p>
-                          <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
-                            <span>{job.country ? `${job.city}, ${job.country}` : job.city}</span>
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            <Tag>{t(`employmentType.${job.employmentType}`)}</Tag>
-                            <Tag>{t(`experienceLevel.${job.experienceLevel}`)}</Tag>
-                            <Tag>{t(`workArrangement.${job.workArrangement}`)}</Tag>
-                          </div>
-                        </div>
-                      </Card>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="flex justify-center pt-2">
-                <Pagination
-                  page={page}
-                  pageCount={totalPages}
-                  onPageChange={handlePageChange}
-                />
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Anonymous visitors only, after the jobs. */}
-        {!user && (
-          <div className="space-y-6 rounded-2xl border border-border bg-card p-8 text-center">
-            <div className="mx-auto max-w-2xl space-y-2">
-              <h2 className="text-2xl font-semibold text-text">
-                {t('public.marketplace.hirePitchTitle')}
-              </h2>
-              <p className="text-text-muted">{t('public.marketplace.hirePitchText')}</p>
-            </div>
-
-            <div className="grid gap-4 text-left sm:grid-cols-3">
-              {(['hireFeaturePosting', 'hireFeaturePipeline', 'hireFeatureCv'] as const).map(
-                (feature) => (
-                  <div key={feature} className="space-y-1 rounded-xl border border-border p-4">
-                    <h3 className="text-sm font-semibold text-text">
-                      {t(`public.marketplace.${feature}Title`)}
-                    </h3>
-                    <p className="text-sm text-text-muted">
-                      {t(`public.marketplace.${feature}Text`)}
-                    </p>
-                  </div>
-                ),
-              )}
-            </div>
-
-            <div className="flex flex-wrap justify-center gap-2">
-              <Link
-                to="/register"
-                className={buttonClasses('primary')}
-              >
-                {t('public.marketplace.hireRegister')}
-              </Link>
-              <Link
-                to="/login"
-                className={buttonClasses('secondary')}
-              >
-                {t('public.marketplace.hireSignIn')}
-              </Link>
-            </div>
-          </div>
-        )}
-      </div>
+    <PublicLayout
+      isHome
+      title={<HomeTitle totals={totalsQuery.data} isLoading={totalsQuery.isLoading} />}
+      belowSheet={!user && <HomePitch />}
+    >
+      {!hasNoJobsAtAll && (
+        <JobSearchForm
+          jobSearch={jobSearch}
+          onSubmit={(form) => setSearchParams(jobSearchParams(form), { replace: true })}
+        />
+      )}
+      {renderJobs()}
     </PublicLayout>
   );
 }

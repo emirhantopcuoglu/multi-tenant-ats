@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { FieldCellContext, fieldCellClasses } from './controlClasses';
+import { FieldCellContext, fieldCellClasses, flushCellClasses } from './controlClasses';
 
 interface FieldRenderProps {
   id: string;
@@ -14,10 +14,13 @@ interface FieldRenderProps {
 export function Field({
   label,
   error,
+  isFlush = false,
   children,
 }: {
   label: ReactNode;
   error?: string;
+  /* No border of its own; the row around it draws the lines. */
+  isFlush?: boolean;
   children: (props: FieldRenderProps) => ReactNode;
 }) {
   const id = useId();
@@ -25,7 +28,7 @@ export function Field({
   const errorId = `${id}-error`;
 
   return (
-    <div className={fieldCellClasses(Boolean(error))}>
+    <div className={isFlush ? flushCellClasses : fieldCellClasses(Boolean(error))}>
       <label id={labelId} htmlFor={id} className="block text-sm font-semibold text-text">
         {label}
       </label>
