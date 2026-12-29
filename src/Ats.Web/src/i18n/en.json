@@ -847,7 +847,7 @@
     "emailTaken": "There is already an account with this email address.",
     "slugTaken": "Another company uses this address.",
     "slugReserved": "This address can't be used.",
-    "consent": "I agree that my personal data is processed for my applications, and that my CV is sent to an AI service outside Turkey to see how well it fits a job.",
+    "consent": "I consent to the processing of my personal data for my applications and to the transfer of my CV abroad for AI-assisted pre-screening.",
     "consentRequired": "This consent is required to create an account.",
     "candidate": {
       "slogan": "No room for uncertainty in your career.",
