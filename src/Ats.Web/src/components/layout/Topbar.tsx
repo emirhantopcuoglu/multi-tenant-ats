@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Badge, Dropdown, IconButton } from '@/components/ui';
+import { Avatar, Tag, Dropdown, IconButton } from '@/components/ui';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useAuth } from '@/app/auth/auth-context';
@@ -70,7 +70,7 @@ export function Topbar({ onMenuClick }: TopbarProps) {
                 <p className="text-xs text-text-muted">{user.email}</p>
                 {companyUser && (
                   <div className="flex items-center gap-2 pt-0.5">
-                    <Badge tone="accent">{t(`role.${companyUser.role}`)}</Badge>
+                    <Tag>{t(`role.${companyUser.role}`)}</Tag>
                     <span className="truncate text-xs text-text-muted">{companyUser.tenant.companyName}</span>
                   </div>
                 )}

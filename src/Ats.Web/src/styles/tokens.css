@@ -8,11 +8,24 @@
   --elevated: #ffffff;
   --border: #dcd5e2;
   --divider: #ece6f1;
+  /* Edge of form fields and outlined buttons. */
+  --field: #8d8198;
+  /* Behind company initials, in both themes with white letters. */
+  --logo-tile: #1d1029;
 
   /* Text */
   --text: #1d1029;
   --text-muted: #61566b;
   --text-disabled: #8d8198;
+
+  /* Main action */
+  --primary: #1d1029;
+  --primary-hover: #3b2550;
+  --primary-fg: #ffffff;
+
+  /* Lilac marks what is selected or needs action. Same in both themes. */
+  --highlight: #b99cf2;
+  --highlight-fg: #1d1029;
 
   /* Accent */
   --accent: #5a35a8;
@@ -43,11 +56,18 @@
   --elevated: #2a1e38;
   --border: #3b2f47;
   --divider: #2f243a;
+  --field: #7d6e8c;
+  --logo-tile: #4a3560;
 
   /* Text */
   --text: #f0eaf6;
   --text-muted: #aea2ba;
   --text-disabled: #7d6e8c;
+
+  /* Main action */
+  --primary: #b99cf2;
+  --primary-hover: #cbb5f7;
+  --primary-fg: #1d1029;
 
   /* Accent */
   --accent: #b99cf2;

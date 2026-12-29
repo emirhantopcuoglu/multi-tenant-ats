@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Pencil, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button } from '@/components/ui';
+import { Tag, Button } from '@/components/ui';
 import type { CandidateProfile } from '../../candidateProfileApi';
 import { composePhoneValue, parsePhoneValue } from '../../phoneFormat';
 import { InfoItem } from './InfoItem';
@@ -64,7 +64,7 @@ export function PersonalInfoCard({ profile }: { profile: CandidateProfile }) {
           {profile.drivingLicenses.length > 0 && (
             <span className="flex flex-wrap gap-1.5">
               {profile.drivingLicenses.map((licenseClass) => (
-                <Badge key={licenseClass}>{licenseClass}</Badge>
+                <Tag key={licenseClass}>{licenseClass}</Tag>
               ))}
             </span>
           )}

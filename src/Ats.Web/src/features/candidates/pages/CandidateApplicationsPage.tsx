@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Badge, Card, EmptyState, Pagination, Skeleton } from '@/components/ui';
+import { Status, Tag, Card, EmptyState, Pagination, Skeleton } from '@/components/ui';
 import { formatRelativeTime } from '@/lib/relativeTime';
 import { stageLabel } from '@/lib/stageLabel';
 import { applicationStatusTone } from '@/lib/statusColors';
@@ -92,11 +92,11 @@ export function CandidateApplicationsPage() {
                     <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
                       <div className="flex items-center gap-2">
                         {item.currentStageName && (
-                          <Badge tone="neutral">{stageLabel(item.currentStageName, t)}</Badge>
+                          <Tag>{stageLabel(item.currentStageName, t)}</Tag>
                         )}
-                        <Badge tone={applicationStatusTone[item.status]} dot>
+                        <Status tone={applicationStatusTone[item.status]}>
                           {t(`status.${item.status}`)}
-                        </Badge>
+                        </Status>
                       </div>
                       <span className="text-xs text-text-muted">
                         {dateFormatter.format(new Date(item.appliedAtUtc))}

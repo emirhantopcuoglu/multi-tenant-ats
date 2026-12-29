@@ -189,7 +189,7 @@ export function ScheduleInterviewModal({
                 className={
                   'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ' +
                   (durationMinutes === value
-                    ? 'border-transparent bg-accent text-accent-fg'
+                    ? 'border-transparent bg-highlight text-highlight-fg'
                     : 'border-border bg-card text-text hover:bg-divider')
                 }
               >

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui';
+import { Status } from '@/components/ui';
 import { recommendationTone } from '@/lib/statusColors';
 import { FEEDBACK_RECOMMENDATIONS } from '@/types/enums';
 import type { ApplicationInterviewOutcome } from '@/types/interview';
@@ -49,9 +49,9 @@ export function InterviewOutcomeSummary({ outcome }: InterviewOutcomeSummaryProp
             const count = outcome.recommendationCounts[recommendation] ?? 0;
             if (count === 0) return null;
             return (
-              <Badge key={recommendation} tone={recommendationTone[recommendation]}>
+              <Status key={recommendation} tone={recommendationTone[recommendation]}>
                 {t(`recommendation.${recommendation}`)} · {count}
-              </Badge>
+              </Status>
             );
           })}
         </div>

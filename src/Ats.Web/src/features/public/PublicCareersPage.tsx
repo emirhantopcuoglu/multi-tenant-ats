@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Badge, Card, EmptyState, Skeleton } from '@/components/ui';
+import { Tag, Card, EmptyState, Skeleton } from '@/components/ui';
 import { BenefitList } from './components/BenefitList';
 import { CompanyHeader } from './components/CompanyHeader';
 import { PublicLayout } from './components/PublicLayout';
@@ -72,8 +72,8 @@ export function PublicCareersPage() {
                         <span>{job.country ? `${job.city}, ${job.country}` : job.city}</span>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        <Badge tone="neutral">{t(`employmentType.${job.employmentType}`)}</Badge>
-                        <Badge tone="neutral">{t(`experienceLevel.${job.experienceLevel}`)}</Badge>
+                        <Tag>{t(`employmentType.${job.employmentType}`)}</Tag>
+                        <Tag>{t(`experienceLevel.${job.experienceLevel}`)}</Tag>
                       </div>
                     </Card>
                   </Link>

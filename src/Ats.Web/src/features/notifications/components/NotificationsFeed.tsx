@@ -46,7 +46,7 @@ export function NotificationsFeed({ hooks, applicationBasePath, subtitleKey }: N
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">{t('notifications.title')}</h1>
           <p className="text-sm text-text-muted">{t(subtitleKey)}</p>

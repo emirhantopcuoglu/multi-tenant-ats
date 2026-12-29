@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Badge, Skeleton } from '@/components/ui';
+import { Status, Skeleton } from '@/components/ui';
 import { recommendationTone } from '@/lib/statusColors';
 import { fullName, useUserLookup } from '@/features/users/useUsers';
 import type { InterviewFeedbackSummary } from '@/types/interview';
@@ -76,9 +76,9 @@ export function FeedbackList({ summary, isLoading }: FeedbackListProps) {
 
               <div className="flex flex-wrap items-center gap-3">
                 <StarRating value={item.rating} readOnly ariaLabel={t('interviews.feedback.rating')} />
-                <Badge tone={recommendationTone[item.recommendation]}>
+                <Status tone={recommendationTone[item.recommendation]}>
                   {t(`recommendation.${item.recommendation}`)}
-                </Badge>
+                </Status>
               </div>
 
               {item.comments && (

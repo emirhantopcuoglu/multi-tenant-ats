@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MessageCircleReply } from 'lucide-react';
-import { Badge, Card, InfoPopover, Skeleton } from '@/components/ui';
+import { Status, Card, InfoPopover, Skeleton } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { responseBadgeStateTone } from '@/lib/statusColors';
 import type { ResponseBadgeState } from '@/types/enums';
@@ -72,7 +72,7 @@ function ResponseRateHeader({ rate }: { rate: ResponseRate }) {
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-sm font-semibold text-text">{t('overview.responseRate.title')}</h2>
-          <Badge tone={responseBadgeStateTone[rate.state]}>{t(`overview.responseRate.state.${rate.state}`)}</Badge>
+          <Status tone={responseBadgeStateTone[rate.state]}>{t(`overview.responseRate.state.${rate.state}`)}</Status>
         </div>
         <p className="text-sm text-text-muted">
           {t(`overview.responseRate.message.${rate.state}`, {

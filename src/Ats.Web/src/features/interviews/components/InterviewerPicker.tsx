@@ -22,7 +22,7 @@ export function InterviewerPicker({ selectedIds, onToggle }: InterviewerPickerPr
   return (
     <div className="space-y-2">
       {/* A flex column, not space-y: the checkboxes are inline and would sit side by side. */}
-      <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
+      <div className="flex flex-col gap-2 pt-2">
         {usersQuery.isLoading ? (
           <p className="text-sm text-text-muted">{t('interviews.form.loadingUsers')}</p>
         ) : (usersQuery.data?.length ?? 0) === 0 ? (

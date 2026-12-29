@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Badge, Button, Card, Skeleton, useToast } from '@/components/ui';
+import { Tag, Button, Card, Skeleton, useToast } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { isConcurrencyConflict, toApiError } from '@/lib/problemDetails';
 import { fullName, useUserLookup } from '@/features/users/useUsers';
@@ -190,7 +190,7 @@ function InterviewDetailView({ id }: { id: string }) {
             </Link>
           )}
           <div className="flex items-center gap-2 pt-1">
-            <Badge tone="neutral">{t(`interviewType.${interview.type}`)}</Badge>
+            <Tag>{t(`interviewType.${interview.type}`)}</Tag>
             <InterviewStatusBadge interview={interview} />
           </div>
         </div>

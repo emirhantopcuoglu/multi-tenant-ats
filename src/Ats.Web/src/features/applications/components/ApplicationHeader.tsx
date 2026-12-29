@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
 import { UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, Badge, Button, Card, Dropdown, type DropdownAction } from '@/components/ui';
-import { cn, focusRing } from '@/lib/cn';
+import { Avatar, buttonClasses, Status, Tag, Button, Card, Dropdown, type DropdownAction } from '@/components/ui';
 import { applicationStatusTone } from '@/lib/statusColors';
 import { stageLabel } from '@/lib/stageLabel';
 import type { ApplicationDetail, PipelineStage } from '@/types/application';
@@ -72,18 +71,15 @@ export function ApplicationHeader({
             {application.phone && <span>{application.phone}</span>}
           </div>
           <div className="flex items-center gap-2 pt-1">
-            <Badge tone="neutral">{stageLabel(application.stageName, t)}</Badge>
-            <Badge tone={applicationStatusTone[application.status]} dot>
+            <Tag>{stageLabel(application.stageName, t)}</Tag>
+            <Status tone={applicationStatusTone[application.status]}>
               {t(`status.${application.status}`)}
-            </Badge>
+            </Status>
           </div>
           <div className="pt-2">
             <Link
               to={profilePath}
-              className={cn(
-                'inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium text-text transition-colors hover:bg-divider',
-                focusRing,
-              )}
+              className={buttonClasses('secondary', 'sm')}
             >
               <UserRound size={14} aria-hidden="true" />
               {t('applicationDetail.viewProfile')}
@@ -103,7 +99,7 @@ export function ApplicationHeader({
       </div>
 
       {canManage && isActive && (
-        <div className="flex shrink-0 gap-2">
+        <div className="flex flex-wrap gap-2 sm:shrink-0 sm:flex-nowrap">
           {moveItems.length > 0 && (
             <Dropdown
               items={moveItems}

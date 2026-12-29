@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LogoWithResponseMark, ResponseBadgeChip } from '@/components/ResponseBadge';
-import { Badge, Button, Card, Skeleton } from '@/components/ui';
+import { Status, Tag, Button, Card, Skeleton } from '@/components/ui';
 import { Markdown } from '@/components/Markdown';
 import { useAuth } from '@/app/auth/auth-context';
 import { canManageJobs } from '@/features/jobs/jobPermissions';
@@ -93,9 +93,9 @@ export function PublicJobDetailPage() {
             </span>
           </div>
           <div className="flex flex-wrap gap-2 pt-1">
-            <Badge tone="neutral">{t(`employmentType.${job.employmentType}`)}</Badge>
-            <Badge tone="neutral">{t(`experienceLevel.${job.experienceLevel}`)}</Badge>
-            {salary && <Badge tone="accent">{salary}</Badge>}
+            <Tag>{t(`employmentType.${job.employmentType}`)}</Tag>
+            <Tag>{t(`experienceLevel.${job.experienceLevel}`)}</Tag>
+            {salary && <Tag>{salary}</Tag>}
           </div>
         </div>
 
@@ -114,9 +114,9 @@ export function PublicJobDetailPage() {
         <div className="flex justify-center">
           {appliedJobIds.data?.has(job.id) ? (
             <div className="flex flex-col items-center gap-2">
-              <Badge tone="success" dot>
+              <Status tone="success">
                 {t('public.detail.applied')}
-              </Badge>
+              </Status>
               <Link
                 to="/candidate/applications"
                 className="text-sm font-medium text-accent hover:underline"
@@ -238,8 +238,8 @@ function OtherJobRow({ slug, job }: { slug: string; job: Job }) {
             <span>{job.country ? `${job.city}, ${job.country}` : job.city}</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Badge tone="neutral">{t(`employmentType.${job.employmentType}`)}</Badge>
-            <Badge tone="neutral">{t(`experienceLevel.${job.experienceLevel}`)}</Badge>
+            <Tag>{t(`employmentType.${job.employmentType}`)}</Tag>
+            <Tag>{t(`experienceLevel.${job.experienceLevel}`)}</Tag>
           </div>
         </Card>
       </Link>

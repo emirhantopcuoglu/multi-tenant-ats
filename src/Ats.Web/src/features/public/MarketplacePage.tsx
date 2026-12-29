@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LogoWithResponseMark } from '@/components/ResponseBadge';
-import { Badge, Card, EmptyState, Pagination, Select, Skeleton } from '@/components/ui';
+import { Button, buttonClasses, Card, EmptyState, Input, Pagination, Select, Skeleton, Tag } from '@/components/ui';
 import { useAuth } from '@/app/auth/auth-context';
 import { EMPLOYMENT_TYPES, EXPERIENCE_LEVELS, WORK_ARRANGEMENTS } from '@/types/enums';
 import { PublicLayout } from './components/PublicLayout';
@@ -111,20 +111,15 @@ export function MarketplacePage() {
           </div>
 
           <form onSubmit={handleSearch} className="mx-auto flex max-w-xl gap-2">
-            <input
+            <Input
               ref={searchInputRef}
               type="search"
               defaultValue={search}
               placeholder={t('public.marketplace.searchPlaceholder')}
               aria-label={t('public.marketplace.searchPlaceholder')}
-              className="flex-1 rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-text placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+              className="min-w-0 flex-1"
             />
-            <button
-              type="submit"
-              className="rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent/40"
-            >
-              {t('public.marketplace.searchBtn')}
-            </button>
+            <Button type="submit">{t('public.marketplace.searchBtn')}</Button>
           </form>
 
           {/* Totals ignore the active filters. Hidden until loaded so "0 open positions" never flashes. */}
@@ -152,13 +147,13 @@ export function MarketplacePage() {
               <div className="flex flex-wrap justify-center gap-2">
                 <Link
                   to="/candidate/login"
-                  className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:bg-accent-hover"
+                  className={buttonClasses('primary', 'sm')}
                 >
                   {t('public.marketplace.seekerSignIn')}
                 </Link>
                 <Link
                   to="/candidate/register"
-                  className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-text hover:border-accent"
+                  className={buttonClasses('secondary', 'sm')}
                 >
                   {t('public.marketplace.seekerRegister')}
                 </Link>
@@ -171,13 +166,13 @@ export function MarketplacePage() {
               <div className="flex flex-wrap justify-center gap-2">
                 <Link
                   to="/login"
-                  className="rounded-lg bg-text px-4 py-2 text-sm font-medium text-bg hover:opacity-90"
+                  className={buttonClasses('primary', 'sm')}
                 >
                   {t('public.marketplace.hireSignIn')}
                 </Link>
                 <Link
                   to="/register"
-                  className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-text hover:border-accent"
+                  className={buttonClasses('secondary', 'sm')}
                 >
                   {t('public.marketplace.hireRegister')}
                 </Link>
@@ -243,14 +238,14 @@ export function MarketplacePage() {
                 ))}
               </Select>
 
-              <input
+              <Input
                 ref={locationInputRef}
                 type="search"
                 defaultValue={location}
                 placeholder={t('public.marketplace.filterLocation')}
                 aria-label={t('public.marketplace.filterLocation')}
                 onBlur={handleLocationSubmit}
-                className="h-9.5 w-40 rounded-lg border border-border bg-bg px-3 text-sm text-text placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent-subtle"
+                className="sm:max-w-40"
               />
 
               {hasFilters && (
@@ -319,9 +314,9 @@ export function MarketplacePage() {
                             <span>{job.country ? `${job.city}, ${job.country}` : job.city}</span>
                           </div>
                           <div className="flex flex-wrap gap-2">
-                            <Badge tone="neutral">{t(`employmentType.${job.employmentType}`)}</Badge>
-                            <Badge tone="neutral">{t(`experienceLevel.${job.experienceLevel}`)}</Badge>
-                            <Badge tone="neutral">{t(`workArrangement.${job.workArrangement}`)}</Badge>
+                            <Tag>{t(`employmentType.${job.employmentType}`)}</Tag>
+                            <Tag>{t(`experienceLevel.${job.experienceLevel}`)}</Tag>
+                            <Tag>{t(`workArrangement.${job.workArrangement}`)}</Tag>
                           </div>
                         </div>
                       </Card>
@@ -369,13 +364,13 @@ export function MarketplacePage() {
             <div className="flex flex-wrap justify-center gap-2">
               <Link
                 to="/register"
-                className="rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg hover:bg-accent-hover"
+                className={buttonClasses('primary')}
               >
                 {t('public.marketplace.hireRegister')}
               </Link>
               <Link
                 to="/login"
-                className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-text hover:border-accent"
+                className={buttonClasses('secondary')}
               >
                 {t('public.marketplace.hireSignIn')}
               </Link>
