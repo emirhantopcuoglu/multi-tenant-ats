@@ -6,7 +6,7 @@ import type { CandidateProfile } from '../candidateProfileApi';
 import { CandidateCvCard } from '../components/CandidateCvCard';
 import { CoverLetterCard } from '../components/profile/CoverLetterCard';
 import { PersonalInfoCard } from '../components/profile/PersonalInfoCard';
-import { ProfileColumns } from '../components/profile/ProfileColumns';
+import { SheetColumns } from '@/components/layout/SheetColumns';
 import { CertificateCard } from '../components/profile/resume/CertificateCard';
 import { EducationCard } from '../components/profile/resume/EducationCard';
 import { ExperienceCard } from '../components/profile/resume/ExperienceCard';
@@ -40,7 +40,7 @@ function ProfileView({ profile }: { profile: CandidateProfile }) {
 
   return (
     <PublicLayout title={`${profile.firstName} ${profile.lastName}`} isFlush>
-      <ProfileColumns
+      <SheetColumns
         side={
           <>
             <PersonalInfoCard profile={profile} />
@@ -57,7 +57,7 @@ function ProfileView({ profile }: { profile: CandidateProfile }) {
         <EducationCard educations={profile.educations} />
         <CertificateCard certificates={profile.certificates} />
         <CoverLetterCard coverLetter={profile.coverLetter} />
-      </ProfileColumns>
+      </SheetColumns>
     </PublicLayout>
   );
 }

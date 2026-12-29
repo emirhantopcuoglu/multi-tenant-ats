@@ -27,26 +27,13 @@ const placeClasses: Record<CellPlace, string> = {
   wide: 'max-lg:hidden',
 };
 
-interface TableProps {
-  /* Reaches the edges of the sheet, with the text in line with the page heading. */
-  isFlush?: boolean;
-  children: ReactNode;
-}
-
-export function Table({ isFlush = false, children }: TableProps) {
+/* Reaches the edges of the sheet, with the text in line with the page heading. */
+export function Table({ children }: { children: ReactNode }) {
   return (
-    <div
-      className={
-        isFlush
-          ? '[--table-edge:var(--sheet-padding)]'
-          : 'overflow-hidden rounded-lg border border-border bg-card [--table-edge:1.25rem]'
-      }
-    >
-      {/* relative: an absolutely positioned cell, such as an sr-only header, scrolls with the table
-          instead of widening the page. */}
-      <div className="relative overflow-x-auto">
-        <table className="w-full border-collapse max-md:block">{children}</table>
-      </div>
+    // relative: an absolutely positioned cell, such as an sr-only header, scrolls with the table
+    // instead of widening the page.
+    <div className="relative overflow-x-auto">
+      <table className="w-full border-collapse max-md:block">{children}</table>
     </div>
   );
 }
@@ -88,7 +75,7 @@ export function TH({ place, className, children, ...rest }: THProps) {
   return (
     <th
       className={cn(
-        'px-3 py-3 text-left text-sm font-semibold text-text-muted first:pl-(--table-edge) last:pr-(--table-edge)',
+        'px-3 py-3 text-left text-sm font-semibold text-text-muted first:pl-(--sheet-padding) last:pr-(--sheet-padding)',
         place && placeClasses[place],
         className,
       )}
@@ -107,7 +94,7 @@ export function TD({ place = 'line', className, children, ...rest }: TDProps) {
   return (
     <td
       data-place={place}
-      className={cn('text-text md:px-3 md:py-3.5 md:first:pl-(--table-edge) md:last:pr-(--table-edge)', placeClasses[place], className)}
+      className={cn('text-text md:px-3 md:py-3.5 md:first:pl-(--sheet-padding) md:last:pr-(--sheet-padding)', placeClasses[place], className)}
       {...rest}
     >
       {children}

@@ -10,7 +10,7 @@ interface InfoPopoverProps {
   className?: string;
 }
 
-/* An "i" that opens on click and tap, which Tooltip doesn't do on touch screens. The icon takes the
+/* An "i" that opens on click and tap, since touch screens have no hover. The icon takes the
    surrounding text colour. */
 export function InfoPopover({ label, children, className }: InfoPopoverProps) {
   return (

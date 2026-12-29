@@ -83,7 +83,7 @@ function JobRow({ job, canManage, onAction }: { job: JobListItem } & Omit<JobsTa
 
 export function JobsTable({ jobs, canManage, onAction }: JobsTableProps) {
   return (
-    <Table isFlush>
+    <Table>
       <THead>
         <ColumnHeaders />
       </THead>
@@ -98,7 +98,7 @@ export function JobsTable({ jobs, canManage, onAction }: JobsTableProps) {
 
 export function JobsTableSkeleton() {
   return (
-    <Table isFlush>
+    <Table>
       <THead>
         <ColumnHeaders />
       </THead>

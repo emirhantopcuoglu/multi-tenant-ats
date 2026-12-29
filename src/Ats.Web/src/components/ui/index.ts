@@ -9,7 +9,6 @@ export { Checkbox } from './Checkbox';
 export { Status } from './Status';
 export { Tag } from './Tag';
 export { Avatar, initialsOf } from './Avatar';
-export { Card } from './Card';
 export { Skeleton } from './Skeleton';
 export { EmptyState } from './EmptyState';
 export { Notice } from './Notice';
@@ -20,7 +19,6 @@ export { ChoiceGroup } from './ChoiceGroup';
 export { Modal, ModalActions } from './Modal';
 export { Dropdown, type DropdownAction } from './Dropdown';
 export { Tabs, TabPanel, type TabItem } from './Tabs';
-export { Tooltip } from './Tooltip';
 export { Popover } from './Popover';
 export { InfoPopover } from './InfoPopover';
 export { ToastProvider } from './toast/ToastProvider';
@@ -35,12 +33,5 @@ export {
   TableSkeletonRows,
 } from './Table';
 export { Pagination } from './Pagination';
-export { Breadcrumb, type BreadcrumbItem } from './Breadcrumb';
 export { Timeline, TimelineItem } from './Timeline';
-export {
-  IconTimeline,
-  IconTimelineItem,
-  type IconTimelineIcon,
-  type IconTimelineTone,
-} from './IconTimeline';
 export { KanbanBoard, KanbanColumn, KanbanCard } from './Kanban';

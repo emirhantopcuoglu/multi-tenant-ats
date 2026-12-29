@@ -7,7 +7,7 @@ import type { EntrySummary } from '../../../resumeFormat';
 import { RESUME_LIMITS } from '../../../resumeRules';
 import { useRemoveResumeEntry } from '../../../useCandidateProfile';
 import { EntryRow } from '../EntryRow';
-import { ProfileSection } from '../ProfileSection';
+import { ColumnSection } from '@/components/layout/ColumnSection';
 import { RemoveDialog } from '../RemoveDialog';
 
 interface ResumeSectionCardProps<S extends ResumeSection> {
@@ -37,7 +37,7 @@ export function ResumeSectionCard<S extends ResumeSection>({
 
   return (
     <>
-      <ProfileSection
+      <ColumnSection
         title={t(`candidateProfile.${keys}.heading`)}
         action={
           <Button variant="ghost" size="sm" disabled={isFull} onClick={() => setEditing({ entry: null })}>
@@ -68,7 +68,7 @@ export function ResumeSectionCard<S extends ResumeSection>({
           </ul>
         )}
         {isFull && <p className="mt-3 text-text-muted">{t(`candidateProfile.${keys}.limit`, { count: limit })}</p>}
-      </ProfileSection>
+      </ColumnSection>
 
       <Modal
         open={editing !== null}

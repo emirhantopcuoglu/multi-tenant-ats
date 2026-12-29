@@ -32,7 +32,7 @@ export function InterviewsTable({ interviews }: InterviewsTableProps) {
   const interviewerNames = useInterviewerNames();
 
   return (
-    <Table isFlush>
+    <Table>
       <THead>
         <ColumnHeaders />
       </THead>
@@ -68,7 +68,7 @@ export function InterviewsTable({ interviews }: InterviewsTableProps) {
 
 export function InterviewsTableSkeleton() {
   return (
-    <Table isFlush>
+    <Table>
       <THead>
         <ColumnHeaders />
       </THead>

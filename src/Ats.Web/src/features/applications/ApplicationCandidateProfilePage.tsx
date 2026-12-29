@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { PanelPage } from '@/components/layout/PanelPage';
 import { Button, buttonClasses, EmptyState, Skeleton } from '@/components/ui';
 import { EntryRow } from '@/features/candidates/components/profile/EntryRow';
-import { InfoRow } from '@/features/candidates/components/profile/InfoRow';
-import { ProfileColumns } from '@/features/candidates/components/profile/ProfileColumns';
-import { ProfileSection } from '@/features/candidates/components/profile/ProfileSection';
+import { InfoRow } from '@/components/InfoRow';
+import { SheetColumns } from '@/components/layout/SheetColumns';
+import { ColumnSection } from '@/components/layout/ColumnSection';
 import {
   summarizeCertificate,
   summarizeEducation,
@@ -96,7 +96,7 @@ function ProfileDetails({ profile }: { profile: ApplicationCandidateProfile }) {
   const { t, i18n } = useTranslation();
 
   return (
-    <ProfileColumns side={<PersonalDetails profile={profile} />}>
+    <SheetColumns side={<PersonalDetails profile={profile} />}>
       <EntrySection
         title={t('candidateProfile.experiences.heading')}
         summaries={profile.experiences.map((experience) => summarizeExperience(experience, t, i18n.language))}
@@ -109,7 +109,7 @@ function ProfileDetails({ profile }: { profile: ApplicationCandidateProfile }) {
         title={t('candidateProfile.certificates.heading')}
         summaries={profile.certificates.map((certificate) => summarizeCertificate(certificate, i18n.language))}
       />
-    </ProfileColumns>
+    </SheetColumns>
   );
 }
 
@@ -130,7 +130,7 @@ function PersonalDetails({ profile }: { profile: ApplicationCandidateProfile }) 
   ].filter(({ value }) => Boolean(value));
 
   return (
-    <ProfileSection title={t('candidateProfile.personal.heading')}>
+    <ColumnSection title={t('candidateProfile.personal.heading')}>
       {details.length === 0 ? (
         <NothingAdded />
       ) : (
@@ -142,14 +142,14 @@ function PersonalDetails({ profile }: { profile: ApplicationCandidateProfile }) 
           ))}
         </dl>
       )}
-    </ProfileSection>
+    </ColumnSection>
   );
 }
 
 /* The order comes from the server. */
 function EntrySection({ title, summaries }: { title: string; summaries: EntrySummary[] }) {
   return (
-    <ProfileSection title={title}>
+    <ColumnSection title={title}>
       {summaries.length === 0 ? (
         <NothingAdded />
       ) : (
@@ -159,7 +159,7 @@ function EntrySection({ title, summaries }: { title: string; summaries: EntrySum
           ))}
         </ul>
       )}
-    </ProfileSection>
+    </ColumnSection>
   );
 }
 

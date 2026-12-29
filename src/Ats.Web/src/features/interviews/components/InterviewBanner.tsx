@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ProgressBanner } from '@/features/candidates/components/ProgressBanner';
+import { ProgressBanner } from '@/components/ProgressBanner';
 import { RoomLink } from '@/features/interview-room/RoomLink';
 import { RoomNote } from '@/features/interview-room/RoomNote';
 import { useRoomEntry } from '@/features/interview-room/useRoomEntry';

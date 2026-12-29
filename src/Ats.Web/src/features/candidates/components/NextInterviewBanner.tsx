@@ -3,7 +3,7 @@ import { useRoomEntry } from '@/features/interview-room/useRoomEntry';
 import { formatDayAndTime, formatTime } from '@/lib/formatDay';
 import { stageLabel } from '@/lib/stageLabel';
 import type { CandidateInterview } from '../candidateApplicationsApi';
-import { ProgressBanner } from './ProgressBanner';
+import { ProgressBanner } from '@/components/ProgressBanner';
 import { RoomLink } from '@/features/interview-room/RoomLink';
 import { RoomNote } from '@/features/interview-room/RoomNote';
 

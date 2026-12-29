@@ -39,15 +39,14 @@ export function SettingsPage() {
       }
     >
       <Tabs
-        isFlush
         value={tab}
         onValueChange={(value) => setSearchParams({ tab: value }, { replace: true })}
         items={items}
       >
-        <TabPanel isFlush value={TABS.company}>
+        <TabPanel value={TABS.company}>
           <CompanyTab formId={COMPANY_FORM_ID} />
         </TabPanel>
-        <TabPanel isFlush value={TABS.users}>
+        <TabPanel value={TABS.users}>
           <UsersTab />
         </TabPanel>
       </Tabs>

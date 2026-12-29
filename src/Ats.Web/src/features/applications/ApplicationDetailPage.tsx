@@ -5,7 +5,7 @@ import { useAuth } from '@/app/auth/auth-context';
 import { ListError } from '@/components/ListStates';
 import { PanelPage } from '@/components/layout/PanelPage';
 import { buttonClasses, EmptyState, Skeleton, TabPanel, Tabs } from '@/components/ui';
-import { ProfileColumns } from '@/features/candidates/components/profile/ProfileColumns';
+import { SheetColumns } from '@/components/layout/SheetColumns';
 import { ScheduleInterviewModal } from '@/features/interviews/components/ScheduleInterviewModal';
 import { canManageInterviews } from '@/features/interviews/interviewPermissions';
 import { toApiError } from '@/lib/problemDetails';
@@ -100,7 +100,6 @@ function ApplicationView({ application, stages }: { application: ApplicationDeta
       )}
 
       <Tabs
-        isFlush
         value={isWithdrawn && tab === 'cv' ? 'cover' : tab}
         onValueChange={setTab}
         items={[
@@ -114,7 +113,7 @@ function ApplicationView({ application, stages }: { application: ApplicationDeta
           { value: 'activity', label: t('applicationDetail.tabs.activity') },
         ]}
       >
-        <ProfileColumns
+        <SheetColumns
           side={
             <ApplicationSide
               application={application}
@@ -125,30 +124,30 @@ function ApplicationView({ application, stages }: { application: ApplicationDeta
             />
           }
         >
-          <TabPanel value="cv" isFlush>
+          <TabPanel value="cv">
             {application.hasCv ? (
               <OpenCvButton applicationId={id} />
             ) : (
               <p className="text-text-muted">{t('applicationDetail.cv.none')}</p>
             )}
           </TabPanel>
-          <TabPanel value="cover" isFlush>
+          <TabPanel value="cover">
             {application.coverLetter ? (
               <p className="max-w-prose whitespace-pre-wrap wrap-break-word">{application.coverLetter}</p>
             ) : (
               <p className="text-text-muted">{t('applicationDetail.cover.none')}</p>
             )}
           </TabPanel>
-          <TabPanel value="analysis" isFlush>
+          <TabPanel value="analysis">
             <CvAnalysisTab applicationId={id} appliedAtUtc={application.appliedAtUtc} />
           </TabPanel>
-          <TabPanel value="interviews" isFlush>
+          <TabPanel value="interviews">
             <ApplicationInterviewsTab applicationId={id} />
           </TabPanel>
-          <TabPanel value="activity" isFlush>
+          <TabPanel value="activity">
             <ActivityTab applicationId={id} stages={stages} />
           </TabPanel>
-        </ProfileColumns>
+        </SheetColumns>
       </Tabs>
 
       <ScheduleInterviewModal

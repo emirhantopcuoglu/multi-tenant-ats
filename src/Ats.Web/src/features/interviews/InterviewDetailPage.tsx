@@ -5,8 +5,8 @@ import { ListError } from '@/components/ListStates';
 import { PanelPage } from '@/components/layout/PanelPage';
 import { buttonClasses, EmptyState, Skeleton, textLinkClasses } from '@/components/ui';
 import { useApplication } from '@/features/applications/useApplicationDetail';
-import { ProfileColumns } from '@/features/candidates/components/profile/ProfileColumns';
-import { ProfileSection } from '@/features/candidates/components/profile/ProfileSection';
+import { SheetColumns } from '@/components/layout/SheetColumns';
+import { ColumnSection } from '@/components/layout/ColumnSection';
 import { fullName, useUserLookup } from '@/features/users/useUsers';
 import { toApiError } from '@/lib/problemDetails';
 import type { InterviewDetail } from '@/types/interview';
@@ -68,26 +68,26 @@ function InterviewView({ interview }: { interview: InterviewDetail }) {
       action={canManage && <InterviewActions interview={interview} />}
     >
       <InterviewBanner interview={interview} isInterviewer={isInterviewer} canManage={canManage} />
-      <ProfileColumns
+      <SheetColumns
         side={
           <>
             <Interviewers ids={interview.interviewerUserIds} currentUserId={user?.id} />
-            <ProfileSection title={t('interviews.detail.application')}>
+            <ColumnSection title={t('interviews.detail.application')}>
               {application && <p className="wrap-break-word">{application.jobTitle}</p>}
               <Link to={`/applications/${interview.applicationId}`} className={textLinkClasses}>
                 {t('interviews.detail.viewApplication')}
               </Link>
-            </ProfileSection>
+            </ColumnSection>
           </>
         }
       >
         <FeedbackSection interview={interview} isInterviewer={isInterviewer} />
         {interview.notes && (
-          <ProfileSection title={t('interviews.form.notes')}>
+          <ColumnSection title={t('interviews.form.notes')}>
             <p className="whitespace-pre-wrap wrap-break-word">{interview.notes}</p>
-          </ProfileSection>
+          </ColumnSection>
         )}
-      </ProfileColumns>
+      </SheetColumns>
     </PanelPage>
   );
 }
@@ -98,7 +98,7 @@ function Interviewers({ ids, currentUserId }: { ids: string[]; currentUserId: st
   const interviewers = ids.flatMap((id) => users.get(id) ?? []);
 
   return (
-    <ProfileSection title={t('interviews.col.interviewers')}>
+    <ColumnSection title={t('interviews.col.interviewers')}>
       {interviewers.length === 0 ? (
         <p className="text-text-muted">{t('interviews.detail.noInterviewers')}</p>
       ) : (
@@ -113,6 +113,6 @@ function Interviewers({ ids, currentUserId }: { ids: string[]; currentUserId: st
           ))}
         </ul>
       )}
-    </ProfileSection>
+    </ColumnSection>
   );
 }

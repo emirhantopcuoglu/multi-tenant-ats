@@ -7,7 +7,7 @@ import { formatDay } from '@/lib/formatDay';
 import { cvErrorKeyFrom, CV_ERROR_KEYS, validateCvFile } from '@/features/public/cvFile';
 import { getCandidateCvDownloadUrl, type CandidateCv } from '../candidateProfileApi';
 import { useRemoveCandidateCv, useUploadCandidateCv } from '../useCandidateProfile';
-import { ProfileSection } from './profile/ProfileSection';
+import { ColumnSection } from '@/components/layout/ColumnSection';
 import { RemoveDialog } from './profile/RemoveDialog';
 
 /* Choosing a file uploads it right away; there's no form to submit. */
@@ -63,7 +63,7 @@ export function CandidateCvCard({ cv }: { cv: CandidateCv | null }) {
 
   if (!cv) {
     return (
-      <ProfileSection title={t('candidateSettings.cv.uploadTitle')}>
+      <ColumnSection title={t('candidateSettings.cv.uploadTitle')}>
         <p className="mb-3 text-text-muted">{t('candidateSettings.cv.uploadHint')}</p>
         <CvDropZone
           label={t('candidateSettings.cv.dropLabel')}
@@ -71,12 +71,12 @@ export function CandidateCvCard({ cv }: { cv: CandidateCv | null }) {
           error={error}
           disabled={upload.isPending}
         />
-      </ProfileSection>
+      </ColumnSection>
     );
   }
 
   return (
-    <ProfileSection
+    <ColumnSection
       title={t('candidateSettings.cv.heading')}
       action={
         <>
@@ -122,6 +122,6 @@ export function CandidateCvCard({ cv }: { cv: CandidateCv | null }) {
         onConfirm={removeCv}
         onClose={() => setIsRemoving(false)}
       />
-    </ProfileSection>
+    </ColumnSection>
   );
 }

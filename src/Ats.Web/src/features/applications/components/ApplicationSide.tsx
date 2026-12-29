@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, buttonClasses, Skeleton, textLinkClasses } from '@/components/ui';
-import { ProfileSection } from '@/features/candidates/components/profile/ProfileSection';
+import { ColumnSection } from '@/components/layout/ColumnSection';
 import { InterviewStatusBadge } from '@/features/interviews/components/InterviewStatusBadge';
 import type { ApplicationDetail, PipelineStage } from '@/types/application';
 import { pickNextInterview } from '../nextInterview';
@@ -35,7 +35,7 @@ export function ApplicationSide({
 
   return (
     <>
-      <ProfileSection title={t('applicationDetail.interviews.next')}>
+      <ColumnSection title={t('applicationDetail.interviews.next')}>
         <NextInterview applicationId={application.id} />
         <div className="mt-3.5 flex flex-wrap gap-2.5 empty:hidden">
           {canSchedule && (
@@ -49,11 +49,11 @@ export function ApplicationSide({
             </Link>
           )}
         </div>
-      </ProfileSection>
+      </ColumnSection>
       {showsRecentActivity && activities && activities.items.length > 0 && (
-        <ProfileSection title={t('applicationDetail.activity.recent')}>
+        <ColumnSection title={t('applicationDetail.activity.recent')}>
           <ActivityTimeline activities={activities.items} stages={stages} />
-        </ProfileSection>
+        </ColumnSection>
       )}
     </>
   );

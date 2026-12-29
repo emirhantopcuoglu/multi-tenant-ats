@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 
-interface ProfileSectionProps {
+interface ColumnSectionProps {
   title: string;
   /* On the right of the title, such as Edit or Add. */
   action?: ReactNode;
@@ -9,7 +9,7 @@ interface ProfileSectionProps {
   children: ReactNode;
 }
 
-export function ProfileSection({ title, action, aside, children }: ProfileSectionProps) {
+export function ColumnSection({ title, action, aside, children }: ColumnSectionProps) {
   const headingId = useId();
 
   return (

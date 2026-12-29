@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, Skeleton, Tag } from '@/components/ui';
 import { EntryRow } from '@/features/candidates/components/profile/EntryRow';
-import { ProfileSection } from '@/features/candidates/components/profile/ProfileSection';
+import { ColumnSection } from '@/components/layout/ColumnSection';
 import { toApiError } from '@/lib/problemDetails';
 import type { CvParseResult } from '@/types/application';
 import { useCvParseResult } from '../useApplicationDetail';
@@ -84,7 +84,7 @@ function TagSection({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
 
   return (
-    <ProfileSection title={title}>
+    <ColumnSection title={title}>
       <ul className="flex flex-wrap gap-2">
         {items.map((item) => (
           <li key={item} className="max-w-full">
@@ -92,7 +92,7 @@ function TagSection({ title, items }: { title: string; items: string[] }) {
           </li>
         ))}
       </ul>
-    </ProfileSection>
+    </ColumnSection>
   );
 }
 
@@ -100,8 +100,8 @@ function EntrySection({ title, hasEntries, children }: { title: string; hasEntri
   if (!hasEntries) return null;
 
   return (
-    <ProfileSection title={title}>
+    <ColumnSection title={title}>
       <ul>{children}</ul>
-    </ProfileSection>
+    </ColumnSection>
   );
 }

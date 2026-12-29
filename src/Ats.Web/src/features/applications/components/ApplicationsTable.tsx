@@ -30,7 +30,7 @@ export function ApplicationsTable({ applications }: ApplicationsTableProps) {
   const navigate = useNavigate();
 
   return (
-    <Table isFlush>
+    <Table>
       <THead>
         <ColumnHeaders />
       </THead>
@@ -65,7 +65,7 @@ export function ApplicationsTable({ applications }: ApplicationsTableProps) {
 
 export function ApplicationsTableSkeleton() {
   return (
-    <Table isFlush>
+    <Table>
       <THead>
         <ColumnHeaders />
       </THead>

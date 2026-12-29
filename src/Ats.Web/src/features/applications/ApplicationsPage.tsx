@@ -17,7 +17,6 @@ export function ApplicationsPage() {
   return (
     <PanelPage title={t('nav.applications')}>
       <Tabs
-        isFlush
         value={filters.view}
         onValueChange={(view) => filters.change({ view: view === 'board' ? view : '' })}
         items={[
@@ -25,10 +24,10 @@ export function ApplicationsPage() {
           { value: 'board', label: t('applications.view.board') },
         ]}
       >
-        <TabPanel isFlush value="table">
+        <TabPanel value="table">
           <ApplicationsTableView {...viewProps} />
         </TabPanel>
-        <TabPanel isFlush value="board">
+        <TabPanel value="board">
           <ApplicationsBoardView {...viewProps} />
         </TabPanel>
       </Tabs>

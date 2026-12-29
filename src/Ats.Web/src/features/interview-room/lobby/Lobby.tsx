@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui';
-import { ProgressBanner } from '@/features/candidates/components/ProgressBanner';
+import { ProgressBanner } from '@/components/ProgressBanner';
 import { formatDayAndTime, formatTime } from '@/lib/formatDay';
 import type { InterviewRoomInfo } from '../interviewRoomApi';
 import { RoomShell } from '../RoomShell';

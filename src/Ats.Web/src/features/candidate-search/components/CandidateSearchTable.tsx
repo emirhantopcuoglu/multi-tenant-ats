@@ -27,7 +27,7 @@ export function CandidateSearchTable({ candidates }: CandidateSearchTableProps) 
   const navigate = useNavigate();
 
   return (
-    <Table isFlush>
+    <Table>
       <THead>
         <ColumnHeaders />
       </THead>
@@ -56,7 +56,7 @@ export function CandidateSearchTable({ candidates }: CandidateSearchTableProps) 
 
 export function CandidateSearchTableSkeleton() {
   return (
-    <Table isFlush>
+    <Table>
       <THead>
         <ColumnHeaders />
       </THead>
