@@ -325,9 +325,9 @@ export function PlaygroundPage() {
         <Section title="Activity timeline">
           <Card>
             <Timeline>
-              <TimelineItem tone="accent" title={<><strong className="font-semibold">Elif Yılmaz</strong> submitted an application.</>} meta="2 days ago" />
-              <TimelineItem tone="success" title={<><strong className="font-semibold">You</strong> moved the candidate to Interview.</>} meta="1 day ago" />
-              <TimelineItem tone="danger" last title={<><strong className="font-semibold">You</strong> rejected the application.</>} meta="3 hours ago" />
+              <TimelineItem date="28 Dec" title="Moved to Interview" isCurrent>Technical interview scheduled</TimelineItem>
+              <TimelineItem date="22 Dec" title="Viewed by the company" />
+              <TimelineItem date="20 Dec" title="Application submitted" />
             </Timeline>
           </Card>
         </Section>

@@ -888,39 +888,59 @@
       "subtitle": "Tüm başvuruların genelinde planlanan mülakatlar.",
       "empty": "Henüz planlanmış bir mülakatın yok."
     },
+    "interviewName": {
+      "PhoneScreen": "Telefon görüşmesi",
+      "Technical": "Teknik mülakat",
+      "Cultural": "Kültürel mülakat",
+      "Final": "Final mülakatı"
+    },
     "tracking": {
-      "title": "Başvuru süreci",
-      "back": "← Başvurularıma dön",
-      "detailLink": "Süreci görüntüle",
-      "notFound": "Bu başvuru bulunamadı.",
-      "appliedOn": "{{date}} tarihinde başvuruldu",
+      "notFound": "Başvuru bulunamadı",
+      "loadError": "Başvuru yüklenemedi",
+      "viewJob": "İlana git",
+      "history": "Süreç geçmişi",
       "submitted": "Başvurun iletildi",
+      "submittedNote": "Başvurun henüz görüntülenmedi. Görüntülendiğinde bildirim alacaksın.",
       "viewed": "Şirket başvurunu görüntüledi",
-      "movedTo": "\"{{stage}}\" aşamasına geçtin",
-      "currentStage": "\"{{stage}}\" aşamasındasın",
+      "viewedTitle": "Başvurun görüntülendi",
+      "viewedNote": "Şirket başvurunu inceliyor.",
+      "inStage": "{{stage}} aşamasındasın",
+      "stageNote": "Aşama değiştiğinde bildirim alacaksın.",
+      "waitingForInterview": "Mülakat planlandığında bildirim alacaksın.",
+      "nextInterview": "Sıradaki mülakat",
+      "roomOpen": "Oda açık",
+      "roomOpensAt": "Oda açılışı: {{time}}",
+      "phoneNote": "Şirket seni telefonla arayacak.",
+      "movedTo": "{{stage}} aşamasına geçtin",
       "moved": "Yeni bir aşamaya geçtin",
-      "rejected": "Süreç olumsuz sonuçlandı",
-      "hiredEvent": "Tebrikler — işe alındın!",
-      "withdrawnEvent": "Başvurunuzu geri çektiniz",
+      "rejected": "Başvurun olumsuz sonuçlandı",
+      "hired": "İşe alındın",
+      "hiredNote": "{{company}} sonraki adımlar için seninle iletişime geçecek.",
+      "withdrawn": "Başvurunu geri çektin",
+      "withdrawnNote": "İlan açık olduğu sürece yeniden başvurabilirsin.",
+      "expired": "Başvurunun süresi doldu",
+      "expiredNote": "İlan kapandığı için başvurun sonlandırıldı.",
       "interest": {
-        "cvDownloads": "CV'n indirildi",
+        "title": "Şirketin ilgisi",
         "profileViews": "Profilin incelendi",
-        "summary_one": "son: {{date}}",
-        "summary_other": "{{count}} farklı günde · son: {{date}}"
+        "cvDownloads": "CV'n indirildi",
+        "days_one": "{{date}}",
+        "days_other": "{{count}} gün, son: {{date}}"
       },
-      "interviews": {
-        "title": "Mülakatlar"
-      }
+      "interviews": "Mülakatlar",
+      "otherInterviews": "Diğer mülakatlar"
     },
     "withdraw": {
       "action": "Başvuruyu geri çek",
-      "dialogTitle": "Bu başvuruyu geri çekmek istiyor musunuz?",
-      "dialogDescription": "{{company}} şirketindeki \"{{job}}\" pozisyonuna başvurunuz kapatılacak.",
-      "dialogConsequence": "Bu işlem geri alınamaz. Planlanmış mülakatlarınız iptal edilir. Bu pozisyona daha sonra yeniden başvurabilirsiniz.",
-      "dialogConfirm": "Başvuruyu geri çek",
-      "success": "Başvurunuz geri çekildi.",
-      "alreadyClosed": "Bu başvuru zaten kapatılmıştı.",
-      "error": "Başvurunuz geri çekilemedi. Lütfen tekrar deneyin."
+      "dialogTitle": "Başvuru geri çekilsin mi?",
+      "dialogDescription": "{{company}} şirketindeki {{job}} başvurun kapanacak.",
+      "irreversible": "Bu işlem geri alınamaz",
+      "interviewsCancelled": "Planlanan mülakatın iptal edilir.",
+      "dialogCancel": "Vazgeç",
+      "dialogConfirm": "Geri çek",
+      "success": "Başvurun geri çekildi.",
+      "alreadyClosed": "Bu başvuru zaten kapanmış.",
+      "error": "Başvuru geri çekilemedi. Daha sonra tekrar dene."
     },
     "verifyEmail": {
       "bannerTitle": "E-posta adresini onayla",

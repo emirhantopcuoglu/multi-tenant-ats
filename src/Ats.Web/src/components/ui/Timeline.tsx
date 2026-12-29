@@ -1,43 +1,33 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-export type TimelineDotTone = 'accent' | 'success' | 'danger' | 'warning' | 'neutral';
-
-const dotColor: Record<TimelineDotTone, string> = {
-  accent: 'bg-accent',
-  success: 'bg-success',
-  danger: 'bg-danger',
-  warning: 'bg-warning',
-  neutral: 'bg-text-muted',
-};
-
 export function Timeline({ children }: { children: ReactNode }) {
-  return <ol className="relative">{children}</ol>;
+  return <ol>{children}</ol>;
 }
 
 interface TimelineItemProps {
+  date: ReactNode;
   title: ReactNode;
-  meta?: ReactNode;
-  tone?: TimelineDotTone;
+  /* Where things stand now. */
+  isCurrent?: boolean;
   children?: ReactNode;
-  last?: boolean;
 }
 
-export function TimelineItem({ title, meta, tone = 'neutral', children, last = false }: TimelineItemProps) {
+/* Dates on the left, a line with a square for each event next to them. */
+export function TimelineItem({ date, title, isCurrent = false, children }: TimelineItemProps) {
   return (
-    <li className="relative flex gap-3 pb-5 last:pb-0">
-      {!last && <span aria-hidden="true" className="absolute left-[5px] top-3.5 bottom-0 w-px bg-border" />}
-      <span
-        aria-hidden="true"
-        className={cn(
-          'relative z-10 mt-1 h-2.5 w-2.5 shrink-0 rounded-full ring-4 ring-card',
-          dotColor[tone],
-        )}
-      />
-      <div className="space-y-0.5">
-        <p className="text-sm text-text">{title}</p>
-        {children}
-        {meta && <p className="text-xs text-text-muted">{meta}</p>}
+    <li className="group grid grid-cols-[4.5rem_1fr] gap-x-4 md:grid-cols-[5.75rem_1fr] md:gap-x-5">
+      <span className="text-text-muted">{date}</span>
+      <div className="relative min-w-0 border-l-2 border-border pb-5.5 pl-5.5 group-last:border-transparent group-last:pb-0">
+        <span
+          aria-hidden="true"
+          className={cn(
+            'absolute rounded-[3px]',
+            isCurrent ? '-left-[9px] top-1 h-4 w-4 bg-highlight' : '-left-[7px] top-1.5 h-3 w-3 bg-field',
+          )}
+        />
+        <p className="wrap-break-word font-bold text-text">{title}</p>
+        {children && <div className="text-text-muted">{children}</div>}
       </div>
     </li>
   );
