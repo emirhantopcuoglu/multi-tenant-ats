@@ -1,4 +1,9 @@
-# Ats
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img src="docs/logo-light.svg" alt="" width="260">
+</picture>
+
+# atStep
 
 A multi-tenant applicant tracking system. Companies post jobs, move applications through a hiring
 pipeline and schedule interviews. Candidates use one account to apply to any company and follow their

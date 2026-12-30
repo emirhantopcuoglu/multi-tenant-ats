@@ -1,5 +1,5 @@
 {
-  "layout.footer": "Bu e-posta Ats hesabıyla ilgili olarak gönderildi.",
+  "layout.footer": "Bu e-posta atStep hesabıyla ilgili olarak gönderildi.",
   "layout.plainLink": "Buton çalışmazsa bu bağlantı kullanılabilir:",
 
   "candidate.verifyEmail.subject": "E-posta adresini onayla",
@@ -13,7 +13,7 @@
   "candidate.resetPassword.note": "<p>Bağlantı 1 saat geçerlidir ve bir kez kullanılabilir. Talep sana ait değilse bu e-postayı yok sayabilirsin, parolan değişmez.</p>",
 
   "candidate.passwordReset.subject": "Parolan sıfırlandı",
-  "candidate.passwordReset.body": "<p>Aday hesabının parolası sıfırlandı ve tüm oturumlar kapatıldı.</p>\n<p>Bu işlemi sen yapmadıysan e-posta hesabının parolasını değiştir, ardından Ats parolanı yeniden sıfırla.</p>",
+  "candidate.passwordReset.body": "<p>Aday hesabının parolası sıfırlandı ve tüm oturumlar kapatıldı.</p>\n<p>Bu işlemi sen yapmadıysan e-posta hesabının parolasını değiştir, ardından atStep parolanı yeniden sıfırla.</p>",
 
   "candidate.passwordChanged.subject": "Parolan değiştirildi",
   "candidate.passwordChanged.body": "<p>Aday hesabının parolası değiştirildi.</p>\n<p>Bu işlemi sen yapmadıysan giriş sayfasındaki “Parolamı unuttum” bağlantısıyla parolanı hemen sıfırla.</p>",
@@ -46,7 +46,7 @@
   "company.passwordReset.body": "<p>Şirket hesabınızın parolası sıfırlandı ve tüm oturumlar kapatıldı.</p>\n<p>Bu işlemi siz yapmadıysanız e-posta hesabınızın parolasını değiştirin ve yöneticinize bilgi verin.</p>",
 
   "company.invitation.subject": "Ekibe davet edildiniz",
-  "company.invitation.body": "<p><strong>{0}</strong> sizi Ats üzerindeki ekibine davet etti. Rolünüz: {1}.</p>",
+  "company.invitation.body": "<p><strong>{0}</strong> sizi atStep üzerindeki ekibine davet etti. Rolünüz: {1}.</p>",
   "company.invitation.button": "Daveti kabul et",
   "company.invitation.note": "<p>Bağlantı {0} gün geçerlidir.</p>",
 

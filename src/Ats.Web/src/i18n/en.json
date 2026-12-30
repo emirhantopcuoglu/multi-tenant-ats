@@ -1,6 +1,5 @@
 {
   "common": {
-    "appName": "Ats",
     "switchToLight": "Switch to light theme",
     "switchToDark": "Switch to dark theme",
     "switchLanguage": "EN, switch to Turkish",
@@ -937,7 +936,7 @@
     "brandHead": "Find the job.\nTrack every application.",
     "brandSub": "Search open positions, apply in minutes and follow the process in one place.",
     "publicSignIn": "Sign in",
-    "publicRegister": "Create account",
+    "publicRegister": "Sign up",
     "myApplications": "My applications",
     "myInterviews": "My interviews"
   },

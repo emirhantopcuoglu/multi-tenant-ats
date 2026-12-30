@@ -18,7 +18,7 @@ x-api-environment: &api-environment
   RabbitMq__Password: ${RABBITMQ_PASSWORD:-ats_dev_password}
   Email__Host: mailpit
   Email__Port: "1025"
-  Email__FromAddress: noreply@ats.local
+  Email__FromAddress: noreply@atstep.local
   FileStorage__Endpoint: minio:9000
   FileStorage__PublicEndpoint: localhost:9000
   FileStorage__AccessKey: ${MINIO_ROOT_USER:-minioadmin}
