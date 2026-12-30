@@ -35,7 +35,7 @@ public static class EmailTemplate
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f3eff7">
             <tr><td align="center" style="padding:24px 12px">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="max-width:600px;border-radius:10px;overflow:hidden">
-            <tr><td bgcolor="{Dark}" style="padding:20px 28px;font-family:{Fonts};font-size:24px;line-height:28px;font-weight:800;color:#ffffff">Ats</td></tr>
+            <tr><td bgcolor="{Dark}" style="padding:20px 28px;font-family:{Fonts};font-size:24px;line-height:28px;font-weight:500;color:#ffffff">at<span style="font-weight:800">Step</span></td></tr>
             <tr><td style="padding:26px 28px 14px;overflow-wrap:anywhere">
             <h1 style="margin:0 0 14px;font-family:{Fonts};font-size:26px;line-height:32px;font-weight:800;color:{Dark}">{heading}</h1>
             <div style="{TextStyle}">{message.HtmlBody}</div>

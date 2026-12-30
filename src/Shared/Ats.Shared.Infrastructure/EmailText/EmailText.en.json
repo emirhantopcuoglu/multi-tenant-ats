@@ -1,5 +1,5 @@
 {
-  "layout.footer": "This email was sent about an Ats account.",
+  "layout.footer": "This email was sent about an atStep account.",
   "layout.plainLink": "If the button doesn't work, use this link:",
 
   "candidate.verifyEmail.subject": "Confirm your email address",
@@ -13,7 +13,7 @@
   "candidate.resetPassword.note": "<p>The link works once and is valid for 1 hour. If you didn't ask for this, you can ignore this email and your password stays the same.</p>",
 
   "candidate.passwordReset.subject": "Your password was reset",
-  "candidate.passwordReset.body": "<p>The password of your candidate account was reset and all sessions were signed out.</p>\n<p>If this wasn't you, change the password of your email account, then reset your Ats password again.</p>",
+  "candidate.passwordReset.body": "<p>The password of your candidate account was reset and all sessions were signed out.</p>\n<p>If this wasn't you, change the password of your email account, then reset your atStep password again.</p>",
 
   "candidate.passwordChanged.subject": "Your password was changed",
   "candidate.passwordChanged.body": "<p>The password of your candidate account was changed.</p>\n<p>If this wasn't you, reset your password now with “Forgot your password?” on the sign-in page.</p>",
@@ -46,7 +46,7 @@
   "company.passwordReset.body": "<p>The password of your company account was reset and all sessions were signed out.</p>\n<p>If this wasn't you, change the password of your email account and tell your administrator.</p>",
 
   "company.invitation.subject": "You're invited to join a team",
-  "company.invitation.body": "<p><strong>{0}</strong> invited you to join their team on Ats. Your role: {1}.</p>",
+  "company.invitation.body": "<p><strong>{0}</strong> invited you to join their team on atStep. Your role: {1}.</p>",
   "company.invitation.button": "Accept the invitation",
   "company.invitation.note": "<p>The link is valid for {0} days.</p>",
 

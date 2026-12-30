@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/BrandLogo';
 import { formatTime } from '@/lib/formatDay';
 import { useNow } from '@/lib/useNow';
 import type { InterviewRoomInfo } from '../interviewRoomApi';
@@ -13,7 +14,7 @@ export function CallHeader({ room }: { room: InterviewRoomInfo }) {
 
   return (
     <header className="hidden h-14 shrink-0 items-center gap-4 px-3.5 md:h-16.5 md:px-5.5 tall:flex">
-      <span className="font-display text-[1.625rem] font-black tracking-tight">{t('common.appName')}</span>
+      <BrandLogo />
       <p className="min-w-0 flex-1 truncate text-text-muted">
         {room.jobTitle}
         <span className="max-md:hidden">, {interviewName}</span>

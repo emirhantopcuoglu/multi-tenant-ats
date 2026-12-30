@@ -1,7 +1,7 @@
 {
   "id": null,
   "uid": "ats-api-v1",
-  "title": "ATS API",
+  "title": "atStep API",
   "tags": ["ats"],
   "timezone": "browser",
   "schemaVersion": 38,

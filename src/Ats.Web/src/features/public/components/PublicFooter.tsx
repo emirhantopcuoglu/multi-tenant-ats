@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/BrandLogo';
 import { cn, focusRing } from '@/lib/cn';
 
 interface FooterLinksProps {
@@ -30,7 +31,7 @@ export function PublicFooter() {
   return (
     <footer className="grid grid-cols-2 gap-x-6 gap-y-7 px-4.5 pb-9 pt-7 text-text-muted md:grid-cols-[2fr_1fr_1fr] md:gap-10 md:px-7 md:pb-12 md:pt-9 lg:px-11">
       <div className="max-md:col-span-2">
-        <p className="font-display text-[1.625rem] font-black tracking-tight text-text">{t('common.appName')}</p>
+        <BrandLogo className="text-text" />
         <p className="mt-1.5 font-bold text-text">{t('public.footer.promise')}</p>
         <p className="mt-1.5 max-w-[42ch]">{t('public.footer.tagline')}</p>
       </div>

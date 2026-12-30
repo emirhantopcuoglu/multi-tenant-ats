@@ -47,6 +47,7 @@ builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer((document, context, cancellationToken) =>
     {
+        document.Info.Title = "atStep API";
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
         {

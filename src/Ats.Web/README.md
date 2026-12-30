@@ -1,6 +1,6 @@
-# Ats Web
+# atStep Web
 
-The web client for Ats: React 19, TypeScript, Vite and Tailwind v4. It's built separately from the
+The web client for atStep: React 19, TypeScript, Vite and Tailwind v4. It's built separately from the
 .NET solution and isn't part of `Ats.sln`.
 
 ## Setup
