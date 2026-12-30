@@ -72,7 +72,7 @@ services:
       Email__UseSsl: ${SMTP_USE_SSL:-false}
       Email__Username: ${SMTP_USERNAME:-}
       Email__Password: ${SMTP_PASSWORD:-}
-      Email__FromAddress: ${SMTP_FROM_ADDRESS:-noreply@ats.local}
+      Email__FromAddress: ${SMTP_FROM_ADDRESS:-noreply@atstep.local}
       # The app's own limits, whatever the shell has for the e2e and load tests.
       RateLimiting__PerIpPermitLimit: 5
       RateLimiting__PublicReadPermitLimit: 60

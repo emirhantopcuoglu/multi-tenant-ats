@@ -1,6 +1,5 @@
 {
   "common": {
-    "appName": "Ats",
     "switchToLight": "Açık temaya geç",
     "switchToDark": "Koyu temaya geç",
     "switchLanguage": "TR, İngilizceye geç",
@@ -937,7 +936,7 @@
     "brandHead": "İşi bul.\nHer başvurunu takip et.",
     "brandSub": "Açık pozisyonları ara, dakikalar içinde başvur, süreci tek yerden izle.",
     "publicSignIn": "Giriş yap",
-    "publicRegister": "Hesap oluştur",
+    "publicRegister": "Kayıt ol",
     "myApplications": "Başvurularım",
     "myInterviews": "Mülakatlarım"
   },
