@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.25.0...v0.26.0) (2026-12-30)
+
+
+### Features
+
+* rename the product to atStep and add its logo ([#502](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/502)) ([731dfeb](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/731dfeb4ecb118cc8cbc7b9b2dc04db9fa73f75d))
+
 ## [0.25.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.24.0...v0.25.0) (2026-12-29)
 
 
