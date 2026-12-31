@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, FieldGroup, FieldRow, Input, Modal, ModalActions, Select, useToast } from '@/components/ui';
+import { countryLabel } from '@/lib/placeLabel';
 import { CITIES_BY_COUNTRY, COUNTRIES, type Country } from '@/types/location';
 import { DRIVING_LICENSE_CLASSES, MILITARY_STATUSES } from '@/types/enums';
 import { useUpdateCandidateProfile } from '../../useCandidateProfile';
@@ -223,7 +224,7 @@ function PersonalInfoForm({ profile, onDone }: { profile: CandidateProfile; onDo
                 <option value="">{t('candidateProfile.personal.countryPlaceholder')}</option>
                 {COUNTRIES.map((value) => (
                   <option key={value} value={value}>
-                    {value}
+                    {countryLabel(value, t)}
                   </option>
                 ))}
               </Select>

@@ -84,7 +84,7 @@ describe('CandidateProfilePage', () => {
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ada Lovelace');
     expect(detail('candidateProfile.personal.phone')).toHaveTextContent('+90 (532) 123 45 67');
-    expect(detail('candidateProfile.personal.location')).toHaveTextContent('İzmir, Türkiye');
+    expect(detail('candidateProfile.personal.location')).toHaveTextContent('İzmir, country.Türkiye');
     expect(detail('candidateProfile.personal.drivingLicenses')).toHaveTextContent('B, A2');
 
     await userEvent.click(screen.getByRole('button', { name: 'candidateProfile.personal.addDetail' }));

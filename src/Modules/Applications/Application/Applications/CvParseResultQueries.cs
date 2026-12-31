@@ -32,10 +32,14 @@ public sealed class GetCvParseResultHandler : IQueryHandler<GetCvParseResultQuer
     public async Task<Result<CvParseResultDto>> Handle(GetCvParseResultQuery query, CancellationToken ct)
     {
         // Check the application exists in this tenant first, so an unknown id is a 404.
-        var exists = await _db.Applications.AsNoTracking()
-            .AnyAsync(a => a.Id == query.ApplicationId, ct);
-        if (!exists)
+        var application = await _db.Applications.AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == query.ApplicationId, ct);
+        if (application is null)
             return Result.Failure<CvParseResultDto>(ApplicationErrors.NotFound);
+
+        // The analysis comes from the CV, so it goes with it.
+        if (!application.IsCvShared)
+            return Result.Failure<CvParseResultDto>(ApplicationErrors.CvNotShared);
 
         var stored = await _repository.GetByApplicationAsync(query.ApplicationId, ct);
         if (stored is null)

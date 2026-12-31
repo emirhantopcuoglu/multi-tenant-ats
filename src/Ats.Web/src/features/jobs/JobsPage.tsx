@@ -16,6 +16,7 @@ import { canManageJobs } from './jobPermissions';
 import { useJobActions, useJobs } from './useJobs';
 import { JobsTable, JobsTableSkeleton } from './components/JobsTable';
 import type { JobAction } from './components/JobRowActions';
+import { ArchiveJobDialog } from './components/ArchiveJobDialog';
 import { CloseJobDialog } from './components/CloseJobDialog';
 
 const PAGE_SIZE = 20;
@@ -44,6 +45,7 @@ export function JobsPage() {
 
   const { publish, close, republish, archive } = useJobActions();
   const [closingJob, setClosingJob] = useState<JobListItem | null>(null);
+  const [archivingJob, setArchivingJob] = useState<JobListItem | null>(null);
 
   const notify = (done: 'published' | 'closed' | 'republished' | 'archived', onSuccess?: () => void) => ({
     onSuccess: () => {
@@ -71,13 +73,18 @@ export function JobsPage() {
         republish.mutate(job.id, notify('republished'));
         return;
       case 'archive':
-        archive.mutate(job.id, notify('archived'));
+        setArchivingJob(job);
     }
   };
 
   const handleClose = (reason: ManualJobCloseReason) => {
     if (!closingJob) return;
     close.mutate({ id: closingJob.id, reason }, notify('closed', () => setClosingJob(null)));
+  };
+
+  const handleArchive = () => {
+    if (!archivingJob) return;
+    archive.mutate(archivingJob.id, notify('archived', () => setArchivingJob(null)));
   };
 
   const jobs = data?.items ?? [];
@@ -111,6 +118,12 @@ export function JobsPage() {
         }}
         onConfirm={handleClose}
         submitting={close.isPending}
+      />
+      <ArchiveJobDialog
+        job={archivingJob}
+        onClose={() => setArchivingJob(null)}
+        onConfirm={handleArchive}
+        submitting={archive.isPending}
       />
       <FilterBar
         lead={<SearchCell value={searchInput} onChange={setSearchInput} placeholder={t('jobs.searchPlaceholder')} />}

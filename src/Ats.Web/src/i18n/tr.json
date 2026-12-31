@@ -95,6 +95,11 @@
       "reasonRequired": "Sebep seçilmesi zorunludur.",
       "confirm": "İlanı kapat"
     },
+    "archiveDialog": {
+      "title": "İlan arşivlensin mi?",
+      "irreversible": "Arşivlenen ilan geri alınamaz ve düzenlenemez.",
+      "confirm": "İlanı arşivle"
+    },
     "careersPage": "Kariyer sayfası",
     "notPublished": "Henüz yayınlanmadı"
   },
@@ -748,6 +753,15 @@
     "Senior": "Kıdemli",
     "Lead": "Ekip lideri"
   },
+  "country": {
+    "Türkiye": "Türkiye",
+    "United States": "Amerika Birleşik Devletleri",
+    "United Kingdom": "Birleşik Krallık",
+    "Germany": "Almanya",
+    "France": "Fransa",
+    "Netherlands": "Hollanda",
+    "Spain": "İspanya"
+  },
   "workArrangement": {
     "Remote": "Uzaktan",
     "Hybrid": "Hibrit",
@@ -784,6 +798,7 @@
     "currencyRequired": "Maaş girildiğinde para birimi zorunludur.",
     "descriptionRequiredToPublish": "Yayınlamak için açıklama zorunludur.",
     "savedToast": "İlan kaydedildi.",
+    "savedNotPublished": "İlan taslak olarak kaydedildi ancak yayınlanamadı. Bu listeden tekrar yayınlayabilirsiniz.",
     "publishedToast": "İlan yayınlandı.",
     "loadError": "İlan yüklenemedi",
     "sections": {

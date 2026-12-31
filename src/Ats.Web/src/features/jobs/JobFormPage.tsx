@@ -47,18 +47,36 @@ export function JobFormPage() {
     );
   }
 
+  const tryPublish = async (jobId: string): Promise<boolean> => {
+    try {
+      await publish.mutateAsync(jobId);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const handleSubmit = async (values: JobFormValues, doPublish: boolean) => {
     const body = valuesToRequest(values);
+    let jobId: string;
     try {
-      const jobId = isEdit ? (id as string) : await create.mutateAsync(body);
+      jobId = isEdit ? (id as string) : await create.mutateAsync(body);
       if (isEdit) await update.mutateAsync({ id: jobId, body, version: openedVersion as number });
-      if (doPublish) await publish.mutateAsync(jobId);
-      toast({ title: t(doPublish ? 'jobForm.publishedToast' : 'jobForm.savedToast'), tone: 'success' });
-      navigate('/jobs');
     } catch (error) {
       const message = isConcurrencyConflict(error) ? 'common.editConflict' : 'jobs.toast.error';
       toast({ title: t(message), tone: 'danger' });
+      return;
     }
+
+    if (!doPublish) {
+      toast({ title: t('jobForm.savedToast'), tone: 'success' });
+    } else if (await tryPublish(jobId)) {
+      toast({ title: t('jobForm.publishedToast'), tone: 'success' });
+    } else {
+      toast({ title: t('jobForm.savedNotPublished'), tone: 'danger' });
+    }
+    // Also when publishing failed: sending the form again would create a second draft.
+    navigate('/jobs');
   };
 
   return (

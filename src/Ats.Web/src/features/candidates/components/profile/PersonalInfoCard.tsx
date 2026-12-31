@@ -6,6 +6,7 @@ import { composePhoneValue, parsePhoneValue } from '../../phoneFormat';
 import { InfoRow } from '@/components/InfoRow';
 import { PersonalInfoDialog } from './PersonalInfoDialog';
 import { ColumnSection } from '@/components/layout/ColumnSection';
+import { placeLabel } from '@/lib/placeLabel';
 
 /* Built from the parts so the date isn't shifted a day by the time zone, as new Date("yyyy-MM-dd") would be. */
 function localDate(isoDate: string): Date {
@@ -50,10 +51,7 @@ export function PersonalInfoCard({ profile }: { profile: CandidateProfile }) {
       <dl>
         {row(t('candidateProfile.personal.email'), profile.email)}
         {row(t('candidateProfile.personal.phone'), phone && composePhoneValue(phone.country, phone.nationalDigits))}
-        {row(
-          t('candidateProfile.personal.location'),
-          profile.city && profile.country && `${profile.city}, ${profile.country}`,
-        )}
+        {row(t('candidateProfile.personal.location'), placeLabel(profile.city, profile.country, t))}
         {row(t('candidateProfile.personal.birthDate'), birthDate)}
         {row(t('candidateProfile.personal.drivingLicenses'), profile.drivingLicenses.join(', '))}
         {row(

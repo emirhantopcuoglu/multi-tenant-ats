@@ -137,13 +137,14 @@ public sealed class GetCvDownloadUrlHandler : IQueryHandler<GetCvDownloadUrlQuer
 
     public async Task<Result<CvDownloadUrlDto>> Handle(GetCvDownloadUrlQuery query, CancellationToken ct)
     {
-        var cvFileKey = await _db.Applications.AsNoTracking()
-            .Where(a => a.Id == query.Id)
-            .Select(a => a.CvFileKey)
-            .FirstOrDefaultAsync(ct);
-
-        if (cvFileKey is null)
+        var application = await _db.Applications.AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == query.Id, ct);
+        if (application is null)
             return Result.Failure<CvDownloadUrlDto>(ApplicationErrors.NotFound);
+
+        // The second check only gives the compiler the key; the first already requires it.
+        if (!application.IsCvShared || application.CvFileKey is not { } cvFileKey)
+            return Result.Failure<CvDownloadUrlDto>(ApplicationErrors.CvNotShared);
 
         var url = await _fileStorage.GetPresignedDownloadUrlAsync(cvFileKey, Expiry, ct);
         return Result.Success(new CvDownloadUrlDto(url, (int)Expiry.TotalSeconds));
