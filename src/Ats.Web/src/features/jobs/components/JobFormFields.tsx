@@ -1,6 +1,7 @@
 import { Controller, useWatch, type UseFormRegisterReturn, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Field, FieldGroup, FieldRow, Input, Select } from '@/components/ui';
+import { countryLabel } from '@/lib/placeLabel';
 import { CURRENCIES, EMPLOYMENT_TYPES, EXPERIENCE_LEVELS, WORK_ARRANGEMENTS } from '@/types/enums';
 import { CITIES_BY_COUNTRY, COUNTRIES } from '@/types/location';
 import type { JobFormValues } from '../jobFormSchema';
@@ -101,7 +102,7 @@ export function ConditionFields({ form }: FieldsProps) {
           label={t('jobForm.country')}
           error={errors.country?.message}
           placeholder={t('jobForm.countryPlaceholder')}
-          choices={asChoices(COUNTRIES)}
+          choices={COUNTRIES.map((value) => ({ value, label: countryLabel(value, t) }))}
           // The cities depend on the country.
           registration={register('country', { onChange: () => setValue('city', '') })}
         />

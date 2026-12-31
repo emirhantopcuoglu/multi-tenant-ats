@@ -38,6 +38,9 @@ public static class ApplicationErrors
     public static readonly Error ProfileNotShared =
         new("application.profile_not_shared", "The candidate does not share a profile with this application.");
 
+    public static readonly Error CvNotShared =
+        new("application.cv_not_shared", "The candidate does not share a CV with this application.");
+
     public static readonly Error CvNotParsed =
         new("application.cv_not_parsed", "The CV has not been parsed yet.");
 

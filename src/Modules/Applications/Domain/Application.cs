@@ -37,10 +37,11 @@ public sealed class Application : ITenantScoped, IAuditable, ISoftDeletable
     // The last time someone at the company opened, moved or decided on it.
     public DateTime? LastCompanyActivityAtUtc { get; private set; }
 
-    // Withdrawing takes the profile back, and an erased application (no CV key left) has nothing to show it
-    // next to. Rows from before candidate accounts have no profile.
-    public bool IsCandidateProfileShared =>
-        Status != ApplicationStatus.Withdrawn && CvFileKey is not null && CandidateAccountId is not null;
+    // Withdrawing takes the CV back; an erased application has none left.
+    public bool IsCvShared => Status != ApplicationStatus.Withdrawn && CvFileKey is not null;
+
+    // Shared together with the CV. Rows from before candidate accounts have no profile.
+    public bool IsCandidateProfileShared => IsCvShared && CandidateAccountId is not null;
 
     public DateTime CreatedAtUtc { get; private set; }
     public Guid? CreatedBy { get; private set; }

@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Field, Input, Select } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { countryLabel } from '@/lib/placeLabel';
 import { EMPLOYMENT_TYPES, EXPERIENCE_LEVELS, WORK_ARRANGEMENTS } from '@/types/enums';
 import { CITIES_BY_COUNTRY, COUNTRIES } from '@/types/location';
 import { countFilters, JOB_SEARCH_PARAMS, type JobSearch } from '../jobSearch';
@@ -104,7 +105,7 @@ export function JobSearchForm({ jobSearch, onSubmit }: JobSearchFormProps) {
             name={JOB_SEARCH_PARAMS.country}
             label={t('public.marketplace.filterCountry')}
             value={filters.country}
-            choices={COUNTRIES.map((country) => ({ value: country, label: country }))}
+            choices={COUNTRIES.map((country) => ({ value: country, label: countryLabel(country, t) }))}
             allLabel={t('public.marketplace.allCountries')}
           />
         </div>

@@ -14,9 +14,10 @@ public static class CoverLetterRules
     // Half the minimum, so a letter can't be mostly digits or symbols.
     public const int MinLetters = 25;
 
-    // Blank means no letter. Trimmed, so stray spaces don't count towards the length.
+    // Blank means no letter. Trimmed, so stray spaces don't count towards the length. Browsers send a line
+    // break in a multipart form as \r\n, which would count twice.
     public static string? Normalize(string? coverLetter) =>
-        string.IsNullOrWhiteSpace(coverLetter) ? null : coverLetter.Trim();
+        string.IsNullOrWhiteSpace(coverLetter) ? null : coverLetter.Trim().Replace("\r\n", "\n");
 
     // Expects a normalized letter. Null when it is acceptable, otherwise the reason it isn't.
     public static string? FindProblem(string coverLetter)

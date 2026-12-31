@@ -95,6 +95,11 @@
       "reasonRequired": "A reason is required.",
       "confirm": "Close job"
     },
+    "archiveDialog": {
+      "title": "Archive this job?",
+      "irreversible": "An archived job cannot be restored or edited.",
+      "confirm": "Archive job"
+    },
     "careersPage": "Careers page",
     "notPublished": "Not published yet"
   },
@@ -748,6 +753,15 @@
     "Senior": "Senior",
     "Lead": "Team lead"
   },
+  "country": {
+    "Türkiye": "Türkiye",
+    "United States": "United States",
+    "United Kingdom": "United Kingdom",
+    "Germany": "Germany",
+    "France": "France",
+    "Netherlands": "Netherlands",
+    "Spain": "Spain"
+  },
   "workArrangement": {
     "Remote": "Remote",
     "Hybrid": "Hybrid",
@@ -784,6 +798,7 @@
     "currencyRequired": "Currency is required when a salary is set.",
     "descriptionRequiredToPublish": "A description is required to publish.",
     "savedToast": "Job saved.",
+    "savedNotPublished": "The job was saved as a draft but could not be published. You can publish it from this list.",
     "publishedToast": "Job published.",
     "loadError": "The job could not be loaded",
     "sections": {

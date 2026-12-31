@@ -21,6 +21,19 @@ public sealed class CoverLetterRulesTests
         Assert.Equal(Letter, CoverLetterRules.Normalize($"  {Letter}\n\n"));
     }
 
+    // A browser sends each line break of a multipart form as two characters, but its counter shows one.
+    [Fact]
+    public void a_full_length_letter_should_pass_with_the_line_breaks_a_browser_sends()
+    {
+        var typed = string.Join('\n', Enumerable.Repeat(new string('a', 99), 10)) + "a";
+        Assert.Equal(CoverLetterRules.MaxLength, typed.Length);
+
+        var received = CoverLetterRules.Normalize(typed.Replace("\n", "\r\n"));
+
+        Assert.Equal(typed, received);
+        Assert.Null(CoverLetterRules.FindProblem(received!));
+    }
+
     [Fact]
     public void a_plain_letter_with_line_breaks_should_pass()
     {
