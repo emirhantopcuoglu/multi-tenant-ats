@@ -13,6 +13,7 @@ import {
   summarizeExperience,
   type EntrySummary,
 } from '@/features/candidates/resumeFormat';
+import { placeLabel } from '@/lib/placeLabel';
 import { toApiError } from '@/lib/problemDetails';
 import type { ApplicationCandidateProfile } from '@/types/application';
 import { useApplicationCandidateProfile } from './useApplicationDetail';
@@ -118,10 +119,7 @@ function PersonalDetails({ profile }: { profile: ApplicationCandidateProfile }) 
   const { t } = useTranslation();
   const details: { label: string; value: ReactNode }[] = [
     { label: t('applicationProfile.ageLabel'), value: profile.age },
-    {
-      label: t('candidateProfile.personal.location'),
-      value: profile.city && profile.country && `${profile.city}, ${profile.country}`,
-    },
+    { label: t('candidateProfile.personal.location'), value: placeLabel(profile.city, profile.country, t) },
     { label: t('candidateProfile.personal.drivingLicenses'), value: profile.drivingLicenses.join(', ') },
     {
       label: t('candidateProfile.personal.militaryStatus'),

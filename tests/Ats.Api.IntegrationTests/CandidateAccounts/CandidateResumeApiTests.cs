@@ -63,7 +63,7 @@ public sealed class CandidateResumeApiTests
     }
 
     [Theory]
-    [InlineData("Acme", -1, null)]
+    [InlineData("Acme", -2, null)] // on the last day of a month, next month has begun somewhere
     [InlineData("Acme", 6, 12)]
     [InlineData("<b>Acme</b>", 6, null)]
     [InlineData("1234", 6, null)]

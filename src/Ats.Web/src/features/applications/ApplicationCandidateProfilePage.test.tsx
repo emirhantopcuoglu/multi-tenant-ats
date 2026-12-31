@@ -86,7 +86,7 @@ describe('ApplicationCandidateProfilePage', () => {
 
     expect(screen.getByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument();
     expect(detail('applicationProfile.ageLabel')).toHaveTextContent('31');
-    expect(detail('candidateProfile.personal.location')).toHaveTextContent('İzmir, Türkiye');
+    expect(detail('candidateProfile.personal.location')).toHaveTextContent('İzmir, country.Türkiye');
     expect(screen.queryByText('candidateProfile.personal.militaryStatus')).not.toBeInTheDocument();
 
     const rows = within(section('candidateProfile.experiences.heading')).getAllByRole('listitem');

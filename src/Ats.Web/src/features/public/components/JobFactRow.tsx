@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn';
+import { placeLabel } from '@/lib/placeLabel';
 import type { PublicJobDetail } from '@/types/job';
 import { formatSalaryRange } from '../formatSalaryRange';
 
@@ -8,7 +9,7 @@ export function JobFactRow({ job }: { job: PublicJobDetail }) {
   const { t, i18n } = useTranslation();
   const salary = formatSalaryRange(job, i18n.language);
   const facts = [
-    { label: t('public.detail.location'), value: job.country ? `${job.city}, ${job.country}` : job.city },
+    { label: t('public.detail.location'), value: placeLabel(job.city, job.country, t) },
     { label: t('public.marketplace.filterWorkArrangement'), value: t(`workArrangement.${job.workArrangement}`) },
     { label: t('public.marketplace.filterType'), value: t(`employmentType.${job.employmentType}`) },
     { label: t('public.marketplace.filterLevel'), value: t(`experienceLevel.${job.experienceLevel}`) },

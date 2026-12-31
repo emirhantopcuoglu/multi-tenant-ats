@@ -99,7 +99,8 @@ public sealed class ApplicationsController : ControllerBase
     [Authorize(Policy = Policies.CanViewApplications)]
     public async Task<IActionResult> GetCvParseResult(Guid id)
     {
-        // 404 for both a missing application and a CV not parsed yet; the error code tells them apart.
+        // 404 for a missing application, a CV that isn't shared and one not parsed yet; the error code
+        // tells them apart.
         var result = await _sender.Send(new GetCvParseResultQuery(id));
         return result.IsSuccess
             ? Ok(result.Value)
