@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.1](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.26.0...v0.26.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* correct CV access, job publishing, archiving and country names ([#506](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/506)) ([92b91a3](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/92b91a3a5f6ff4f0e765efc7f9c2268725cee121))
+
 ## [0.26.0](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.25.0...v0.26.0) (2026-12-30)
 
 
