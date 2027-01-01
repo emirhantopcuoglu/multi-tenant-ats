@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.2](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.26.1...v0.26.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **web:** keep timeline dates with a year clear of the marker ([#519](https://github.com/emirhantopcuoglu/multi-tenant-ats/issues/519)) ([d14b6d6](https://github.com/emirhantopcuoglu/multi-tenant-ats/commit/d14b6d6f5df860313ac34089663da393c5275687))
+
 ## [0.26.1](https://github.com/emirhantopcuoglu/multi-tenant-ats/compare/v0.26.0...v0.26.1) (2026-12-31)
 
 
