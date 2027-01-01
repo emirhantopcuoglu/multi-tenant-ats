@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, type AxiosResponse } from 'axios';
 import { MemoryRouter, Route, Routes, useLocation, type InitialEntry } from 'react-router-dom';
@@ -96,7 +96,7 @@ describe('SignInPage', () => {
 
     await signIn(user);
 
-    expect(used).toHaveBeenCalledWith({ email: 'ada@example.test', password: 'a-test-password' });
+    await waitFor(() => expect(used).toHaveBeenCalledWith({ email: 'ada@example.test', password: 'a-test-password' }));
     expect(unused).not.toHaveBeenCalled();
   });
 
@@ -107,7 +107,7 @@ describe('SignInPage', () => {
     await user.click(side('company'));
     await signIn(user);
 
-    expect(address()).toHaveTextContent('/applications?job=job-1');
+    await waitFor(() => expect(address()).toHaveTextContent('/applications?job=job-1'));
   });
 
   it('should remind of the other side after a wrong password, until the side changes', async () => {
