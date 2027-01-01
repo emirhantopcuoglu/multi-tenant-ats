@@ -1,6 +1,6 @@
 # `docker compose up -d` starts the infrastructure only. `docker compose --profile app up -d --build`
 # also runs migrations, the API (http://localhost:5236) and the web app (http://localhost:8080).
-# docker-compose.prod.yml adds what a server needs on top of this file; see the README.
+# docker-compose.prod.yml adds what a server needs on top of this file; see docs/deployment.md.
 
 # The API signs call relay credentials with it and coturn checks them. The dev default is also in
 # appsettings.Development.json.
