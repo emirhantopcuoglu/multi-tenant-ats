@@ -1,122 +1,123 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-  <img src="docs/logo-light.svg" alt="" width="260">
+  <img src="docs/logo-light.svg" alt="atStep" width="260">
 </picture>
 
-# atStep
+**Türkçe** · [English](README.en.md)
 
-A multi-tenant applicant tracking system. Companies post jobs, move applications through a hiring
-pipeline and schedule interviews. Candidates use one account to apply to any company and follow their
-applications.
+atStep, birden çok şirketin aynı sistemde işe alım yaptığı bir başvuru takip uygulamasıdır. Şirketler
+ilan açar, başvuruları aşama aşama ilerletir ve mülakat planlar. Adaylar tek hesapla istedikleri şirkete
+başvurur ve başvurularının hangi aşamada olduğunu görür.
 
-**Stack:** .NET 9, ASP.NET Core, EF Core on PostgreSQL, RabbitMQ (MassTransit), MongoDB, Redis, MinIO,
-Hangfire; React 19, Vite and Tailwind in `src/Ats.Web`; Serilog, OpenTelemetry, Prometheus and Grafana.
+Görsellerdeki şirketler ve kişiler kurgusaldır.
 
-The backend is a modular monolith. Each module in `src/Modules` has its own Domain, Application,
-Infrastructure and Api projects and its own database schema; modules talk through ports in `src/Shared`
-or through events on the bus.
+![atStep bilgisayar, tablet ve telefonda](docs/screenshots/cover.png)
 
-## Running locally
+## Ekran görüntüleri
 
-You need Docker, and for running from source the .NET 9 SDK and Node 20.19+. Both ways need the
-certificate the API encrypts its keys with (once, any password):
+| İlan arama | Başvuru takibi (aday) |
+|---|---|
+| ![İlan arama](docs/screenshots/job-search.png) | ![Başvuru takibi (aday)](docs/screenshots/application-tracking.png) |
 
-```bash
-DATA_PROTECTION_CERT_PASSWORD=<password> bash scripts/new-dataprotection-cert.sh
+| Başvuru panosu (şirket) | Şirket sayfası |
+|---|---|
+| ![Başvuru panosu (şirket)](docs/screenshots/applications-board.png) | ![Şirket sayfası](docs/screenshots/company-page.png) |
+
+| Görüntülü mülakat | Koyu tema |
+|---|---|
+| ![Görüntülü mülakat](docs/screenshots/interview-call.png) | ![Koyu tema](docs/screenshots/dark-theme.png) |
+
+## Özellikler
+
+**Adaylar**
+- İlanları ülke, şehir, çalışma şekli ve deneyim seviyesine göre arama
+- Başvurunun geçtiği her aşamayı, şirketin profili ve CV'yi ne zaman açtığını görme
+- Başvuruyu geri çekme, hesabı dondurma veya silme
+
+**Şirketler**
+- İlan yönetimi, tablo ve pano görünümünde başvurular, aday arama
+- CV'yi yapay zekâ ile özetleme, ilana uyan ve eksik kalan nitelikleri listeleme
+- Mülakat planlama, hatırlatma ve değerlendirme
+- Ekip daveti ve rol bazlı yetki
+- Başvuruların en az %75'ine dönüş yapan şirketlere geri dönüş rozeti
+
+**Ortak**
+- Tarayıcıda dört kişiye kadar görüntülü mülakat, ekran paylaşımı ve sohbet
+- Türkçe ve İngilizce arayüz, açık ve koyu tema, telefona uyumlu ekranlar
+
+## Teknolojiler
+
+| Katman | Kullanılanlar |
+|---|---|
+| Backend | .NET 9, ASP.NET Core, EF Core, MassTransit, SignalR, Hangfire |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query |
+| Veri | PostgreSQL, MongoDB, Redis, MinIO |
+| Mesajlaşma ve görüşme | RabbitMQ, WebRTC, coturn |
+| İzleme | Serilog, Seq, OpenTelemetry, Jaeger, Prometheus, Grafana |
+| Test | xUnit, Vitest, Playwright, k6 |
+
+## Mimari
+
+Backend modüler monolittir: tek uygulama olarak çalışır, içi altı modüle ayrılır. Her modülün Domain,
+Application, Infrastructure ve Api projeleri ve kendi veritabanı şeması vardır.
+
+```mermaid
+flowchart LR
+    Web[React uygulaması] -->|REST, SignalR| Api[ASP.NET Core API]
+    Api --> Modules[Tenants, Jobs, Applications,<br/>Interviews, CandidateAccounts, Notifications]
+    Modules --> Postgres[(PostgreSQL)]
+    Modules --> Mongo[(MongoDB)]
+    Modules --> Redis[(Redis)]
+    Modules --> Minio[(MinIO)]
+    Modules <-->|olaylar| Rabbit[[RabbitMQ]]
 ```
 
-**All in Docker:** copy `.env.example` to `.env`, set `JWT_SECRET` (32+ characters) and
-`DATA_PROTECTION_CERT_PASSWORD`, then run `docker compose --profile app up -d --build`. The web app is on
-http://localhost:8080, the API on http://localhost:5236.
+- **Modül sınırları:** Modüller birbirine doğrudan erişmez, `src/Shared` altındaki arayüzler ve olaylar
+  üzerinden konuşur. Mimari testleri bu kuralı her PR'da denetler.
+- **Şirket verisinin ayrılması:** EF Core sorgu filtreleri, bir şirketin başka bir şirketin verisini
+  görmesini engeller.
+- **Olay kaybını önleme:** Başvuru olayları, başvuruyla aynı veritabanı işleminde kaydedilir (outbox).
+  RabbitMQ o anda kapalıysa olay sonra gönderilir.
+- **CV işleme:** PDF'ler ayrı bir süreçte okunur, bozuk bir dosya API'yi düşürmez.
+- **Görüşme gizliliği:** Görüşme trafiği coturn üzerinden geçer, katılımcılar birbirinin IP adresini görmez.
 
-**From source:** start the infrastructure, set the API secrets once, migrate, then run:
+## Çalıştırma
 
-```bash
-docker compose up -d
-cd src/Ats.Api
-dotnet user-secrets set "Jwt:Secret" "<32+ random characters>"
-dotnet user-secrets set "DataProtection:CertificatePath" "../../secrets/dataprotection.pfx"
-dotnet user-secrets set "DataProtection:CertificatePassword" "<password>"
-dotnet user-secrets set "FileStorage:AccessKey" "minioadmin"
-dotnet user-secrets set "FileStorage:SecretKey" "minioadmin"
-dotnet user-secrets set "Llm:ApiKey" "<Groq API key>"   # optional, for CV parsing
-cd ../..
-dotnet run --project src/Ats.Api -- migrate
-dotnet run --project src/Ats.Api                      # http://localhost:5236
-cd src/Ats.Web && npm install && npm run dev          # second terminal, http://localhost:5173
-```
+Docker gerekir. Örnek veri için ayrıca Python 3 gerekir.
 
-The API refuses to start while a required setting is missing and names it. Mail goes to Mailpit at
-http://localhost:8025.
-
-## Demo data
-
-`python tools/demo-seed/seed.py` fills the stack through the API with fictional companies, jobs and
-candidates at different stages. The data comes in sets, and a set whose first company already exists is
-skipped, so a later run adds only what is missing. It takes a few minutes because sign-ups are rate
-limited. Each run makes random passwords and adds the sign-ins to `secrets/demo-accounts-<api host>.txt`,
-which git ignores. The script reads confirmation links from Mailpit; `DEMO_API_URL`, `DEMO_WEB_URL` and
-`DEMO_MAILPIT_URL` point it at another setup.
-
-The history set adds four companies with five months of hiring and about 140 applications. It needs a
-higher per-IP limit and moves its dates back in the databases with `docker exec`:
+1. `.env.example` dosyasını `.env` adıyla kopyalayın. `JWT_SECRET` (en az 32 karakter) ve
+   `DATA_PROTECTION_CERT_PASSWORD` değerlerini doldurun.
+2. Aynı parolayla sertifikayı oluşturun ve uygulamayı başlatın:
 
 ```bash
-PER_IP_PERMIT_LIMIT=1000 docker compose --profile app up -d api
-python tools/demo-seed/seed.py
-docker compose --profile app up -d api
+DATA_PROTECTION_CERT_PASSWORD=<parola> bash scripts/new-dataprotection-cert.sh
+docker compose --profile app up -d --build
+python tools/demo-seed/seed.py   # isteğe bağlı, örnek veri
 ```
 
-## Tests
+| Adres | İçerik |
+|---|---|
+| http://localhost:8080 | Web uygulaması |
+| http://localhost:5236 | API |
+| http://localhost:8025 | Gönderilen e-postalar (Mailpit) |
+
+Örnek hesapların giriş bilgileri `secrets/demo-accounts-<api host>.txt` dosyasına yazılır. CV analizi için
+`.env` içinde `LLM_API_KEY` gerekir (Groq'un ücretsiz anahtarı yeterlidir).
+
+Kaynak koddan çalıştırma ve örnek verinin ayrıntıları: [docs/development.md](docs/development.md)
+
+## Testler
 
 ```bash
 dotnet test tests/Ats.UnitTests
 dotnet test tests/Ats.ArchitectureTests
-dotnet test tests/Ats.IntegrationTests   # needs Docker
-cd src/Ats.Web && npm test
+dotnet test tests/Ats.IntegrationTests       # Docker gerekir
+dotnet test tests/Ats.Api.IntegrationTests   # Docker gerekir
+cd src/Ats.Web && npm install && npm test
 ```
 
-End-to-end tests run a browser against the Docker stack and restart its relay and API at the end; the load
-test runs k6 against the public pages and fails above 1% errors or a 500 ms 95th percentile. Both send
-everything from one IP, so they raise the rate limits:
+Uçtan uca testler ve yük testi: [docs/development.md](docs/development.md)
 
-```bash
-PER_IP_PERMIT_LIMIT=1000 SESSION_REFRESH_PERMIT_LIMIT=1000 INTERVIEW_MINIMUM_LEAD_MINUTES=0 \
-  docker compose --profile app up -d --build api web coturn
-cd src/Ats.Web && npx playwright install chromium && npm run e2e
+## Sunucuya kurulum
 
-PUBLIC_READ_PERMIT_LIMIT=1000000 docker compose --profile app up -d --build api
-docker run --rm -i -e BASE_URL=http://host.docker.internal:5236 grafana/k6:2.3.0 run - < tests/load/public-feed.js
-```
-
-## Deploying
-
-The stack runs on one Linux server with `docker-compose.prod.yml` on top of the base file. Caddy serves
-the web app on the domain, the API on `api.<domain>` and signed CV links on `files.<domain>`, with
-Let's Encrypt certificates. The only other public service is coturn on port 3478, which relays interview
-calls. Databases have no published port; dashboards listen on the server's loopback. It is meant for a
-demo: no backups, no rollback.
-
-You need a Linux VM with 4 GB+ RAM (Oracle Cloud's free Ampere VM works; every image has an ARM build),
-Docker with Compose 2.24.4+, TCP 80/443, UDP 443 and TCP/UDP 3478 open, and the domain plus its `api.`
-and `files.` subdomains pointing at the server. Then, on the server:
-
-```bash
-git clone <this repository> ats && cd ats
-cp .env.prod.example .env    # set SITE_DOMAIN and every password
-DATA_PROTECTION_CERT_PASSWORD=<the value in .env> bash scripts/new-dataprotection-cert.sh
-docker compose up -d --build
-```
-
-While `SMTP_HOST` is empty, mail goes to Mailpit, so seed first from your machine with a tunnel open
-(`ssh -L 8025:localhost:8025 <user>@<server>`):
-`DEMO_API_URL=https://api.<domain> DEMO_WEB_URL=https://<domain> python tools/demo-seed/seed.py`.
-Then fill the `SMTP_*` values in `.env` (most providers take port 587 with STARTTLS) and run
-`docker compose up -d`.
-
-Dashboards are reached through SSH tunnels to the same ports: Grafana 3000, Seq 8081, Jaeger 16686,
-Prometheus 9090, RabbitMQ 15672, MinIO console 9001, Mailpit 8025. They sign in with the values in
-`.env` (Grafana's user is `admin`).
-
-To update, run `git pull && docker compose up -d --build`, plus `docker compose restart <service>` for
-a service whose files under `infra/` changed, e.g. `caddy` after a Caddyfile edit.
+Tek bir Linux sunucuda Docker Compose ve Caddy ile çalışır: [docs/deployment.md](docs/deployment.md)
