@@ -1,4 +1,4 @@
-# Weekly update PRs against develop, so they go through CI and the normal release flow like any
+# Monthly update PRs against develop, so they go through CI and the normal release flow like any
 # other change. Minor and patch bumps are grouped into one PR per ecosystem to keep the noise down;
 # majors arrive one by one because each needs reading.
 version: 2
@@ -7,7 +7,7 @@ updates:
     directory: /
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly
     commit-message:
       prefix: chore
       include: scope
@@ -36,7 +36,7 @@ updates:
     directory: /src/Ats.Web
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly
     commit-message:
       prefix: chore
       include: scope
@@ -48,7 +48,7 @@ updates:
     directory: /
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly
     commit-message:
       prefix: chore
       include: scope
@@ -59,7 +59,7 @@ updates:
     directory: /
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly
     commit-message:
       prefix: chore
       include: scope
@@ -74,7 +74,7 @@ updates:
     directories: [/, /src/Ats.Web]
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly
     commit-message:
       prefix: chore
       include: scope
