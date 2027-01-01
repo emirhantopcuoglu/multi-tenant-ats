@@ -2,7 +2,7 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 
 // The public pages: anyone can load them without an account, so they take the most traffic. Every
-// request comes from one IP here, so raise the public limit first or most of them are refused (README).
+// request comes from one IP here, so raise the public limit first or most of them are refused (docs/development.md).
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:5236';
 const SEARCHES = ['engineer', 'designer', 'data', 'zzq'];
 
